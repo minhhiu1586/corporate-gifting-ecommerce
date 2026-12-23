@@ -29,3 +29,20 @@ Thumbs.db
 # Uploads / Temp generated files
 tmp/
 uploads/
+
+# Microsoft Office temporary lock files
+~$*.xlsx
+~$*.docx
+~$*.pptx
+
+# Java / Maven build outputs
+target/
+*.class
+
+# Local AI assistant rules (keep local, do not push to GitHub)
+AGENTS.md
+CLAUDE.md
+.agents/
+.claude/
+.cursorrules
+.windsurfrules

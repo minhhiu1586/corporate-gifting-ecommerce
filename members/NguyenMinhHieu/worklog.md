@@ -3,8 +3,8 @@
 Cập nhật sau mỗi phiên làm việc hoặc sau khi merge Pull Request.
 
 ## Trạng thái hiện tại
-- `M0.1` (ERD MySQL, Class Diagram và API Spec): Chờ duyệt Bước 2
-- `M1.1` (Prisma MySQL, Auth và bảo mật): Chưa bắt đầu
+- `M0.1` (ERD 18 bảng MySQL, Class Diagram và Excel API): Đang duyệt
+- `M1.1` (Spring Boot 3, JPA MySQL, Auth JWT và bảo mật): Chưa bắt đầu
 - `M2.1` (API sản phẩm và chiến dịch mùa vụ): Chưa bắt đầu
 - `M3.1` (API lưu thiết kế và tracking QR): Chưa bắt đầu
 - `M4.1` (Đặt hàng nhiều địa chỉ, thanh toán Sandbox và PDF hóa đơn): Chưa bắt đầu
@@ -15,4 +15,4 @@ Cập nhật sau mỗi phiên làm việc hoặc sau khi merge Pull Request.
 
 | Ngày | Nhánh / Commit | Công việc đã làm | Tệp / Minh chứng | Vướng mắc và bước tiếp theo |
 | --- | --- | --- | --- | --- |
-| 2026-12-23 | `init` | Chốt phân vai SV1 (Backend, Services và Security) | `members/NguyenMinhHieu/README.md` | Chờ chốt Bước 2 để vẽ ERD MySQL và khởi tạo Prisma |
+| 2026-12-23 | `init` | Chốt phân vai SV1 (Backend, Services và Security) | `members/NguyenMinhHieu/README.md` | Hoàn thiện ERD 18 bảng, Class Diagram và bảng Excel API chuẩn bị sang Spring Boot 3 + JPA |

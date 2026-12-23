@@ -2,12 +2,12 @@
 
 ## 1. Quy ước mã nguồn và đặt tên
 
-Cả Frontend (`Next.js`) và Backend (`Express + Prisma`) dùng TypeScript ở chế độ strict.
+Frontend dùng Next.js (App Router) với TypeScript ở chế độ strict. Backend dùng Java 17/21 với Spring Boot 3 và Spring Data JPA.
 
 - Thư mục và route Next.js dùng `kebab-case`, ví dụ `gift-studio/`, `seasonal-campaigns/`.
 - React Component dùng `PascalCase.tsx`, ví dụ `CardCanvasEditor.tsx`, `SeasonalSnowOverlay.tsx`.
-- Service, controller và file tiện ích dùng `kebab-case.ts`, ví dụ `payment-webhook.service.ts`.
-- Bảng và cột trong MySQL dùng `snake_case` (khai báo bằng `@map` và `@@map` trong Prisma).
+- Lớp Java trong Spring Boot dùng `PascalCase.java` chia theo package (`controller`, `service`, `repository`, `entity`, `dto`, `security`), ví dụ `PaymentWebhookService.java`.
+- Bảng và cột trong MySQL dùng `snake_case` (khai báo bằng `@Table` và `@Column` trong JPA).
 
 ## 2. Định dạng REST API
 
@@ -40,14 +40,14 @@ Khi xảy ra lỗi:
 
 ## 3. Yêu cầu bảo mật (Mục I.3 đề bài)
 
-1. Mật khẩu được băm bằng `bcrypt` (cost từ 10 trở lên) và không trả về trường `password_hash` trong response API.
-2. Xác thực dùng JWT Access Token (hạn 15 đến 30 phút) kết hợp Refresh Token lưu trong cookie `HttpOnly`, `Secure`, `SameSite=Lax`.
-3. Phân quyền RBAC áp dụng middleware `requireRole(['admin'])` cho toàn bộ `/api/v1/admin/*`, đồng thời kiểm tra quyền sở hữu tài nguyên (`order.user_id === req.user.id`) khi truy xuất đơn hàng hoặc hóa đơn.
+1. Mật khẩu được băm bằng `BCryptPasswordEncoder` (cost từ 10 trở lên) trong Spring Security và không trả về trường `password_hash` trong DTO response.
+2. Xác thực dùng JWT Access Token (`jjwt`, hạn 15 đến 30 phút) kết hợp Refresh Token lưu trong cookie `HttpOnly`, `Secure`, `SameSite=Lax`.
+3. Phân quyền RBAC áp dụng `@PreAuthorize("hasRole('ADMIN')")` cho toàn bộ `/api/v1/admin/*`, đồng thời kiểm tra quyền sở hữu tài nguyên (`order.userId == currentUser.id`) khi truy xuất đơn hàng hoặc hóa đơn.
 4. Chống tấn công phổ biến:
-   - SQL Injection: dùng Prisma ORM với truy vấn tham số hóa, không nối chuỗi SQL thô.
-   - XSS: kiểm tra dữ liệu đầu vào bằng `zod`, lọc sạch nội dung lời chúc trước khi hiển thị, cấu hình `helmet` và CSP headers.
+   - SQL Injection: dùng Spring Data JPA / Hibernate với truy vấn tham số hóa, không nối chuỗi SQL thô.
+   - XSS: kiểm tra dữ liệu đầu vào bằng Jakarta Validation (`@Valid`), lọc sạch nội dung lời chúc trước khi hiển thị và cấu hình Security Headers/CSP.
    - CSRF và Rate Limit: khai báo CORS whitelist rõ ràng và giới hạn tần suất gọi API cho `/auth/login`, `/greetings/:code/scan` để hạn chế đăng nhập vét cạn và quét QR ảo.
-5. Toàn vẹn thanh toán: kiểm tra chữ ký HMAC và đối chiếu số tiền `amount` giữa Webhook/IPN với bản ghi `orders` trong MySQL trước khi cập nhật trạng thái `paid`.
+5. Toàn vẹn thanh toán: kiểm tra chữ ký `HMAC-SHA256` của PayOS và đối chiếu số tiền `amount` giữa Webhook với bản ghi `orders` trong MySQL trước khi cập nhật trạng thái `paid`.
 6. Nhật ký giám sát (`security_audit_logs`): ghi nhận các sự kiện đăng nhập thất bại, sai chữ ký thanh toán, hủy đơn bất thường và thao tác thay đổi giá hoặc chiến dịch của Admin để hiển thị lên Dashboard.
 
 ## 4. Quy chuẩn SEO và hiệu năng (Mục I.4 đề bài)

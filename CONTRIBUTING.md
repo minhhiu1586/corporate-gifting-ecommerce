@@ -2,22 +2,40 @@
 
 ## 1. Quy trình nhánh Git
 
-- `main`: nhánh ổn định dùng để deploy và demo, không push trực tiếp.
-- `develop`: nhánh tích hợp chung của 3 thành viên.
-- Nhánh cá nhân đặt theo mẫu `<loai>/<ten-ngan>-<mo-ta>`, ví dụ `feat/cuong-canvas-studio`, `feat/hieu-multi-address-checkout`, `feat/phuc-bi-dashboard-echarts`, `docs/phuc-erd-api-spec`, `fix/hieu-vnpay-signature`.
+- `main`: nhánh ổn định dùng để deploy và demo, không push trực tiếp (chỉ merge từ `develop`).
+- `develop`: nhánh tích hợp chung hằng ngày của cả 3 thành viên.
+- Nhánh tính năng theo Use Case: `feature/UC-XX-<mo-ta-ngan>`, ví dụ `feature/UC-01-dang-nhap-jwt`, `feature/UC-04-canvas-studio`, `feature/UC-08-dat-hang-da-dia-chi`, `feature/UC-20-bi-dashboard`.
+- Nhánh sửa lỗi, tài liệu hoặc dữ liệu: `fix/<mo-ta>`, `docs/<mo-ta>`, `data/<mo-ta>`, ví dụ `fix/loi-phi-ship-haversine`, `data/seed-400-don-hang-12-thang`.
 
-## 2. Quy ước commit
+## 2. Quy ước viết Commit (Conventional Commits)
 
-Dùng định dạng `<type>(<scope>): <mô tả ngắn>` với các loại `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `data`.
+Sử dụng tiếng Việt có dấu theo mẫu:
 
-Ví dụ:
-- `feat(canvas): thêm chữ ký điện tử và gắn QR động lên thiệp`
-- `feat(checkout): tích hợp tính phí ship nhiều địa chỉ và thanh toán PayOS`
-- `data(seed): sinh 400 đơn hàng theo mùa vụ 12 tháng và 4000 event logs`
+`<type>(<scope>): <mô tả ngắn gọn> (#UC-XX)`
 
-## 3. Quy tắc Pull Request và bàn giao
+Hậu tố `(#UC-XX)` dùng cho các commit cài đặt hoặc kiểm thử gắn với Use Case cụ thể.
 
-1. Chạy kiểm tra lint và test ở máy cá nhân trước khi mở PR vào `develop`, đồng thời cập nhật `members/<TenThanhVien>/worklog.md`.
-2. Khi sửa schema MySQL (`prisma/schema.prisma`) hoặc hợp đồng API (`docs/specs/03-erd-api-spec.md`), cần gắn cả 2 thành viên còn lại vào danh sách review.
-3. Cập nhật trạng thái đầu việc trong `docs/tien-do.csv` sau khi hoàn thành.
-4. Không đưa file `.env`, khóa bí mật thanh toán, mật khẩu cơ sở dữ liệu hoặc API key lên Git.
+Các loại `<type>` quy định:
+- `feat`: thêm tính năng mới.
+- `fix`: sửa lỗi.
+- `docs`: cập nhật tài liệu, đặc tả, sơ đồ.
+- `refactor`: tái cấu trúc mã nguồn (không thêm tính năng, không sửa lỗi).
+- `test`: thêm hoặc cập nhật kiểm thử.
+- `data`: sinh dữ liệu mẫu (Seed Data), truy vấn hoặc pipeline dữ liệu.
+- `chore`: cấu hình môi trường, Docker, build, thư viện.
+
+Ví dụ commit đạt chuẩn:
+- `feat(auth): cài đặt đăng nhập JWT HttpOnly Cookie và khóa tạm sau 5 lần sai (#UC-01)`
+- `feat(order): tạo đơn hàng nhiều địa chỉ và tính phí ship Haversine (#UC-08)`
+- `fix(payment): kiểm tra lại chữ ký HMAC-SHA256 từ Webhook PayOS (#UC-13)`
+- `test(order): bổ sung unit test giá trị biên chiết khấu bậc B2B (#UC-08)`
+- `data(seed): nạp 60 hộp quà, 400 đơn hàng 12 tháng và 4000 event logs vào MySQL`
+
+Khi sửa nhiều lần cho cùng một phần việc nhỏ chưa push lên remote, ưu tiên gộp commit (`git commit --amend` hoặc squash) để lịch sử Git gọn gàng.
+
+## 3. Quy tắc Pull Request và phối hợp nhóm
+
+1. Chạy kiểm tra build, test ở máy cá nhân trước khi mở Pull Request vào `develop`, đồng thời cập nhật nhật ký tiến độ tại `members/<TenThanhVien>/worklog.md` và `docs/tien-do.csv`.
+2. Khi thay đổi bảng CSDL MySQL (JPA Entity) hoặc hợp đồng API, bắt buộc cập nhật [docs/specs/danh-sach-api.xlsx](docs/specs/danh-sach-api.xlsx) và gắn 2 thành viên còn lại vào danh sách review.
+3. Không ghi đè làm mất định dạng (font, màu, độ rộng cột) của các tệp Excel nhóm đã format (`danh-sach-yeu-cau.xlsx`, `danh-sach-api.xlsx`, `danh-sach-test-case.xlsx`).
+4. Tuyệt đối không đưa tệp `.env`, mật khẩu MySQL, khóa bí mật PayOS, API key Brevo hoặc Cloudinary lên Git.

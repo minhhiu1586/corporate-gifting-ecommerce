@@ -1,0 +1,119 @@
+<mxfile host="app.diagrams.net" agent="Antigravity">
+  <diagram id="arch-1" name="Sơ đồ Kiến trúc 3 tầng">
+    <mxGraphModel dx="2102" dy="1147" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1650" pageHeight="1020" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fontSize=14;align=center;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.8;" value="SƠ ĐỒ KIẾN TRÚC HỆ THỐNG 3 TẦNG" vertex="1">
+          <mxGeometry height="56" width="1570" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="clients" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;fontSize=12;align=center;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.6;" value="NGƯỜI DÙNG CUỐI (Trình duyệt Web &amp; Điện thoại) Khách hàng cá nhân | Khách hàng doanh nghiệp | Người nhận quà (quét QR) | Quản trị viên (Admin)" vertex="1">
+          <mxGeometry height="64" width="920" x="340" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_bg" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontStyle=1;fontSize=12;fillColor=#f2f2f2;strokeColor=#000000;strokeWidth=1.8;" value="TẦNG 1: TẦNG TRÌNH BÀY&amp;nbsp;" vertex="1">
+          <mxGeometry height="180" width="920" x="340" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_store" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;" value="Giao diện Khách hàng (Next.js SSR)&amp;nbsp;&lt;div&gt;• Trang chủ theo dịp &amp;amp; hiệu ứng mùa&amp;nbsp;&lt;/div&gt;&lt;div&gt;• Tìm kiếm, lọc hộp quà &amp;amp; chiết khấu&amp;nbsp;&lt;/div&gt;&lt;div&gt;• Technical SEO (Sitemap, JSON-LD)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="275" x="365" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_studio" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;" value="Trình thiết kế &amp;amp; Đặt hàng&amp;nbsp;&lt;div&gt;• Canvas/SVG Studio (Fabric.js)&amp;nbsp;&lt;/div&gt;&lt;div&gt;• Ký chữ ký điện tử &amp;amp; tạo QR lời chúc&amp;nbsp;&lt;/div&gt;&lt;div&gt;• Giỏ hàng, nhiều địa chỉ &amp;amp; Bản đồ Leaflet&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="275" x="665" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_admin" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;" value="Trang Quản trị &amp;amp; BI Dashboard&amp;nbsp;&lt;div&gt;• Quản lý sản phẩm, đơn hàng, chiến dịch&amp;nbsp;&lt;/div&gt;&lt;div&gt;• 5+ Biểu đồ ECharts (lọc chéo, drill-down)&amp;nbsp;&lt;/div&gt;&lt;div&gt;• Bảng giám sát an toàn vận hành&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="275" x="965" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_bg" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontStyle=1;fontSize=12;fillColor=#f2f2f2;strokeColor=#000000;strokeWidth=1.8;" value="TẦNG 2: TẦNG NGHIỆP VỤ&amp;nbsp;" vertex="1">
+          <mxGeometry height="225" width="920" x="340" y="455" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_api" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;fontStyle=1;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;" value="Lớp Giao tiếp API &amp; Bảo mật (@RestController + Spring Security) Xác thực JWT HttpOnly Cookie | Phân quyền RBAC | Validate đầu vào | Giới hạn tần suất (Rate Limit)" vertex="1">
+          <mxGeometry height="55" width="875" x="365" y="495" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_s1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;" value="Dịch vụ Danh mục &amp;amp; Thiết kế&amp;nbsp;&lt;div&gt;• Sản phẩm, tồn kho, mẫu thiệp&amp;nbsp;&lt;/div&gt;&lt;div&gt;• Lưu thiết kế JSON/PNG&amp;nbsp;&lt;/div&gt;&lt;div&gt;• Sinh mã QR lời chúc (ZXing)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="95" width="275" x="365" y="565" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_s2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;" value="Dịch vụ Đơn hàng &amp;amp; Thanh toán&amp;nbsp;&lt;div&gt;• Chiết khấu bậc B2B &amp;amp; Voucher&amp;nbsp;&lt;/div&gt;&lt;div&gt;• Tính phí ship Haversine đa điểm&amp;nbsp;&lt;/div&gt;&lt;div&gt;• Xác thực HMAC &amp;amp; Hóa đơn PDF&lt;/div&gt;" vertex="1">
+          <mxGeometry height="95" width="275" x="665" y="565" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_s3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;" value="Dịch vụ Tiếp thị &amp;amp; Phân tích BI&amp;nbsp;&lt;div&gt;• Chiến dịch mùa vụ &amp;amp; UTM Tracking&amp;nbsp;&lt;/div&gt;&lt;div&gt;• Cron Job nhắc sự kiện (@Scheduled)&amp;nbsp;&lt;/div&gt;&lt;div&gt;• Tổng hợp KPI &amp;amp; Cảnh báo an toàn&lt;/div&gt;" vertex="1">
+          <mxGeometry height="95" width="275" x="965" y="565" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_bg" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontStyle=1;fontSize=12;fillColor=#f2f2f2;strokeColor=#000000;strokeWidth=1.8;" value="TẦNG 3: TẦNG DỮ LIỆU" vertex="1">
+          <mxGeometry height="195" width="920" x="340" y="745" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_repo" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=12;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;" value="Lớp Truy cập Dữ liệu (Spring Data JPA Repositories) Ánh xạ đối tượng - bảng (ORM) | Parameterized Query chống SQL Injection | Giao dịch ACID (@Transactional)" vertex="1">
+          <mxGeometry height="130" width="540" x="365" y="785" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_db" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fontStyle=1;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.6;" value="CSDL MySQL 8.0, Giao dịch, Thiết kế, QR, Hành vi UTM &amp;amp; Nhật ký an toàn" vertex="1">
+          <mxGeometry height="130" width="285" x="955" y="785" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_bg" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=8;fontStyle=1;fontSize=12;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;dashed=1;" value="DỊCH VỤ BÊN NGOÀI" vertex="1">
+          <mxGeometry height="560" width="270" x="1340" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_osm" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;" value="OpenStreetMap / Nominatim Bản đồ Leaflet &amp; tọa độ giao hàng" vertex="1">
+          <mxGeometry height="85" width="230" x="1360" y="255" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_cloud" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;" value="Cloudinary Lưu ảnh sản phẩm, logo &amp; thiệp PNG" vertex="1">
+          <mxGeometry height="85" width="230" x="1360" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_payos" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;" value="PayOS (VietQR động) Thanh toán &amp; Webhook HMAC-SHA256" vertex="1">
+          <mxGeometry height="85" width="230" x="1360" y="505" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_brevo" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;" value="Brevo Email API Gửi hóa đơn PDF &amp; nhắc sự kiện" vertex="1">
+          <mxGeometry height="85" width="230" x="1360" y="630" as="geometry" />
+        </mxCell>
+        <mxCell id="e_c_t1" edge="1" parent="1" source="clients" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;endArrow=classic;startArrow=classic;fontStyle=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="t1_bg" value="HTTPS (Trình duyệt / Quét QR)">
+          <mxGeometry relative="1" y="-10" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_t1_t2" edge="1" parent="1" source="t1_bg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;endArrow=classic;startArrow=classic;fontStyle=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="t2_bg" value="REST API / JSON (JWT HttpOnly Cookie)">
+          <mxGeometry relative="1" y="-10" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_t2_t3" edge="1" parent="1" source="t2_bg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;endArrow=classic;startArrow=classic;fontStyle=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="t3_bg" value="Spring Data JPA / JDBC (ACID Transaction)">
+          <mxGeometry relative="1" y="-10" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_repo_db" edge="1" parent="1" source="t3_repo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;endArrow=classic;startArrow=classic;fontStyle=1;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="t3_db" value="SQL">
+          <mxGeometry relative="1" y="-10" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_osm" edge="1" parent="1" source="t1_bg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;startArrow=classic;dashed=1;fontSize=10;exitX=1;exitY=0.48;entryX=0;entryY=0.5;" target="ext_osm" value="Bản đồ">
+          <mxGeometry relative="1" y="-10" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_cloud" edge="1" parent="1" source="t2_bg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;startArrow=classic;dashed=1;fontSize=10;exitX=1;exitY=0.2;entryX=0;entryY=0.5;" target="ext_cloud" value="Upload">
+          <mxGeometry relative="1" y="-10" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="1300" y="500" />
+              <mxPoint x="1300" y="422" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_payos" edge="1" parent="1" source="t2_bg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;startArrow=classic;dashed=1;fontSize=10;exitX=1;exitY=0.45;entryX=0;entryY=0.5;" target="ext_payos" value="VietQR/HMAC">
+          <mxGeometry relative="1" y="-10" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="1305" y="556" />
+              <mxPoint x="1305" y="547" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_brevo" edge="1" parent="1" source="t2_bg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;startArrow=classic;dashed=1;fontSize=10;exitX=1;exitY=0.8;entryX=0;entryY=0.5;" target="ext_brevo" value="REST API">
+          <mxGeometry relative="1" y="-10" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="1300" y="635" />
+              <mxPoint x="1300" y="672" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
