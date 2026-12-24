@@ -7,9 +7,10 @@ Thư mục này lưu các tệp ảnh độ phân giải cao xuất từ các s�
 1. Sơ đồ Use Case: [use-case-diagram.jpg](use-case-diagram.jpg)
 2. Sơ đồ kiến trúc hệ thống 3 tầng: [so-do-kien-truc-3-tang.png](so-do-kien-truc-3-tang.png)
 3. Sơ đồ luồng dữ liệu (DFD Mức 0): [dfd.jpg](dfd.jpg)
+4. Sơ đồ cơ sở dữ liệu (ERD 18 bảng): [erd.png](erd.png)
+5. Biểu đồ lớp thực thể (Class Diagram): [class-diagram-domain.png](class-diagram-domain.png)
 
-## Chờ bổ sung sau khi duyệt
+## Chờ bổ sung (tùy chọn)
 
-- `erd.png` (hoặc `.jpg`): xuất từ `../erd.drawio`
-- `class-diagram-domain.png` và `class-diagram-service.png`: xuất từ `../class-diagram.drawio`
-- `dfd-muc-1.png` (tùy chọn): xuất từ Tab 2 của `../dfd.drawio`
+- `class-diagram-service.png`: xuất từ Tab 2 của `../class-diagram.drawio`
+- `dfd-muc-1.png`: xuất từ Tab 2 của `../dfd.drawio`

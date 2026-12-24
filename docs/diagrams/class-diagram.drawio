@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net" agent="Antigravity" pages="2">
   <diagram id="cls-domain" name="Tab 1 - Lop Du Lieu (19 Entity khop 1-1 ERD)">
-    <mxGraphModel dx="4927" dy="986" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3120" pageHeight="2440" math="0" shadow="0">
+    <mxGraphModel dx="3889" dy="419" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3120" pageHeight="2440" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -10,7 +10,7 @@
         <mxCell id="c_user" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
           <mxGeometry height="322" width="460" x="80" y="110" as="geometry" />
         </mxCell>
-        <mxCell id="c_user_h" parent="c_user" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;NguoiDung&lt;/b&gt;" vertex="1">
+        <mxCell id="c_user_h" parent="c_user" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;/i&gt;&lt;div&gt;&lt;b&gt;NguoiDung&lt;/b&gt;&lt;/div&gt;" vertex="1">
           <mxGeometry height="50" width="460" as="geometry" />
         </mxCell>
         <mxCell id="c_user_p2" parent="c_user" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- maNguoiDung : Long&lt;br/&gt;- email : String&lt;br/&gt;- matKhauBam : String&lt;br/&gt;- hoTen : String&lt;br/&gt;- soDienThoai : String&lt;br/&gt;- vaiTro : String = KHACH_HANG&lt;br/&gt;- soLanSaiMk : int = 0&lt;br/&gt;- khoaDenLuc : LocalDateTime [0..1]&lt;br/&gt;- trangThai : String" vertex="1">

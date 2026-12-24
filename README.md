@@ -70,6 +70,18 @@ Hệ thống áp dụng **kiến trúc 3 tầng (3-Tier Architecture)** tách bi
 <img src="docs/diagrams/images/dfd.jpg" alt="Sơ đồ luồng dữ liệu DFD Mức 0" />
 </details>
 
+<details>
+<summary><b>Xem thêm: Sơ đồ cơ sở dữ liệu (ERD 18 bảng chuẩn 3NF)</b></summary>
+<br />
+<img src="docs/diagrams/images/erd.png" alt="Sơ đồ cơ sở dữ liệu ERD 18 bảng" />
+</details>
+
+<details>
+<summary><b>Xem thêm: Biểu đồ lớp thực thể (Class Diagram)</b></summary>
+<br />
+<img src="docs/diagrams/images/class-diagram-domain.png" alt="Biểu đồ lớp thực thể Quà Tặng Việt" />
+</details>
+
 ### Bộ 5 sơ đồ thiết kế nguồn (draw.io)
 
 | Sơ đồ | Tệp nguồn (`.drawio`) | Mô tả ngắn |
