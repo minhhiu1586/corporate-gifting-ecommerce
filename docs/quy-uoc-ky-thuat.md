@@ -58,6 +58,17 @@ Frontend hiển thị từng thông báo dưới ô có tên tương ứng và g
 
 Nếu không có `error.fields`, Frontend hiển thị `error.message` cho cả biểu mẫu. Hai trường hợp thường gặp là JSON sai cú pháp (400, `INVALID_REQUEST_BODY`) và sai email hoặc mật khẩu (401, `INVALID_CREDENTIALS`).
 
+Frontend chỉ gắn lỗi 409 vào ô email khi mã lỗi là `DUPLICATE_EMAIL`. Các lỗi sau dùng thông báo chung trong `error.message`.
+
+| HTTP | Mã lỗi | Khi nào xảy ra |
+| --- | --- | --- |
+| 404 | `NOT_FOUND` | Không tìm thấy đường dẫn hoặc tài nguyên. |
+| 405 | `METHOD_NOT_ALLOWED` | Đường dẫn có tồn tại nhưng không hỗ trợ phương thức đã gửi. Xem tiêu đề `Allow`. |
+| 409 | `DATA_CONFLICT` | Dữ liệu vi phạm ràng buộc khi lưu. |
+| 415 | `UNSUPPORTED_MEDIA_TYPE` | Định dạng nội dung gửi lên không được hỗ trợ. |
+
+Các đường dẫn cần đăng nhập vẫn được kiểm tra quyền trước khi xử lý yêu cầu.
+
 ## 3. Yêu cầu bảo mật (Mục I.3 đề bài)
 
 1. Mật khẩu được băm bằng `BCryptPasswordEncoder` (cost từ 10 trở lên) trong Spring Security và không trả về trường `password_hash` trong DTO response.

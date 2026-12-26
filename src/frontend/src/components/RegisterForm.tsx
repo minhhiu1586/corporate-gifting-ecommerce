@@ -137,18 +137,11 @@ export function RegisterForm() {
       router.push("/login?registered=true");
     } catch (error: unknown) {
       if (error instanceof ApiClientError) {
-        if (error.status === 409 || error.code === "DUPLICATE_EMAIL") {
+        if (error.code === "DUPLICATE_EMAIL") {
+          setFieldErrors((prev) => ({ ...prev, email: error.message }));
+        } else if (error.status === 400 || error.status === 409) {
           setServerError({
-            title: "Email đã tồn tại (409 DUPLICATE_EMAIL)",
-            message: error.message,
-          });
-          setFieldErrors((prev) => ({
-            ...prev,
-            email: "Email này đã được sử dụng.",
-          }));
-        } else if (error.status === 400) {
-          setServerError({
-            title: `Dữ liệu không hợp lệ (400 ${error.code})`,
+            title: "Vui lòng kiểm tra thông tin đăng ký",
             message: error.message,
           });
         } else {

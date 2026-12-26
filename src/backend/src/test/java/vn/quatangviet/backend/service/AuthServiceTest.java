@@ -16,7 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.validation.beanvalidation.SpringValidatorAdapter;
-import vn.quatangviet.backend.exception.ApiException;
+import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.mapper.NguoiDungMapper;
 import vn.quatangviet.backend.model.dto.AuthTokens;
 import vn.quatangviet.backend.model.dto.LoginRequest;
@@ -65,10 +65,10 @@ class AuthServiceTest {
         RegisterRequest request = corporateRequest("Công ty An Việt", "0312345678");
         when(users.existsByEmailIgnoreCase(request.email())).thenReturn(true);
 
-        ApiException exception = assertThrows(ApiException.class, () -> authService.register(request));
+        AppException exception = assertThrows(AppException.class, () -> authService.register(request));
 
-        assertEquals(HttpStatus.CONFLICT, exception.getStatus());
-        assertEquals("DUPLICATE_EMAIL", exception.getCode());
+        assertEquals(HttpStatus.CONFLICT, exception.getErrorCode().status());
+        assertEquals("DUPLICATE_EMAIL", exception.getErrorCode().code());
         assertEquals(exception.getMessage(), exception.getFields().get("email"));
     }
 
@@ -126,7 +126,7 @@ class AuthServiceTest {
             "abc", "", " A ", null, "DOANH_NGHIEP", "", "123"
         );
 
-        ApiException exception = assertThrows(ApiException.class, () -> authService.register(request));
+        AppException exception = assertThrows(AppException.class, () -> authService.register(request));
 
         assertEquals(Set.of("email", "password", "hoTen", "soDienThoai", "tenCongTy", "maSoThue"),
             exception.getFields().keySet());
@@ -165,13 +165,13 @@ class AuthServiceTest {
         user.setTrangThai("DISABLED");
         when(users.findByEmailIgnoreCase("disabled@congtyabc.vn")).thenReturn(Optional.of(user));
 
-        ApiException exception = assertThrows(
-            ApiException.class,
+        AppException exception = assertThrows(
+            AppException.class,
             () -> authService.login(new LoginRequest("disabled@congtyabc.vn", "MatKhau123"), "127.0.0.1")
         );
 
-        assertEquals(HttpStatus.FORBIDDEN, exception.getStatus());
-        assertEquals("ACCOUNT_DISABLED", exception.getCode());
+        assertEquals(HttpStatus.FORBIDDEN, exception.getErrorCode().status());
+        assertEquals("ACCOUNT_DISABLED", exception.getErrorCode().code());
     }
 
     @Test
@@ -206,9 +206,9 @@ class AuthServiceTest {
     }
 
     private void assertInvalidCredentials(LoginRequest input) {
-        ApiException error = assertThrows(ApiException.class, () -> authService.login(input, "127.0.0.1"));
-        assertEquals(HttpStatus.UNAUTHORIZED, error.getStatus());
-        assertEquals("INVALID_CREDENTIALS", error.getCode());
+        AppException error = assertThrows(AppException.class, () -> authService.login(input, "127.0.0.1"));
+        assertEquals(HttpStatus.UNAUTHORIZED, error.getErrorCode().status());
+        assertEquals("INVALID_CREDENTIALS", error.getErrorCode().code());
         verifyNoInteractions(jwtService);
     }
 
@@ -223,10 +223,10 @@ class AuthServiceTest {
     }
 
     private void assertInvalidRegistration(RegisterRequest request, String field) {
-        ApiException exception = assertThrows(ApiException.class, () -> authService.register(request));
+        AppException exception = assertThrows(AppException.class, () -> authService.register(request));
 
-        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
-        assertEquals("VALIDATION_ERROR", exception.getCode());
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getErrorCode().status());
+        assertEquals("VALIDATION_ERROR", exception.getErrorCode().code());
         assertEquals(Set.of(field), exception.getFields().keySet());
         verifyNoInteractions(users, passwordEncoder);
     }

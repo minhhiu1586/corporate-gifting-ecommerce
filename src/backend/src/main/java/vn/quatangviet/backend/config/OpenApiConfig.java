@@ -13,8 +13,7 @@ import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import vn.quatangviet.backend.exception.ApiErrors;
-import vn.quatangviet.backend.model.dto.ApiError;
+import vn.quatangviet.backend.exception.ErrorCode;
 import vn.quatangviet.backend.model.dto.LoginResponse;
 import vn.quatangviet.backend.model.dto.TokenResponse;
 import vn.quatangviet.backend.model.dto.UserInfoResponse;
@@ -66,26 +65,26 @@ public class OpenApiConfig {
                 "hoTen", "Vui lòng nhập họ tên", "maSoThue", "Mã số thuế chưa đúng định dạng")))
             .addResponses("InvalidLogin", invalidInput(Map.of(
                 "email", "Địa chỉ email chưa hợp lệ", "password", "Vui lòng nhập mật khẩu")))
-            .addResponses("DuplicateEmail", error(ApiErrors.duplicateEmail()))
-            .addResponses("InvalidCredentials", error(ApiErrors.INVALID_CREDENTIALS))
-            .addResponses("Unauthorized", error(ApiErrors.UNAUTHORIZED))
-            .addResponses("InvalidSession", error(ApiErrors.TOKEN_EXPIRED))
-            .addResponses("Disabled", error(ApiErrors.ACCOUNT_DISABLED))
-            .addResponses("Locked", error(ApiErrors.ACCOUNT_LOCKED))
-            .addResponses("UserNotFound", error(ApiErrors.USER_NOT_FOUND))
-            .addResponses("Forbidden", error(ApiErrors.FORBIDDEN))
-            .addResponses("ServerError", error(ApiErrors.SERVER_ERROR));
+            .addResponses("DuplicateEmail", error(ErrorCode.DUPLICATE_EMAIL))
+            .addResponses("InvalidCredentials", error(ErrorCode.INVALID_CREDENTIALS))
+            .addResponses("Unauthorized", error(ErrorCode.UNAUTHORIZED))
+            .addResponses("InvalidSession", error(ErrorCode.TOKEN_EXPIRED))
+            .addResponses("Disabled", error(ErrorCode.ACCOUNT_DISABLED))
+            .addResponses("Locked", error(ErrorCode.ACCOUNT_LOCKED))
+            .addResponses("UserNotFound", error(ErrorCode.USER_NOT_FOUND))
+            .addResponses("Forbidden", error(ErrorCode.FORBIDDEN))
+            .addResponses("ServerError", error(ErrorCode.INTERNAL_SERVER_ERROR));
     }
 
     private ApiResponse invalidInput(Map<String, String> fields) {
         MediaType examples = errorMediaType()
-            .addExamples("Lỗi nhập liệu", new Example().value(fail(ApiErrors.validation(fields))))
-            .addExamples("Không đọc được JSON", new Example().value(fail(ApiErrors.INVALID_REQUEST_BODY)));
+            .addExamples("Lỗi nhập liệu", new Example().value(fail(ErrorCode.VALIDATION_ERROR, fields)))
+            .addExamples("Không đọc được JSON", new Example().value(fail(ErrorCode.INVALID_REQUEST_BODY)));
         return new ApiResponse().description("Thiếu thông tin hoặc dữ liệu không hợp lệ")
             .content(new Content().addMediaType("application/json", examples));
     }
 
-    private ApiResponse error(ApiError error) {
+    private ApiResponse error(ErrorCode error) {
         return new ApiResponse().description(error.message())
             .content(new Content().addMediaType("application/json", errorMediaType().example(fail(error))));
     }

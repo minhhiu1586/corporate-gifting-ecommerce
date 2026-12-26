@@ -1,0 +1,49 @@
+package vn.quatangviet.backend.exception;
+
+import org.springframework.http.HttpStatus;
+
+import java.util.Map;
+
+public enum ErrorCode {
+    VALIDATION_ERROR(HttpStatus.BAD_REQUEST, "Vui lòng kiểm tra lại thông tin đã nhập"),
+    INVALID_REQUEST_BODY(HttpStatus.BAD_REQUEST, "Định dạng dữ liệu chưa hợp lệ"),
+    UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "Vui lòng đăng nhập để tiếp tục"),
+    FORBIDDEN(HttpStatus.FORBIDDEN, "Bạn không có quyền truy cập"),
+    NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy nội dung yêu cầu"),
+    METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "Thao tác này không được hỗ trợ"),
+    UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Định dạng gửi lên không được hỗ trợ"),
+    DATA_CONFLICT(HttpStatus.CONFLICT, "Dữ liệu xung đột, vui lòng kiểm tra lại"),
+    INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Đã xảy ra lỗi, vui lòng thử lại"),
+
+    DUPLICATE_EMAIL(HttpStatus.CONFLICT, "Email này đã được sử dụng"),
+    INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "Email hoặc mật khẩu không đúng"),
+    ACCOUNT_DISABLED(HttpStatus.FORBIDDEN, "Tài khoản của bạn đã bị vô hiệu hóa"),
+    ACCOUNT_LOCKED(HttpStatus.LOCKED, "Tài khoản tạm khóa, vui lòng thử lại sau"),
+    MISSING_REFRESH_TOKEN(HttpStatus.UNAUTHORIZED, "Phiên đăng nhập đã hết hạn"),
+    INVALID_TOKEN(HttpStatus.UNAUTHORIZED, "Vui lòng đăng nhập lại để tiếp tục"),
+    TOKEN_EXPIRED(HttpStatus.UNAUTHORIZED, "Phiên đăng nhập đã hết hạn"),
+    USER_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy tài khoản"),
+    SESSION_USER_NOT_FOUND(HttpStatus.UNAUTHORIZED, "USER_NOT_FOUND", "Tài khoản không tồn tại");
+
+    private final HttpStatus status;
+    private final String code;
+    private final String message;
+
+    ErrorCode(HttpStatus status, String message) {
+        this(status, null, message);
+    }
+
+    ErrorCode(HttpStatus status, String code, String message) {
+        this.status = status;
+        this.code = code == null ? name() : code;
+        this.message = message;
+    }
+
+    public HttpStatus status() { return status; }
+    public String code() { return code; }
+    public String message() { return message; }
+
+    public Map<String, String> fields() {
+        return this == DUPLICATE_EMAIL ? Map.of("email", message) : Map.of();
+    }
+}

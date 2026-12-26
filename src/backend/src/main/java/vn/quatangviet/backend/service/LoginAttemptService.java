@@ -1,7 +1,8 @@
 package vn.quatangviet.backend.service;
 
 import org.springframework.stereotype.Service;
-import vn.quatangviet.backend.exception.ApiException;
+import vn.quatangviet.backend.exception.AppException;
+import vn.quatangviet.backend.exception.ErrorCode;
 import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.repository.NguoiDungRepository;
 
@@ -24,7 +25,7 @@ public class LoginAttemptService {
 
     public void assertAccountNotLocked(NguoiDung user) {
         if (user.kiemTraDangKhoa()) {
-            throw ApiException.accountLocked();
+            throw new AppException(ErrorCode.ACCOUNT_LOCKED);
         }
         clearExpiredLock(user);
     }
@@ -49,7 +50,7 @@ public class LoginAttemptService {
         String reason = "Khóa tạm tài khoản %d phút sau %d lần nhập sai mật khẩu"
             .formatted(LOCK_DURATION_MINUTES, failedCount);
         audit.recordEvent(user, "LOGIN_BRUTE_FORCE", "HIGH", LOGIN_ENDPOINT, clientIp, reason);
-        throw ApiException.accountLocked();
+        throw new AppException(ErrorCode.ACCOUNT_LOCKED);
     }
 
     public void resetFailures(NguoiDung user) {

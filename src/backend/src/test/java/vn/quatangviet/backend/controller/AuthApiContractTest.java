@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -13,13 +14,17 @@ import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.repository.NguoiDungRepository;
 import vn.quatangviet.backend.repository.NhatKyAnToanRepository;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasKey;
+import static org.hamcrest.Matchers.not;
 import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -125,6 +130,41 @@ class AuthApiContractTest {
             .andExpect(status().isUnauthorized())
             .andExpect(jsonPath("$.error.code").value("TOKEN_EXPIRED"));
         verifyNoInteractions(users);
+    }
+
+    @Test
+    void shouldReturnNotFoundForMissingPublicResource() throws Exception {
+        mvc.perform(get("/api/v1/products/missing-resource"))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.error.code").value("NOT_FOUND"));
+    }
+
+    @Test
+    void shouldListAllowedMethodsForLogin() throws Exception {
+        mvc.perform(get("/api/v1/auth/login"))
+            .andExpect(status().isMethodNotAllowed())
+            .andExpect(header().string("Allow", containsString("POST")))
+            .andExpect(jsonPath("$.error.code").value("METHOD_NOT_ALLOWED"));
+    }
+
+    @Test
+    void shouldRejectUnsupportedRequestFormat() throws Exception {
+        mvc.perform(post("/api/v1/auth/login").contentType(MediaType.TEXT_PLAIN).content("plain text"))
+            .andExpect(status().isUnsupportedMediaType())
+            .andExpect(jsonPath("$.error.code").value("UNSUPPORTED_MEDIA_TYPE"));
+    }
+
+    @Test
+    void shouldHideConstraintDetailsAndAvoidBlamingEmail() throws Exception {
+        when(users.save(any(NguoiDung.class)))
+            .thenThrow(new DataIntegrityViolationException("private_constraint_name"));
+
+        postJson("register", PERSONAL_ACCOUNT)
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.success").value(false))
+            .andExpect(jsonPath("$.error.code").value("DATA_CONFLICT"))
+            .andExpect(jsonPath("$.error.fields").doesNotExist())
+            .andExpect(content().string(not(containsString("private_constraint_name"))));
     }
 
     @Test

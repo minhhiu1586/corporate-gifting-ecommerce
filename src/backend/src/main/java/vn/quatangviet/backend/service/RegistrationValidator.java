@@ -5,7 +5,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.Errors;
 import org.springframework.validation.Validator;
-import vn.quatangviet.backend.exception.ApiException;
+import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.model.dto.RegisterRequest;
 
 import java.util.regex.Pattern;
@@ -27,7 +27,7 @@ public class RegistrationValidator {
             validateCompany(request, errors);
         }
         if (errors.hasErrors()) {
-            throw ApiException.validation(errors);
+            throw AppException.validation(errors);
         }
     }
 

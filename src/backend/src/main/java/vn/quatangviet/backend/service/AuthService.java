@@ -3,7 +3,8 @@ package vn.quatangviet.backend.service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import vn.quatangviet.backend.exception.ApiException;
+import vn.quatangviet.backend.exception.AppException;
+import vn.quatangviet.backend.exception.ErrorCode;
 import vn.quatangviet.backend.mapper.NguoiDungMapper;
 import vn.quatangviet.backend.model.dto.AuthTokens;
 import vn.quatangviet.backend.model.dto.LoginRequest;
@@ -39,7 +40,7 @@ public class AuthService {
         registration.validate(input);
         String email = input.email().toLowerCase(Locale.ROOT);
         if (users.existsByEmailIgnoreCase(email)) {
-            throw ApiException.duplicateEmail();
+            throw new AppException(ErrorCode.DUPLICATE_EMAIL);
         }
 
         String passwordHash = passwords.encode(input.password());
@@ -47,19 +48,19 @@ public class AuthService {
         return mapper.toUserInfo(users.save(user));
     }
 
-    @Transactional(noRollbackFor = ApiException.class)
+    @Transactional(noRollbackFor = AppException.class)
     public AuthTokens login(LoginRequest input, String clientIp) {
         String email = input.email().trim();
         NguoiDung user = users.findByEmailIgnoreCase(email).orElse(null);
         if (user == null) {
             attempts.recordUnknownEmailFailure(email, clientIp);
-            throw ApiException.invalidCredentials();
+            throw new AppException(ErrorCode.INVALID_CREDENTIALS);
         }
 
         checkAccountStatus(user);
         if (!passwords.matches(input.password(), user.getMatKhauBam())) {
             attempts.recordFailedPassword(user, clientIp);
-            throw ApiException.invalidCredentials();
+            throw new AppException(ErrorCode.INVALID_CREDENTIALS);
         }
 
         attempts.resetFailures(user);
@@ -70,19 +71,21 @@ public class AuthService {
 
     public String refreshAccessToken(String refreshToken) {
         Long userId = jwt.refreshUserId(refreshToken);
-        NguoiDung user = users.findById(userId).orElseThrow(ApiException::sessionUserNotFound);
+        NguoiDung user = users.findById(userId)
+            .orElseThrow(() -> new AppException(ErrorCode.SESSION_USER_NOT_FOUND));
         checkAccountStatus(user);
         return jwt.generateAccessToken(user);
     }
 
     public UserInfoResponse getCurrentUser(Long userId) {
-        NguoiDung user = users.findById(userId).orElseThrow(ApiException::userNotFound);
+        NguoiDung user = users.findById(userId)
+            .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
         return mapper.toUserInfo(user);
     }
 
     private void checkAccountStatus(NguoiDung user) {
         if (!"ACTIVE".equalsIgnoreCase(user.getTrangThai())) {
-            throw ApiException.accountDisabled();
+            throw new AppException(ErrorCode.ACCOUNT_DISABLED);
         }
         attempts.assertAccountNotLocked(user);
     }

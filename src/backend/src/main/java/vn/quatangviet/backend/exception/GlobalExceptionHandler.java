@@ -2,13 +2,17 @@ package vn.quatangviet.backend.exception;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import vn.quatangviet.backend.model.dto.ApiResponse;
 
 @RestControllerAdvice
@@ -16,33 +20,56 @@ public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    @ExceptionHandler(ApiException.class)
-    public ResponseEntity<ApiResponse<Void>> handleApiException(ApiException ex) {
-        return ResponseEntity.status(ex.getStatus())
-            .body(ApiResponse.fail(ex.getError()));
+    @ExceptionHandler(AppException.class)
+    public ResponseEntity<ApiResponse<Void>> handleAppException(AppException ex) {
+        ErrorCode error = ex.getErrorCode();
+        return ResponseEntity.status(error.status()).body(ApiResponse.fail(error, ex.getFields()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiResponse<Void>> handleValidation(MethodArgumentNotValidException ex) {
-        return handleApiException(ApiException.validation(ex.getBindingResult()));
+        return handleAppException(AppException.validation(ex.getBindingResult()));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiResponse<Void>> handleUnreadableBody() {
-        return ResponseEntity.badRequest()
-            .body(ApiResponse.fail(ApiErrors.INVALID_REQUEST_BODY));
+        return failure(ErrorCode.INVALID_REQUEST_BODY);
     }
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiResponse<Void>> handleAccessDenied() {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN)
-            .body(ApiResponse.fail(ApiErrors.FORBIDDEN));
+        return failure(ErrorCode.FORBIDDEN);
+    }
+
+    @ExceptionHandler({NoHandlerFoundException.class, NoResourceFoundException.class})
+    public ResponseEntity<ApiResponse<Void>> handleNotFound() {
+        return failure(ErrorCode.NOT_FOUND);
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleMethodNotAllowed(HttpRequestMethodNotSupportedException ex) {
+        ErrorCode error = ErrorCode.METHOD_NOT_ALLOWED;
+        return ResponseEntity.status(error.status()).headers(ex.getHeaders()).body(ApiResponse.fail(error));
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleUnsupportedMedia(HttpMediaTypeNotSupportedException ex) {
+        ErrorCode error = ErrorCode.UNSUPPORTED_MEDIA_TYPE;
+        return ResponseEntity.status(error.status()).headers(ex.getHeaders()).body(ApiResponse.fail(error));
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiResponse<Void>> handleConflict() {
+        return failure(ErrorCode.DATA_CONFLICT);
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleGeneric(Exception ex) {
         log.error("Lỗi khi xử lý yêu cầu", ex);
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-            .body(ApiResponse.fail(ApiErrors.SERVER_ERROR));
+        return failure(ErrorCode.INTERNAL_SERVER_ERROR);
+    }
+
+    private ResponseEntity<ApiResponse<Void>> failure(ErrorCode error) {
+        return ResponseEntity.status(error.status()).body(ApiResponse.fail(error));
     }
 }

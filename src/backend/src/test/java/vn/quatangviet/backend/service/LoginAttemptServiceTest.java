@@ -6,7 +6,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
-import vn.quatangviet.backend.exception.ApiException;
+import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.repository.NguoiDungRepository;
 
@@ -54,11 +54,11 @@ class LoginAttemptServiceTest {
     void shouldLockAccountAndRecordHighAlertOnFifthFailedAttempt() {
         NguoiDung user = userWithFailures(4);
 
-        ApiException exception = assertThrows(ApiException.class,
+        AppException exception = assertThrows(AppException.class,
             () -> attempts.recordFailedPassword(user, "127.0.0.1"));
 
-        assertEquals(HttpStatus.LOCKED, exception.getStatus());
-        assertEquals("ACCOUNT_LOCKED", exception.getCode());
+        assertEquals(HttpStatus.LOCKED, exception.getErrorCode().status());
+        assertEquals("ACCOUNT_LOCKED", exception.getErrorCode().code());
         assertEquals(5, user.getSoLanSaiMk());
         assertNotNull(user.getKhoaDenLuc());
         verify(users).save(user);
@@ -71,13 +71,13 @@ class LoginAttemptServiceTest {
         NguoiDung user = userWithFailures(5);
         user.setKhoaDenLuc(LocalDateTime.now().plusMinutes(10));
 
-        ApiException exception = assertThrows(
-            ApiException.class,
+        AppException exception = assertThrows(
+            AppException.class,
             () -> attempts.assertAccountNotLocked(user)
         );
 
-        assertEquals(HttpStatus.LOCKED, exception.getStatus());
-        assertEquals("ACCOUNT_LOCKED", exception.getCode());
+        assertEquals(HttpStatus.LOCKED, exception.getErrorCode().status());
+        assertEquals("ACCOUNT_LOCKED", exception.getErrorCode().code());
     }
 
     @Test
