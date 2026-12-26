@@ -14,7 +14,7 @@ public record RegisterRequest(
     @NotBlank(message = "Vui lòng nhập mật khẩu")
     @Size(min = 8, max = 64, message = "Mật khẩu từ 8 đến 64 ký tự")
     @Pattern(
-        regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,64}$",
+        regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).*$",
         message = "Mật khẩu cần có chữ hoa, chữ thường và số"
     )
     String password,
@@ -38,4 +38,17 @@ public record RegisterRequest(
 
     @Size(max = 20, message = "Mã số thuế tối đa 20 ký tự")
     String maSoThue
-) {}
+) {
+    public RegisterRequest {
+        email = stripIfPresent(email);
+        hoTen = stripIfPresent(hoTen);
+        soDienThoai = stripIfPresent(soDienThoai);
+        vaiTro = stripIfPresent(vaiTro);
+        tenCongTy = stripIfPresent(tenCongTy);
+        maSoThue = stripIfPresent(maSoThue);
+    }
+
+    private static String stripIfPresent(String value) {
+        return value == null ? null : value.strip();
+    }
+}

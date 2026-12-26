@@ -14,6 +14,8 @@ import vn.quatangviet.backend.exception.ApiException;
 import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.repository.NguoiDungRepository;
 
+import java.util.Locale;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 @Service
@@ -21,7 +23,7 @@ public class AuthService {
 
     private static final String ROLE_CUSTOMER = "KHACH_HANG";
     private static final String ROLE_CORPORATE = "DOANH_NGHIEP";
-    private static final Pattern TAX_CODE_PATTERN = Pattern.compile("^[0-9]{10}(-[0-9]{3})?$");
+    private static final Pattern TAX_CODE_PATTERN = Pattern.compile("([0-9]{10})(?:-?([0-9]{3}))?");
 
     private final NguoiDungRepository nguoiDungRepository;
     private final PasswordEncoder passwordEncoder;
@@ -44,7 +46,7 @@ public class AuthService {
 
     @Transactional
     public UserInfoResponse register(RegisterRequest request) {
-        String normalizedEmail = request.email().trim().toLowerCase();
+        String normalizedEmail = request.email().toLowerCase(Locale.ROOT);
         if (nguoiDungRepository.existsByEmailIgnoreCase(normalizedEmail)) {
             throw new ApiException(HttpStatus.CONFLICT, "DUPLICATE_EMAIL", "Email này đã được đăng ký");
         }
@@ -120,28 +122,37 @@ public class AuthService {
 
         NguoiDung user = new NguoiDung();
         user.setEmail(normalizedEmail);
-        user.setMatKhauBam(passwordEncoder.encode(request.password()));
-        user.setHoTen(request.hoTen().trim());
-        user.setSoDienThoai(request.soDienThoai().trim());
+        user.setHoTen(request.hoTen());
+        user.setSoDienThoai(request.soDienThoai());
         user.setVaiTro(resolvedRole);
 
         if (ROLE_CORPORATE.equals(resolvedRole)) {
-            validateCorporateRegistration(request);
-            user.setTenCongTy(request.tenCongTy().trim());
-            user.setMaSoThue(request.maSoThue().trim());
+            applyCorporateDetails(user, request);
         }
+        user.setMatKhauBam(passwordEncoder.encode(request.password()));
         return user;
     }
 
-    private void validateCorporateRegistration(RegisterRequest request) {
-        String companyName = request.tenCongTy() == null ? "" : request.tenCongTy().trim();
-        if (companyName.length() < 2) {
+    private void applyCorporateDetails(NguoiDung user, RegisterRequest request) {
+        if (request.tenCongTy() == null || request.tenCongTy().isEmpty()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Vui lòng nhập tên công ty");
         }
-
-        String taxCode = request.maSoThue() == null ? "" : request.maSoThue().trim();
-        if (!TAX_CODE_PATTERN.matcher(taxCode).matches()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Mã số thuế không hợp lệ (10 hoặc 13 số)");
+        if (request.tenCongTy().length() < 2) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Tên công ty cần ít nhất 2 ký tự");
         }
+        user.setTenCongTy(request.tenCongTy());
+        user.setMaSoThue(normalizeTaxCode(request.maSoThue()));
+    }
+
+    private String normalizeTaxCode(String taxCode) {
+        if (taxCode == null || taxCode.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Vui lòng nhập mã số thuế");
+        }
+        Matcher matcher = TAX_CODE_PATTERN.matcher(taxCode);
+        if (!matcher.matches()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Mã số thuế chưa đúng định dạng");
+        }
+        String branchCode = matcher.group(2);
+        return branchCode == null ? taxCode : matcher.group(1) + "-" + branchCode;
     }
 }

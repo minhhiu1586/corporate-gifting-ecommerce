@@ -3,6 +3,10 @@ package vn.quatangviet.backend.service;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -23,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -124,8 +129,10 @@ class AuthServiceTest {
         assertEquals("hr@congtyabc.vn", tokens.user().email());
     }
 
-    @Test
-    void shouldRejectCorporateRegistrationWithInvalidTaxCode() {
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"12345", "0312345678-", "0312345678-01", "0312345678--001", "0312345678A001"})
+    void shouldRejectCorporateRegistrationWithInvalidTaxCode(String taxCode) {
         RegisterRequest request = new RegisterRequest(
             "hr2@congtyabc.vn",
             "MatKhau123",
@@ -133,7 +140,7 @@ class AuthServiceTest {
             "0901234567",
             "DOANH_NGHIEP",
             "Cong ty ABC",
-            "12345"
+            taxCode
         );
         when(nguoiDungRepository.existsByEmailIgnoreCase("hr2@congtyabc.vn")).thenReturn(false);
 
@@ -141,10 +148,32 @@ class AuthServiceTest {
 
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
         assertEquals("VALIDATION_ERROR", exception.getCode());
+        verifyNoInteractions(passwordEncoder);
     }
 
-    @Test
-    void shouldAcceptCorporateRegistrationWithBranchTaxCode() {
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"  ", " A "})
+    void shouldRejectMissingOrShortCompanyName(String companyName) {
+        RegisterRequest request = new RegisterRequest(
+            "hr@congtyabc.vn", "MatKhau123", "Nguyen Van An", "0901234567",
+            "DOANH_NGHIEP", companyName, "0312345678"
+        );
+
+        ApiException exception = assertThrows(ApiException.class, () -> authService.register(request));
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
+        assertEquals("VALIDATION_ERROR", exception.getCode());
+        verifyNoInteractions(passwordEncoder);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "0312345678, 0312345678",
+        "0312345678-001, 0312345678-001",
+        "0312345678001, 0312345678-001"
+    })
+    void shouldStoreCanonicalCorporateTaxCode(String taxCode, String expectedTaxCode) {
         RegisterRequest request = new RegisterRequest(
             "branch@congtyabc.vn",
             "MatKhau123",
@@ -152,7 +181,7 @@ class AuthServiceTest {
             "+84901234567",
             "DOANH_NGHIEP",
             "Cong ty ABC - Chi nhanh 1",
-            "0312345678-001"
+            taxCode
         );
         when(nguoiDungRepository.existsByEmailIgnoreCase("branch@congtyabc.vn")).thenReturn(false);
         when(passwordEncoder.encode("MatKhau123")).thenReturn("$2a$10$encodedHash");
@@ -165,7 +194,7 @@ class AuthServiceTest {
         UserInfoResponse response = authService.register(request);
 
         assertEquals("DOANH_NGHIEP", response.vaiTro());
-        assertEquals("0312345678-001", response.maSoThue());
+        assertEquals(expectedTaxCode, response.maSoThue());
     }
 
     @Test
