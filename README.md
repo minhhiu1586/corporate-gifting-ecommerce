@@ -144,7 +144,7 @@ corporate-gifting-ecommerce/
 docker compose up -d mysql
 docker ps
 
-# 2. Chạy Backend Spring Boot (tự động tạo 18 bảng qua Hibernate) và chạy Unit Test
+# 2. Chạy Backend Spring Boot và chạy Unit Test
 cd src/backend
 mvn spring-boot:run
 mvn test
@@ -177,8 +177,8 @@ Thông số kết nối MySQL cục bộ mặc định được khai báo trong 
 | Module | Nội dung chính | Trạng thái |
 | :--- | :--- | :--- |
 | **Module 0** | Phân tích yêu cầu, 5 sơ đồ thiết kế, hợp đồng 41 API, bộ kiểm thử IEEE 829 | Hoàn thành |
-| **Module 1** | Khung Backend Spring Boot 3 theo mô hình MVC, 18 bảng JPA MySQL, xác thực `UC-01` (JWT, RBAC, khóa 5 lần sai), Seed Data 12 tháng | Đang thực hiện |
-| **Module 2** | Danh mục hộp quà, chiết khấu B2B, chiến dịch mùa vụ, Storefront Next.js và Technical SEO | Kế hoạch |
+| **Module 1** | Khung Backend Spring Boot 3 theo mô hình MVC, 18 bảng JPA MySQL, xác thực `UC-01` (JWT, RBAC, khóa 5 lần sai, Swagger, JUnit 5), Seed Data 12 tháng | Đang thực hiện (M1.1 xong) |
+| **Module 2** | Danh mục hộp quà, chiết khấu B2B, chiến dịch mùa vụ, Storefront Next.js và Technical SEO | Đang thực hiện (FE Auth xong) |
 | **Module 3** | Trình thiết kế thiệp Canvas/SVG, chữ ký điện tử, gói nâng cấp Luxury và trang lời chúc QR | Kế hoạch |
 | **Module 4** | Giỏ hàng, đặt đơn nhiều địa chỉ + Leaflet/Haversine, thanh toán PayOS VietQR và hóa đơn PDF | Kế hoạch |
 | **Module 5** | Voucher, lịch sự kiện nhắc qua Brevo, chiến dịch UTM và ghi nhận hành vi người dùng | Kế hoạch |
