@@ -37,13 +37,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiResponse<Void>> handleAccessDenied(AccessDeniedException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                .body(ApiResponse.fail("FORBIDDEN", "Bạn không có quyền thực hiện thao tác này"));
+                .body(ApiResponse.fail("FORBIDDEN", "Bạn không có quyền truy cập"));
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleGeneric(Exception ex) {
         log.error("Loi he thong khong mong muon", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.fail("INTERNAL_SERVER_ERROR", "Hệ thống đang gặp sự cố, vui lòng thử lại sau"));
+                .body(ApiResponse.fail("INTERNAL_SERVER_ERROR", "Có lỗi xảy ra, vui lòng thử lại sau"));
     }
 }

@@ -29,6 +29,7 @@ public class LoginAttemptService {
         if (user.kiemTraDangKhoa()) {
             throw lockedException();
         }
+        clearExpiredLock(user);
     }
 
     public void recordUnknownEmailFailure(String email, String clientIp) {
@@ -43,6 +44,7 @@ public class LoginAttemptService {
     }
 
     public void handleFailedPassword(NguoiDung user, String clientIp) {
+        clearExpiredLock(user);
         int failedCount = user.getSoLanSaiMk() + 1;
         user.setSoLanSaiMk(failedCount);
 
@@ -80,11 +82,19 @@ public class LoginAttemptService {
         }
     }
 
+    private void clearExpiredLock(NguoiDung user) {
+        if (user.getKhoaDenLuc() != null && !user.kiemTraDangKhoa()) {
+            user.setSoLanSaiMk(0);
+            user.setKhoaDenLuc(null);
+            nguoiDungRepository.save(user);
+        }
+    }
+
     private ApiException lockedException() {
         return new ApiException(
             HttpStatus.LOCKED,
             "ACCOUNT_LOCKED",
-            "Tài khoản tạm khóa 15 phút do nhập sai mật khẩu quá 5 lần"
+            "Nhập sai quá 5 lần, vui lòng thử lại sau 15 phút"
         );
     }
 }

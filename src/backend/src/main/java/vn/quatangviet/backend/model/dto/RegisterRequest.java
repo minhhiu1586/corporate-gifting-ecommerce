@@ -2,25 +2,40 @@ package vn.quatangviet.backend.model.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record RegisterRequest(
-    @NotBlank(message = "Email không được để trống")
-    @Email(message = "Email không đúng định dạng")
+    @NotBlank(message = "Vui lòng nhập email")
+    @Email(message = "Email không hợp lệ")
+    @Size(max = 100, message = "Email tối đa 100 ký tự")
     String email,
 
-    @NotBlank(message = "Mật khẩu không được để trống")
-    @Size(min = 6, max = 64, message = "Mật khẩu phải từ 6 đến 64 ký tự")
+    @NotBlank(message = "Vui lòng nhập mật khẩu")
+    @Size(min = 8, max = 64, message = "Mật khẩu từ 8 đến 64 ký tự")
+    @Pattern(
+        regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,64}$",
+        message = "Mật khẩu cần có chữ hoa, chữ thường và số"
+    )
     String password,
 
-    @NotBlank(message = "Họ tên không được để trống")
-    @Size(max = 100, message = "Họ tên tối đa 100 ký tự")
+    @NotBlank(message = "Vui lòng nhập họ tên")
+    @Size(min = 2, max = 100, message = "Họ tên từ 2 đến 100 ký tự")
     String hoTen,
 
+    @NotBlank(message = "Vui lòng nhập số điện thoại")
     @Size(max = 15, message = "Số điện thoại tối đa 15 ký tự")
+    @Pattern(
+        regexp = "^(\\+[1-9][0-9]{6,13}|0(3|5|7|8|9)[0-9]{8})$",
+        message = "Số điện thoại không hợp lệ"
+    )
     String soDienThoai,
 
     String vaiTro,
+
+    @Size(max = 150, message = "Tên công ty tối đa 150 ký tự")
     String tenCongTy,
+
+    @Size(max = 20, message = "Mã số thuế tối đa 20 ký tự")
     String maSoThue
 ) {}

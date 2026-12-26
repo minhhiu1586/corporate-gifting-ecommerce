@@ -14,11 +14,14 @@ import vn.quatangviet.backend.exception.ApiException;
 import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.repository.NguoiDungRepository;
 
+import java.util.regex.Pattern;
+
 @Service
 public class AuthService {
 
     private static final String ROLE_CUSTOMER = "KHACH_HANG";
     private static final String ROLE_CORPORATE = "DOANH_NGHIEP";
+    private static final Pattern TAX_CODE_PATTERN = Pattern.compile("^[0-9]{10}(-[0-9]{3})?$");
 
     private final NguoiDungRepository nguoiDungRepository;
     private final PasswordEncoder passwordEncoder;
@@ -43,7 +46,7 @@ public class AuthService {
     public UserInfoResponse register(RegisterRequest request) {
         String normalizedEmail = request.email().trim().toLowerCase();
         if (nguoiDungRepository.existsByEmailIgnoreCase(normalizedEmail)) {
-            throw new ApiException(HttpStatus.CONFLICT, "DUPLICATE_EMAIL", "Email đã được đăng ký trong hệ thống");
+            throw new ApiException(HttpStatus.CONFLICT, "DUPLICATE_EMAIL", "Email này đã được đăng ký");
         }
 
         NguoiDung user = buildNewUser(request, normalizedEmail);
@@ -60,6 +63,7 @@ public class AuthService {
                 return new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng");
             });
 
+        assertAccountActive(user);
         loginAttemptService.assertAccountNotLocked(user);
 
         if (!passwordEncoder.matches(request.password(), user.getMatKhauBam())) {
@@ -87,11 +91,13 @@ public class AuthService {
             Long userId = Long.parseLong(claims.getSubject());
             NguoiDung user = nguoiDungRepository.findById(userId)
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "USER_NOT_FOUND", "Tài khoản không tồn tại"));
+            assertAccountActive(user);
+            loginAttemptService.assertAccountNotLocked(user);
             return jwtService.generateAccessToken(user);
         } catch (ApiException ex) {
             throw ex;
         } catch (Exception ex) {
-            throw new ApiException(HttpStatus.UNAUTHORIZED, "TOKEN_EXPIRED", "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại");
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "TOKEN_EXPIRED", "Phiên đăng nhập đã hết hạn");
         }
     }
 
@@ -99,6 +105,12 @@ public class AuthService {
         NguoiDung user = nguoiDungRepository.findById(userId)
             .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "Không tìm thấy tài khoản"));
         return nguoiDungMapper.toUserInfo(user);
+    }
+
+    private void assertAccountActive(NguoiDung user) {
+        if (!"ACTIVE".equalsIgnoreCase(user.getTrangThai())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_DISABLED", "Tài khoản đã bị khóa");
+        }
     }
 
     private NguoiDung buildNewUser(RegisterRequest request, String normalizedEmail) {
@@ -110,13 +122,26 @@ public class AuthService {
         user.setEmail(normalizedEmail);
         user.setMatKhauBam(passwordEncoder.encode(request.password()));
         user.setHoTen(request.hoTen().trim());
-        user.setSoDienThoai(request.soDienThoai());
+        user.setSoDienThoai(request.soDienThoai().trim());
         user.setVaiTro(resolvedRole);
 
         if (ROLE_CORPORATE.equals(resolvedRole)) {
-            user.setTenCongTy(request.tenCongTy());
-            user.setMaSoThue(request.maSoThue());
+            validateCorporateRegistration(request);
+            user.setTenCongTy(request.tenCongTy().trim());
+            user.setMaSoThue(request.maSoThue().trim());
         }
         return user;
+    }
+
+    private void validateCorporateRegistration(RegisterRequest request) {
+        String companyName = request.tenCongTy() == null ? "" : request.tenCongTy().trim();
+        if (companyName.length() < 2) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Vui lòng nhập tên công ty");
+        }
+
+        String taxCode = request.maSoThue() == null ? "" : request.maSoThue().trim();
+        if (!TAX_CODE_PATTERN.matcher(taxCode).matches()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Mã số thuế không hợp lệ (10 hoặc 13 số)");
+        }
     }
 }

@@ -49,7 +49,7 @@ public class AuthController {
             @Valid @RequestBody LoginRequest request,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
-        AuthTokens tokens = authService.login(request, httpRequest.getRemoteAddr());
+        AuthTokens tokens = authService.login(request, resolveClientIp(httpRequest));
         authCookieService.attachRefreshCookie(httpResponse, tokens.refreshToken());
         return ResponseEntity.ok(ApiResponse.ok(new LoginResponse(tokens.accessToken(), tokens.user())));
     }
@@ -77,5 +77,13 @@ public class AuthController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<Map<String, String>>> adminPing() {
         return ResponseEntity.ok(ApiResponse.ok(Map.of("status", "ADMIN_OK")));
+    }
+
+    private String resolveClientIp(HttpServletRequest request) {
+        String forwardedFor = request.getHeader("X-Forwarded-For");
+        if (forwardedFor != null && !forwardedFor.isBlank()) {
+            return forwardedFor.split(",")[0].trim();
+        }
+        return request.getRemoteAddr();
     }
 }

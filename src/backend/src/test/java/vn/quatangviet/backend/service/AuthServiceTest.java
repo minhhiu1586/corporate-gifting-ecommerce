@@ -123,4 +123,65 @@ class AuthServiceTest {
         assertEquals("refresh-jwt", tokens.refreshToken());
         assertEquals("hr@congtyabc.vn", tokens.user().email());
     }
+
+    @Test
+    void shouldRejectCorporateRegistrationWithInvalidTaxCode() {
+        RegisterRequest request = new RegisterRequest(
+            "hr2@congtyabc.vn",
+            "MatKhau123",
+            "Nguyen Van An",
+            "0901234567",
+            "DOANH_NGHIEP",
+            "Cong ty ABC",
+            "12345"
+        );
+        when(nguoiDungRepository.existsByEmailIgnoreCase("hr2@congtyabc.vn")).thenReturn(false);
+
+        ApiException exception = assertThrows(ApiException.class, () -> authService.register(request));
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
+        assertEquals("VALIDATION_ERROR", exception.getCode());
+    }
+
+    @Test
+    void shouldAcceptCorporateRegistrationWithBranchTaxCode() {
+        RegisterRequest request = new RegisterRequest(
+            "branch@congtyabc.vn",
+            "MatKhau123",
+            "Le Thi Hoa",
+            "+84901234567",
+            "DOANH_NGHIEP",
+            "Cong ty ABC - Chi nhanh 1",
+            "0312345678-001"
+        );
+        when(nguoiDungRepository.existsByEmailIgnoreCase("branch@congtyabc.vn")).thenReturn(false);
+        when(passwordEncoder.encode("MatKhau123")).thenReturn("$2a$10$encodedHash");
+        when(nguoiDungRepository.save(any(NguoiDung.class))).thenAnswer(invocation -> {
+            NguoiDung saved = invocation.getArgument(0);
+            saved.setMaNguoiDung(20L);
+            return saved;
+        });
+
+        UserInfoResponse response = authService.register(request);
+
+        assertEquals("DOANH_NGHIEP", response.vaiTro());
+        assertEquals("0312345678-001", response.maSoThue());
+    }
+
+    @Test
+    void shouldRejectLoginWhenAccountIsDisabled() {
+        NguoiDung user = new NguoiDung();
+        user.setMaNguoiDung(2L);
+        user.setEmail("disabled@congtyabc.vn");
+        user.setTrangThai("DISABLED");
+        when(nguoiDungRepository.findByEmailIgnoreCase("disabled@congtyabc.vn")).thenReturn(Optional.of(user));
+
+        ApiException exception = assertThrows(
+            ApiException.class,
+            () -> authService.login(new LoginRequest("disabled@congtyabc.vn", "MatKhau123"), "127.0.0.1")
+        );
+
+        assertEquals(HttpStatus.FORBIDDEN, exception.getStatus());
+        assertEquals("ACCOUNT_DISABLED", exception.getCode());
+    }
 }

@@ -120,6 +120,21 @@ class LoginAttemptServiceTest {
         verify(nguoiDungRepository, never()).save(user);
     }
 
+    @Test
+    void shouldResetCounterAndStartFreshCycleAfterLockoutExpires() {
+        NguoiDung user = createUserWithFailedAttempts(5);
+        user.setKhoaDenLuc(LocalDateTime.now().minusMinutes(1));
+
+        ApiException exception = assertThrows(
+            ApiException.class,
+            () -> loginAttemptService.handleFailedPassword(user, "127.0.0.1")
+        );
+
+        assertEquals(HttpStatus.UNAUTHORIZED, exception.getStatus());
+        assertEquals(1, user.getSoLanSaiMk());
+        assertNull(user.getKhoaDenLuc());
+    }
+
     private NguoiDung createUserWithFailedAttempts(int failedAttempts) {
         NguoiDung user = new NguoiDung();
         user.setMaNguoiDung(1L);

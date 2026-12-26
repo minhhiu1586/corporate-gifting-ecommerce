@@ -27,7 +27,7 @@ public class RestSecurityExceptionHandler implements AuthenticationEntryPoint, A
             HttpServletRequest request,
             HttpServletResponse response,
             AuthenticationException authException) throws IOException {
-        writeError(response, HttpServletResponse.SC_UNAUTHORIZED, "UNAUTHORIZED", "Vui lòng đăng nhập để tiếp tục");
+        writeError(response, HttpServletResponse.SC_UNAUTHORIZED, "UNAUTHORIZED", "Vui lòng đăng nhập");
     }
 
     @Override
@@ -35,7 +35,7 @@ public class RestSecurityExceptionHandler implements AuthenticationEntryPoint, A
             HttpServletRequest request,
             HttpServletResponse response,
             AccessDeniedException accessDeniedException) throws IOException {
-        writeError(response, HttpServletResponse.SC_FORBIDDEN, "FORBIDDEN", "Bạn không có quyền truy cập tài nguyên này");
+        writeError(response, HttpServletResponse.SC_FORBIDDEN, "FORBIDDEN", "Bạn không có quyền truy cập");
     }
 
     private void writeError(
