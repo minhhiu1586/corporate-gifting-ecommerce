@@ -39,3 +39,22 @@ Khi sửa nhiều lần cho cùng một phần việc nhỏ chưa push lên remo
 2. Khi thay đổi bảng CSDL MySQL (JPA Entity) hoặc hợp đồng API, bắt buộc cập nhật [docs/specs/danh-sach-api.xlsx](docs/specs/danh-sach-api.xlsx) và gắn 2 thành viên còn lại vào danh sách review.
 3. Không ghi đè làm mất định dạng (font, màu, độ rộng cột) của các tệp Excel nhóm đã format (`danh-sach-yeu-cau.xlsx`, `danh-sach-api.xlsx`, `danh-sach-test-case.xlsx`).
 4. Tuyệt đối không đưa tệp `.env`, mật khẩu MySQL, khóa bí mật PayOS, API key Brevo hoặc Cloudinary lên Git.
+
+## 4. Kiểm thử Backend (JUnit 5 và Swagger UI)
+
+Nhóm thống nhất dùng kết hợp **Swagger UI** để kiểm thử API trực quan hằng ngày và **Unit Test (JUnit 5 + Mockito)** chọn lọc cho các nghiệp vụ, bảo mật trọng yếu (đăng nhập, khóa tài khoản, chiết khấu B2B, tính phí ship Haversine, xác thực chữ ký PayOS).
+
+### Chạy Unit Test tự động (không cần bật MySQL)
+
+```powershell
+cd src/backend
+mvn test
+```
+
+Yêu cầu đạt `Failures: 0, Errors: 0` trước khi tạo Pull Request vào `develop`.
+
+### Kiểm thử API trực quan trên trình duyệt với Swagger UI
+
+1. Khởi chạy MySQL (`docker compose up -d mysql`) và Backend (`cd src/backend` rồi `mvn spring-boot:run`).
+2. Mở trình duyệt truy cập `http://localhost:8080/swagger-ui.html`.
+3. Gọi `POST /api/v1/auth/login` để lấy `accessToken`, bấm nút **Authorize** ở góc trên bên phải và dán token vào ô nhập để kiểm thử các API yêu cầu đăng nhập hoặc phân quyền.

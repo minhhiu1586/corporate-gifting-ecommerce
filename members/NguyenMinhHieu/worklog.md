@@ -4,7 +4,7 @@ Cập nhật sau mỗi phiên làm việc hoặc sau khi merge Pull Request.
 
 ## Trạng thái hiện tại
 - `M0.1` (ERD 18 bảng MySQL, Class Diagram và Excel API): Hoàn thành
-- `M1.1` (Spring Boot 3 theo mô hình MVC, JPA MySQL, Auth JWT và bảo mật): Đang thực hiện
+- `M1.1` (Spring Boot 3 theo mô hình MVC, JPA MySQL, Auth JWT và bảo mật): Hoàn thành
 - `M2.1` (API sản phẩm và chiến dịch mùa vụ): Chưa bắt đầu
 - `M3.1` (API lưu thiết kế và tracking QR): Chưa bắt đầu
 - `M4.1` (Đặt hàng nhiều địa chỉ, thanh toán PayOS và PDF hóa đơn): Chưa bắt đầu
@@ -17,3 +17,4 @@ Cập nhật sau mỗi phiên làm việc hoặc sau khi merge Pull Request.
 | --- | --- | --- | --- | --- |
 | 2026-12-23 | `main` (`471f42d`) | Chốt phân vai SV1, hoàn thiện ERD 18 bảng, Class Diagram 2 trang, 41 REST API trong Excel và bộ kiểm thử IEEE 829 | `docs/diagrams/`, `docs/specs/danh-sach-api.xlsx` | Chuyển sang dựng khung Backend Spring Boot 3 + MySQL 8.0 |
 | 2026-12-24 | `feature/UC-01-backend-jpa-auth` | Khởi chạy Docker MySQL 8.0 cổng 3307, dựng khung Spring Boot 3.4.5 theo phân lớp MVC (18 bảng JPA), cài đặt `API-01`..`API-05` (BCrypt, JWT, `HttpOnly` Cookie, khóa 5 lần sai, RBAC), nâng cấp `README.md` | `src/backend/`, `docker-compose.yml`, `README.md`, `docs/specs/danh-sach-api.xlsx` | Chạy `mvn spring-boot:run` kiểm thử thực tế 18 bảng MySQL và bổ sung unit test cho `AuthService` |
+| 2026-12-26 | `feature/UC-01-backend-jpa-auth` (`8d0cac8`, `666ac7a`, `95e9080`) | Kiểm thử thành công 18 bảng MySQL và 5/5 kịch bản `UC-01`, sửa lỗi `@Transactional` rollback khi sai mật khẩu, tích hợp Swagger UI và 8 unit test JUnit 5, cập nhật quy trình kiểm thử vào `CONTRIBUTING.md` | `AuthService.java`, `OpenApiConfig.java`, `AuthServiceTest.java`, `LoginAttemptServiceTest.java`, `CONTRIBUTING.md` | Đóng `M1.1`, đồng bộ code Frontend `UC-01` (PR #2) và chuyển sang `M2.1` (API Sản phẩm, Danh mục, Chiến dịch mùa vụ) |
