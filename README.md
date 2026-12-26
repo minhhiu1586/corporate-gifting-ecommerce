@@ -144,15 +144,18 @@ corporate-gifting-ecommerce/
 docker compose up -d mysql
 docker ps
 
-# 2. Chạy Backend Spring Boot (tự động tạo 18 bảng qua Hibernate)
+# 2. Chạy Backend Spring Boot (tự động tạo 18 bảng qua Hibernate) và chạy Unit Test
 cd src/backend
 mvn spring-boot:run
+mvn test
 
 # 3. Cài đặt và chạy Frontend Next.js (sau khi khởi tạo Module 2)
 cd src/frontend
 npm install
 npm run dev
 ```
+
+Sau khi Backend khởi chạy, mở tài liệu và kiểm thử API trực quan tại `http://localhost:8080/swagger-ui.html` (xem quy trình kiểm thử chi tiết tại [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 Thông số kết nối MySQL cục bộ mặc định được khai báo trong [docker-compose.yml](docker-compose.yml) và [src/backend/.env.example](src/backend/.env.example): `localhost:3307`, tên cơ sở dữ liệu `corporate_gifting`, tài khoản `app_user`.
 
