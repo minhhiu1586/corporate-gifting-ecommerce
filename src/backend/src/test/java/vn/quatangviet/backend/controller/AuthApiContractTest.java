@@ -1,7 +1,11 @@
 package vn.quatangviet.backend.controller;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -40,6 +44,9 @@ class AuthApiContractTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @Autowired
+    private ObjectMapper json;
 
     @MockitoBean
     private NguoiDungRepository users;
@@ -176,22 +183,39 @@ class AuthApiContractTest {
             .andExpect(content().string(not(containsString("private_constraint_name"))));
     }
 
+    @ParameterizedTest
+    @CsvSource({"Cá nhân,KHACH_HANG", "Doanh nghiệp,DOANH_NGHIEP"})
+    void shouldAcceptRegistrationExampleFromSwagger(String name, String role) throws Exception {
+        byte[] docs = mvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsByteArray();
+        JsonNode example = json.readTree(docs).path("paths").path("/api/v1/auth/register")
+            .path("post").path("requestBody").path("content").path("application/json")
+            .path("examples").path(name).path("value");
+        when(users.save(any(NguoiDung.class))).thenAnswer(returnsFirstArg());
+
+        postJson("register", example.toString())
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.data.vaiTro").value(role));
+    }
+
     @Test
     void shouldDocumentRegistrationAndOtherAuthResponses() throws Exception {
         ResultActions docs = mvc.perform(get("/v3/api-docs")).andExpect(status().isOk());
 
-        expectResponses(docs, "register", "post", "201", "400", "409", "500");
-        expectResponses(docs, "login", "post", "200", "400", "401", "403", "423", "500");
+        expectResponses(docs, "register", "post", "201", "400", "409", "415", "500");
+        expectResponses(docs, "login", "post", "200", "400", "401", "403", "415", "423", "500");
         expectResponses(docs, "refresh", "post", "200", "401", "403", "423", "500");
         expectResponses(docs, "logout", "post", "200", "500");
         expectResponses(docs, "me", "get", "200", "401", "404", "500");
 
-        String duplicate = "$.components.responses.DuplicateEmail.content['application/json'].example";
+        String conflict = "$.components.responses.RegistrationConflict.content['application/json'].examples";
         docs.andExpect(jsonPath("$.paths['/api/v1/auth/register'].post.responses['200']").doesNotExist())
             .andExpect(jsonPath("$.components.examples.Registered.value.data.email").value("an@example.com"))
             .andExpect(jsonPath("$.components.examples.LoggedIn.value.data.accessToken").isString())
             .andExpect(jsonPath("$.components.schemas.ApiError.properties.fields").exists())
-            .andExpect(jsonPath(duplicate + ".error.fields.email").isString());
+            .andExpect(jsonPath(conflict + ".DUPLICATE_EMAIL.value.error.fields.email").isString())
+            .andExpect(jsonPath(conflict + ".DATA_CONFLICT.value.error.fields").doesNotExist())
+            .andExpect(jsonPath(conflict + ".DATA_CONFLICT.value.error.code").value("DATA_CONFLICT"));
     }
 
     private ResultActions postJson(String action, String body) throws Exception {

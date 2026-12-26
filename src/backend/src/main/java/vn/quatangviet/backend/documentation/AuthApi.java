@@ -1,10 +1,11 @@
-package vn.quatangviet.backend.controller;
+package vn.quatangviet.backend.documentation;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.servlet.http.HttpServletRequest;
@@ -26,12 +27,18 @@ public interface AuthApi {
 
     @Operation(tags = AUTH, summary = "Đăng ký tài khoản", description = """
         Dùng email mới và số điện thoại. Với DOANH_NGHIEP, nhập thêm tên công ty và mã số thuế.
-        Gọi API đăng nhập sau khi tạo tài khoản.
-        """)
+        Bỏ qua thông tin công ty với tài khoản cá nhân. Đăng nhập sau khi tạo tài khoản.
+        """, requestBody = @RequestBody(required = true, content = @Content(
+            mediaType = "application/json", schema = @Schema(implementation = RegisterRequest.class),
+            examples = {
+                @ExampleObject(name = "Cá nhân", value = AuthExamples.PERSONAL),
+                @ExampleObject(name = "Doanh nghiệp", value = AuthExamples.CORPORATE)
+            })))
     @ApiResponse(responseCode = "201", description = "Đã tạo tài khoản", useReturnTypeSchema = true,
         content = @Content(examples = @ExampleObject(name = "Thành công", ref = EXAMPLES + "Registered")))
     @ApiResponse(responseCode = "400", ref = RESPONSES + "InvalidRegistration")
-    @ApiResponse(responseCode = "409", ref = RESPONSES + "DuplicateEmail")
+    @ApiResponse(responseCode = "409", ref = RESPONSES + "RegistrationConflict")
+    @ApiResponse(responseCode = "415", ref = RESPONSES + "UnsupportedMedia")
     vn.quatangviet.backend.model.dto.ApiResponse<UserInfoResponse> register(RegisterRequest request);
 
     @Operation(tags = AUTH, summary = "Đăng nhập", description = """
@@ -45,6 +52,7 @@ public interface AuthApi {
     @ApiResponse(responseCode = "400", ref = RESPONSES + "InvalidLogin")
     @ApiResponse(responseCode = "401", ref = RESPONSES + "InvalidCredentials")
     @ApiResponse(responseCode = "403", ref = RESPONSES + "Disabled")
+    @ApiResponse(responseCode = "415", ref = RESPONSES + "UnsupportedMedia")
     @ApiResponse(responseCode = "423", ref = RESPONSES + "Locked")
     vn.quatangviet.backend.model.dto.ApiResponse<LoginResponse> login(
         LoginRequest request, HttpServletRequest httpRequest, HttpServletResponse httpResponse);
@@ -74,13 +82,4 @@ public interface AuthApi {
     @ApiResponse(responseCode = "401", ref = RESPONSES + "Unauthorized")
     @ApiResponse(responseCode = "404", ref = RESPONSES + "UserNotFound")
     vn.quatangviet.backend.model.dto.ApiResponse<UserInfoResponse> me(Authentication authentication);
-
-    @Operation(tags = "Kiểm tra phân quyền", summary = "Kiểm tra quyền quản trị",
-        description = "Dùng tài khoản quản trị để kiểm tra quyền truy cập.")
-    @SecurityRequirement(name = "BearerAuth")
-    @ApiResponse(responseCode = "200", description = "Có quyền quản trị", useReturnTypeSchema = true,
-        content = @Content(examples = @ExampleObject(name = "Thành công", ref = EXAMPLES + "AdminAccess")))
-    @ApiResponse(responseCode = "401", ref = RESPONSES + "Unauthorized")
-    @ApiResponse(responseCode = "403", ref = RESPONSES + "Forbidden")
-    vn.quatangviet.backend.model.dto.ApiResponse<Map<String, String>> adminPing();
 }

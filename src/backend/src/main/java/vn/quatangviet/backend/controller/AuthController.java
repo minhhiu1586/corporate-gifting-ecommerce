@@ -5,7 +5,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -13,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import vn.quatangviet.backend.documentation.AuthApi;
 import vn.quatangviet.backend.model.dto.ApiResponse;
 import vn.quatangviet.backend.model.dto.AuthTokens;
 import vn.quatangviet.backend.model.dto.LoginRequest;
@@ -27,7 +27,7 @@ import java.util.Map;
 
 @RestController
 @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", ref = "#/components/responses/ServerError")
-@RequestMapping(value = "/api/v1", produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(value = "/api/v1/auth", produces = MediaType.APPLICATION_JSON_VALUE)
 public class AuthController implements AuthApi {
 
     private final AuthService authService;
@@ -39,14 +39,14 @@ public class AuthController implements AuthApi {
     }
 
     @Override
-    @PostMapping("/auth/register")
+    @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<UserInfoResponse> register(@RequestBody RegisterRequest request) {
         return ApiResponse.ok(authService.register(request), "Bạn đã đăng ký thành công");
     }
 
     @Override
-    @PostMapping("/auth/login")
+    @PostMapping("/login")
     public ApiResponse<LoginResponse> login(
             @Valid @RequestBody LoginRequest request,
             HttpServletRequest httpRequest,
@@ -58,7 +58,7 @@ public class AuthController implements AuthApi {
     }
 
     @Override
-    @PostMapping("/auth/refresh")
+    @PostMapping("/refresh")
     public ApiResponse<TokenResponse> refresh(HttpServletRequest httpRequest) {
         String refreshToken = cookies.extractRefreshToken(httpRequest);
         String accessToken = authService.refreshAccessToken(refreshToken);
@@ -66,24 +66,17 @@ public class AuthController implements AuthApi {
     }
 
     @Override
-    @PostMapping("/auth/logout")
+    @PostMapping("/logout")
     public ApiResponse<Map<String, String>> logout(HttpServletResponse httpResponse) {
         cookies.clearRefreshCookie(httpResponse);
         return ApiResponse.ok(Map.of("message", "Đã đăng xuất"), "Bạn đã đăng xuất thành công");
     }
 
     @Override
-    @GetMapping("/auth/me")
+    @GetMapping("/me")
     public ApiResponse<UserInfoResponse> me(Authentication authentication) {
         Long userId = (Long) authentication.getPrincipal();
         return ApiResponse.ok(authService.getCurrentUser(userId), "Đã tải thông tin tài khoản");
-    }
-
-    @Override
-    @GetMapping("/admin/ping")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ApiResponse<Map<String, String>> adminPing() {
-        return ApiResponse.ok(Map.of("status", "ADMIN_OK"), "Bạn có quyền quản trị");
     }
 
     private String resolveClientIp(HttpServletRequest request) {
