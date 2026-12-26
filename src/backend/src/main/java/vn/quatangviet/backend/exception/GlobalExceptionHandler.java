@@ -1,18 +1,15 @@
 package vn.quatangviet.backend.exception;
 
-import vn.quatangviet.backend.model.dto.ApiResponse;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
-import java.util.stream.Collectors;
+import vn.quatangviet.backend.model.dto.ApiResponse;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -22,16 +19,18 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ApiResponse<Void>> handleApiException(ApiException ex) {
         return ResponseEntity.status(ex.getStatus())
-                .body(ApiResponse.fail(ex.getCode(), ex.getMessage()));
+                .body(ApiResponse.fail(ex.getCode(), ex.getMessage(), ex.getFields()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiResponse<Void>> handleValidation(MethodArgumentNotValidException ex) {
-        String details = ex.getBindingResult().getFieldErrors().stream()
-                .map(FieldError::getDefaultMessage)
-                .collect(Collectors.joining("; "));
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(ApiResponse.fail("VALIDATION_ERROR", details));
+        return handleApiException(ApiException.validation(ex.getBindingResult()));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiResponse<Void>> handleUnreadableBody() {
+        return ResponseEntity.badRequest()
+            .body(ApiResponse.fail("INVALID_REQUEST_BODY", "Định dạng dữ liệu chưa hợp lệ"));
     }
 
     @ExceptionHandler(AccessDeniedException.class)
@@ -42,8 +41,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleGeneric(Exception ex) {
-        log.error("Loi he thong khong mong muon", ex);
+        log.error("Lỗi khi xử lý yêu cầu", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.fail("INTERNAL_SERVER_ERROR", "Có lỗi xảy ra, vui lòng thử lại sau"));
+                .body(ApiResponse.fail("INTERNAL_SERVER_ERROR", "Đã xảy ra lỗi, vui lòng thử lại"));
     }
 }

@@ -94,7 +94,7 @@ public class LoginAttemptService {
         return new ApiException(
             HttpStatus.LOCKED,
             "ACCOUNT_LOCKED",
-            "Nhập sai quá 5 lần, vui lòng thử lại sau 15 phút"
+            "Tài khoản tạm khóa, vui lòng thử lại sau"
         );
     }
 }

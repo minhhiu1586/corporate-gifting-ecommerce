@@ -15,16 +15,15 @@ import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.repository.NguoiDungRepository;
 
 import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.Map;
 
 @Service
 public class AuthService {
 
     private static final String ROLE_CUSTOMER = "KHACH_HANG";
     private static final String ROLE_CORPORATE = "DOANH_NGHIEP";
-    private static final Pattern TAX_CODE_PATTERN = Pattern.compile("([0-9]{10})(?:-?([0-9]{3}))?");
 
+    private final RegistrationValidator registrationValidator;
     private final NguoiDungRepository nguoiDungRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
@@ -36,7 +35,9 @@ public class AuthService {
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             LoginAttemptService loginAttemptService,
-            NguoiDungMapper nguoiDungMapper) {
+            NguoiDungMapper nguoiDungMapper,
+            RegistrationValidator registrationValidator) {
+        this.registrationValidator = registrationValidator;
         this.nguoiDungRepository = nguoiDungRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
@@ -46,9 +47,11 @@ public class AuthService {
 
     @Transactional
     public UserInfoResponse register(RegisterRequest request) {
+        registrationValidator.validate(request);
         String normalizedEmail = request.email().toLowerCase(Locale.ROOT);
         if (nguoiDungRepository.existsByEmailIgnoreCase(normalizedEmail)) {
-            throw new ApiException(HttpStatus.CONFLICT, "DUPLICATE_EMAIL", "Email này đã được đăng ký");
+            String message = "Email này đã được sử dụng";
+            throw new ApiException(HttpStatus.CONFLICT, "DUPLICATE_EMAIL", message, Map.of("email", message));
         }
 
         NguoiDung user = buildNewUser(request, normalizedEmail);
@@ -88,7 +91,7 @@ public class AuthService {
         try {
             Claims claims = jwtService.parseAndValidate(refreshToken);
             if (!"REFRESH".equals(claims.get("type", String.class))) {
-                throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_TOKEN", "Token không hợp lệ");
+                throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_TOKEN", "Vui lòng đăng nhập lại để tiếp tục");
             }
             Long userId = Long.parseLong(claims.getSubject());
             NguoiDung user = nguoiDungRepository.findById(userId)
@@ -111,7 +114,7 @@ public class AuthService {
 
     private void assertAccountActive(NguoiDung user) {
         if (!"ACTIVE".equalsIgnoreCase(user.getTrangThai())) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_DISABLED", "Tài khoản đã bị khóa");
+            throw new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_DISABLED", "Tài khoản của bạn đã bị vô hiệu hóa");
         }
     }
 
@@ -127,32 +130,10 @@ public class AuthService {
         user.setVaiTro(resolvedRole);
 
         if (ROLE_CORPORATE.equals(resolvedRole)) {
-            applyCorporateDetails(user, request);
+            user.setTenCongTy(request.tenCongTy());
+            user.setMaSoThue(request.maSoThue());
         }
         user.setMatKhauBam(passwordEncoder.encode(request.password()));
         return user;
-    }
-
-    private void applyCorporateDetails(NguoiDung user, RegisterRequest request) {
-        if (request.tenCongTy() == null || request.tenCongTy().isEmpty()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Vui lòng nhập tên công ty");
-        }
-        if (request.tenCongTy().length() < 2) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Tên công ty cần ít nhất 2 ký tự");
-        }
-        user.setTenCongTy(request.tenCongTy());
-        user.setMaSoThue(normalizeTaxCode(request.maSoThue()));
-    }
-
-    private String normalizeTaxCode(String taxCode) {
-        if (taxCode == null || taxCode.isEmpty()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Vui lòng nhập mã số thuế");
-        }
-        Matcher matcher = TAX_CODE_PATTERN.matcher(taxCode);
-        if (!matcher.matches()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Mã số thuế chưa đúng định dạng");
-        }
-        String branchCode = matcher.group(2);
-        return branchCode == null ? taxCode : matcher.group(1) + "-" + branchCode;
     }
 }

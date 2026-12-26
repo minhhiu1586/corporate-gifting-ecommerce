@@ -38,6 +38,26 @@ Khi xảy ra lỗi:
 }
 ```
 
+Khi đăng ký hoặc đăng nhập, nếu có nhiều ô cần sửa, API trả HTTP 400 kèm một thông báo cho mỗi ô trong `error.fields`. Ví dụ khi nhập sai email và bỏ trống mật khẩu đăng nhập
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Vui lòng kiểm tra lại thông tin đã nhập",
+    "fields": {
+      "email": "Địa chỉ email chưa hợp lệ",
+      "password": "Vui lòng nhập mật khẩu"
+    }
+  }
+}
+```
+
+Frontend hiển thị từng thông báo dưới ô có tên tương ứng và giữ lại dữ liệu đã nhập. Khi đăng ký bằng email đã dùng, API trả HTTP 409 (`DUPLICATE_EMAIL`) kèm `error.fields.email`.
+
+Nếu không có `error.fields`, Frontend hiển thị `error.message` cho cả biểu mẫu. Hai trường hợp thường gặp là JSON sai cú pháp (400, `INVALID_REQUEST_BODY`) và sai email hoặc mật khẩu (401, `INVALID_CREDENTIALS`).
+
 ## 3. Yêu cầu bảo mật (Mục I.3 đề bài)
 
 1. Mật khẩu được băm bằng `BCryptPasswordEncoder` (cost từ 10 trở lên) trong Spring Security và không trả về trường `password_hash` trong DTO response.

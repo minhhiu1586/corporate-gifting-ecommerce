@@ -351,9 +351,13 @@ erDiagram
 Bảng tính chi tiết 41 endpoint kết nối FE và BE (kèm Request, Response, HTTP Status và cột Trạng thái theo dõi tích hợp): [danh-sach-api.xlsx](danh-sach-api.xlsx).
 
 ### 3.1. Xác thực và tài khoản
-- `POST /api/v1/auth/register`: đăng ký tài khoản `customer` hoặc `corporate` (kèm tên công ty và mã số thuế).
-- `POST /api/v1/auth/login`: đăng nhập, trả JWT Access Token và đặt cookie Refresh Token dạng `HttpOnly` (ghi `LOGIN_FAILED` vào `security_audit_logs` khi sai mật khẩu).
-- `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`.
+- `POST /api/v1/auth/register` (API-01) tạo tài khoản `KHACH_HANG` hoặc `DOANH_NGHIEP`. Cả hai đều cần số điện thoại. Doanh nghiệp phải nhập thêm tên công ty và mã số thuế. Khi thành công, API trả HTTP 201 kèm thông tin tài khoản.
+- `POST /api/v1/auth/login` (API-02) nhận email và mật khẩu, trả `accessToken` cùng thông tin người dùng và đặt cookie `refreshToken` dạng `HttpOnly`. Backend ghi nhận các lần đăng nhập thất bại trong `security_audit_logs`.
+- `POST /api/v1/auth/refresh` (API-03) dùng cookie `refreshToken` để cấp `accessToken` mới.
+- `POST /api/v1/auth/logout` (API-04) yêu cầu trình duyệt xóa cookie `refreshToken`. Frontend xóa `accessToken` đã lưu.
+- `GET /api/v1/auth/me` (API-05) trả thông tin tài khoản ứng với `accessToken` trong tiêu đề `Authorization: Bearer <JWT>`.
+
+Theo REQ-001, Frontend kiểm tra xác nhận mật khẩu trước khi gửi API-01 và gọi API-02 ngay sau khi nhận HTTP 201 để khách tự đăng nhập. Khi API trả lỗi, Frontend đọc `error.fields` theo [quy ước phản hồi](../quy-uoc-ky-thuat.md#2-định-dạng-rest-api).
 
 ### 3.2. Storefront, sản phẩm và chiến dịch mùa vụ
 - `GET /api/v1/campaigns/active`: lấy cấu hình chiến dịch mùa vụ đang kích hoạt (theme, màu sắc, banner, hiệu ứng).

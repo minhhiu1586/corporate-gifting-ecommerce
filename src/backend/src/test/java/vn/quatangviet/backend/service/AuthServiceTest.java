@@ -1,5 +1,8 @@
 package vn.quatangviet.backend.service;
 
+import jakarta.validation.Validation;
+import jakarta.validation.ValidatorFactory;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.validation.beanvalidation.SpringValidatorAdapter;
 import vn.quatangviet.backend.exception.ApiException;
 import vn.quatangviet.backend.mapper.NguoiDungMapper;
 import vn.quatangviet.backend.model.dto.AuthTokens;
@@ -32,6 +36,13 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class AuthServiceTest {
+
+    private static final ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
+
+    @AfterAll
+    static void closeValidatorFactory() {
+        factory.close();
+    }
 
     @Mock
     private NguoiDungRepository nguoiDungRepository;
@@ -54,7 +65,8 @@ class AuthServiceTest {
             passwordEncoder,
             jwtService,
             loginAttemptService,
-            new NguoiDungMapper()
+            new NguoiDungMapper(),
+            new RegistrationValidator(new SpringValidatorAdapter(factory.getValidator()))
         );
     }
 
@@ -75,6 +87,7 @@ class AuthServiceTest {
 
         assertEquals(HttpStatus.CONFLICT, exception.getStatus());
         assertEquals("DUPLICATE_EMAIL", exception.getCode());
+        assertEquals(exception.getMessage(), exception.getFields().get("email"));
     }
 
     @Test
@@ -142,7 +155,6 @@ class AuthServiceTest {
             "Cong ty ABC",
             taxCode
         );
-        when(nguoiDungRepository.existsByEmailIgnoreCase("hr2@congtyabc.vn")).thenReturn(false);
 
         ApiException exception = assertThrows(ApiException.class, () -> authService.register(request));
 
@@ -195,6 +207,20 @@ class AuthServiceTest {
 
         assertEquals("DOANH_NGHIEP", response.vaiTro());
         assertEquals(expectedTaxCode, response.maSoThue());
+    }
+
+    @Test
+    void shouldReportAllInvalidRegistrationFieldsTogether() {
+        RegisterRequest request = new RegisterRequest(
+            "abc", "", " A ", null, "DOANH_NGHIEP", "", "123"
+        );
+
+        ApiException exception = assertThrows(ApiException.class, () -> authService.register(request));
+
+        assertEquals(java.util.Set.of("email", "password", "hoTen", "soDienThoai", "tenCongTy", "maSoThue"),
+            exception.getFields().keySet());
+        assertEquals("Vui lòng nhập mật khẩu", exception.getFields().get("password"));
+        verifyNoInteractions(nguoiDungRepository, passwordEncoder);
     }
 
     @Test

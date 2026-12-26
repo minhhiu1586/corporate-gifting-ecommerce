@@ -2,6 +2,8 @@ package vn.quatangviet.backend.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
+import java.util.Map;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ApiResponse<T> {
 
@@ -37,9 +39,13 @@ public class ApiResponse<T> {
     }
 
     public static <T> ApiResponse<T> fail(String code, String message) {
+        return fail(code, message, Map.of());
+    }
+
+    public static <T> ApiResponse<T> fail(String code, String message, Map<String, String> fields) {
         ApiResponse<T> r = new ApiResponse<>();
         r.success = false;
-        r.error = new ApiError(code, message);
+        r.error = new ApiError(code, message, fields);
         return r;
     }
 
@@ -48,17 +54,4 @@ public class ApiResponse<T> {
     public Object getMeta() { return meta; }
     public String getMessage() { return message; }
     public ApiError getError() { return error; }
-
-    public static class ApiError {
-        private final String code;
-        private final String message;
-
-        public ApiError(String code, String message) {
-            this.code = code;
-            this.message = message;
-        }
-
-        public String getCode() { return code; }
-        public String getMessage() { return message; }
-    }
 }
