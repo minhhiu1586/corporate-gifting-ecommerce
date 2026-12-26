@@ -29,6 +29,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
@@ -72,11 +73,25 @@ class AuthServiceTest {
         assertEquals(exception.getMessage(), exception.getFields().get("email"));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"ADMIN", "admin", "ABC", "  "})
+    void shouldRejectInvalidAccountTypesBeforeSaving(String role) {
+        var request = new RegisterRequest("an@example.vn", "MatKhau123", "Nguyễn An",
+            "0901234567", role, null, null);
+        assertInvalidRegistration(request, "vaiTro");
+    }
+
     @Test
-    void shouldPreventSelfRegisteringAsAdminAndEncodePassword() {
-        RegisterRequest request = new RegisterRequest(
-            "USER@Example.VN", "MatKhau123", "Trần Minh", "0912345678", "ADMIN", null, null
-        );
+    void shouldValidateNameAfterStrippingWhitespace() {
+        var request = new RegisterRequest("an@example.vn", "MatKhau123", " A ",
+            "0901234567", "KHACH_HANG", null, null);
+        assertInvalidRegistration(request, "hoTen");
+    }
+
+    @Test
+    void shouldNormalizePersonalDetailsAndKeepPasswordSpaces() {
+        var request = new RegisterRequest(" USER@Example.VN ", " MatKh1 ", " Trần Minh ",
+            " 0912345678 ", " khach_hang ", null, null);
         mockUserSave(request);
 
         UserInfoResponse response = authService.register(request);
@@ -86,8 +101,23 @@ class AuthServiceTest {
         verify(users).existsByEmailIgnoreCase("user@example.vn");
         assertEquals("KHACH_HANG", saved.getValue().getVaiTro());
         assertEquals("$2a$10$encodedHash", saved.getValue().getMatKhauBam());
+        verify(passwordEncoder).encode(" MatKh1 ");
+        assertEquals("Trần Minh", response.hoTen());
+        assertEquals("0912345678", response.soDienThoai());
         assertEquals("user@example.vn", response.email());
         assertEquals("KHACH_HANG", response.vaiTro());
+    }
+
+    @Test
+    void shouldIgnoreCompanyFieldsForPersonalAccounts() {
+        var request = new RegisterRequest("an@example.vn", "MatKhau123", "Nguyễn An",
+            "0901234567", "KHACH_HANG", "A".repeat(151), "X".repeat(21));
+        mockUserSave(request);
+
+        UserInfoResponse response = authService.register(request);
+
+        assertNull(response.tenCongTy());
+        assertNull(response.maSoThue());
     }
 
     @ParameterizedTest

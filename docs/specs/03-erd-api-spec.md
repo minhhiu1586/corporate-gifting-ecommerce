@@ -351,7 +351,7 @@ erDiagram
 Bảng tính chi tiết 41 endpoint kết nối FE và BE (kèm Request, Response, HTTP Status và cột Trạng thái theo dõi tích hợp): [danh-sach-api.xlsx](danh-sach-api.xlsx).
 
 ### 3.1. Xác thực và tài khoản
-- `POST /api/v1/auth/register` (API-01) tạo tài khoản `KHACH_HANG` hoặc `DOANH_NGHIEP`. Cả hai đều cần số điện thoại. Doanh nghiệp phải nhập thêm tên công ty và mã số thuế. Khi thành công, API trả HTTP 201 kèm thông tin tài khoản.
+- `POST /api/v1/auth/register` (API-01) tạo tài khoản `KHACH_HANG` hoặc `DOANH_NGHIEP`. Cả hai đều cần số điện thoại. Doanh nghiệp phải nhập thêm tên công ty và mã số thuế. Với tài khoản cá nhân, API bỏ qua hai trường này. Nếu `vaiTro` bị bỏ trống hoặc có giá trị khác hai loại trên, API trả HTTP 400 kèm `error.fields.vaiTro`. Khi thành công, API trả HTTP 201 kèm thông tin tài khoản.
 - `POST /api/v1/auth/login` (API-02) nhận email và mật khẩu, trả `accessToken` cùng thông tin người dùng và đặt cookie `refreshToken` dạng `HttpOnly`. Backend ghi nhận các lần đăng nhập thất bại trong `security_audit_logs`.
 - `POST /api/v1/auth/refresh` (API-03) dùng cookie `refreshToken` để cấp `accessToken` mới.
 - `POST /api/v1/auth/logout` (API-04) yêu cầu trình duyệt xóa cookie `refreshToken`. Frontend xóa `accessToken` đã lưu.

@@ -44,6 +44,7 @@ public record RegisterRequest(
     @Schema(description = "Loại tài khoản", example = "DOANH_NGHIEP",
         allowableValues = {"KHACH_HANG", "DOANH_NGHIEP"}, requiredMode = REQUIRED)
     @NotBlank(message = "Vui lòng chọn loại tài khoản")
+    @Pattern(regexp = "KHACH_HANG|DOANH_NGHIEP", message = "Loại tài khoản không hợp lệ")
     String vaiTro,
 
     @Schema(description = "Bắt buộc với doanh nghiệp, từ 2 đến 150 ký tự.", example = "Công ty TNHH An Việt")
@@ -54,24 +55,4 @@ public record RegisterRequest(
         example = "0312345678-001")
     @Size(max = 20, message = "Mã số thuế tối đa 20 ký tự")
     String maSoThue
-) {
-    public RegisterRequest {
-        email = stripIfPresent(email);
-        hoTen = stripIfPresent(hoTen);
-        soDienThoai = stripIfPresent(soDienThoai);
-        vaiTro = stripIfPresent(vaiTro);
-        tenCongTy = stripIfPresent(tenCongTy);
-        maSoThue = stripIfPresent(maSoThue);
-        if (maSoThue != null && maSoThue.matches("[0-9]{13}")) {
-            maSoThue = maSoThue.substring(0, 10) + "-" + maSoThue.substring(10);
-        }
-    }
-
-    public boolean corporateAccount() {
-        return "DOANH_NGHIEP".equalsIgnoreCase(vaiTro);
-    }
-
-    private static String stripIfPresent(String value) {
-        return value == null ? null : value.strip();
-    }
-}
+) {}

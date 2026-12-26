@@ -13,8 +13,6 @@ import vn.quatangviet.backend.model.dto.UserInfoResponse;
 import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.repository.NguoiDungRepository;
 
-import java.util.Locale;
-
 @Service
 public class AuthService {
 
@@ -37,14 +35,13 @@ public class AuthService {
 
     @Transactional
     public UserInfoResponse register(RegisterRequest input) {
-        registration.validate(input);
-        String email = input.email().toLowerCase(Locale.ROOT);
-        if (users.existsByEmailIgnoreCase(email)) {
+        RegisterRequest request = registration.normalizeAndValidate(input);
+        if (users.existsByEmailIgnoreCase(request.email())) {
             throw new AppException(ErrorCode.DUPLICATE_EMAIL);
         }
 
-        String passwordHash = passwords.encode(input.password());
-        NguoiDung user = mapper.toNewUser(input, email, passwordHash);
+        String passwordHash = passwords.encode(request.password());
+        NguoiDung user = mapper.toNewUser(request, passwordHash);
         return mapper.toUserInfo(users.save(user));
     }
 

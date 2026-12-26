@@ -8,14 +8,14 @@ import vn.quatangviet.backend.model.entity.NguoiDung;
 @Component
 public class NguoiDungMapper {
 
-    public NguoiDung toNewUser(RegisterRequest request, String normalizedEmail, String passwordHash) {
+    public NguoiDung toNewUser(RegisterRequest request, String passwordHash) {
         NguoiDung user = new NguoiDung();
-        user.setEmail(normalizedEmail);
+        user.setEmail(request.email());
         user.setMatKhauBam(passwordHash);
         user.setHoTen(request.hoTen());
         user.setSoDienThoai(request.soDienThoai());
-        user.setVaiTro(request.corporateAccount() ? "DOANH_NGHIEP" : "KHACH_HANG");
-        if (request.corporateAccount()) {
+        if ("DOANH_NGHIEP".equals(request.vaiTro())) {
+            user.setVaiTro("DOANH_NGHIEP");
             user.setTenCongTy(request.tenCongTy());
             user.setMaSoThue(request.maSoThue());
         }

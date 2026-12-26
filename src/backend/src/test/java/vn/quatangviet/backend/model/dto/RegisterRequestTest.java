@@ -4,11 +4,9 @@ import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
 import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RegisterRequestTest {
@@ -29,28 +27,6 @@ class RegisterRequestTest {
         );
 
         assertTrue(hasError(request, "soDienThoai"));
-    }
-
-    @Test
-    void shouldValidateNameAfterStrippingWhitespace() {
-        RegisterRequest request = new RegisterRequest(
-            "an@example.vn", "MatKhau1", " A ", "0901234567", "KHACH_HANG", null, null
-        );
-
-        assertTrue(hasError(request, "hoTen"));
-    }
-
-    @Test
-    void shouldKeepPasswordSpacesAndAllowPersonalRegistrationWithoutCompany() {
-        RegisterRequest request = new RegisterRequest(
-            " an@example.vn ", " MatKh1 ", " An ", " 0901234567 ", "KHACH_HANG", null, null
-        );
-
-        assertTrue(validator.validate(request).isEmpty());
-        assertEquals(" MatKh1 ", request.password());
-        assertEquals("An", request.hoTen());
-        assertEquals("0901234567", request.soDienThoai());
-        assertEquals("an@example.vn", request.email());
     }
 
     @ParameterizedTest

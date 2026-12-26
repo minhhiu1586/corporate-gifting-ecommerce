@@ -66,6 +66,15 @@ class AuthApiContractTest {
     }
 
     @Test
+    void shouldRejectAdminRegistrationWithAFieldError() throws Exception {
+        postJson("register", PERSONAL_ACCOUNT.replace("KHACH_HANG", "ADMIN"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"))
+            .andExpect(jsonPath("$.error.fields.vaiTro").value("Loại tài khoản không hợp lệ"));
+        verifyNoInteractions(users);
+    }
+
+    @Test
     void shouldRequireAnAccountTypeBeforeRegistration() throws Exception {
         postJson("register", """
                 {"email":"an@example.com","password":"QuaTang2026","hoTen":"Nguyễn An","soDienThoai":"0901234567"}

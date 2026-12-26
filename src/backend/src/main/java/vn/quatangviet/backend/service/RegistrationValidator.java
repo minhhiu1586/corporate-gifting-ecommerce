@@ -20,15 +20,17 @@ public class RegistrationValidator {
         this.validator = validator;
     }
 
-    public void validate(RegisterRequest request) {
+    public RegisterRequest normalizeAndValidate(RegisterRequest input) {
+        RegisterRequest request = RegistrationNormalizer.normalize(input);
         Errors errors = new BeanPropertyBindingResult(request, "registerRequest");
         validator.validate(request, errors);
-        if (request.corporateAccount()) {
+        if ("DOANH_NGHIEP".equals(request.vaiTro())) {
             validateCompany(request, errors);
         }
         if (errors.hasErrors()) {
             throw AppException.validation(errors);
         }
+        return request;
     }
 
     private void validateCompany(RegisterRequest request, Errors errors) {
