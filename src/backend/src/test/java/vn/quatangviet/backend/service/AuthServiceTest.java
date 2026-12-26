@@ -26,9 +26,11 @@ import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.repository.NguoiDungRepository;
 
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -44,44 +46,24 @@ class AuthServiceTest {
         factory.close();
     }
 
-    @Mock
-    private NguoiDungRepository nguoiDungRepository;
-
-    @Mock
-    private PasswordEncoder passwordEncoder;
-
-    @Mock
-    private JwtService jwtService;
-
-    @Mock
-    private LoginAttemptService loginAttemptService;
+    @Mock private NguoiDungRepository users;
+    @Mock private PasswordEncoder passwordEncoder;
+    @Mock private JwtService jwtService;
+    @Mock private LoginAttemptService loginAttemptService;
 
     private AuthService authService;
 
     @BeforeEach
     void setUp() {
-        authService = new AuthService(
-            nguoiDungRepository,
-            passwordEncoder,
-            jwtService,
-            loginAttemptService,
-            new NguoiDungMapper(),
-            new RegistrationValidator(new SpringValidatorAdapter(factory.getValidator()))
-        );
+        var validator = new SpringValidatorAdapter(factory.getValidator());
+        authService = new AuthService(users, passwordEncoder, jwtService, loginAttemptService,
+            new NguoiDungMapper(), new RegistrationValidator(validator));
     }
 
     @Test
     void shouldRejectDuplicateEmailOnRegister() {
-        RegisterRequest request = new RegisterRequest(
-            "hr@congtyabc.vn",
-            "MatKhau123",
-            "Nguyen Van An",
-            "0901234567",
-            "DOANH_NGHIEP",
-            "Cong ty ABC",
-            "0312345678"
-        );
-        when(nguoiDungRepository.existsByEmailIgnoreCase("hr@congtyabc.vn")).thenReturn(true);
+        RegisterRequest request = corporateRequest("Công ty An Việt", "0312345678");
+        when(users.existsByEmailIgnoreCase(request.email())).thenReturn(true);
 
         ApiException exception = assertThrows(ApiException.class, () -> authService.register(request));
 
@@ -93,90 +75,33 @@ class AuthServiceTest {
     @Test
     void shouldPreventSelfRegisteringAsAdminAndEncodePassword() {
         RegisterRequest request = new RegisterRequest(
-            "USER@Example.VN",
-            "MatKhau123",
-            "Tran Minh",
-            "0912345678",
-            "ADMIN",
-            null,
-            null
+            "USER@Example.VN", "MatKhau123", "Trần Minh", "0912345678", "ADMIN", null, null
         );
-        when(nguoiDungRepository.existsByEmailIgnoreCase("user@example.vn")).thenReturn(false);
-        when(passwordEncoder.encode("MatKhau123")).thenReturn("$2a$10$encodedHash");
-        when(nguoiDungRepository.save(any(NguoiDung.class))).thenAnswer(invocation -> {
-            NguoiDung saved = invocation.getArgument(0);
-            saved.setMaNguoiDung(10L);
-            return saved;
-        });
+        mockUserSave(request);
 
         UserInfoResponse response = authService.register(request);
 
-        ArgumentCaptor<NguoiDung> captor = ArgumentCaptor.forClass(NguoiDung.class);
-        verify(nguoiDungRepository).save(captor.capture());
-        assertEquals("KHACH_HANG", captor.getValue().getVaiTro());
-        assertEquals("$2a$10$encodedHash", captor.getValue().getMatKhauBam());
+        var saved = ArgumentCaptor.forClass(NguoiDung.class);
+        verify(users).save(saved.capture());
+        verify(users).existsByEmailIgnoreCase("user@example.vn");
+        assertEquals("KHACH_HANG", saved.getValue().getVaiTro());
+        assertEquals("$2a$10$encodedHash", saved.getValue().getMatKhauBam());
         assertEquals("user@example.vn", response.email());
         assertEquals("KHACH_HANG", response.vaiTro());
-    }
-
-    @Test
-    void shouldIssueTokensAndResetFailuresOnValidLogin() {
-        NguoiDung user = new NguoiDung();
-        user.setMaNguoiDung(1L);
-        user.setEmail("hr@congtyabc.vn");
-        user.setHoTen("Nguyen Van An");
-        user.setMatKhauBam("$2a$10$encodedHash");
-        user.setVaiTro("DOANH_NGHIEP");
-
-        when(nguoiDungRepository.findByEmailIgnoreCase("hr@congtyabc.vn")).thenReturn(Optional.of(user));
-        when(passwordEncoder.matches("MatKhau123", "$2a$10$encodedHash")).thenReturn(true);
-        when(jwtService.generateAccessToken(user)).thenReturn("access-jwt");
-        when(jwtService.generateRefreshToken(user)).thenReturn("refresh-jwt");
-
-        AuthTokens tokens = authService.login(new LoginRequest("hr@congtyabc.vn", "MatKhau123"), "127.0.0.1");
-
-        verify(loginAttemptService).assertAccountNotLocked(user);
-        verify(loginAttemptService).resetFailures(user);
-        assertEquals("access-jwt", tokens.accessToken());
-        assertEquals("refresh-jwt", tokens.refreshToken());
-        assertEquals("hr@congtyabc.vn", tokens.user().email());
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = {"12345", "0312345678-", "0312345678-01", "0312345678--001", "0312345678A001"})
     void shouldRejectCorporateRegistrationWithInvalidTaxCode(String taxCode) {
-        RegisterRequest request = new RegisterRequest(
-            "hr2@congtyabc.vn",
-            "MatKhau123",
-            "Nguyen Van An",
-            "0901234567",
-            "DOANH_NGHIEP",
-            "Cong ty ABC",
-            taxCode
-        );
-
-        ApiException exception = assertThrows(ApiException.class, () -> authService.register(request));
-
-        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
-        assertEquals("VALIDATION_ERROR", exception.getCode());
-        verifyNoInteractions(passwordEncoder);
+        assertInvalidRegistration(corporateRequest("Công ty An Việt", taxCode), "maSoThue");
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = {"  ", " A "})
     void shouldRejectMissingOrShortCompanyName(String companyName) {
-        RegisterRequest request = new RegisterRequest(
-            "hr@congtyabc.vn", "MatKhau123", "Nguyen Van An", "0901234567",
-            "DOANH_NGHIEP", companyName, "0312345678"
-        );
-
-        ApiException exception = assertThrows(ApiException.class, () -> authService.register(request));
-
-        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
-        assertEquals("VALIDATION_ERROR", exception.getCode());
-        verifyNoInteractions(passwordEncoder);
+        assertInvalidRegistration(corporateRequest(companyName, "0312345678"), "tenCongTy");
     }
 
     @ParameterizedTest
@@ -186,22 +111,8 @@ class AuthServiceTest {
         "0312345678001, 0312345678-001"
     })
     void shouldStoreCanonicalCorporateTaxCode(String taxCode, String expectedTaxCode) {
-        RegisterRequest request = new RegisterRequest(
-            "branch@congtyabc.vn",
-            "MatKhau123",
-            "Le Thi Hoa",
-            "+84901234567",
-            "DOANH_NGHIEP",
-            "Cong ty ABC - Chi nhanh 1",
-            taxCode
-        );
-        when(nguoiDungRepository.existsByEmailIgnoreCase("branch@congtyabc.vn")).thenReturn(false);
-        when(passwordEncoder.encode("MatKhau123")).thenReturn("$2a$10$encodedHash");
-        when(nguoiDungRepository.save(any(NguoiDung.class))).thenAnswer(invocation -> {
-            NguoiDung saved = invocation.getArgument(0);
-            saved.setMaNguoiDung(20L);
-            return saved;
-        });
+        RegisterRequest request = corporateRequest("Công ty An Việt", taxCode);
+        mockUserSave(request);
 
         UserInfoResponse response = authService.register(request);
 
@@ -217,10 +128,33 @@ class AuthServiceTest {
 
         ApiException exception = assertThrows(ApiException.class, () -> authService.register(request));
 
-        assertEquals(java.util.Set.of("email", "password", "hoTen", "soDienThoai", "tenCongTy", "maSoThue"),
+        assertEquals(Set.of("email", "password", "hoTen", "soDienThoai", "tenCongTy", "maSoThue"),
             exception.getFields().keySet());
         assertEquals("Vui lòng nhập mật khẩu", exception.getFields().get("password"));
-        verifyNoInteractions(nguoiDungRepository, passwordEncoder);
+        verifyNoInteractions(users, passwordEncoder);
+    }
+
+    @Test
+    void shouldIssueTokensAndResetFailuresOnValidLogin() {
+        NguoiDung user = new NguoiDung();
+        user.setMaNguoiDung(1L);
+        user.setEmail("hr@congtyabc.vn");
+        user.setHoTen("Nguyen Van An");
+        user.setMatKhauBam("$2a$10$encodedHash");
+        user.setVaiTro("DOANH_NGHIEP");
+
+        when(users.findByEmailIgnoreCase("hr@congtyabc.vn")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("MatKhau123", "$2a$10$encodedHash")).thenReturn(true);
+        when(jwtService.generateAccessToken(user)).thenReturn("access-jwt");
+        when(jwtService.generateRefreshToken(user)).thenReturn("refresh-jwt");
+
+        AuthTokens tokens = authService.login(new LoginRequest("hr@congtyabc.vn", "MatKhau123"), "127.0.0.1");
+
+        verify(loginAttemptService).assertAccountNotLocked(user);
+        verify(loginAttemptService).resetFailures(user);
+        assertEquals("access-jwt", tokens.accessToken());
+        assertEquals("refresh-jwt", tokens.refreshToken());
+        assertEquals("hr@congtyabc.vn", tokens.user().email());
     }
 
     @Test
@@ -229,7 +163,7 @@ class AuthServiceTest {
         user.setMaNguoiDung(2L);
         user.setEmail("disabled@congtyabc.vn");
         user.setTrangThai("DISABLED");
-        when(nguoiDungRepository.findByEmailIgnoreCase("disabled@congtyabc.vn")).thenReturn(Optional.of(user));
+        when(users.findByEmailIgnoreCase("disabled@congtyabc.vn")).thenReturn(Optional.of(user));
 
         ApiException exception = assertThrows(
             ApiException.class,
@@ -238,5 +172,62 @@ class AuthServiceTest {
 
         assertEquals(HttpStatus.FORBIDDEN, exception.getStatus());
         assertEquals("ACCOUNT_DISABLED", exception.getCode());
+    }
+
+    @Test
+    void shouldRejectUnknownEmail() {
+        var input = new LoginRequest("unknown@example.com", "MatKhau123");
+
+        assertInvalidCredentials(input);
+
+        verify(loginAttemptService).recordUnknownEmailFailure(input.email(), "127.0.0.1");
+        verifyNoInteractions(passwordEncoder);
+    }
+
+    @Test
+    void shouldRecordWrongPasswordWithoutIssuingTokens() {
+        var input = new LoginRequest("an@example.com", "MatKhau123");
+        var user = new NguoiDung();
+        user.setMatKhauBam("hash");
+        when(users.findByEmailIgnoreCase(input.email())).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches(input.password(), "hash")).thenReturn(false);
+
+        assertInvalidCredentials(input);
+
+        verify(loginAttemptService).recordFailedPassword(user, "127.0.0.1");
+    }
+
+    @Test
+    void shouldNotReportDatabaseFailureAsExpiredSession() {
+        when(jwtService.refreshUserId("refresh-jwt")).thenReturn(1L);
+        when(users.findById(1L)).thenThrow(new IllegalStateException("Database unavailable"));
+
+        assertThrows(IllegalStateException.class, () -> authService.refreshAccessToken("refresh-jwt"));
+    }
+
+    private void assertInvalidCredentials(LoginRequest input) {
+        ApiException error = assertThrows(ApiException.class, () -> authService.login(input, "127.0.0.1"));
+        assertEquals(HttpStatus.UNAUTHORIZED, error.getStatus());
+        assertEquals("INVALID_CREDENTIALS", error.getCode());
+        verifyNoInteractions(jwtService);
+    }
+
+    private void mockUserSave(RegisterRequest request) {
+        when(passwordEncoder.encode(request.password())).thenReturn("$2a$10$encodedHash");
+        when(users.save(any(NguoiDung.class))).thenAnswer(returnsFirstArg());
+    }
+
+    private RegisterRequest corporateRequest(String companyName, String taxCode) {
+        return new RegisterRequest("hr@congtyabc.vn", "MatKhau123", "Nguyễn An", "+84901234567",
+            "DOANH_NGHIEP", companyName, taxCode);
+    }
+
+    private void assertInvalidRegistration(RegisterRequest request, String field) {
+        ApiException exception = assertThrows(ApiException.class, () -> authService.register(request));
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
+        assertEquals("VALIDATION_ERROR", exception.getCode());
+        assertEquals(Set.of(field), exception.getFields().keySet());
+        verifyNoInteractions(users, passwordEncoder);
     }
 }

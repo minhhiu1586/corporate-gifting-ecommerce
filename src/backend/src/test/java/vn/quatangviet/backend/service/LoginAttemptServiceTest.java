@@ -25,74 +25,55 @@ import static org.mockito.Mockito.verify;
 class LoginAttemptServiceTest {
 
     @Mock
-    private NguoiDungRepository nguoiDungRepository;
+    private NguoiDungRepository users;
 
     @Mock
-    private SecurityAuditService securityAuditService;
+    private SecurityAuditService audit;
 
-    private LoginAttemptService loginAttemptService;
+    private LoginAttemptService attempts;
 
     @BeforeEach
     void setUp() {
-        loginAttemptService = new LoginAttemptService(nguoiDungRepository, securityAuditService);
+        attempts = new LoginAttemptService(users, audit);
     }
 
     @Test
-    void shouldIncrementCounterAndReturnUnauthorizedBeforeFifthAttempt() {
-        NguoiDung user = createUserWithFailedAttempts(2);
+    void shouldCountFailedPasswordsBeforeFifthAttempt() {
+        NguoiDung user = userWithFailures(2);
 
-        ApiException exception = assertThrows(
-            ApiException.class,
-            () -> loginAttemptService.handleFailedPassword(user, "127.0.0.1")
-        );
+        attempts.recordFailedPassword(user, "127.0.0.1");
 
-        assertEquals(HttpStatus.UNAUTHORIZED, exception.getStatus());
-        assertEquals("INVALID_CREDENTIALS", exception.getCode());
         assertEquals(3, user.getSoLanSaiMk());
         assertNull(user.getKhoaDenLuc());
-        verify(nguoiDungRepository).save(user);
-        verify(securityAuditService).recordEvent(
-            eq(user),
-            eq("LOGIN_FAILED"),
-            eq("LOW"),
-            eq("/api/v1/auth/login"),
-            eq("127.0.0.1"),
-            contains("3")
-        );
+        verify(users).save(user);
+        verify(audit).recordEvent(eq(user), eq("LOGIN_FAILED"), eq("LOW"),
+            eq("/api/v1/auth/login"), eq("127.0.0.1"), contains("3"));
     }
 
     @Test
     void shouldLockAccountAndRecordHighAlertOnFifthFailedAttempt() {
-        NguoiDung user = createUserWithFailedAttempts(4);
+        NguoiDung user = userWithFailures(4);
 
-        ApiException exception = assertThrows(
-            ApiException.class,
-            () -> loginAttemptService.handleFailedPassword(user, "127.0.0.1")
-        );
+        ApiException exception = assertThrows(ApiException.class,
+            () -> attempts.recordFailedPassword(user, "127.0.0.1"));
 
         assertEquals(HttpStatus.LOCKED, exception.getStatus());
         assertEquals("ACCOUNT_LOCKED", exception.getCode());
         assertEquals(5, user.getSoLanSaiMk());
         assertNotNull(user.getKhoaDenLuc());
-        verify(nguoiDungRepository).save(user);
-        verify(securityAuditService).recordEvent(
-            eq(user),
-            eq("LOGIN_BRUTE_FORCE"),
-            eq("HIGH"),
-            eq("/api/v1/auth/login"),
-            eq("127.0.0.1"),
-            contains("5")
-        );
+        verify(users).save(user);
+        verify(audit).recordEvent(eq(user), eq("LOGIN_BRUTE_FORCE"), eq("HIGH"),
+            eq("/api/v1/auth/login"), eq("127.0.0.1"), contains("5"));
     }
 
     @Test
     void shouldRejectAlreadyLockedAccount() {
-        NguoiDung user = createUserWithFailedAttempts(5);
+        NguoiDung user = userWithFailures(5);
         user.setKhoaDenLuc(LocalDateTime.now().plusMinutes(10));
 
         ApiException exception = assertThrows(
             ApiException.class,
-            () -> loginAttemptService.assertAccountNotLocked(user)
+            () -> attempts.assertAccountNotLocked(user)
         );
 
         assertEquals(HttpStatus.LOCKED, exception.getStatus());
@@ -101,41 +82,37 @@ class LoginAttemptServiceTest {
 
     @Test
     void shouldResetCounterAndLockTimestampAfterSuccessfulLogin() {
-        NguoiDung user = createUserWithFailedAttempts(3);
+        NguoiDung user = userWithFailures(3);
         user.setKhoaDenLuc(LocalDateTime.now().minusMinutes(1));
 
-        loginAttemptService.resetFailures(user);
+        attempts.resetFailures(user);
 
         assertEquals(0, user.getSoLanSaiMk());
         assertNull(user.getKhoaDenLuc());
-        verify(nguoiDungRepository).save(user);
+        verify(users).save(user);
     }
 
     @Test
     void shouldSkipSaveWhenUserHasNoPriorFailures() {
-        NguoiDung user = createUserWithFailedAttempts(0);
+        NguoiDung user = userWithFailures(0);
 
-        loginAttemptService.resetFailures(user);
+        attempts.resetFailures(user);
 
-        verify(nguoiDungRepository, never()).save(user);
+        verify(users, never()).save(user);
     }
 
     @Test
     void shouldResetCounterAndStartFreshCycleAfterLockoutExpires() {
-        NguoiDung user = createUserWithFailedAttempts(5);
+        NguoiDung user = userWithFailures(5);
         user.setKhoaDenLuc(LocalDateTime.now().minusMinutes(1));
 
-        ApiException exception = assertThrows(
-            ApiException.class,
-            () -> loginAttemptService.handleFailedPassword(user, "127.0.0.1")
-        );
+        attempts.recordFailedPassword(user, "127.0.0.1");
 
-        assertEquals(HttpStatus.UNAUTHORIZED, exception.getStatus());
         assertEquals(1, user.getSoLanSaiMk());
         assertNull(user.getKhoaDenLuc());
     }
 
-    private NguoiDung createUserWithFailedAttempts(int failedAttempts) {
+    private NguoiDung userWithFailures(int failedAttempts) {
         NguoiDung user = new NguoiDung();
         user.setMaNguoiDung(1L);
         user.setEmail("hr@congtyabc.vn");

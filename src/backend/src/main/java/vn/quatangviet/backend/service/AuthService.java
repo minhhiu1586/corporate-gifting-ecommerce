@@ -1,139 +1,89 @@
 package vn.quatangviet.backend.service;
 
-import io.jsonwebtoken.Claims;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.quatangviet.backend.exception.ApiException;
+import vn.quatangviet.backend.mapper.NguoiDungMapper;
 import vn.quatangviet.backend.model.dto.AuthTokens;
 import vn.quatangviet.backend.model.dto.LoginRequest;
 import vn.quatangviet.backend.model.dto.RegisterRequest;
 import vn.quatangviet.backend.model.dto.UserInfoResponse;
-import vn.quatangviet.backend.mapper.NguoiDungMapper;
-import vn.quatangviet.backend.exception.ApiException;
 import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.repository.NguoiDungRepository;
 
 import java.util.Locale;
-import java.util.Map;
 
 @Service
 public class AuthService {
 
-    private static final String ROLE_CUSTOMER = "KHACH_HANG";
-    private static final String ROLE_CORPORATE = "DOANH_NGHIEP";
+    private final NguoiDungRepository users;
+    private final PasswordEncoder passwords;
+    private final JwtService jwt;
+    private final LoginAttemptService attempts;
+    private final NguoiDungMapper mapper;
+    private final RegistrationValidator registration;
 
-    private final RegistrationValidator registrationValidator;
-    private final NguoiDungRepository nguoiDungRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final JwtService jwtService;
-    private final LoginAttemptService loginAttemptService;
-    private final NguoiDungMapper nguoiDungMapper;
-
-    public AuthService(
-            NguoiDungRepository nguoiDungRepository,
-            PasswordEncoder passwordEncoder,
-            JwtService jwtService,
-            LoginAttemptService loginAttemptService,
-            NguoiDungMapper nguoiDungMapper,
-            RegistrationValidator registrationValidator) {
-        this.registrationValidator = registrationValidator;
-        this.nguoiDungRepository = nguoiDungRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.jwtService = jwtService;
-        this.loginAttemptService = loginAttemptService;
-        this.nguoiDungMapper = nguoiDungMapper;
+    public AuthService(NguoiDungRepository users, PasswordEncoder passwords, JwtService jwt,
+                       LoginAttemptService attempts, NguoiDungMapper mapper, RegistrationValidator registration) {
+        this.users = users;
+        this.passwords = passwords;
+        this.jwt = jwt;
+        this.attempts = attempts;
+        this.mapper = mapper;
+        this.registration = registration;
     }
 
     @Transactional
-    public UserInfoResponse register(RegisterRequest request) {
-        registrationValidator.validate(request);
-        String normalizedEmail = request.email().toLowerCase(Locale.ROOT);
-        if (nguoiDungRepository.existsByEmailIgnoreCase(normalizedEmail)) {
-            String message = "Email này đã được sử dụng";
-            throw new ApiException(HttpStatus.CONFLICT, "DUPLICATE_EMAIL", message, Map.of("email", message));
+    public UserInfoResponse register(RegisterRequest input) {
+        registration.validate(input);
+        String email = input.email().toLowerCase(Locale.ROOT);
+        if (users.existsByEmailIgnoreCase(email)) {
+            throw ApiException.duplicateEmail();
         }
 
-        NguoiDung user = buildNewUser(request, normalizedEmail);
-        NguoiDung savedUser = nguoiDungRepository.save(user);
-        return nguoiDungMapper.toUserInfo(savedUser);
+        String passwordHash = passwords.encode(input.password());
+        NguoiDung user = mapper.toNewUser(input, email, passwordHash);
+        return mapper.toUserInfo(users.save(user));
     }
 
     @Transactional(noRollbackFor = ApiException.class)
-    public AuthTokens login(LoginRequest request, String clientIp) {
-        String normalizedEmail = request.email().trim();
-        NguoiDung user = nguoiDungRepository.findByEmailIgnoreCase(normalizedEmail)
-            .orElseThrow(() -> {
-                loginAttemptService.recordUnknownEmailFailure(normalizedEmail, clientIp);
-                return new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng");
-            });
-
-        assertAccountActive(user);
-        loginAttemptService.assertAccountNotLocked(user);
-
-        if (!passwordEncoder.matches(request.password(), user.getMatKhauBam())) {
-            loginAttemptService.handleFailedPassword(user, clientIp);
+    public AuthTokens login(LoginRequest input, String clientIp) {
+        String email = input.email().trim();
+        NguoiDung user = users.findByEmailIgnoreCase(email).orElse(null);
+        if (user == null) {
+            attempts.recordUnknownEmailFailure(email, clientIp);
+            throw ApiException.invalidCredentials();
         }
 
-        loginAttemptService.resetFailures(user);
+        checkAccountStatus(user);
+        if (!passwords.matches(input.password(), user.getMatKhauBam())) {
+            attempts.recordFailedPassword(user, clientIp);
+            throw ApiException.invalidCredentials();
+        }
 
-        return new AuthTokens(
-            jwtService.generateAccessToken(user),
-            jwtService.generateRefreshToken(user),
-            nguoiDungMapper.toUserInfo(user)
-        );
+        attempts.resetFailures(user);
+        String accessToken = jwt.generateAccessToken(user);
+        String refreshToken = jwt.generateRefreshToken(user);
+        return new AuthTokens(accessToken, refreshToken, mapper.toUserInfo(user));
     }
 
     public String refreshAccessToken(String refreshToken) {
-        if (refreshToken == null || refreshToken.isBlank()) {
-            throw new ApiException(HttpStatus.UNAUTHORIZED, "MISSING_REFRESH_TOKEN", "Phiên đăng nhập đã hết hạn");
-        }
-        try {
-            Claims claims = jwtService.parseAndValidate(refreshToken);
-            if (!"REFRESH".equals(claims.get("type", String.class))) {
-                throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_TOKEN", "Vui lòng đăng nhập lại để tiếp tục");
-            }
-            Long userId = Long.parseLong(claims.getSubject());
-            NguoiDung user = nguoiDungRepository.findById(userId)
-                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "USER_NOT_FOUND", "Tài khoản không tồn tại"));
-            assertAccountActive(user);
-            loginAttemptService.assertAccountNotLocked(user);
-            return jwtService.generateAccessToken(user);
-        } catch (ApiException ex) {
-            throw ex;
-        } catch (Exception ex) {
-            throw new ApiException(HttpStatus.UNAUTHORIZED, "TOKEN_EXPIRED", "Phiên đăng nhập đã hết hạn");
-        }
+        Long userId = jwt.refreshUserId(refreshToken);
+        NguoiDung user = users.findById(userId).orElseThrow(ApiException::sessionUserNotFound);
+        checkAccountStatus(user);
+        return jwt.generateAccessToken(user);
     }
 
     public UserInfoResponse getCurrentUser(Long userId) {
-        NguoiDung user = nguoiDungRepository.findById(userId)
-            .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "Không tìm thấy tài khoản"));
-        return nguoiDungMapper.toUserInfo(user);
+        NguoiDung user = users.findById(userId).orElseThrow(ApiException::userNotFound);
+        return mapper.toUserInfo(user);
     }
 
-    private void assertAccountActive(NguoiDung user) {
+    private void checkAccountStatus(NguoiDung user) {
         if (!"ACTIVE".equalsIgnoreCase(user.getTrangThai())) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_DISABLED", "Tài khoản của bạn đã bị vô hiệu hóa");
+            throw ApiException.accountDisabled();
         }
-    }
-
-    private NguoiDung buildNewUser(RegisterRequest request, String normalizedEmail) {
-        String resolvedRole = ROLE_CORPORATE.equalsIgnoreCase(request.vaiTro())
-            ? ROLE_CORPORATE
-            : ROLE_CUSTOMER;
-
-        NguoiDung user = new NguoiDung();
-        user.setEmail(normalizedEmail);
-        user.setHoTen(request.hoTen());
-        user.setSoDienThoai(request.soDienThoai());
-        user.setVaiTro(resolvedRole);
-
-        if (ROLE_CORPORATE.equals(resolvedRole)) {
-            user.setTenCongTy(request.tenCongTy());
-            user.setMaSoThue(request.maSoThue());
-        }
-        user.setMatKhauBam(passwordEncoder.encode(request.password()));
-        return user;
+        attempts.assertAccountNotLocked(user);
     }
 }

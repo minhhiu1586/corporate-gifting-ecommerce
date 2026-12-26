@@ -23,7 +23,7 @@ public class RegistrationValidator {
     public void validate(RegisterRequest request) {
         Errors errors = new BeanPropertyBindingResult(request, "registerRequest");
         validator.validate(request, errors);
-        if ("DOANH_NGHIEP".equalsIgnoreCase(request.vaiTro())) {
+        if (request.corporateAccount()) {
             validateCompany(request, errors);
         }
         if (errors.hasErrors()) {

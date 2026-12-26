@@ -13,9 +13,16 @@ import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import vn.quatangviet.backend.exception.ApiErrors;
 import vn.quatangviet.backend.model.dto.ApiError;
+import vn.quatangviet.backend.model.dto.LoginResponse;
+import vn.quatangviet.backend.model.dto.TokenResponse;
+import vn.quatangviet.backend.model.dto.UserInfoResponse;
 
 import java.util.Map;
+
+import static vn.quatangviet.backend.model.dto.ApiResponse.fail;
+import static vn.quatangviet.backend.model.dto.ApiResponse.ok;
 
 @Configuration
 public class OpenApiConfig {
@@ -31,6 +38,7 @@ public class OpenApiConfig {
             .addSchemas("ErrorResponse", new ObjectSchema()
                 .addProperty("success", new BooleanSchema().example(false))
                 .addProperty("error", new Schema<>().$ref("#/components/schemas/ApiError")));
+        addAuthExamples(components);
         addAuthErrors(components);
         return new OpenAPI()
             .info(new Info().title("Quà Tặng Việt API").version("v1")
@@ -38,47 +46,55 @@ public class OpenApiConfig {
             .components(components);
     }
 
+    private void addAuthExamples(Components components) {
+        var user = new UserInfoResponse(5L, "an@example.com", "Nguyễn An", "0901234567",
+            "DOANH_NGHIEP", "Công ty TNHH An Việt", "0312345678-001");
+        var login = new LoginResponse("access-token-mau", user);
+        var refresh = new TokenResponse("access-token-moi");
+        components
+            .addExamples("Registered", success(user, "Bạn đã đăng ký thành công"))
+            .addExamples("LoggedIn", success(login, "Bạn đã đăng nhập thành công"))
+            .addExamples("Refreshed", success(refresh, "Đã làm mới phiên đăng nhập"))
+            .addExamples("LoggedOut", success(Map.of("message", "Đã đăng xuất"), "Bạn đã đăng xuất thành công"))
+            .addExamples("CurrentUser", success(user, "Đã tải thông tin tài khoản"))
+            .addExamples("AdminAccess", success(Map.of("status", "ADMIN_OK"), "Bạn có quyền quản trị"));
+    }
+
     private void addAuthErrors(Components components) {
-        String emailTaken = "Email này đã được sử dụng";
         components
             .addResponses("InvalidRegistration", invalidInput(Map.of(
                 "hoTen", "Vui lòng nhập họ tên", "maSoThue", "Mã số thuế chưa đúng định dạng")))
             .addResponses("InvalidLogin", invalidInput(Map.of(
                 "email", "Địa chỉ email chưa hợp lệ", "password", "Vui lòng nhập mật khẩu")))
-            .addResponses("DuplicateEmail", error(new ApiError("DUPLICATE_EMAIL", emailTaken, Map.of("email", emailTaken))))
-            .addResponses("InvalidCredentials", error("INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng"))
-            .addResponses("Unauthorized", error("UNAUTHORIZED", "Vui lòng đăng nhập để tiếp tục"))
-            .addResponses("InvalidSession", error("TOKEN_EXPIRED", "Phiên đăng nhập đã hết hạn"))
-            .addResponses("Disabled", error("ACCOUNT_DISABLED", "Tài khoản của bạn đã bị vô hiệu hóa"))
-            .addResponses("Locked", error("ACCOUNT_LOCKED", "Tài khoản tạm khóa, vui lòng thử lại sau"))
-            .addResponses("UserNotFound", error("USER_NOT_FOUND", "Không tìm thấy tài khoản"))
-            .addResponses("Forbidden", error("FORBIDDEN", "Bạn không có quyền truy cập"))
-            .addResponses("ServerError", error("INTERNAL_SERVER_ERROR", "Đã xảy ra lỗi, vui lòng thử lại"));
+            .addResponses("DuplicateEmail", error(ApiErrors.duplicateEmail()))
+            .addResponses("InvalidCredentials", error(ApiErrors.INVALID_CREDENTIALS))
+            .addResponses("Unauthorized", error(ApiErrors.UNAUTHORIZED))
+            .addResponses("InvalidSession", error(ApiErrors.TOKEN_EXPIRED))
+            .addResponses("Disabled", error(ApiErrors.ACCOUNT_DISABLED))
+            .addResponses("Locked", error(ApiErrors.ACCOUNT_LOCKED))
+            .addResponses("UserNotFound", error(ApiErrors.USER_NOT_FOUND))
+            .addResponses("Forbidden", error(ApiErrors.FORBIDDEN))
+            .addResponses("ServerError", error(ApiErrors.SERVER_ERROR));
     }
 
     private ApiResponse invalidInput(Map<String, String> fields) {
-        ApiError validation = new ApiError("VALIDATION_ERROR", "Vui lòng kiểm tra lại thông tin đã nhập", fields);
-        ApiError malformed = new ApiError("INVALID_REQUEST_BODY", "Định dạng dữ liệu chưa hợp lệ", Map.of());
+        MediaType examples = errorMediaType()
+            .addExamples("Lỗi nhập liệu", new Example().value(fail(ApiErrors.validation(fields))))
+            .addExamples("Không đọc được JSON", new Example().value(fail(ApiErrors.INVALID_REQUEST_BODY)));
         return new ApiResponse().description("Thiếu thông tin hoặc dữ liệu không hợp lệ")
-            .content(new Content().addMediaType("application/json", errorMediaType()
-                .addExamples("Lỗi nhập liệu", new Example().value(errorBody(validation)))
-                .addExamples("Không đọc được JSON", new Example().value(errorBody(malformed)))));
-    }
-
-    private ApiResponse error(String code, String message) {
-        return error(new ApiError(code, message, Map.of()));
+            .content(new Content().addMediaType("application/json", examples));
     }
 
     private ApiResponse error(ApiError error) {
         return new ApiResponse().description(error.message())
-            .content(new Content().addMediaType("application/json", errorMediaType().example(errorBody(error))));
+            .content(new Content().addMediaType("application/json", errorMediaType().example(fail(error))));
     }
 
     private MediaType errorMediaType() {
         return new MediaType().schema(new Schema<>().$ref("#/components/schemas/ErrorResponse"));
     }
 
-    private Map<String, Object> errorBody(ApiError error) {
-        return Map.of("success", false, "error", error);
+    private Example success(Object data, String message) {
+        return new Example().value(ok(data, message));
     }
 }

@@ -19,7 +19,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ApiResponse<Void>> handleApiException(ApiException ex) {
         return ResponseEntity.status(ex.getStatus())
-                .body(ApiResponse.fail(ex.getCode(), ex.getMessage(), ex.getFields()));
+            .body(ApiResponse.fail(ex.getError()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -30,19 +30,19 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiResponse<Void>> handleUnreadableBody() {
         return ResponseEntity.badRequest()
-            .body(ApiResponse.fail("INVALID_REQUEST_BODY", "Định dạng dữ liệu chưa hợp lệ"));
+            .body(ApiResponse.fail(ApiErrors.INVALID_REQUEST_BODY));
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<ApiResponse<Void>> handleAccessDenied(AccessDeniedException ex) {
+    public ResponseEntity<ApiResponse<Void>> handleAccessDenied() {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                .body(ApiResponse.fail("FORBIDDEN", "Bạn không có quyền truy cập"));
+            .body(ApiResponse.fail(ApiErrors.FORBIDDEN));
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleGeneric(Exception ex) {
         log.error("Lỗi khi xử lý yêu cầu", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.fail("INTERNAL_SERVER_ERROR", "Đã xảy ra lỗi, vui lòng thử lại"));
+            .body(ApiResponse.fail(ApiErrors.SERVER_ERROR));
     }
 }
