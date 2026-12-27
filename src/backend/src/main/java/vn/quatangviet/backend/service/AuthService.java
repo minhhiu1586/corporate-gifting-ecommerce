@@ -54,7 +54,7 @@ public class AuthService {
             throw new AppException(ErrorCode.INVALID_CREDENTIALS);
         }
 
-        checkAccountStatus(user);
+        requireActiveAccount(user);
         if (!passwords.matches(input.password(), user.getMatKhauBam())) {
             attempts.recordFailedPassword(user, clientIp);
             throw new AppException(ErrorCode.INVALID_CREDENTIALS);
@@ -68,19 +68,20 @@ public class AuthService {
 
     public String refreshAccessToken(String refreshToken) {
         Long userId = jwt.refreshUserId(refreshToken);
-        NguoiDung user = users.findById(userId)
-            .orElseThrow(() -> new AppException(ErrorCode.SESSION_USER_NOT_FOUND));
-        checkAccountStatus(user);
+        NguoiDung user = findUser(userId, ErrorCode.SESSION_USER_NOT_FOUND);
+        requireActiveAccount(user);
         return jwt.generateAccessToken(user);
     }
 
     public UserInfoResponse getCurrentUser(Long userId) {
-        NguoiDung user = users.findById(userId)
-            .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
-        return mapper.toUserInfo(user);
+        return mapper.toUserInfo(findUser(userId, ErrorCode.USER_NOT_FOUND));
     }
 
-    private void checkAccountStatus(NguoiDung user) {
+    private NguoiDung findUser(Long userId, ErrorCode notFound) {
+        return users.findById(userId).orElseThrow(() -> new AppException(notFound));
+    }
+
+    private void requireActiveAccount(NguoiDung user) {
         if (!"ACTIVE".equalsIgnoreCase(user.getTrangThai())) {
             throw new AppException(ErrorCode.ACCOUNT_DISABLED);
         }

@@ -39,18 +39,21 @@ public class LoginAttemptService {
         int failedCount = user.getSoLanSaiMk() + 1;
         user.setSoLanSaiMk(failedCount);
 
-        if (failedCount < MAX_FAILED_ATTEMPTS) {
-            users.save(user);
-            recordFailure(user, clientIp, "Sai mật khẩu lần thứ " + failedCount);
-            return;
+        if (failedCount >= MAX_FAILED_ATTEMPTS) {
+            lockAccount(user, clientIp);
+            throw new AppException(ErrorCode.ACCOUNT_LOCKED);
         }
 
+        users.save(user);
+        recordFailure(user, clientIp, "Sai mật khẩu lần thứ " + failedCount);
+    }
+
+    private void lockAccount(NguoiDung user, String clientIp) {
         user.setKhoaDenLuc(LocalDateTime.now().plusMinutes(LOCK_DURATION_MINUTES));
         users.save(user);
         String reason = "Khóa tạm tài khoản %d phút sau %d lần nhập sai mật khẩu"
-            .formatted(LOCK_DURATION_MINUTES, failedCount);
+            .formatted(LOCK_DURATION_MINUTES, user.getSoLanSaiMk());
         audit.recordEvent(user, "LOGIN_BRUTE_FORCE", "HIGH", LOGIN_ENDPOINT, clientIp, reason);
-        throw new AppException(ErrorCode.ACCOUNT_LOCKED);
     }
 
     public void resetFailures(NguoiDung user) {
