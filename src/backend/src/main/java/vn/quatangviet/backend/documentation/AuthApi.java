@@ -11,11 +11,11 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.core.Authentication;
-import vn.quatangviet.backend.model.dto.LoginRequest;
-import vn.quatangviet.backend.model.dto.LoginResponse;
-import vn.quatangviet.backend.model.dto.RegisterRequest;
-import vn.quatangviet.backend.model.dto.TokenResponse;
-import vn.quatangviet.backend.model.dto.UserInfoResponse;
+import vn.quatangviet.backend.model.dto.auth.LoginRequest;
+import vn.quatangviet.backend.model.dto.auth.LoginResponse;
+import vn.quatangviet.backend.model.dto.auth.RegisterRequest;
+import vn.quatangviet.backend.model.dto.auth.TokenResponse;
+import vn.quatangviet.backend.model.dto.auth.UserInfoResponse;
 
 import java.util.Map;
 
@@ -39,7 +39,7 @@ public interface AuthApi {
     @ApiResponse(responseCode = "400", ref = RESPONSES + "InvalidRegistration")
     @ApiResponse(responseCode = "409", ref = RESPONSES + "RegistrationConflict")
     @ApiResponse(responseCode = "415", ref = RESPONSES + "UnsupportedMedia")
-    vn.quatangviet.backend.model.dto.ApiResponse<UserInfoResponse> register(RegisterRequest request);
+    vn.quatangviet.backend.model.dto.common.ApiResponse<UserInfoResponse> register(RegisterRequest request);
 
     @Operation(tags = AUTH, summary = "Đăng nhập", description = """
         Nhập email và mật khẩu đã đăng ký. Trình duyệt tự lưu cookie refreshToken.
@@ -54,7 +54,7 @@ public interface AuthApi {
     @ApiResponse(responseCode = "403", ref = RESPONSES + "Disabled")
     @ApiResponse(responseCode = "415", ref = RESPONSES + "UnsupportedMedia")
     @ApiResponse(responseCode = "423", ref = RESPONSES + "Locked")
-    vn.quatangviet.backend.model.dto.ApiResponse<LoginResponse> login(
+    vn.quatangviet.backend.model.dto.common.ApiResponse<LoginResponse> login(
         LoginRequest request, HttpServletRequest httpRequest, HttpServletResponse httpResponse);
 
     @Operation(tags = AUTH, summary = "Làm mới phiên đăng nhập",
@@ -64,7 +64,7 @@ public interface AuthApi {
     @ApiResponse(responseCode = "401", ref = RESPONSES + "InvalidSession")
     @ApiResponse(responseCode = "403", ref = RESPONSES + "Disabled")
     @ApiResponse(responseCode = "423", ref = RESPONSES + "Locked")
-    vn.quatangviet.backend.model.dto.ApiResponse<TokenResponse> refresh(HttpServletRequest httpRequest);
+    vn.quatangviet.backend.model.dto.common.ApiResponse<TokenResponse> refresh(HttpServletRequest httpRequest);
 
     @Operation(tags = AUTH, summary = "Đăng xuất",
         description = "Xóa cookie refreshToken. Sau khi thử, xóa accessToken trong Authorize.")
@@ -72,7 +72,7 @@ public interface AuthApi {
         headers = @Header(name = "Set-Cookie", description = "Hết hạn cookie refreshToken",
             schema = @Schema(type = "string")),
         content = @Content(examples = @ExampleObject(name = "Thành công", ref = EXAMPLES + "LoggedOut")))
-    vn.quatangviet.backend.model.dto.ApiResponse<Map<String, String>> logout(HttpServletResponse httpResponse);
+    vn.quatangviet.backend.model.dto.common.ApiResponse<Map<String, String>> logout(HttpServletResponse httpResponse);
 
     @Operation(tags = AUTH, summary = "Xem thông tin tài khoản",
         description = "Nhập accessToken vào Authorize để xem thông tin của chính bạn.")
@@ -81,5 +81,5 @@ public interface AuthApi {
         content = @Content(examples = @ExampleObject(name = "Thành công", ref = EXAMPLES + "CurrentUser")))
     @ApiResponse(responseCode = "401", ref = RESPONSES + "Unauthorized")
     @ApiResponse(responseCode = "404", ref = RESPONSES + "UserNotFound")
-    vn.quatangviet.backend.model.dto.ApiResponse<UserInfoResponse> me(Authentication authentication);
+    vn.quatangviet.backend.model.dto.common.ApiResponse<UserInfoResponse> me(Authentication authentication);
 }

@@ -3,16 +3,16 @@ package vn.quatangviet.backend.documentation;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.examples.Example;
 import vn.quatangviet.backend.exception.ErrorCode;
-import vn.quatangviet.backend.model.dto.LoginResponse;
-import vn.quatangviet.backend.model.dto.TokenResponse;
-import vn.quatangviet.backend.model.dto.UserInfoResponse;
+import vn.quatangviet.backend.model.dto.auth.LoginResponse;
+import vn.quatangviet.backend.model.dto.auth.TokenResponse;
+import vn.quatangviet.backend.model.dto.auth.UserInfoResponse;
 
 import java.util.Map;
 
 import static vn.quatangviet.backend.documentation.ErrorResponses.alternatives;
 import static vn.quatangviet.backend.documentation.ErrorResponses.error;
 import static vn.quatangviet.backend.documentation.ErrorResponses.invalidInput;
-import static vn.quatangviet.backend.model.dto.ApiResponse.ok;
+import static vn.quatangviet.backend.model.dto.common.ApiResponse.ok;
 
 public final class AuthExamples {
 

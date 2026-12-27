@@ -9,7 +9,7 @@ import vn.quatangviet.backend.exception.ErrorCode;
 
 import java.util.Map;
 
-import static vn.quatangviet.backend.model.dto.ApiResponse.fail;
+import static vn.quatangviet.backend.model.dto.common.ApiResponse.fail;
 
 public final class ErrorResponses {
 
