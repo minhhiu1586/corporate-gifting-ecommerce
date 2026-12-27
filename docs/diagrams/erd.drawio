@@ -1,5 +1,5 @@
 <mxfile host="app.diagrams.net" agent="Antigravity">
-  <diagram id="erd-1" name="ERD Day Du 18 Bang (MySQL 8.0)">
+  <diagram id="erd-1" name="ERD 18 bảng (MySQL 8.0)">
     <mxGraphModel dx="1907" dy="1041" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2500" pageHeight="2800" math="0" shadow="0">
       <root>
         <mxCell id="0" />
@@ -70,13 +70,13 @@
         <mxCell id="t_tier" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
           <mxGeometry height="210" width="430" x="680" y="660" as="geometry" />
         </mxCell>
-        <mxCell id="t_tier_h" parent="t_tier" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="CHIET_KHAU_B2B" vertex="1">
+        <mxCell id="t_tier_h" parent="t_tier" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="CHIET_KHAU_SO_LUONG" vertex="1">
           <mxGeometry height="38" width="430" as="geometry" />
         </mxCell>
         <mxCell id="t_tier_p2" parent="t_tier" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- maBac : BIGINT &amp;lt;&amp;lt;PK&amp;gt;&amp;gt;&lt;br/&gt;- maHopQua : BIGINT &amp;lt;&amp;lt;FK&amp;gt;&amp;gt;" vertex="1">
           <mxGeometry height="56" width="430" y="38" as="geometry" />
         </mxCell>
-        <mxCell id="t_tier_p3" parent="t_tier" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="soLuongToiThieu : INT&lt;br/&gt;soLuongToiDa : INT [0..1]&lt;br/&gt;phanTramGiam : DECIMAL(5,2)&lt;br/&gt;giaUuDai : DECIMAL(12,2) [0..1]&lt;br/&gt;trangThai : TINYINT(1) = 1" vertex="1">
+        <mxCell id="t_tier_p3" parent="t_tier" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="soLuongToiThieu : INT&lt;br/&gt;phanTramGiam : DECIMAL(5,2)&lt;br/&gt;trangThai : TINYINT(1) = 1&lt;br/&gt;UNIQUE (maHopQua, soLuongToiThieu)" vertex="1">
           <mxGeometry height="116" width="430" y="94" as="geometry" />
         </mxCell>
         <mxCell id="t_tpl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
@@ -112,7 +112,7 @@
         <mxCell id="t_order_p2" parent="t_order" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- maDonHang : BIGINT &amp;lt;&amp;lt;PK&amp;gt;&amp;gt;&lt;br/&gt;- maNguoiDung : BIGINT &amp;lt;&amp;lt;FK&amp;gt;&amp;gt;&lt;br/&gt;- maVoucher : BIGINT &amp;lt;&amp;lt;FK&amp;gt;&amp;gt; [0..1]" vertex="1">
           <mxGeometry height="77" width="430" y="38" as="geometry" />
         </mxCell>
-        <mxCell id="t_order_p3" parent="t_order" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="soDonHang : VARCHAR(30) UNIQUE&lt;br/&gt;tamTinh : DECIMAL(12,2)&lt;br/&gt;giamB2B : DECIMAL(12,2) = 0&lt;br/&gt;giamVoucher : DECIMAL(12,2) = 0&lt;br/&gt;tongPhuPhiPremium : DECIMAL(12,2) = 0&lt;br/&gt;mienPhiPremium : TINYINT(1) = 0&lt;br/&gt;tongPhiShip : DECIMAL(12,2) = 0&lt;br/&gt;tongThanhToan : DECIMAL(12,2)&lt;br/&gt;xuatHoaDonVat : TINYINT(1) = 0&lt;br/&gt;tenCongTyVat : VARCHAR(150) [0..1]&lt;br/&gt;maSoThueVat : VARCHAR(20) [0..1]&lt;br/&gt;hoaDonPdfUrl : VARCHAR(255) [0..1]&lt;br/&gt;trangThai : VARCHAR(20)&lt;br/&gt;lyDoHuy : VARCHAR(255) [0..1]&lt;br/&gt;nguonUtm : VARCHAR(80) [0..1]&lt;br/&gt;ngayTao : DATETIME" vertex="1">
+        <mxCell id="t_order_p3" parent="t_order" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="soDonHang : VARCHAR(30) UNIQUE&lt;br/&gt;tamTinh : DECIMAL(12,2)&lt;br/&gt;giamTheoSoLuong : DECIMAL(12,2) = 0&lt;br/&gt;giamVoucher : DECIMAL(12,2) = 0&lt;br/&gt;tongPhuPhiPremium : DECIMAL(12,2) = 0&lt;br/&gt;mienPhiPremium : TINYINT(1) = 0&lt;br/&gt;tongPhiShip : DECIMAL(12,2) = 0&lt;br/&gt;tongThanhToan : DECIMAL(12,2)&lt;br/&gt;xuatHoaDonVat : TINYINT(1) = 0&lt;br/&gt;tenCongTyVat : VARCHAR(150) [0..1]&lt;br/&gt;maSoThueVat : VARCHAR(20) [0..1]&lt;br/&gt;hoaDonPdfUrl : VARCHAR(255) [0..1]&lt;br/&gt;trangThai : VARCHAR(20)&lt;br/&gt;lyDoHuy : VARCHAR(255) [0..1]&lt;br/&gt;nguonUtm : VARCHAR(80) [0..1]&lt;br/&gt;ngayTao : DATETIME" vertex="1">
           <mxGeometry height="336" width="430" y="115" as="geometry" />
         </mxCell>
         <mxCell id="t_oitem" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
@@ -124,7 +124,7 @@
         <mxCell id="t_oitem_p2" parent="t_oitem" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- maDongDon : BIGINT &amp;lt;&amp;lt;PK&amp;gt;&amp;gt;&lt;br/&gt;- maDonHang : BIGINT &amp;lt;&amp;lt;FK&amp;gt;&amp;gt;&lt;br/&gt;- maHopQua : BIGINT &amp;lt;&amp;lt;FK&amp;gt;&amp;gt;&lt;br/&gt;- maThietKe : BIGINT &amp;lt;&amp;lt;FK&amp;gt;&amp;gt; [0..1]" vertex="1">
           <mxGeometry height="98" width="430" y="38" as="geometry" />
         </mxCell>
-        <mxCell id="t_oitem_p3" parent="t_oitem" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="tenHopQuaLucDat : VARCHAR(150)&lt;br/&gt;soLuong : INT&lt;br/&gt;donGia : DECIMAL(12,2)&lt;br/&gt;phanTramGiamB2B : DECIMAL(5,2)&lt;br/&gt;phuPhiPremium : DECIMAL(12,2) = 0&lt;br/&gt;thanhTien : DECIMAL(12,2)" vertex="1">
+        <mxCell id="t_oitem_p3" parent="t_oitem" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="tenHopQuaLucDat : VARCHAR(150)&lt;br/&gt;soLuong : INT&lt;br/&gt;donGia : DECIMAL(12,2)&lt;br/&gt;phanTramGiam : DECIMAL(5,2)&lt;br/&gt;phuPhiPremium : DECIMAL(12,2) = 0&lt;br/&gt;thanhTien : DECIMAL(12,2)" vertex="1">
           <mxGeometry height="136" width="430" y="136" as="geometry" />
         </mxCell>
         <mxCell id="t_ship" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">

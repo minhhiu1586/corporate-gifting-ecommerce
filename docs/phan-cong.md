@@ -8,7 +8,7 @@ Giảng viên hướng dẫn: ThS. Đoàn Minh Trí.
 
 | Thành viên | MSSV | Vai trò | Phụ trách chính |
 | --- | :---: | :---: | --- |
-| Nguyễn Minh Hiếu | `24110211` | SV1 (Backend, Services và Security) | Thiết kế CSDL MySQL 8.0, REST API cốt lõi, đặt hàng nhiều địa chỉ, tích hợp dịch vụ TMĐT (PayOS/VNPay Sandbox, bản đồ tính ship, QR động, lưu thiết kế/chữ ký điện tử, hóa đơn PDF), bảo mật, phân quyền RBAC và deploy Backend/DB |
+| Nguyễn Minh Hiếu | `24110211` | SV1 (Backend, Services và Security) | Thiết kế CSDL MySQL 8.0, REST API cốt lõi, đặt hàng nhiều địa chỉ, tích hợp dịch vụ TMĐT (PayOS VietQR, bản đồ tính ship, QR động, lưu thiết kế/chữ ký điện tử, hóa đơn PDF), bảo mật, phân quyền RBAC và deploy Backend/DB |
 | Đặng Nhật Phúc | `24110304` | SV2 (Frontend và Digital Marketing) | Giao diện Next.js Storefront, Seasonal Theme động theo dịp lễ, trình thiết kế hộp quà và thiệp Canvas Studio, trang xem thiệp QR, giao diện giỏ hàng/nhiều địa chỉ/bản đồ Leaflet, Technical và On-page SEO, Landing Page UTM, Event Tracking phía client, Voucher/Email tự động và deploy Frontend |
 | Trần Đặng Thị Kim Cương | `24110173` | SV3 (Data và Interactive Dashboard) | Kịch bản và script sinh dữ liệu chuẩn mực (60 đến 80 sản phẩm, hơn 400 đơn hàng 12 tháng, hơn 4.000 event logs và lượt quét QR), pipeline/truy vấn phân tích MySQL, Admin BI Dashboard tương tác (Apache ECharts từ 5 biểu đồ trở lên), phân tích phễu chuyển đổi và KPI TMĐT, giám sát an toàn hệ thống, kiểm thử và tổng hợp báo cáo |
 
@@ -20,11 +20,11 @@ SV1 cần hoàn thành sớm ERD/API Spec ở Module 0 và Schema MySQL/Auth ở
 
 | Mã | Module | Công việc | Sản phẩm |
 | :---: | :---: | --- | --- |
-| `M0.1` | Module 0 | Thiết kế sơ đồ ERD MySQL 8.0, Class Diagram và hợp đồng REST API | `docs/specs/03-erd-api-spec.md`, `docs/diagrams/` |
-| `M1.1` | Module 1 | Cài đặt Spring Boot 3, JPA Entity MySQL, Spring Security (BCrypt, JWT HttpOnly Cookie), phân quyền RBAC, chống SQLi/XSS/CSRF, rate-limit và ghi `security_audit_logs` | `src/backend/src/main/java/.../entity/`, `security/` |
-| `M2.1` | Module 2 | API sản phẩm, danh mục, tìm kiếm lọc đa tiêu chí và quản lý chiến dịch mùa vụ (`seasonal_campaigns`) | `src/backend/src/main/java/.../product/`, `campaign/` |
-| `M3.1` | Module 3 | API lưu thiết kế Canvas (JSON và upload logo/preview lên Cloudinary), sinh mã QR động và API ghi nhận `qr_scans` có chống spam | `src/backend/src/main/java/.../design/`, `greeting/` |
-| `M4.1` | Module 4 | API giỏ hàng, đặt hàng nhiều địa chỉ, tính chiết khấu bậc B2B, tính phí ship theo Haversine và khu vực, thanh toán PayOS (VietQR động, HMAC-SHA256) và xuất hóa đơn PDF (OpenPDF + ZXing) | `src/backend/src/main/java/.../order/`, `payment/`, `invoice/` |
+| `M0.1` | Module 0 | Thiết kế sơ đồ ERD MySQL 8.0, Class Diagram và hợp đồng 42 mã API | `docs/specs/03-erd-api-spec.md`, `docs/diagrams/` |
+| `M1.1` | Module 1 | Cài đặt Spring Boot 3, JPA Entity MySQL, Spring Security (BCrypt, JWT Bearer và cookie HttpOnly cho Refresh Token), phân quyền RBAC, chống SQLi/XSS/CSRF, rate-limit và ghi `nhat_ky_an_toan` | `src/backend/src/main/java/.../model/entity/`, `security/` |
+| `M2.1` | Module 2 | API sản phẩm, danh mục, tìm kiếm lọc đa tiêu chí và quản lý chiến dịch mùa vụ (`chien_dich_mua`) | `src/backend/src/main/java/.../product/`, `campaign/` |
+| `M3.1` | Module 3 | API lưu thiết kế Canvas (JSON và upload logo/preview lên Cloudinary), sinh mã QR động và API ghi nhận `luot_quet_qr` có chống spam | `src/backend/src/main/java/.../design/`, `greeting/` |
+| `M4.1` | Module 4 | API giỏ hàng, đặt hàng nhiều địa chỉ, tính chiết khấu theo số lượng, tính phí ship theo Haversine và khu vực, thanh toán PayOS (VietQR động, HMAC-SHA256) và xuất hóa đơn PDF (OpenPDF + ZXing) | `src/backend/src/main/java/.../order/`, `payment/`, `invoice/` |
 | `M5.1` | Module 5 | API mã giảm giá Voucher, lịch sự kiện khách lưu và `@Scheduled` gửi email tự động qua Brevo REST API (nhắc sự kiện và nhắc giỏ hàng bỏ quên) | `src/backend/src/main/java/.../voucher/`, `reminder/` |
 | `M7.1` | Module 7 | Deploy Backend và MySQL (Render/Railway và Aiven/TiDB Cloud), kiểm thử bảo mật Backend, đo độ trễ API và viết phần Kiến trúc, CSDL, Dịch vụ TMĐT và Bảo mật trong báo cáo Word | `tests/api/`, `results/benchmarks/` |
 
@@ -44,8 +44,8 @@ SV1 cần hoàn thành sớm ERD/API Spec ở Module 0 và Schema MySQL/Auth ở
 | Mã | Module | Công việc | Sản phẩm |
 | :---: | :---: | --- | --- |
 | `M0.3` | Module 0 | Hoàn thiện tài liệu BRD, lý thuyết TMĐT, bảng tính yêu cầu, Use Case, đặc tả 12 trường và kế hoạch dữ liệu | `docs/specs/01-overview-brd-stories.md`, `02-usecase-srs.md`, `danh-sach-yeu-cau.xlsx`, `data/README.md` |
-| `M1.3` | Module 1 | Viết script Seed Data chuẩn mực: 60 đến 80 hộp quà, 35 mẫu thiệp, hơn 400 đơn hàng theo mùa vụ 12 tháng, hơn 4.000 `event_logs` (UTM, funnel), `qr_scans` và `security_audit_logs`; xuất bảng thống kê mô tả dữ liệu | `data/seeds/`, `data/exports/` |
-| `M5.3` | Module 5 | Xây dựng API tiếp nhận và tổng hợp sự kiện hành vi (`event_logs`), kiểm tra độ chính xác dữ liệu phễu chuyển đổi và phân bổ nguồn UTM | `src/backend/src/main/java/.../analytics/` |
+| `M1.3` | Module 1 | Viết script Seed Data chuẩn mực: 60 đến 80 hộp quà, 35 mẫu thiệp, hơn 400 đơn hàng theo mùa vụ 12 tháng, hơn 4.000 `nhat_ky_hanh_vi` (UTM, funnel), `luot_quet_qr` và `nhat_ky_an_toan`; xuất bảng thống kê mô tả dữ liệu | `data/seeds/`, `data/exports/` |
+| `M5.3` | Module 5 | Xây dựng API tiếp nhận và tổng hợp sự kiện hành vi (`nhat_ky_hanh_vi`), kiểm tra độ chính xác dữ liệu phễu chuyển đổi và phân bổ nguồn UTM | `src/backend/src/main/java/.../analytics/` |
 | `M6.3` | Module 6 | Thiết kế pipeline/truy vấn phân tích MySQL và xây dựng Admin BI Dashboard tương tác (Apache ECharts) gồm 5 biểu đồ (Time-series mùa vụ, tỷ lệ quét QR, cơ cấu combo và Add-on, Geo-map Việt Nam, phễu UTM), thẻ KPI TMĐT (AOV, CR, tỷ lệ bỏ giỏ) và khu vực giám sát an toàn vận hành (lọc động, lọc chéo, xem chi tiết) | `src/backend/src/main/java/.../dashboard/`, `src/frontend/src/app/admin/dashboard/` |
 | `M7.3` | Module 7 | Chạy bộ kiểm thử bảo mật và kịch bản đầu cuối E2E, tổng hợp báo cáo Word 8 chương (tối thiểu 40 trang), chuẩn hóa tài liệu tham khảo IEEE và rà soát `docs/doi-chieu-yeu-cau.md` | `tests/security/`, `tests/e2e/`, `results/security/`, `docs/doi-chieu-yeu-cau.md` |
 
@@ -57,7 +57,7 @@ SV1 cần hoàn thành sớm ERD/API Spec ở Module 0 và Schema MySQL/Auth ở
 | Dữ liệu seed 12 tháng và thống kê mô tả | Kim Cương (SV3) | Minh Hiếu (SV1), Nhật Phúc (SV2) | `data/seeds/`, `data/exports/` |
 | Cấu trúc JSON thiết kế Canvas và QR | Nhật Phúc (SV2) | Minh Hiếu (SV1) | `docs/specs/03-erd-api-spec.md` |
 | Event Tracking SDK và định dạng log UTM | Nhật Phúc (SV2) | Kim Cương (SV3) | `src/frontend/src/lib/tracker.ts` |
-| Bảng `security_audit_logs` và trạng thái thanh toán | Minh Hiếu (SV1) | Kim Cương (SV3) | `src/backend/src/main/java/.../dashboard/` |
+| Bảng `nhat_ky_an_toan` và trạng thái thanh toán | Minh Hiếu (SV1) | Kim Cương (SV3) | `src/backend/src/main/java/.../dashboard/` |
 | Bảng đối chiếu yêu cầu môn học | Kim Cương (SV3) | Cả nhóm | `docs/doi-chieu-yeu-cau.md` |
 
 Xem điều kiện nghiệm thu từng mốc tại [docs/ban-giao.md](ban-giao.md) và theo dõi tiến độ tại [docs/tien-do.csv](tien-do.csv).

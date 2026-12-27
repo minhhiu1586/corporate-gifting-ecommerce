@@ -2,23 +2,52 @@
 
 Hệ thống: Quà Tặng Việt (Hệ thống TMĐT Quà tặng doanh nghiệp và Cá nhân hóa thiệp, chữ ký điện tử).
 
-Danh sách 30 yêu cầu (20 Functional và 10 Non-Functional kèm Acceptance Criteria và MoSCoW), bảng 8 Actor, 20 Use Case và 8 bản đặc tả 12 trường Cockburn được lưu trong file trang tính [danh-sach-yeu-cau.xlsx](danh-sach-yeu-cau.xlsx) để nhóm tiện chỉnh sửa và bổ sung.
+Danh sách 30 yêu cầu (20 Functional và 10 Non-Functional kèm Acceptance Criteria và MoSCoW), bảng 8 Actor, 20 mã Use Case (UC-15 ngoài phạm vi) và 8 bản đặc tả 12 trường Cockburn được lưu trong file trang tính [danh-sach-yeu-cau.xlsx](danh-sach-yeu-cau.xlsx) để nhóm tiện chỉnh sửa và bổ sung.
 
 Sơ đồ Use Case chuẩn UML 2.5 (có đủ quan hệ `<<include>>`, `<<extend>>`, Generalization và đánh dấu viền đậm 8 Use Case ưu tiên) nằm tại [../diagrams/use-case-diagram.drawio](../diagrams/use-case-diagram.drawio).
 
 ## 1. Tóm tắt Actor và nhóm Use Case ưu tiên
 
-Hệ thống gồm 4 Primary Actor (Khách hàng, Khách hàng doanh nghiệp kế thừa Khách hàng, Người nhận quà, Quản trị viên) và 4 Secondary Actor (Cổng thanh toán PayOS/VNPay, Dịch vụ bản đồ Leaflet/OSM, Dịch vụ lưu trữ Cloudinary, Hệ thống Email Brevo).
+Hệ thống gồm 4 Primary Actor (Khách hàng, Khách hàng doanh nghiệp kế thừa Khách hàng, Người nhận quà, Quản trị viên) và 4 Secondary Actor (Cổng thanh toán PayOS, Dịch vụ bản đồ Leaflet/OSM, Dịch vụ lưu trữ Cloudinary, Hệ thống Email Brevo).
 
 8 Use Case ưu tiên đã đặc tả đầy đủ 12 trường trong sheet `Đặc tả Use Case (12 trường)` của file Excel:
-1. `UC-01`: Đăng ký và đăng nhập hệ thống (JWT HttpOnly Cookie, RBAC, khóa tạm khi sai mật khẩu).
+1. `UC-01`: Đăng ký và đăng nhập hệ thống (Access Token qua Bearer, Refresh Token qua cookie HttpOnly, phân quyền theo vai trò).
 2. `UC-04`: Thiết kế hộp quà và thiệp trên Canvas/SVG (bao gồm `UC-05` tạo mã QR lời chúc, mở rộng bởi `UC-07` nâng cấp gói Premium Add-on).
-3. `UC-08`: Tạo đơn hàng 1 hoặc nhiều địa chỉ dành cho mọi Khách hàng (bao gồm `UC-09` tính phí ship qua bản đồ và `UC-10` tính chiết khấu bậc B2B; mở rộng bởi `UC-11` áp Voucher và `UC-12` nhập danh sách địa chỉ CSV kèm tự động miễn Premium theo ngưỡng 10.000.000đ cho Khách hàng doanh nghiệp).
-4. `UC-13`: Thanh toán đơn hàng (kế thừa bởi `UC-14` PayOS VietQR động và `UC-15` VNPay Sandbox; bao gồm `UC-16` xuất hóa đơn PDF có mã xác thực).
+3. `UC-08`: Tạo đơn hàng 1 hoặc nhiều địa chỉ dành cho mọi Khách hàng (bao gồm `UC-09` tính phí ship qua bản đồ và `UC-10` tính chiết khấu theo số lượng; mở rộng bởi `UC-11` áp Voucher và `UC-12` nhập địa chỉ từ tệp CSV cho doanh nghiệp).
+4. `UC-13`: Thanh toán qua PayOS VietQR động (`UC-14`) và xuất hóa đơn PDF có mã xác thực (`UC-16`). `UC-15` giữ mã cho VNPay Sandbox, ngoài phạm vi triển khai.
 5. `UC-17`: Quét mã QR xem lời chúc cá nhân hóa (không cần đăng nhập, có chống spam/quét ảo).
 6. `UC-18`: Lưu lịch sự kiện và nhận email nhắc tự động (kèm cơ chế nhắc giỏ hàng bỏ quên).
 7. `UC-19`: Cấu hình chiến dịch và giao diện mùa vụ (Tết, Noel, 8/3, Trung thu, 20/11).
 8. `UC-20`: Xem Admin BI Dashboard và giám sát an toàn vận hành (5 biểu đồ tương tác ECharts, KPI AOV, Conversion Rate, Cart Abandonment Rate, Marketing Attribution, Seasonality Trend, QR Brand Reach).
+
+### UC-01. Đăng ký và đăng nhập
+
+Khách nhập họ tên từ 2 đến 100 ký tự, email, số điện thoại và mật khẩu từ 8 đến 64 ký tự có chữ hoa, chữ thường và số. Số điện thoại di động Việt Nam gồm 10 số bắt đầu bằng 03, 05, 07, 08 hoặc 09. Số quốc tế bắt đầu bằng dấu + và có từ 7 đến 14 chữ số, chữ số đầu khác 0. Frontend kiểm tra xác nhận mật khẩu. Doanh nghiệp cần tên công ty từ 2 đến 150 ký tự và mã số thuế 10 số, 13 số liền hoặc dạng 10 số, dấu gạch ngang và 3 số. Backend chuẩn hóa mã 13 số thành dạng có dấu gạch ngang. Khách cá nhân không cần thông tin công ty. Không cho tự đăng ký ADMIN.
+
+Frontend cần gọi API-02 sau khi API-01 trả 201. Email trùng trả 409, dữ liệu không hợp lệ trả 400 kèm lỗi từng trường. Khi đăng nhập sai mật khẩu với tài khoản đang hoạt động, lần 1 đến 4 trả 401 và ghi LOGIN_FAILED. Lần thứ 5 trả 423, khóa 15 phút và ghi LOGIN_BRUTE_FORCE.
+
+### UC-08. Giao nhiều địa chỉ
+
+Cá nhân và doanh nghiệp đều có thể nhập tay nhiều địa chỉ. UC-12 cho phép doanh nghiệp nhập danh sách từ tệp CSV. Mỗi điểm giao nhận số hộp nguyên dương, tổng phân bổ phải bằng số hộp trong đơn.
+
+**Giới hạn hiện tại.** Dữ liệu mới xác định số hộp mỗi nơi. Nếu một đơn có nhiều loại quà hoặc thiệp, chưa xác định được từng nơi nhận mẫu nào. Đề xuất lưu số lượng theo từng cặp dòng hàng và điểm giao, rồi kiểm tra tổng theo từng dòng. Đây là đề xuất, chưa đổi cấu trúc 18 bảng.
+
+### UC-10. Chiết khấu theo số lượng và miễn Premium
+
+Khách cá nhân và doanh nghiệp hưởng cùng mức giảm. Trong một đơn, cộng số hộp cùng mã kể cả khi khác thiệp, lời chúc hoặc địa chỉ nhận. Mỗi mã hưởng một mức giảm trên toàn bộ tiền hàng của mã đó. Không cộng khác mã hoặc khác đơn.
+
+| Số hộp cùng mã | Mức giảm |
+|---|---|
+| 1 đến 9 | 0% |
+| 10 đến 29 | 5% |
+| 30 đến 99 | 10% |
+| Từ 100 | 15% |
+
+Cộng tiền giảm của từng mã để ra chiết khấu toàn đơn. Phí vận chuyển và phụ phí cá nhân hóa không được giảm theo số lượng. Khi khách đổi số lượng, tính lại bậc của mã đó trước khi áp voucher.
+
+Cả hai loại tài khoản được miễn Premium khi tiền sản phẩm sau chiết khấu đạt ít nhất 10.000.000đ. Xét trước voucher và không cộng phí vận chuyển hoặc Premium vào ngưỡng. Nếu chưa đạt, tính 20.000đ cho mỗi hộp dùng Premium. Quyền miễn phí không phụ thuộc việc nhập CSV.
+
+Ví dụ, 30 hộp cùng mã giá 400.000đ mỗi hộp được giảm 10%, còn 10.800.000đ. Cả hai loại tài khoản được miễn Premium, kể cả khi dùng thêm voucher 1.000.000đ.
 
 ## 2. Quy tắc trạng thái đơn hàng
 

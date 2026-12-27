@@ -25,13 +25,13 @@
         <mxCell id="t2_bg" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontStyle=1;fontSize=12;fillColor=#f2f2f2;strokeColor=#000000;strokeWidth=1.8;" value="TẦNG 2: TẦNG NGHIỆP VỤ&amp;nbsp;" vertex="1">
           <mxGeometry height="225" width="920" x="340" y="455" as="geometry" />
         </mxCell>
-        <mxCell id="t2_api" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;fontStyle=1;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;" value="Lớp Giao tiếp API &amp; Bảo mật (@RestController + Spring Security) Xác thực JWT HttpOnly Cookie | Phân quyền RBAC | Validate đầu vào | Giới hạn tần suất (Rate Limit)" vertex="1">
+        <mxCell id="t2_api" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;fontStyle=1;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;" value="Lớp Giao tiếp API &amp; Bảo mật (@RestController + Spring Security) JWT Bearer và cookie HttpOnly | Phân quyền RBAC | Validate đầu vào | Giới hạn tần suất (Rate Limit)" vertex="1">
           <mxGeometry height="55" width="875" x="365" y="495" as="geometry" />
         </mxCell>
         <mxCell id="t2_s1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;" value="Dịch vụ Danh mục &amp;amp; Thiết kế&amp;nbsp;&lt;div&gt;• Sản phẩm, tồn kho, mẫu thiệp&amp;nbsp;&lt;/div&gt;&lt;div&gt;• Lưu thiết kế JSON/PNG&amp;nbsp;&lt;/div&gt;&lt;div&gt;• Sinh mã QR lời chúc (ZXing)&lt;/div&gt;" vertex="1">
           <mxGeometry height="95" width="275" x="365" y="565" as="geometry" />
         </mxCell>
-        <mxCell id="t2_s2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;" value="Dịch vụ Đơn hàng &amp;amp; Thanh toán&amp;nbsp;&lt;div&gt;• Chiết khấu bậc B2B &amp;amp; Voucher&amp;nbsp;&lt;/div&gt;&lt;div&gt;• Tính phí ship Haversine đa điểm&amp;nbsp;&lt;/div&gt;&lt;div&gt;• Xác thực HMAC &amp;amp; Hóa đơn PDF&lt;/div&gt;" vertex="1">
+        <mxCell id="t2_s2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;" value="Dịch vụ Đơn hàng &amp;amp; Thanh toán&amp;nbsp;&lt;div&gt;• Giảm theo mã hộp quà &amp;amp; voucher&amp;nbsp;&lt;/div&gt;&lt;div&gt;• Tính phí ship Haversine đa điểm&amp;nbsp;&lt;/div&gt;&lt;div&gt;• Xác thực HMAC &amp;amp; Hóa đơn PDF&lt;/div&gt;" vertex="1">
           <mxGeometry height="95" width="275" x="665" y="565" as="geometry" />
         </mxCell>
         <mxCell id="t2_s3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;" value="Dịch vụ Tiếp thị &amp;amp; Phân tích BI&amp;nbsp;&lt;div&gt;• Chiến dịch mùa vụ &amp;amp; UTM Tracking&amp;nbsp;&lt;/div&gt;&lt;div&gt;• Cron Job nhắc sự kiện (@Scheduled)&amp;nbsp;&lt;/div&gt;&lt;div&gt;• Tổng hợp KPI &amp;amp; Cảnh báo an toàn&lt;/div&gt;" vertex="1">
@@ -66,7 +66,7 @@
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_t1_t2" edge="1" parent="1" source="t1_bg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;endArrow=classic;startArrow=classic;fontStyle=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="t2_bg" value="REST API / JSON (JWT HttpOnly Cookie)">
+        <mxCell id="e_t1_t2" edge="1" parent="1" source="t1_bg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;endArrow=classic;startArrow=classic;fontStyle=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="t2_bg" value="REST API / JSON (Bearer JWT và cookie)">
           <mxGeometry relative="1" y="-10" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>

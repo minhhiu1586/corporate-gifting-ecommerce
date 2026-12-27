@@ -8,9 +8,9 @@ Thư mục này lưu các tệp ảnh độ phân giải cao xuất từ các s�
 2. Sơ đồ kiến trúc hệ thống 3 tầng: [so-do-kien-truc-3-tang.png](so-do-kien-truc-3-tang.png)
 3. Sơ đồ luồng dữ liệu (DFD Mức 0): [dfd.jpg](dfd.jpg)
 4. Sơ đồ cơ sở dữ liệu (ERD 18 bảng): [erd.png](erd.png)
-5. Biểu đồ lớp thực thể (Class Diagram): [class-diagram-domain.png](class-diagram-domain.png)
+5. Mô hình miền (Class Diagram): [class-diagram.png](class-diagram.png)
 
 ## Chờ bổ sung (tùy chọn)
 
-- `class-diagram-service.png`: xuất từ Tab 2 của `../class-diagram.drawio`
-- `dfd-muc-1.png`: xuất từ Tab 2 của `../dfd.drawio`
+- `class-diagram-service.png`: xuất từ trang 2 của `../class-diagram.drawio`
+- `dfd-muc-1.png`: xuất từ trang 2 của `../dfd.drawio`

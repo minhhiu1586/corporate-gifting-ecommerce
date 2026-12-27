@@ -1,5 +1,5 @@
 <mxfile host="app.diagrams.net" agent="Antigravity" pages="2">
-  <diagram id="cls-domain" name="Tab 1 - Lop Du Lieu (19 Entity khop 1-1 ERD)">
+  <diagram id="cls-domain" name="Mô hình miền (18 thực thể, hồ sơ doanh nghiệp và trạng thái đơn)">
     <mxGraphModel dx="3889" dy="419" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3120" pageHeight="2440" math="0" shadow="0">
       <root>
         <mxCell id="0" />
@@ -22,46 +22,46 @@
         <mxCell id="c_corp" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
           <mxGeometry height="202" width="460" x="680" y="110" as="geometry" />
         </mxCell>
-        <mxCell id="c_corp_h" parent="c_corp" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;KhachHangDoanhNghiep&lt;/b&gt;" vertex="1">
+        <mxCell id="c_corp_h" parent="c_corp" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;profile&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;KhachHangDoanhNghiep&lt;/b&gt;" vertex="1">
           <mxGeometry height="50" width="460" as="geometry" />
         </mxCell>
         <mxCell id="c_corp_p2" parent="c_corp" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- tenCongTy : String&lt;br/&gt;- maSoThue : String&lt;br/&gt;- diaChiXuatVat : String [0..1]" vertex="1">
           <mxGeometry height="76" width="460" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="c_corp_p3" parent="c_corp" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ nhapDiaChiCSV(tep : MultipartFile) : List&amp;lt;DiemGiaoHang&amp;gt;&lt;br/&gt;+ duNguongMienPremium(tong : BigDecimal) : Boolean&lt;br/&gt;+ yeuCauXuatHoaDonVat(maDon : Long) : void" vertex="1">
+        <mxCell id="c_corp_p3" parent="c_corp" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ nhapDiaChiCSV(tep : MultipartFile) : List&amp;lt;DiemGiaoHang&amp;gt;&lt;br/&gt;+ yeuCauXuatHoaDonVat(maDon : Long) : void" vertex="1">
           <mxGeometry height="76" width="460" y="126" as="geometry" />
         </mxCell>
         <mxCell id="c_cat" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
           <mxGeometry height="242" width="460" x="1280" y="110" as="geometry" />
         </mxCell>
-        <mxCell id="c_cat_h" parent="c_cat" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;DanhMucHopQua&lt;/b&gt;" vertex="1">
+        <mxCell id="c_cat_h" parent="c_cat" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;DanhMuc&lt;/b&gt;" vertex="1">
           <mxGeometry height="50" width="460" as="geometry" />
         </mxCell>
         <mxCell id="c_cat_p2" parent="c_cat" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- maDanhMuc : Long&lt;br/&gt;- tenDanhMuc : String&lt;br/&gt;- duongDanSlug : String&lt;br/&gt;- dipLe : String&lt;br/&gt;- moTa : String&lt;br/&gt;- thuTuHienThi : int = 0" vertex="1">
           <mxGeometry height="136" width="460" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="c_cat_p3" parent="c_cat" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ layDanhSachTheoDip(dipLe : String) : List&amp;lt;HopQuaCombo&amp;gt;" vertex="1">
+        <mxCell id="c_cat_p3" parent="c_cat" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ layDanhSachTheoDip(dipLe : String) : List&amp;lt;HopQua&amp;gt;" vertex="1">
           <mxGeometry height="56" width="460" y="186" as="geometry" />
         </mxCell>
         <mxCell id="c_prod" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
           <mxGeometry height="302" width="460" x="1880" y="110" as="geometry" />
         </mxCell>
-        <mxCell id="c_prod_h" parent="c_prod" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;HopQuaCombo&lt;/b&gt;" vertex="1">
+        <mxCell id="c_prod_h" parent="c_prod" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;HopQua&lt;/b&gt;" vertex="1">
           <mxGeometry height="50" width="460" as="geometry" />
         </mxCell>
         <mxCell id="c_prod_p2" parent="c_prod" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- maHopQua : Long&lt;br/&gt;- maSku : String&lt;br/&gt;- tenHopQua : String&lt;br/&gt;- giaCoBan : BigDecimal&lt;br/&gt;- giaNiemYet : BigDecimal&lt;br/&gt;- tonKho : int = 0&lt;br/&gt;- choPhepCaNhanHoa : Boolean = true&lt;br/&gt;- trangThai : String" vertex="1">
           <mxGeometry height="176" width="460" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="c_prod_p3" parent="c_prod" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ tinhChietKhauB2B(soLuong : int) : BigDecimal&lt;br/&gt;+ kiemTraTonKho(soLuong : int) : Boolean&lt;br/&gt;+ truTonKho(soLuong : int) : void" vertex="1">
+        <mxCell id="c_prod_p3" parent="c_prod" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ tinhChietKhauSoLuong(soLuong : int) : BigDecimal&lt;br/&gt;+ kiemTraTonKho(soLuong : int) : Boolean&lt;br/&gt;+ truTonKho(soLuong : int) : void" vertex="1">
           <mxGeometry height="76" width="460" y="226" as="geometry" />
         </mxCell>
         <mxCell id="c_tier" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
           <mxGeometry height="222" width="460" x="2480" y="110" as="geometry" />
         </mxCell>
-        <mxCell id="c_tier_h" parent="c_tier" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;ChietKhauB2B&lt;/b&gt;" vertex="1">
+        <mxCell id="c_tier_h" parent="c_tier" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;ChietKhauSoLuong&lt;/b&gt;" vertex="1">
           <mxGeometry height="50" width="460" as="geometry" />
         </mxCell>
-        <mxCell id="c_tier_p2" parent="c_tier" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- maBac : Long&lt;br/&gt;- soLuongToiThieu : int&lt;br/&gt;- soLuongToiDa : Integer [0..1]&lt;br/&gt;- phanTramGiam : BigDecimal&lt;br/&gt;- giaUuDai : BigDecimal [0..1]" vertex="1">
+        <mxCell id="c_tier_p2" parent="c_tier" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- maBac : Long&lt;br/&gt;- soLuongToiThieu : int&lt;br/&gt;- phanTramGiam : BigDecimal&lt;br/&gt;- trangThai : Boolean" vertex="1">
           <mxGeometry height="116" width="460" y="50" as="geometry" />
         </mxCell>
         <mxCell id="c_tier_p3" parent="c_tier" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ phuHopSoLuong(soLuong : int) : Boolean" vertex="1">
@@ -73,7 +73,7 @@
         <mxCell id="c_ord_h" parent="c_ord" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;DonHang&lt;/b&gt;" vertex="1">
           <mxGeometry height="50" width="460" as="geometry" />
         </mxCell>
-        <mxCell id="c_ord_p2" parent="c_ord" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- maDonHang : Long&lt;br/&gt;- soDonHang : String&lt;br/&gt;- tamTinh : BigDecimal = 0&lt;br/&gt;- giamB2B : BigDecimal = 0&lt;br/&gt;- giamVoucher : BigDecimal = 0&lt;br/&gt;- tongPhuPhiPremium : BigDecimal = 0&lt;br/&gt;- tongPhiShip : BigDecimal = 0&lt;br/&gt;- tongThanhToan : BigDecimal = 0&lt;br/&gt;- trangThai : TrangThaiDon&lt;br/&gt;- hoaDonPdfUrl : String [0..1]&lt;br/&gt;- nguonUtm : String [0..1]" vertex="1">
+        <mxCell id="c_ord_p2" parent="c_ord" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- maDonHang : Long&lt;br/&gt;- soDonHang : String&lt;br/&gt;- tamTinh : BigDecimal = 0&lt;br/&gt;- giamTheoSoLuong : BigDecimal = 0&lt;br/&gt;- giamVoucher : BigDecimal = 0&lt;br/&gt;- tongPhuPhiPremium : BigDecimal = 0&lt;br/&gt;- tongPhiShip : BigDecimal = 0&lt;br/&gt;- tongThanhToan : BigDecimal = 0&lt;br/&gt;- trangThai : TrangThaiDon&lt;br/&gt;- hoaDonPdfUrl : String [0..1]&lt;br/&gt;- nguonUtm : String [0..1]" vertex="1">
           <mxGeometry height="236" width="460" y="50" as="geometry" />
         </mxCell>
         <mxCell id="c_ord_p3" parent="c_ord" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ tinhTongThanhToan() : BigDecimal&lt;br/&gt;+ kiemTraChoPhepTuHuy() : Boolean&lt;br/&gt;+ chuyenTrangThai(moi : TrangThaiDon) : void" vertex="1">
@@ -82,13 +82,13 @@
         <mxCell id="c_oi" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
           <mxGeometry height="262" width="460" x="680" y="670" as="geometry" />
         </mxCell>
-        <mxCell id="c_oi_h" parent="c_oi" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;ChiTietDonHang&lt;/b&gt;" vertex="1">
+        <mxCell id="c_oi_h" parent="c_oi" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;ChiTietDon&lt;/b&gt;" vertex="1">
           <mxGeometry height="50" width="460" as="geometry" />
         </mxCell>
-        <mxCell id="c_oi_p2" parent="c_oi" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- maDongDon : Long&lt;br/&gt;- tenHopQuaLucDat : String&lt;br/&gt;- soLuong : int&lt;br/&gt;- donGia : BigDecimal&lt;br/&gt;- phanTramGiamB2B : BigDecimal&lt;br/&gt;- phuPhiPremium : BigDecimal = 0&lt;br/&gt;- thanhTien : BigDecimal" vertex="1">
+        <mxCell id="c_oi_p2" parent="c_oi" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- maDongDon : Long&lt;br/&gt;- tenHopQuaLucDat : String&lt;br/&gt;- soLuong : int&lt;br/&gt;- donGia : BigDecimal&lt;br/&gt;- phanTramGiam : BigDecimal&lt;br/&gt;- phuPhiPremium : BigDecimal = 0&lt;br/&gt;- thanhTien : BigDecimal" vertex="1">
           <mxGeometry height="156" width="460" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="c_oi_p3" parent="c_oi" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ tinhThanhTien() : BigDecimal&lt;br/&gt;+ apDungMienPremium() : void" vertex="1">
+        <mxCell id="c_oi_p3" parent="c_oi" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ tinhThanhTien() : BigDecimal&lt;br/&gt;+ tinhPhuPhiPremium() : BigDecimal" vertex="1">
           <mxGeometry height="56" width="460" y="206" as="geometry" />
         </mxCell>
         <mxCell id="c_ship" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
@@ -202,7 +202,7 @@
         <mxCell id="c_camp" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
           <mxGeometry height="282" width="460" x="680" y="1790" as="geometry" />
         </mxCell>
-        <mxCell id="c_camp_h" parent="c_camp" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;ChienDichMuaVu&lt;/b&gt;" vertex="1">
+        <mxCell id="c_camp_h" parent="c_camp" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;ChienDichMua&lt;/b&gt;" vertex="1">
           <mxGeometry height="50" width="460" as="geometry" />
         </mxCell>
         <mxCell id="c_camp_p2" parent="c_camp" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- maChienDich : Long&lt;br/&gt;- tenChienDich : String&lt;br/&gt;- dipLe : String&lt;br/&gt;- khoaGiaoDien : String&lt;br/&gt;- hieuUngDong : String&lt;br/&gt;- ngayBatDau : LocalDate&lt;br/&gt;- ngayKetThuc : LocalDate&lt;br/&gt;- dangKichHoat : Boolean = false" vertex="1">
@@ -647,7 +647,7 @@
       </root>
     </mxGraphModel>
   </diagram>
-  <diagram id="cls-service" name="Tab 2 - Lop Xu Ly va Dich Vu (Service Layer)">
+  <diagram id="cls-service" name="Thiết kế dịch vụ dự kiến">
     <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2100" pageHeight="1360" math="0" shadow="0">
       <root>
         <mxCell id="0" />
