@@ -23,4 +23,8 @@ public interface MaGiamGiaRepository extends JpaRepository<MaGiamGia, Long> {
     @Modifying
     @Query("UPDATE MaGiamGia v SET v.soLuotDaDung = v.soLuotDaDung + 1 WHERE v.maVoucher = :id AND v.soLuotDaDung < v.soLuotToiDa")
     int incrementUsageIfAvailable(@Param("id") Long id);
+
+    @Modifying
+    @Query("UPDATE MaGiamGia v SET v.soLuotDaDung = v.soLuotDaDung - 1 WHERE v.maVoucher = :id AND v.soLuotDaDung > 0")
+    int decrementUsageIfPositive(@Param("id") Long id);
 }

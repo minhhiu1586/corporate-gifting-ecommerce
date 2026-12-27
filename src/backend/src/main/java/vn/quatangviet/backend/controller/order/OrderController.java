@@ -3,6 +3,7 @@ package vn.quatangviet.backend.controller.order;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -24,6 +25,7 @@ import vn.quatangviet.backend.model.dto.order.OrderCreateResponse;
 import vn.quatangviet.backend.model.dto.order.OrderDetailResponse;
 import vn.quatangviet.backend.model.dto.order.OrderListResponse;
 import vn.quatangviet.backend.model.dto.order.OrderPageResult;
+import vn.quatangviet.backend.security.ClientIpResolver;
 import vn.quatangviet.backend.service.order.OrderService;
 import vn.quatangviet.backend.service.payment.InvoicePdfService;
 
@@ -38,10 +40,15 @@ public class OrderController {
 
     private final OrderService orderService;
     private final InvoicePdfService invoicePdfService;
+    private final ClientIpResolver clientIpResolver;
 
-    public OrderController(OrderService orderService, InvoicePdfService invoicePdfService) {
+    public OrderController(
+            OrderService orderService,
+            InvoicePdfService invoicePdfService,
+            ClientIpResolver clientIpResolver) {
         this.orderService = orderService;
         this.invoicePdfService = invoicePdfService;
+        this.clientIpResolver = clientIpResolver;
     }
 
     @Operation(tags = "Đơn hàng và Thanh toán", summary = "Tạo đơn hàng nhiều địa chỉ",
@@ -91,9 +98,11 @@ public class OrderController {
     public vn.quatangviet.backend.model.dto.common.ApiResponse<OrderCancelResponse> cancelOrder(
             @PathVariable String code,
             @Valid @RequestBody OrderCancelRequest request,
-            Authentication authentication) {
+            Authentication authentication,
+            HttpServletRequest httpRequest) {
         Long userId = (Long) authentication.getPrincipal();
-        return ok(orderService.cancelOrder(userId, code, request), "Đã hủy đơn hàng");
+        String clientIp = clientIpResolver.resolve(httpRequest);
+        return ok(orderService.cancelOrder(userId, code, request, clientIp), "Đã hủy đơn hàng");
     }
 
     @Operation(tags = "Đơn hàng và Thanh toán", summary = "Tải hóa đơn PDF",

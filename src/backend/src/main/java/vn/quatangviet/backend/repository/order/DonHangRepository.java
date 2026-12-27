@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import vn.quatangviet.backend.model.entity.DonHang;
 import vn.quatangviet.backend.model.entity.TrangThaiDon;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 public interface DonHangRepository extends JpaRepository<DonHang, Long>, JpaSpecificationExecutor<DonHang> {
@@ -19,4 +20,9 @@ public interface DonHangRepository extends JpaRepository<DonHang, Long>, JpaSpec
             Long maNguoiDung,
             TrangThaiDon trangThai,
             Pageable pageable);
+
+    long countByNguoiDung_MaNguoiDungAndTrangThaiAndNgayCapNhatAfter(
+            Long maNguoiDung,
+            TrangThaiDon trangThai,
+            LocalDateTime since);
 }

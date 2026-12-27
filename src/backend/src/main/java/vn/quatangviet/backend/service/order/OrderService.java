@@ -1,5 +1,6 @@
 package vn.quatangviet.backend.service.order;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -40,6 +41,7 @@ import vn.quatangviet.backend.repository.order.DiemGiaoHangRepository;
 import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.repository.order.MucGioHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
+import vn.quatangviet.backend.service.auth.SecurityAuditService;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -58,6 +60,8 @@ import java.util.Objects;
 public class OrderService {
 
     private static final BigDecimal HUNDRED = new BigDecimal("100");
+    private static final int CANCEL_ABUSE_THRESHOLD = 3;
+    private static final int CANCEL_ABUSE_HIGH_THRESHOLD = 5;
     private static final DateTimeFormatter DATE_CODE_FMT = DateTimeFormatter.ofPattern("yyyyMMdd");
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -72,6 +76,7 @@ public class OrderService {
     private final NguoiDungRepository users;
     private final PricingCalculator pricing;
     private final ShippingCalculator shipping;
+    private final SecurityAuditService auditService;
 
     public OrderService(
             DonHangRepository orders,
@@ -85,6 +90,23 @@ public class OrderService {
             NguoiDungRepository users,
             PricingCalculator pricing,
             ShippingCalculator shipping) {
+        this(orders, orderItems, shipments, payments, cartItems, products, vouchers, qrCodes, users, pricing, shipping, null);
+    }
+
+    @Autowired
+    public OrderService(
+            DonHangRepository orders,
+            ChiTietDonRepository orderItems,
+            DiemGiaoHangRepository shipments,
+            ThanhToanRepository payments,
+            MucGioHangRepository cartItems,
+            HopQuaRepository products,
+            MaGiamGiaRepository vouchers,
+            MaQrLoiChucRepository qrCodes,
+            NguoiDungRepository users,
+            PricingCalculator pricing,
+            ShippingCalculator shipping,
+            SecurityAuditService auditService) {
         this.orders = orders;
         this.orderItems = orderItems;
         this.shipments = shipments;
@@ -96,6 +118,7 @@ public class OrderService {
         this.users = users;
         this.pricing = pricing;
         this.shipping = shipping;
+        this.auditService = auditService;
     }
 
     @Transactional
@@ -338,11 +361,17 @@ public class OrderService {
 
     @Transactional
     public OrderCancelResponse cancelOrder(Long userId, String orderCode, OrderCancelRequest request) {
+        return cancelOrder(userId, orderCode, request, null);
+    }
+
+    @Transactional
+    public OrderCancelResponse cancelOrder(Long userId, String orderCode, OrderCancelRequest request, String clientIp) {
         DonHang order = loadOwnedOrder(userId, orderCode);
         if (!order.getTrangThai().choPhepKhachTuHuy()) {
             throw new AppException(ErrorCode.ORDER_CANCEL_LOCKED);
         }
 
+        boolean wasPaid = order.getTrangThai() == TrangThaiDon.PAID;
         order.setTrangThai(TrangThaiDon.CANCELLED);
         order.setLyDoHuy(request.lyDoHuy().trim());
         orders.save(order);
@@ -352,6 +381,34 @@ public class OrderService {
             HopQua product = line.getHopQua();
             product.setTonKho(product.getTonKho() + line.getSoLuong());
             products.save(product);
+        }
+
+        if (order.getMaGiamGia() != null && order.getMaGiamGia().getMaVoucher() != null) {
+            vouchers.decrementUsageIfPositive(order.getMaGiamGia().getMaVoucher());
+        }
+
+        if (wasPaid) {
+            List<MaQrLoiChuc> linkedQrs = qrCodes.findByDonHang_MaDonHang(order.getMaDonHang());
+            for (MaQrLoiChuc qr : linkedQrs) {
+                qr.setDaKichHoat(false);
+            }
+            qrCodes.saveAll(linkedQrs);
+        }
+
+        if (auditService != null) {
+            long recentCancels = orders.countByNguoiDung_MaNguoiDungAndTrangThaiAndNgayCapNhatAfter(
+                    userId, TrangThaiDon.CANCELLED, LocalDateTime.now().minusHours(24));
+            if (recentCancels >= CANCEL_ABUSE_THRESHOLD) {
+                String severity = recentCancels >= CANCEL_ABUSE_HIGH_THRESHOLD ? "HIGH" : "MEDIUM";
+                auditService.recordEvent(
+                        order.getNguoiDung(),
+                        "ORDER_CANCEL_ABUSE",
+                        severity,
+                        "/api/v1/orders/" + order.getSoDonHang() + "/cancel",
+                        clientIp,
+                        "Hủy " + recentCancels + " đơn hàng trong 24 giờ gần nhất"
+                );
+            }
         }
 
         return new OrderCancelResponse(
