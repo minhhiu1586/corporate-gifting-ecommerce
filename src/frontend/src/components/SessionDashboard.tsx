@@ -116,7 +116,7 @@ export function SessionDashboard() {
           <h1 className="mt-1 text-3xl font-bold text-[var(--text-primary)]">
             Kiểm thử phiên xác thực & RBAC
           </h1>
-          <p className="mt-1 text-sm text-[var(--text-muted)]">
+          <p className="mt-1 text-sm text-[var(--text-muted-foreground)]">
             Kết nối trực tiếp Spring Boot 3 (Access Token lưu thuần memory,
             Refresh Token qua HttpOnly Cookie).
           </p>
@@ -124,7 +124,7 @@ export function SessionDashboard() {
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] p-10 text-sm text-[var(--text-muted)] shadow-sm">
+        <div className="flex items-center justify-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] p-10 text-sm text-[var(--text-muted-foreground)] shadow-sm">
           <Loader2 className="h-5 w-5 animate-spin text-[var(--primary)]" />
           <span>Đang kiểm tra phiên đăng nhập (silent refresh)...</span>
         </div>
@@ -137,7 +137,7 @@ export function SessionDashboard() {
             <h2 className="text-xl font-bold text-[var(--text-primary)]">
               Chào mừng đến với hệ thống Quà Tặng Việt
             </h2>
-            <p className="text-sm text-[var(--text-muted)]">
+            <p className="text-sm text-[var(--text-muted-foreground)]">
               Vui lòng đăng nhập hoặc đăng ký tài khoản (Cá nhân / Doanh nghiệp)
               để xem hồ sơ từ <code className="font-mono">/auth/me</code> và
               kiểm thử phân quyền RBAC.
@@ -182,7 +182,7 @@ export function SessionDashboard() {
                 <h2 className="text-2xl font-bold text-[var(--text-primary)]">
                   {user.hoTen}
                 </h2>
-                <p className="text-xs text-[var(--text-muted)]">
+                <p className="text-xs text-[var(--text-muted-foreground)]">
                   Mã người dùng:{" "}
                   <span className="font-mono font-semibold text-[var(--text-primary)]">
                     #{user.maNguoiDung}
@@ -227,7 +227,7 @@ export function SessionDashboard() {
 
             <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-page)] p-4">
-                <dt className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                <dt className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted-foreground)]">
                   <User className="h-3.5 w-3.5" />
                   <span>Họ tên</span>
                 </dt>
@@ -237,7 +237,7 @@ export function SessionDashboard() {
               </div>
 
               <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-page)] p-4">
-                <dt className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                <dt className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted-foreground)]">
                   <Mail className="h-3.5 w-3.5" />
                   <span>Email</span>
                 </dt>
@@ -247,7 +247,7 @@ export function SessionDashboard() {
               </div>
 
               <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-page)] p-4">
-                <dt className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                <dt className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted-foreground)]">
                   <Phone className="h-3.5 w-3.5" />
                   <span>Số điện thoại</span>
                 </dt>
@@ -257,7 +257,7 @@ export function SessionDashboard() {
               </div>
 
               <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-page)] p-4">
-                <dt className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                <dt className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted-foreground)]">
                   <ShieldCheck className="h-3.5 w-3.5" />
                   <span>Vai trò</span>
                 </dt>
@@ -299,7 +299,7 @@ export function SessionDashboard() {
                 <h3 className="text-lg font-bold text-[var(--text-primary)]">
                   Kiểm thử phân quyền RBAC
                 </h3>
-                <p className="text-sm text-[var(--text-muted)]">
+                <p className="text-sm text-[var(--text-muted-foreground)]">
                   Gọi <code className="font-mono">GET /api/v1/admin/ping</code>{" "}
                   — trả <code className="font-mono">200</code> nếu là{" "}
                   <strong>ADMIN</strong>, trả{" "}

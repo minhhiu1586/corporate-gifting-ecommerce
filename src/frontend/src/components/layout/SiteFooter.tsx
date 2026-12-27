@@ -16,7 +16,7 @@ export function SiteFooter() {
                 Quà Tặng Việt
               </span>
             </Link>
-            <p className="text-sm leading-relaxed text-muted">
+            <p className="text-sm leading-relaxed text-muted-foreground">
               Nền tảng thương mại điện tử quà tặng doanh nghiệp B2B và cá nhân
               hóa thiệp điện tử QR. Đồng bộ bản sắc thương hiệu cho từng hộp quà
               mùa lễ.
@@ -28,7 +28,7 @@ export function SiteFooter() {
             <h2 className="text-sm font-bold uppercase tracking-wider text-ink">
               Danh mục dịp lễ
             </h2>
-            <ul className="mt-3 space-y-2 text-sm text-muted">
+            <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
               <li>
                 <Link href="/products?occasion=tet" className="hover:text-primary">
                   Quà Tết Nguyên Đán
@@ -71,7 +71,7 @@ export function SiteFooter() {
             <h2 className="text-sm font-bold uppercase tracking-wider text-ink">
               Hỗ trợ doanh nghiệp B2B
             </h2>
-            <ul className="mt-3 space-y-2 text-sm text-muted">
+            <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
               <li>Xuất hóa đơn VAT điện tử (PDF)</li>
               <li>Chiết khấu bậc 10 / 30 / 100 hộp</li>
               <li>Giao nhiều địa chỉ qua file CSV</li>
@@ -89,7 +89,7 @@ export function SiteFooter() {
             <h2 className="text-sm font-bold uppercase tracking-wider text-ink">
               Liên hệ TP.HCM
             </h2>
-            <ul className="mt-3 space-y-2.5 text-sm text-muted">
+            <ul className="mt-3 space-y-2.5 text-sm text-muted-foreground">
               <li className="flex items-start gap-2">
                 <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                 <span>Công ty TNHH Quà Tặng Việt B2B</span>
@@ -110,8 +110,8 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-border pt-6 text-xs text-muted sm:flex-row">
-          <p>© {new Date().getFullYear()} Quà Tặng Việt. Bảo lưu mọi quyền.</p>
+        <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row">
+          <p>© 2026 Quà Tặng Việt. Bảo lưu mọi quyền.</p>
           <p>Hỗ trợ thanh toán PayOS Sandbox & xuất chứng từ VAT doanh nghiệp.</p>
         </div>
       </div>

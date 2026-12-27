@@ -33,7 +33,7 @@ export function DevThemeSwitcher() {
               <p className="text-xs font-bold text-ink">
                 DEV Theme Switcher
               </p>
-              <p className="text-[11px] text-muted">
+              <p className="text-[11px] text-muted-foreground">
                 {isPreviewMode ? "Đang xem trước client" : "Theo API / Mặc định"}
               </p>
             </div>
@@ -41,7 +41,7 @@ export function DevThemeSwitcher() {
               type="button"
               onClick={() => setIsOpen(false)}
               aria-label="Đóng bảng chuyển theme"
-              className="rounded-lg p-1 text-muted transition hover:bg-page hover:text-ink"
+              className="rounded-lg p-1 text-muted-foreground transition hover:bg-page hover:text-ink"
             >
               <X className="h-4 w-4" />
             </button>
@@ -73,7 +73,7 @@ export function DevThemeSwitcher() {
                   </span>
                   <span
                     className={`font-mono text-[10px] ${
-                      isActive ? "text-white/85" : "text-muted"
+                      isActive ? "text-white/85" : "text-muted-foreground"
                     }`}
                   >
                     {key}

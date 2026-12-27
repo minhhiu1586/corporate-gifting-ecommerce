@@ -26,7 +26,7 @@ export function SeasonalEffectToggle({
     }
     return (
       <span
-        className={`inline-flex items-center gap-1.5 rounded-full border border-border bg-page px-3 py-1.5 text-xs font-medium text-muted ${className}`}
+        className={`inline-flex items-center gap-1.5 rounded-full border border-border bg-page px-3 py-1.5 text-xs font-medium text-muted-foreground ${className}`}
       >
         <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
         <span>Hiệu ứng: Không áp dụng</span>

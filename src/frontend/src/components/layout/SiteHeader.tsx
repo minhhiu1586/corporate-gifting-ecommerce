@@ -115,7 +115,7 @@ export function SiteHeader() {
             <span className="block text-base font-bold tracking-tight text-ink">
               Quà Tặng Việt
             </span>
-            <span className="hidden text-[11px] font-medium text-muted sm:block">
+            <span className="hidden text-[11px] font-medium text-muted-foreground sm:block">
               Quà Doanh Nghiệp & Thiệp QR
             </span>
           </div>
@@ -150,12 +150,12 @@ export function SiteHeader() {
               onChange={(event) => setSearchQuery(event.target.value)}
               placeholder="Tìm combo quà tặng..."
               aria-label="Tìm kiếm hộp quà"
-              className="w-full rounded-xl border border-border bg-page py-2 pr-9 pl-3.5 text-sm text-ink placeholder:text-muted focus:border-primary focus:bg-surface focus:outline-none"
+              className="w-full rounded-xl border border-border bg-page py-2 pr-9 pl-3.5 text-sm text-ink placeholder:text-muted-foreground focus:border-primary focus:bg-surface focus:outline-none"
             />
             <button
               type="submit"
               aria-label="Tìm kiếm"
-              className="absolute top-1/2 right-2.5 -translate-y-1/2 text-muted transition hover:text-primary"
+              className="absolute top-1/2 right-2.5 -translate-y-1/2 text-muted-foreground transition hover:text-primary"
             >
               <Search className="h-4 w-4" />
             </button>
@@ -213,7 +213,7 @@ export function SiteHeader() {
                     Doanh nghiệp
                   </span>
                 ) : null}
-                <ChevronDown className="h-4 w-4 text-muted" />
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
               </button>
 
               {isAccountMenuOpen ? (
@@ -225,7 +225,7 @@ export function SiteHeader() {
                     <p className="truncate text-sm font-bold text-ink">
                       {user.hoTen}
                     </p>
-                    <p className="truncate text-xs text-muted">{user.email}</p>
+                    <p className="truncate text-xs text-muted-foreground">{user.email}</p>
                   </div>
 
                   <Link
@@ -234,7 +234,7 @@ export function SiteHeader() {
                     onClick={() => setIsAccountMenuOpen(false)}
                     className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-ink transition hover:bg-page"
                   >
-                    <CalendarDays className="h-4 w-4 text-muted" />
+                    <CalendarDays className="h-4 w-4 text-muted-foreground" />
                     <span>Lịch sự kiện</span>
                   </Link>
 
@@ -245,7 +245,7 @@ export function SiteHeader() {
                       onClick={() => setIsAccountMenuOpen(false)}
                       className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-ink transition hover:bg-page"
                     >
-                      <LayoutDashboard className="h-4 w-4 text-muted" />
+                      <LayoutDashboard className="h-4 w-4 text-muted-foreground" />
                       <span>Admin Dashboard</span>
                     </Link>
                   ) : null}
@@ -307,7 +307,7 @@ export function SiteHeader() {
                 type="button"
                 onClick={() => setIsMobileDrawerOpen(false)}
                 aria-label="Đóng menu"
-                className="rounded-lg p-1.5 text-muted hover:bg-page hover:text-ink"
+                className="rounded-lg p-1.5 text-muted-foreground hover:bg-page hover:text-ink"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -322,12 +322,12 @@ export function SiteHeader() {
                   onChange={(event) => setSearchQuery(event.target.value)}
                   placeholder="Tìm combo quà tặng..."
                   aria-label="Tìm kiếm hộp quà"
-                  className="w-full rounded-xl border border-border bg-page py-2.5 pr-10 pl-3.5 text-sm text-ink placeholder:text-muted focus:border-primary focus:bg-surface focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-page py-2.5 pr-10 pl-3.5 text-sm text-ink placeholder:text-muted-foreground focus:border-primary focus:bg-surface focus:outline-none"
                 />
                 <button
                   type="submit"
                   aria-label="Tìm kiếm"
-                  className="absolute top-1/2 right-3 -translate-y-1/2 text-muted"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground"
                 >
                   <Search className="h-4 w-4" />
                 </button>
@@ -387,7 +387,7 @@ export function SiteHeader() {
                           </span>
                         ) : null}
                       </div>
-                      <p className="mt-0.5 truncate text-xs text-muted">
+                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
                         {user.email}
                       </p>
                     </div>
@@ -397,7 +397,7 @@ export function SiteHeader() {
                       onClick={() => setIsMobileDrawerOpen(false)}
                       className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink hover:bg-page"
                     >
-                      <CalendarDays className="h-4 w-4 text-muted" />
+                      <CalendarDays className="h-4 w-4 text-muted-foreground" />
                       <span>Lịch sự kiện</span>
                     </Link>
 
@@ -407,7 +407,7 @@ export function SiteHeader() {
                         onClick={() => setIsMobileDrawerOpen(false)}
                         className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink hover:bg-page"
                       >
-                        <LayoutDashboard className="h-4 w-4 text-muted" />
+                        <LayoutDashboard className="h-4 w-4 text-muted-foreground" />
                         <span>Admin Dashboard</span>
                       </Link>
                     ) : null}

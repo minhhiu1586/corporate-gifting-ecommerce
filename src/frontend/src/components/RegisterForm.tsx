@@ -177,7 +177,7 @@ export function RegisterForm() {
         <h1 className="text-2xl font-bold text-[var(--text-primary)]">
           Tạo tài khoản mới
         </h1>
-        <p className="text-sm text-[var(--text-muted)]">
+        <p className="text-sm text-[var(--text-muted-foreground)]">
           Chọn loại tài khoản phù hợp để đặt quà và quản lý hóa đơn VAT.
         </p>
       </div>
@@ -196,7 +196,7 @@ export function RegisterForm() {
           className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
             !isDoanhNghiep
               ? "bg-[var(--primary)] text-white shadow-sm"
-              : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              : "text-[var(--text-muted-foreground)] hover:text-[var(--text-primary)]"
           }`}
         >
           <User className="h-4 w-4" />
@@ -211,7 +211,7 @@ export function RegisterForm() {
           className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
             isDoanhNghiep
               ? "bg-[var(--primary)] text-white shadow-sm"
-              : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              : "text-[var(--text-muted-foreground)] hover:text-[var(--text-primary)]"
           }`}
         >
           <Building2 className="h-4 w-4" />
@@ -304,7 +304,7 @@ export function RegisterForm() {
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-              className="absolute top-1/2 right-3 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              className="absolute top-1/2 right-3 -translate-y-1/2 text-[var(--text-muted-foreground)] hover:text-[var(--text-primary)]"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" />
@@ -324,7 +324,7 @@ export function RegisterForm() {
             className="mb-1.5 block text-sm font-medium text-[var(--text-primary)]"
           >
             Số điện thoại{" "}
-            <span className="font-normal text-[var(--text-muted)]">
+            <span className="font-normal text-[var(--text-muted-foreground)]">
               (không bắt buộc)
             </span>
           </label>
@@ -429,7 +429,7 @@ export function RegisterForm() {
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-[var(--text-muted)]">
+      <p className="mt-6 text-center text-sm text-[var(--text-muted-foreground)]">
         Đã có tài khoản?{" "}
         <Link
           href="/login"

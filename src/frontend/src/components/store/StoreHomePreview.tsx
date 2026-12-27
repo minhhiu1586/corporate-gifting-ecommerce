@@ -92,7 +92,7 @@ export function StoreHomePreview() {
               Quy trình đặt quà B2B trong 3 bước
             </h2>
           </div>
-          <p className="text-sm text-muted">
+          <p className="text-sm text-muted-foreground">
             Chiết khấu theo bậc 10 / 30 / 100 hộp & xuất hóa đơn VAT
           </p>
         </div>
@@ -105,7 +105,7 @@ export function StoreHomePreview() {
             <h3 className="text-base font-bold text-ink">
               1. Chọn combo & bậc giá B2B
             </h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted">
+            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
               Tự động áp dụng chiết khấu khi đặt từ 10, 30 hoặc 100 hộp và miễn
               phí phụ phí Premium Studio cho đơn từ 10.000.000đ.
             </p>
@@ -118,7 +118,7 @@ export function StoreHomePreview() {
             <h3 className="text-base font-bold text-ink">
               2. Cá nhân hóa thiệp & mã QR
             </h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted">
+            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
               Chèn logo công ty, ký chữ ký điện tử nền trong suốt, chọn 7 font
               tiếng Việt và đính kèm video lời chúc qua QR.
             </p>
@@ -131,7 +131,7 @@ export function StoreHomePreview() {
             <h3 className="text-base font-bold text-ink">
               3. Upload CSV giao nhiều điểm
             </h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted">
+            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
               Phân bổ số hộp cho từng đối tác/chi nhánh, tính phí giao hàng tự
               động trên bản đồ Leaflet và thanh toán PayOS.
             </p>
@@ -151,11 +151,11 @@ export function StoreHomePreview() {
             </div>
 
             {isAuthLoading ? (
-              <p className="text-sm text-muted">
+              <p className="text-sm text-muted-foreground">
                 Đang đồng bộ phiên đăng nhập...
               </p>
             ) : !isAuthenticated || !user ? (
-              <p className="text-sm text-muted">
+              <p className="text-sm text-muted-foreground">
                 Bạn đang duyệt với tư cách khách. Đăng nhập để đồng bộ thông tin
                 công ty, mã số thuế và giỏ hàng.
               </p>
@@ -168,7 +168,7 @@ export function StoreHomePreview() {
                   {user.vaiTro}
                 </span>
                 {user.vaiTro === VAI_TRO.DOANH_NGHIEP && user.tenCongTy ? (
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-muted">
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
                     <Building2 className="h-3.5 w-3.5 text-primary" />
                     {user.tenCongTy}
                     {user.maSoThue ? ` — MST: ${user.maSoThue}` : ""}
