@@ -72,6 +72,37 @@ class InvoicePdfServiceTest {
     }
 
     @Test
+    void generateInvoicePdf_vietnameseUnicodeContent_embedsTrueTypeFont() {
+        DonHang order = new DonHang();
+        order.setMaDonHang(2L);
+        order.setSoDonHang("QTV-20261228-7777");
+        order.setTrangThai(TrangThaiDon.PAID);
+        order.setXuatHoaDonVat(true);
+        order.setTenCongTyVat("Công ty TNHH Quà Tặng Việt");
+        order.setMaSoThueVat("0312345678");
+        order.setTamTinh(new BigDecimal("1500000"));
+        order.setTongThanhToan(new BigDecimal("1500000"));
+
+        ChiTietDon item = new ChiTietDon();
+        item.setTenHopQuaLucDat("Hộp Quà Tết Thịnh Vượng Đắc Lộc");
+        item.setSoLuong(2);
+        item.setDonGia(new BigDecimal("750000"));
+        item.setPhanTramGiam(BigDecimal.ZERO);
+        item.setThanhTien(new BigDecimal("1500000"));
+
+        when(orderService.loadOwnedOrder(1L, "QTV-20261228-7777")).thenReturn(order);
+        when(orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(2L)).thenReturn(List.of(item));
+        when(shipments.findByDonHang_MaDonHangOrderByMaDiemGiaoAsc(2L)).thenReturn(List.of());
+        when(payments.findFirstByDonHang_MaDonHangOrderByNgayTaoDesc(2L)).thenReturn(Optional.empty());
+
+        byte[] pdf = invoicePdfService.generateInvoicePdf(1L, "QTV-20261228-7777");
+        String rawPdf = new String(pdf, StandardCharsets.ISO_8859_1);
+
+        assertTrue(pdf.length > 10000);
+        assertTrue(rawPdf.contains("BeVietnamPro"));
+    }
+
+    @Test
     void generateInvoicePdf_pendingOrder_throwsBadRequest() {
         DonHang order = new DonHang();
         order.setSoDonHang("QTV-20261228-8888");
