@@ -51,7 +51,7 @@ public class AuthService {
         return nguoiDungMapper.toUserInfo(savedUser);
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = ApiException.class)
     public AuthTokens login(LoginRequest request, String clientIp) {
         String normalizedEmail = request.email().trim();
         NguoiDung user = nguoiDungRepository.findByEmailIgnoreCase(normalizedEmail)
