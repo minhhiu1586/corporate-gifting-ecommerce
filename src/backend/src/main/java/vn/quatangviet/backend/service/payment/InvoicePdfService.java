@@ -58,7 +58,11 @@ public class InvoicePdfService {
         if (order.getTrangThai() == TrangThaiDon.PENDING || order.getTrangThai() == TrangThaiDon.CANCELLED) {
             throw new AppException(ErrorCode.INVOICE_NOT_AVAILABLE);
         }
+        return generateInvoicePdfForOrder(order);
+    }
 
+    @Transactional(readOnly = true)
+    public byte[] generateInvoicePdfForOrder(DonHang order) {
         List<ChiTietDon> items = orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(order.getMaDonHang());
         List<DiemGiaoHang> shipList = shipments.findByDonHang_MaDonHangOrderByMaDiemGiaoAsc(order.getMaDonHang());
         ThanhToan payment = payments.findFirstByDonHang_MaDonHangOrderByNgayTaoDesc(order.getMaDonHang())
