@@ -1,0 +1,140 @@
+package vn.quatangviet.backend.service.payment;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+import vn.quatangviet.backend.model.dto.payment.PayOsCreateResponse;
+import vn.quatangviet.backend.model.dto.payment.PayOsWebhookRequest;
+import vn.quatangviet.backend.model.entity.DonHang;
+
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+@Component
+public class PayOsVietQrGateway implements PaymentGateway {
+
+    private static final String PAYOS_API_URL = "https://api-merchant.payos.vn/v2/payment-requests";
+    private static final long PAYMENT_TTL_SECONDS = 900L;
+
+    private final HmacSignatureService hmac;
+    private final String clientId;
+    private final String apiKey;
+    private final String checksumKey;
+    private final String returnUrl;
+    private final String cancelUrl;
+    private final RestClient restClient;
+
+    public PayOsVietQrGateway(
+            HmacSignatureService hmac,
+            String checksumKey,
+            String returnUrl) {
+        this(hmac, "", "", checksumKey, returnUrl, returnUrl);
+    }
+
+    @Autowired
+    public PayOsVietQrGateway(
+            HmacSignatureService hmac,
+            @Value("${app.payos.client-id:}") String clientId,
+            @Value("${app.payos.api-key:}") String apiKey,
+            @Value("${app.payos.checksum-key:quatangviet-dev-payos-checksum-key-2026}") String checksumKey,
+            @Value("${app.payos.return-url:http://localhost:3000/checkout/success}") String returnUrl,
+            @Value("${app.payos.cancel-url:http://localhost:3000/checkout/cancel}") String cancelUrl) {
+        this.hmac = hmac;
+        this.clientId = clientId == null ? "" : clientId.trim();
+        this.apiKey = apiKey == null ? "" : apiKey.trim();
+        this.checksumKey = checksumKey == null ? "" : checksumKey.trim();
+        this.returnUrl = returnUrl;
+        this.cancelUrl = cancelUrl;
+        this.restClient = RestClient.create();
+    }
+
+    @Override
+    public PayOsCreateResponse createPayment(DonHang order, String transactionCode) {
+        if (isLivePayOsConfigured()) {
+            return callLivePayOsApi(order, transactionCode);
+        }
+        return createLocalDevPayment(order, transactionCode);
+    }
+
+    @Override
+    public boolean verifyWebhookSignature(PayOsWebhookRequest webhook) {
+        String canonical = buildCanonicalPayload(webhook);
+        return hmac.verify(canonical, webhook.signature(), checksumKey);
+    }
+
+    public String buildCanonicalPayload(PayOsWebhookRequest webhook) {
+        String amountStr = webhook.amount().stripTrailingZeros().toPlainString();
+        return "amount=" + amountStr
+                + "&maGiaoDich=" + webhook.maGiaoDich().trim()
+                + "&soDonHang=" + webhook.soDonHang().trim()
+                + "&status=" + webhook.status().trim().toUpperCase();
+    }
+
+    private boolean isLivePayOsConfigured() {
+        return !clientId.isBlank() && !apiKey.isBlank() && !checksumKey.isBlank();
+    }
+
+    private PayOsCreateResponse callLivePayOsApi(DonHang order, String transactionCode) {
+        long orderCode = buildNumericOrderCode(order);
+        int amount = order.getTongThanhToan().intValue();
+        String description = buildShortDescription(order.getSoDonHang());
+        String rawSignature = "amount=" + amount
+                + "&cancelUrl=" + cancelUrl
+                + "&description=" + description
+                + "&orderCode=" + orderCode
+                + "&returnUrl=" + returnUrl;
+        String signature = hmac.sign(rawSignature, checksumKey);
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("orderCode", orderCode);
+        body.put("amount", amount);
+        body.put("description", description);
+        body.put("cancelUrl", cancelUrl);
+        body.put("returnUrl", returnUrl);
+        body.put("expiredAt", Instant.now().plusSeconds(PAYMENT_TTL_SECONDS).getEpochSecond());
+        body.put("signature", signature);
+
+        JsonNode response = restClient.post()
+                .uri(PAYOS_API_URL)
+                .header("x-client-id", clientId)
+                .header("x-api-key", apiKey)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .retrieve()
+                .body(JsonNode.class);
+
+        if (response == null || !"00".equals(response.path("code").asText()) || !response.has("data")) {
+            return createLocalDevPayment(order, transactionCode);
+        }
+
+        JsonNode data = response.get("data");
+        String checkoutUrl = data.path("checkoutUrl").asText();
+        String qrCode = data.path("qrCode").asText();
+        String txCode = data.path("paymentLinkId").asText(transactionCode);
+        return new PayOsCreateResponse(checkoutUrl, qrCode, txCode, order.getTongThanhToan());
+    }
+
+    private PayOsCreateResponse createLocalDevPayment(DonHang order, String transactionCode) {
+        String amountStr = order.getTongThanhToan().stripTrailingZeros().toPlainString();
+        String qrPayload = "00020101021238570010A000000727012700069704360113QUATANGVIET010208QRIBFTTA530370454"
+                + String.format("%02d", amountStr.length()) + amountStr
+                + "5802VN62" + order.getSoDonHang();
+        String checkoutUrl = returnUrl + "?orderCode=" + order.getSoDonHang() + "&tx=" + transactionCode;
+        return new PayOsCreateResponse(checkoutUrl, qrPayload, transactionCode, order.getTongThanhToan());
+    }
+
+    private long buildNumericOrderCode(DonHang order) {
+        long base = System.currentTimeMillis() / 1000L;
+        long idPart = order.getMaDonHang() != null ? (order.getMaDonHang() % 1000L) : 0L;
+        return base * 1000L + idPart;
+    }
+
+    private String buildShortDescription(String orderCode) {
+        String raw = "TT " + orderCode;
+        return raw.length() > 25 ? raw.substring(0, 25) : raw;
+    }
+}
