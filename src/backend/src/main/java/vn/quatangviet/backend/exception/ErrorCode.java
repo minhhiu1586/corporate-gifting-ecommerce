@@ -57,7 +57,9 @@ public enum ErrorCode {
     INVALID_PAYMENT_SIGNATURE(HttpStatus.BAD_REQUEST, "Chữ ký xác thực thanh toán không hợp lệ"),
     PAYMENT_AMOUNT_MISMATCH(HttpStatus.BAD_REQUEST, "Số tiền thanh toán không khớp đơn hàng"),
     ORDER_NOT_PAYABLE(HttpStatus.BAD_REQUEST, "Đơn hàng này không ở trạng thái chờ thanh toán"),
-    INVOICE_NOT_AVAILABLE(HttpStatus.BAD_REQUEST, "Chỉ xuất hóa đơn cho đơn đã thanh toán");
+    INVOICE_NOT_AVAILABLE(HttpStatus.BAD_REQUEST, "Chỉ xuất hóa đơn cho đơn đã thanh toán"),
+    DUPLICATE_VOUCHER_CODE(HttpStatus.CONFLICT, "Mã giảm giá này đã tồn tại"),
+    SAVED_EVENT_NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy sự kiện đã lưu");
 
     private final HttpStatus status;
     private final String code;

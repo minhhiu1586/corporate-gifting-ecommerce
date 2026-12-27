@@ -1,11 +1,13 @@
 package vn.quatangviet.backend.service.design;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.multipart.MultipartFile;
 import vn.quatangviet.backend.exception.AppException;
@@ -19,6 +21,7 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
+import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Set;
@@ -27,6 +30,7 @@ import java.util.UUID;
 @Service
 public class MediaUploadService {
 
+    private static final Logger log = LoggerFactory.getLogger(MediaUploadService.class);
     private static final long MAX_FILE_SIZE_BYTES = 5L * 1024 * 1024;
     private static final Set<String> ALLOWED_FOLDERS = Set.of("logo", "signature", "preview");
     private static final String SAFE_FILENAME_REGEX = "^[a-zA-Z0-9._-]+$";
@@ -141,24 +145,21 @@ public class MediaUploadService {
         long timestamp = Instant.now().getEpochSecond();
         String cloudinaryFolder = "quatangviet/" + folder;
         String signature = sha1Hex("folder=" + cloudinaryFolder + "&timestamp=" + timestamp + apiSecret);
+        String mimeType = "png".equals(extension) ? "image/png" : "image/jpeg";
+        String dataUri = "data:" + mimeType + ";base64," + Base64.getEncoder().encodeToString(bytes);
 
-        MultipartBodyBuilder bodyBuilder = new MultipartBodyBuilder();
-        bodyBuilder.part("file", new ByteArrayResource(bytes) {
-            @Override
-            public String getFilename() {
-                return UUID.randomUUID() + "." + extension;
-            }
-        }).contentType("png".equals(extension) ? MediaType.IMAGE_PNG : MediaType.IMAGE_JPEG);
-        bodyBuilder.part("api_key", apiKey);
-        bodyBuilder.part("timestamp", String.valueOf(timestamp));
-        bodyBuilder.part("folder", cloudinaryFolder);
-        bodyBuilder.part("signature", signature);
+        MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
+        form.add("file", dataUri);
+        form.add("api_key", apiKey);
+        form.add("timestamp", String.valueOf(timestamp));
+        form.add("folder", cloudinaryFolder);
+        form.add("signature", signature);
 
         try {
             JsonNode response = restClient.post()
                     .uri("https://api.cloudinary.com/v1_1/{cloudName}/image/upload", cloudName)
-                    .contentType(MediaType.MULTIPART_FORM_DATA)
-                    .body(bodyBuilder.build())
+                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                    .body(form)
                     .retrieve()
                     .body(JsonNode.class);
             if (response == null || !response.hasNonNull("secure_url") || !response.hasNonNull("public_id")) {
@@ -171,6 +172,7 @@ public class MediaUploadService {
         } catch (AppException ex) {
             throw ex;
         } catch (Exception ex) {
+            log.warn("Lỗi tải ảnh lên Cloudinary: {}", ex.getMessage());
             throw new AppException(ErrorCode.UPLOAD_FAILED);
         }
     }

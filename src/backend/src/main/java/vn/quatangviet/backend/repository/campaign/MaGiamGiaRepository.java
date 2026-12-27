@@ -11,6 +11,8 @@ public interface MaGiamGiaRepository extends JpaRepository<MaGiamGia, Long> {
 
     Optional<MaGiamGia> findByMaCodeIgnoreCase(String maCode);
 
+    boolean existsByMaCodeIgnoreCase(String maCode);
+
     List<MaGiamGia> findByChienDichMua_MaChienDichAndTrangThaiTrueAndNgayHetHanAfterOrderByNgayHetHanAsc(
             Long maChienDich,
             LocalDateTime now);

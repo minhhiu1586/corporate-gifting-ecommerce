@@ -2,6 +2,7 @@ package vn.quatangviet.backend.service.payment;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.quatangviet.backend.exception.AppException;
@@ -17,6 +18,7 @@ import vn.quatangviet.backend.repository.design.MaQrLoiChucRepository;
 import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
 import vn.quatangviet.backend.service.auth.SecurityAuditService;
+import vn.quatangviet.backend.service.marketing.BrevoEmailService;
 import vn.quatangviet.backend.service.order.OrderService;
 
 import java.security.SecureRandom;
@@ -37,6 +39,8 @@ public class PaymentService {
     private final PaymentGateway paymentGateway;
     private final SecurityAuditService auditService;
     private final ObjectMapper objectMapper;
+    private final InvoicePdfService invoicePdfService;
+    private final BrevoEmailService emailService;
 
     public PaymentService(
             DonHangRepository orders,
@@ -46,6 +50,20 @@ public class PaymentService {
             PaymentGateway paymentGateway,
             SecurityAuditService auditService,
             ObjectMapper objectMapper) {
+        this(orders, payments, qrCodes, orderService, paymentGateway, auditService, objectMapper, null, null);
+    }
+
+    @Autowired
+    public PaymentService(
+            DonHangRepository orders,
+            ThanhToanRepository payments,
+            MaQrLoiChucRepository qrCodes,
+            OrderService orderService,
+            PaymentGateway paymentGateway,
+            SecurityAuditService auditService,
+            ObjectMapper objectMapper,
+            InvoicePdfService invoicePdfService,
+            BrevoEmailService emailService) {
         this.orders = orders;
         this.payments = payments;
         this.qrCodes = qrCodes;
@@ -53,6 +71,8 @@ public class PaymentService {
         this.paymentGateway = paymentGateway;
         this.auditService = auditService;
         this.objectMapper = objectMapper;
+        this.invoicePdfService = invoicePdfService;
+        this.emailService = emailService;
     }
 
     @Transactional
@@ -152,6 +172,8 @@ public class PaymentService {
                 qr.setNgayKichHoat(now);
             }
             qrCodes.saveAll(linkedQrs);
+
+            sendPaidInvoiceEmail(order);
         } else {
             payment.setTrangThai(webhook.status().trim().toUpperCase(Locale.ROOT));
             payments.save(payment);
@@ -161,6 +183,21 @@ public class PaymentService {
                 true,
                 order.getSoDonHang(),
                 order.getTrangThai().name().toLowerCase(Locale.ROOT)
+        );
+    }
+
+    private void sendPaidInvoiceEmail(DonHang order) {
+        if (emailService == null || order.getNguoiDung() == null) {
+            return;
+        }
+        byte[] pdfBytes = invoicePdfService != null
+                ? invoicePdfService.generateInvoicePdfForOrder(order)
+                : null;
+        emailService.sendInvoiceEmail(
+                order.getNguoiDung().getEmail(),
+                order.getNguoiDung().getHoTen(),
+                order.getSoDonHang(),
+                pdfBytes
         );
     }
 
