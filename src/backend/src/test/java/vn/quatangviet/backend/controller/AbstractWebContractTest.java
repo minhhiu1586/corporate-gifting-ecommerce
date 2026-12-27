@@ -12,6 +12,10 @@ import vn.quatangviet.backend.repository.campaign.MaGiamGiaRepository;
 import vn.quatangviet.backend.repository.catalog.ChietKhauSoLuongRepository;
 import vn.quatangviet.backend.repository.catalog.DanhMucRepository;
 import vn.quatangviet.backend.repository.catalog.HopQuaRepository;
+import vn.quatangviet.backend.repository.design.LuotQuetQrRepository;
+import vn.quatangviet.backend.repository.design.MaQrLoiChucRepository;
+import vn.quatangviet.backend.repository.design.MauThiepRepository;
+import vn.quatangviet.backend.repository.design.ThietKeCaNhanRepository;
 
 @SpringBootTest(properties = "spring.autoconfigure.exclude="
     + "org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration")
@@ -41,4 +45,16 @@ public abstract class AbstractWebContractTest {
 
     @MockitoBean
     protected MaGiamGiaRepository vouchers;
+
+    @MockitoBean
+    protected MauThiepRepository templates;
+
+    @MockitoBean
+    protected ThietKeCaNhanRepository designs;
+
+    @MockitoBean
+    protected MaQrLoiChucRepository qrCodes;
+
+    @MockitoBean
+    protected LuotQuetQrRepository qrScans;
 }

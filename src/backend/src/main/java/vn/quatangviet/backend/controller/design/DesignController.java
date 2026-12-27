@@ -1,0 +1,45 @@
+package vn.quatangviet.backend.controller.design;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import vn.quatangviet.backend.model.dto.design.DesignCreateRequest;
+import vn.quatangviet.backend.model.dto.design.DesignCreateResponse;
+import vn.quatangviet.backend.service.design.DesignService;
+
+import static vn.quatangviet.backend.model.dto.common.ApiResponse.ok;
+
+@RestController
+@RequestMapping(value = "/api/v1/designs", produces = MediaType.APPLICATION_JSON_VALUE)
+@SecurityRequirement(name = "BearerAuth")
+@ApiResponse(responseCode = "401", ref = "#/components/responses/Unauthorized")
+@ApiResponse(responseCode = "500", ref = "#/components/responses/ServerError")
+public class DesignController {
+
+    private final DesignService designService;
+
+    public DesignController(DesignService designService) {
+        this.designService = designService;
+    }
+
+    @Operation(tags = "Canvas Studio và Mã QR", summary = "Lưu thiết kế thiệp và sinh mã QR lời chúc",
+        description = "Lưu dữ liệu Canvas, tính phụ phí Premium và tạo mã QR động cho thiệp cá nhân hóa.")
+    @ApiResponse(responseCode = "201", description = "Lưu thiết kế và sinh mã QR thành công", useReturnTypeSchema = true)
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public vn.quatangviet.backend.model.dto.common.ApiResponse<DesignCreateResponse> createDesign(
+            @Valid @RequestBody DesignCreateRequest request,
+            Authentication authentication) {
+        Long userId = (Long) authentication.getPrincipal();
+        return ok(designService.createDesign(request, userId), "Đã lưu thiết kế và tạo mã QR");
+    }
+}
