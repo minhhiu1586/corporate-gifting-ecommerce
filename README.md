@@ -34,13 +34,13 @@
 
 | Trụ cột | Tính năng cốt lõi | Giá trị nghiệp vụ |
 | :--- | :--- | :--- |
-| **Website & Dịch vụ TMĐT** | Giao diện và hiệu ứng theo dịp lễ (Tết, Noel, 8/3, Trung thu, 20/11); trình thiết kế hộp quà và thiệp trực tuyến trên Canvas/SVG (logo công ty, lời chúc, sticker, chữ ký điện tử, gói nâng cấp Luxury); sinh mã QR dẫn tới trang lời chúc `/greeting/:code`; đặt hàng số lượng lớn nhiều địa chỉ giao (nhập tay hoặc CSV), chiết khấu theo bậc B2B, tính phí vận chuyển theo tọa độ Leaflet/Haversine, thanh toán VietQR động qua PayOS và xuất hóa đơn PDF. | Cá nhân hóa trải nghiệm tặng quà doanh nghiệp, xử lý đơn hàng đa điểm giao và tối ưu quy trình thanh toán, xuất chứng từ. |
+| **Website & Dịch vụ TMĐT** | Giao diện và hiệu ứng theo dịp lễ (Tết, Noel, 8/3, Trung thu, 20/11); trình thiết kế hộp quà và thiệp trực tuyến trên Canvas/SVG (logo công ty, lời chúc, sticker, chữ ký điện tử, gói nâng cấp Luxury); sinh mã QR dẫn tới trang lời chúc `/greeting/:code`; đặt hàng số lượng lớn nhiều địa chỉ giao (nhập tay, doanh nghiệp có thể nhập CSV), chiết khấu theo số lượng, tính phí vận chuyển theo tọa độ Leaflet/Haversine, thanh toán VietQR động qua PayOS và xuất hóa đơn PDF. | Cá nhân hóa trải nghiệm tặng quà doanh nghiệp, xử lý đơn hàng đa điểm giao và tối ưu quy trình thanh toán, xuất chứng từ. |
 | **Tiếp thị số & Đo lường** | Tối ưu Technical SEO trên Next.js (SSR, Meta/OpenGraph, `sitemap.xml`, `robots.txt`, JSON-LD); trang chiến dịch theo lịch sự kiện năm gắn tham số UTM; quản lý mã giảm giá (voucher); lưu ngày sự kiện doanh nghiệp và gửi email nhắc lịch tự động qua Brevo REST API; ghi nhận nhật ký hành vi mua sắm. | Tăng lượng truy cập tự nhiên theo mùa vụ, đo lường hiệu quả từng chiến dịch tiếp thị và giữ chân khách hàng quay lại. |
 | **BI Dashboard & An toàn vận hành** | Bảng điều khiển quản trị trực quan với Apache ECharts gồm biểu đồ xu hướng mùa vụ (Time-series), tỷ lệ quét QR lời chúc từ người nhận, cơ cấu combo quà phổ biến, phân bố đơn hàng theo khu vực, phễu chuyển đổi UTM (hỗ trợ lọc động, lọc chéo và drill-down); giám sát an toàn đăng nhập và cảnh báo bất thường (`nhat_ky_an_toan`). | Hỗ trợ quản trị viên ra quyết định kinh doanh theo dữ liệu thực tế và kiểm soát rủi ro bảo mật hệ thống. |
 
 ### Vòng đời trạng thái đơn hàng
 
-Hệ thống quản lý đơn hàng theo 6 trạng thái chặt chẽ. Khách hàng được phép tự hủy khi đơn ở trạng thái `PENDING` hoặc `PAID`; ngay khi xưởng chuyển sang `PREPARING` (Đang chuẩn bị quà), chức năng tự hủy sẽ bị khóa để tránh thiệt hại vật tư in ấn cá nhân hóa.
+Java và MySQL dùng tên trạng thái viết hoa như sơ đồ. API trả về tên viết thường. Khách hàng được phép tự hủy khi đơn ở trạng thái `PENDING` hoặc `PAID`; ngay khi xưởng chuyển sang `PREPARING` (Đang chuẩn bị quà), chức năng tự hủy sẽ bị khóa để tránh thiệt hại vật tư in ấn cá nhân hóa.
 
 ```mermaid
 flowchart LR
@@ -59,15 +59,21 @@ Hệ thống áp dụng **kiến trúc 3 tầng (3-Tier Architecture)** tách bi
 ![Sơ đồ kiến trúc hệ thống 3 tầng](docs/diagrams/images/so-do-kien-truc-3-tang.png)
 
 <details>
-<summary><b>Xem thêm: Sơ đồ Use Case tổng quát (20 Use Case, 8 tác nhân)</b></summary>
+<summary><b>Xem thêm: Sơ đồ Use Case tổng quát (19 Use Case, 8 tác nhân)</b></summary>
 <br />
-<img src="docs/diagrams/images/use-case-diagram.jpg" alt="Sơ đồ Use Case Quà Tặng Việt" />
+<img src="docs/diagrams/images/use-case-diagram.png" alt="Sơ đồ Use Case Quà Tặng Việt" />
 </details>
 
 <details>
 <summary><b>Xem thêm: Sơ đồ luồng dữ liệu (DFD Mức 0)</b></summary>
 <br />
-<img src="docs/diagrams/images/dfd.jpg" alt="Sơ đồ luồng dữ liệu DFD Mức 0" />
+<img src="docs/diagrams/images/dfd-muc-0.jpg" alt="Sơ đồ luồng dữ liệu DFD Mức 0" />
+</details>
+
+<details>
+<summary><b>Xem thêm: Sơ đồ luồng dữ liệu (DFD Mức 1)</b></summary>
+<br />
+<img src="docs/diagrams/images/dfd-muc-1.png" alt="Sơ đồ luồng dữ liệu DFD Mức 1" />
 </details>
 
 <details>
@@ -79,18 +85,24 @@ Hệ thống áp dụng **kiến trúc 3 tầng (3-Tier Architecture)** tách bi
 <details>
 <summary><b>Xem thêm: Biểu đồ lớp thực thể (Class Diagram)</b></summary>
 <br />
-<img src="docs/diagrams/images/class-diagram-domain.png" alt="Biểu đồ lớp thực thể Quà Tặng Việt" />
+<img src="docs/diagrams/images/class-diagram-entity.png" alt="Biểu đồ lớp thực thể Quà Tặng Việt" />
+</details>
+
+<details>
+<summary><b>Xem thêm: Biểu đồ lớp xử lý nghiệp vụ (Class Diagram)</b></summary>
+<br />
+<img src="docs/diagrams/images/class-diagram-service.png" alt="Biểu đồ lớp xử lý nghiệp vụ Quà Tặng Việt" />
 </details>
 
 ### Bộ 5 sơ đồ thiết kế nguồn (draw.io)
 
 | Sơ đồ | Tệp nguồn (`.drawio`) | Mô tả ngắn |
 | :--- | :--- | :--- |
-| Use Case Diagram | [use-case-diagram.drawio](docs/diagrams/use-case-diagram.drawio) | 8 tác nhân, 20 Use Case với quan hệ `include` và `extend` |
+| Use Case Diagram | [use-case-diagram.drawio](docs/diagrams/use-case-diagram.drawio) | 8 tác nhân, 20 mã Use Case (UC-15 ngoài phạm vi) với quan hệ `include` và `extend` |
 | Kiến trúc 3 tầng | [architecture.drawio](docs/diagrams/architecture.drawio) | Luồng kết nối Client, Next.js, Spring Boot, MySQL và 4 dịch vụ ngoài |
 | Luồng dữ liệu (DFD) | [dfd.drawio](docs/diagrams/dfd.drawio) | Gồm 2 trang: DFD Mức 0 (Ngữ cảnh) và DFD Mức 1 (Phân rã tiến trình) |
 | Cơ sở dữ liệu (ERD) | [erd.drawio](docs/diagrams/erd.drawio) | 18 bảng chuẩn 3NF, 22 khóa ngoại, ký hiệu Crow's Foot |
-| Biểu đồ lớp (Class) | [class-diagram.drawio](docs/diagrams/class-diagram.drawio) | Gồm 2 trang: 19 lớp thực thể miền và 9 lớp Controller, Service |
+| Biểu đồ lớp (Class) | [class-diagram.drawio](docs/diagrams/class-diagram.drawio) | Gồm hai trang “Lớp thực thể” và “Lớp xử lý nghiệp vụ” |
 
 ## 3. Công nghệ và dịch vụ tích hợp
 
@@ -99,8 +111,8 @@ Hệ thống áp dụng **kiến trúc 3 tầng (3-Tier Architecture)** tách bi
 | **Frontend** | Next.js (App Router), TypeScript strict, Tailwind CSS, shadcn/ui, Framer Motion | Giao diện cửa hàng SSR tối ưu SEO, hiệu ứng chuyển mùa theo dịp lễ |
 | **Thiết kế & Bản đồ** | Fabric.js, `react-signature-canvas`, Leaflet (OpenStreetMap) | Trình thiết kế thiệp/hộp quà trực tuyến, ký tên điện tử, chọn tọa độ giao hàng |
 | **BI Dashboard** | Apache ECharts (`echarts-for-react`) | 5+ biểu đồ phân tích tương tác, lọc chéo và xem chi tiết |
-| **Backend** | Java 21, Spring Boot 3.4.5, Spring Data JPA (Hibernate), Jakarta Validation | REST API chuẩn `/api/v1`, nghiệp vụ giỏ hàng, chiết khấu B2B, đơn đa điểm |
-| **Bảo mật** | Spring Security, JWT (`jjwt`), `HttpOnly` Cookie, BCrypt, RBAC, HMAC-SHA256 | Xác thực phiên an toàn, phân quyền vai trò, khóa tài khoản sau 5 lần sai mật khẩu |
+| **Backend** | Java 21, Spring Boot 3.4.5, Spring Data JPA (Hibernate), Jakarta Validation | REST API chuẩn `/api/v1`, nghiệp vụ giỏ hàng, chiết khấu theo số lượng, đơn đa điểm |
+| **Bảo mật** | Spring Security, JWT Bearer và Refresh Token trong cookie HttpOnly, BCrypt, RBAC, HMAC-SHA256 | Xác thực phiên an toàn, phân quyền vai trò, khóa tài khoản sau 5 lần sai mật khẩu |
 | **Tiện ích Backend** | OpenPDF, ZXing, Spring `@Scheduled` | Xuất hóa đơn PDF kèm mã xác thực, sinh ảnh mã QR, chạy tác vụ nhắc lịch sự kiện |
 | **Cơ sở dữ liệu** | MySQL 8.0 (Docker Compose) | Lưu trữ 18 bảng giao dịch, thiết kế, mã QR, hành vi UTM và nhật ký an toàn |
 | **Dịch vụ tích hợp** | PayOS, Brevo Email REST API, Cloudinary, Haversine | Thanh toán VietQR động và webhook, gửi email hóa đơn/nhắc lịch, lưu ảnh thiệp/logo |
@@ -125,11 +137,13 @@ corporate-gifting-ecommerce/
 ├── src/
 │   ├── backend/                  # Spring Boot 3.4.5 theo phân lớp MVC (controller, service, repository, model/entity, model/dto, mapper, security, exception)
 │   └── frontend/                 # Tầng View - Next.js App Router (Storefront, Canvas Studio, Admin BI)
-├── tests/                        # Kế hoạch kiểm thử IEEE 829, checklist F12 và 24 Test Case
+├── tests/                        # Kế hoạch kiểm thử IEEE 829, checklist F12 và 36 Test Case
 └── results/                      # Minh chứng Lighthouse, kiểm thử bảo mật và kịch bản demo
 ```
 
 ## 5. Hướng dẫn cài đặt và chạy cục bộ
+
+Nếu dùng schema cũ có bảng `chiet_khau_b2b`, xem [hướng dẫn chuyển đổi UC-10](data/README.md) trước khi chạy Backend. Bỏ qua nếu schema đã chuyển đổi.
 
 ### Yêu cầu môi trường
 
@@ -165,10 +179,10 @@ Thông số kết nối MySQL cục bộ mặc định được khai báo trong 
 
 | Nhóm tài liệu | Liên kết | Nội dung chính |
 | :--- | :--- | :--- |
-| **Đặc tả yêu cầu** | [danh-sach-yeu-cau.xlsx](docs/specs/danh-sach-yeu-cau.xlsx) | 30 yêu cầu, 8 tác nhân, 20 Use Case và 8 bảng đặc tả Cockburn 12 trường |
-| **Hợp đồng API** | [danh-sach-api.xlsx](docs/specs/danh-sach-api.xlsx) | Hợp đồng 41 REST API (`/api/v1`) đồng bộ giữa Frontend và Backend |
+| **Đặc tả yêu cầu** | [danh-sach-yeu-cau.xlsx](docs/specs/danh-sach-yeu-cau.xlsx) | 30 yêu cầu, 8 tác nhân, 20 mã Use Case (UC-15 ngoài phạm vi) và 8 bảng đặc tả Cockburn 12 trường |
+| **Hợp đồng API** | [danh-sach-api.xlsx](docs/specs/danh-sach-api.xlsx) | Hợp đồng 42 mã API (`/api/v1`) đồng bộ giữa Frontend và Backend |
 | **Tài liệu thiết kế** | [01-overview-brd-stories.md](docs/specs/01-overview-brd-stories.md), [02-usecase-srs.md](docs/specs/02-usecase-srs.md), [03-erd-api-spec.md](docs/specs/03-erd-api-spec.md), [04-ui-ux-wireframe.md](docs/specs/04-ui-ux-wireframe.md) | Phân tích nghiệp vụ, SRS, thiết kế cơ sở dữ liệu và khung giao diện |
-| **Kiểm thử phần mềm** | [ke-hoach-kiem-thu.md](tests/ke-hoach-kiem-thu.md), [danh-sach-test-case.xlsx](tests/danh-sach-test-case.xlsx) | Kế hoạch kiểm thử IEEE 829, 24 Test Case và hướng dẫn kiểm thử bằng F12 DevTools |
+| **Kiểm thử phần mềm** | [ke-hoach-kiem-thu.md](tests/ke-hoach-kiem-thu.md), [danh-sach-test-case.xlsx](tests/danh-sach-test-case.xlsx) | Kế hoạch kiểm thử IEEE 829, 36 Test Case và hướng dẫn kiểm thử bằng F12 DevTools |
 | **Quản lý nhóm** | [phan-cong.md](docs/phan-cong.md), [tien-do.csv](docs/tien-do.csv), [CONTRIBUTING.md](CONTRIBUTING.md) | Phân công theo module, bảng tiến độ và quy ước Git |
 | **Đối chiếu đề bài** | [doi-chieu-yeu-cau.md](docs/doi-chieu-yeu-cau.md) | Bảng rà soát mức độ đáp ứng yêu cầu đồ án môn học |
 
@@ -176,9 +190,9 @@ Thông số kết nối MySQL cục bộ mặc định được khai báo trong 
 
 | Module | Nội dung chính | Trạng thái |
 | :--- | :--- | :--- |
-| **Module 0** | Phân tích yêu cầu, 5 sơ đồ thiết kế, hợp đồng 41 API, bộ kiểm thử IEEE 829 | Hoàn thành |
-| **Module 1** | Khung Backend Spring Boot 3 theo mô hình MVC, 18 bảng JPA MySQL, xác thực `UC-01` (JWT, RBAC, khóa 5 lần sai, Swagger, JUnit 5), Seed Data 12 tháng | Đang thực hiện (M1.1 xong) |
-| **Module 2** | Danh mục hộp quà, chiết khấu B2B, chiến dịch mùa vụ, Storefront Next.js và Technical SEO | Đang thực hiện (FE Auth xong) |
+| **Module 0** | Phân tích yêu cầu, 5 sơ đồ thiết kế, hợp đồng 42 mã API, bộ kiểm thử IEEE 829 | Hoàn thành |
+| **Module 1** | Khung Backend Spring Boot 3 theo mô hình MVC, 18 bảng JPA MySQL, xác thực `UC-01` (JWT, RBAC, khóa 5 lần sai, Swagger, JUnit 5), Seed Data 12 tháng | Đang thực hiện (Backend Auth đã có, đang kiểm thử tích hợp) |
+| **Module 2** | Danh mục hộp quà, chiết khấu theo số lượng, chiến dịch mùa vụ, Storefront Next.js và Technical SEO | Đang thực hiện (cần đồng bộ biểu mẫu đăng ký với API-01 và API-02) |
 | **Module 3** | Trình thiết kế thiệp Canvas/SVG, chữ ký điện tử, gói nâng cấp Luxury và trang lời chúc QR | Kế hoạch |
 | **Module 4** | Giỏ hàng, đặt đơn nhiều địa chỉ + Leaflet/Haversine, thanh toán PayOS VietQR và hóa đơn PDF | Kế hoạch |
 | **Module 5** | Voucher, lịch sự kiện nhắc qua Brevo, chiến dịch UTM và ghi nhận hành vi người dùng | Kế hoạch |

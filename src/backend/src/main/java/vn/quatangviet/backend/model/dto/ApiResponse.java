@@ -1,64 +1,31 @@
 package vn.quatangviet.backend.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import vn.quatangviet.backend.exception.ErrorCode;
+
+import java.util.Map;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class ApiResponse<T> {
-
-    private boolean success;
-    private T data;
-    private Object meta;
-    private String message;
-    private ApiError error;
+public record ApiResponse<T>(boolean success, T data, Object meta, String message, ErrorResponse error) {
 
     public static <T> ApiResponse<T> ok(T data) {
-        ApiResponse<T> r = new ApiResponse<>();
-        r.success = true;
-        r.data = data;
-        r.message = "OK";
-        return r;
+        return ok(data, "OK");
     }
 
     public static <T> ApiResponse<T> ok(T data, String message) {
-        ApiResponse<T> r = new ApiResponse<>();
-        r.success = true;
-        r.data = data;
-        r.message = message;
-        return r;
+        return new ApiResponse<>(true, data, null, message, null);
     }
 
     public static <T> ApiResponse<T> ok(T data, Object meta) {
-        ApiResponse<T> r = new ApiResponse<>();
-        r.success = true;
-        r.data = data;
-        r.meta = meta;
-        r.message = "OK";
-        return r;
+        return new ApiResponse<>(true, data, meta, "OK", null);
     }
 
-    public static <T> ApiResponse<T> fail(String code, String message) {
-        ApiResponse<T> r = new ApiResponse<>();
-        r.success = false;
-        r.error = new ApiError(code, message);
-        return r;
+    public static ApiResponse<Void> fail(ErrorCode error) {
+        return fail(error, error.fields());
     }
 
-    public boolean isSuccess() { return success; }
-    public T getData() { return data; }
-    public Object getMeta() { return meta; }
-    public String getMessage() { return message; }
-    public ApiError getError() { return error; }
-
-    public static class ApiError {
-        private final String code;
-        private final String message;
-
-        public ApiError(String code, String message) {
-            this.code = code;
-            this.message = message;
-        }
-
-        public String getCode() { return code; }
-        public String getMessage() { return message; }
+    public static ApiResponse<Void> fail(ErrorCode error, Map<String, String> fields) {
+        var detail = new ErrorResponse(error.code(), error.message(), fields);
+        return new ApiResponse<>(false, null, null, null, detail);
     }
 }

@@ -91,7 +91,7 @@ export function mapStatusToFriendlyMessage(
   code?: string,
   backendMessage?: string
 ): string {
-  if (code === "DUPLICATE_EMAIL" || status === 409) {
+  if (code === "DUPLICATE_EMAIL") {
     return (
       backendMessage ||
       "Email này đã được đăng ký. Vui lòng sử dụng email khác hoặc đăng nhập."

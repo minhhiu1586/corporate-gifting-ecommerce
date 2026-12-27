@@ -11,6 +11,6 @@ Cập nhật sau mỗi phiên làm việc hoặc sau khi merge Pull Request.
 
 ## Nhật ký theo ngày
 
-| Ngày | Nhánh / Commit | Công việc đã làm | Tệp / Minh chứng | Vướng mắc và bước tiếp theo |
+| Ngày | Nhánh / Commit | Công việc đã làm | Tệp / Minh chứng | Ghi chú / Việc tiếp theo |
 | --- | --- | --- | --- | --- |
 | 2026-12-23 | `init` | Chốt phân vai SV3 (Data và Interactive Dashboard) | `members/TranDangThiKimCuong/README.md` | Hoàn thiện duyệt Bước 2 và chuẩn bị script seed dữ liệu 12 tháng |

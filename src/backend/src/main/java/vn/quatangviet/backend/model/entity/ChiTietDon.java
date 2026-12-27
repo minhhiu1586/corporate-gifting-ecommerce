@@ -35,8 +35,8 @@ public class ChiTietDon {
     @Column(name = "don_gia", nullable = false, precision = 12, scale = 2)
     private BigDecimal donGia;
 
-    @Column(name = "phan_tram_giam_b2b", nullable = false, precision = 5, scale = 2)
-    private BigDecimal phanTramGiamB2B = BigDecimal.ZERO;
+    @Column(name = "phan_tram_giam", nullable = false, precision = 5, scale = 2)
+    private BigDecimal phanTramGiam = BigDecimal.ZERO;
 
     @Column(name = "phu_phi_premium", nullable = false, precision = 12, scale = 2)
     private BigDecimal phuPhiPremium = BigDecimal.ZERO;
@@ -58,8 +58,8 @@ public class ChiTietDon {
     public void setSoLuong(Integer soLuong) { this.soLuong = soLuong; }
     public BigDecimal getDonGia() { return donGia; }
     public void setDonGia(BigDecimal donGia) { this.donGia = donGia; }
-    public BigDecimal getPhanTramGiamB2B() { return phanTramGiamB2B; }
-    public void setPhanTramGiamB2B(BigDecimal phanTramGiamB2B) { this.phanTramGiamB2B = phanTramGiamB2B; }
+    public BigDecimal getPhanTramGiam() { return phanTramGiam; }
+    public void setPhanTramGiam(BigDecimal phanTramGiam) { this.phanTramGiam = phanTramGiam; }
     public BigDecimal getPhuPhiPremium() { return phuPhiPremium; }
     public void setPhuPhiPremium(BigDecimal phuPhiPremium) { this.phuPhiPremium = phuPhiPremium; }
     public BigDecimal getThanhTien() { return thanhTien; }

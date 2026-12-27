@@ -9,6 +9,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
+import vn.quatangviet.backend.exception.ErrorCode;
 import vn.quatangviet.backend.model.dto.ApiResponse;
 
 import java.io.IOException;
@@ -23,29 +24,21 @@ public class RestSecurityExceptionHandler implements AuthenticationEntryPoint, A
     }
 
     @Override
-    public void commence(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            AuthenticationException authException) throws IOException {
-        writeError(response, HttpServletResponse.SC_UNAUTHORIZED, "UNAUTHORIZED", "Vui lòng đăng nhập để tiếp tục");
+    public void commence(HttpServletRequest request, HttpServletResponse response,
+                         AuthenticationException exception) throws IOException {
+        writeError(response, ErrorCode.UNAUTHORIZED);
     }
 
     @Override
-    public void handle(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            AccessDeniedException accessDeniedException) throws IOException {
-        writeError(response, HttpServletResponse.SC_FORBIDDEN, "FORBIDDEN", "Bạn không có quyền truy cập tài nguyên này");
+    public void handle(HttpServletRequest request, HttpServletResponse response,
+                       AccessDeniedException exception) throws IOException {
+        writeError(response, ErrorCode.FORBIDDEN);
     }
 
-    private void writeError(
-            HttpServletResponse response,
-            int status,
-            String code,
-            String message) throws IOException {
-        response.setStatus(status);
+    private void writeError(HttpServletResponse response, ErrorCode error) throws IOException {
+        response.setStatus(error.status().value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");
-        objectMapper.writeValue(response.getWriter(), ApiResponse.fail(code, message));
+        objectMapper.writeValue(response.getWriter(), ApiResponse.fail(error));
     }
 }

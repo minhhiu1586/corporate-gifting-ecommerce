@@ -7,15 +7,16 @@ import vn.quatangviet.backend.repository.NhatKyAnToanRepository;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 
 @Service
 public class SecurityAuditService {
 
-    private final NhatKyAnToanRepository nhatKyAnToanRepository;
+    private final NhatKyAnToanRepository auditLogs;
 
-    public SecurityAuditService(NhatKyAnToanRepository nhatKyAnToanRepository) {
-        this.nhatKyAnToanRepository = nhatKyAnToanRepository;
+    public SecurityAuditService(NhatKyAnToanRepository auditLogs) {
+        this.auditLogs = auditLogs;
     }
 
     public void recordEvent(
@@ -32,7 +33,7 @@ public class SecurityAuditService {
         entry.setEndpoint(endpoint);
         entry.setIpBam(hashIp(clientIp));
         entry.setChiTiet(details);
-        nhatKyAnToanRepository.save(entry);
+        auditLogs.save(entry);
     }
 
     private String hashIp(String ip) {
@@ -40,7 +41,7 @@ public class SecurityAuditService {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] encoded = digest.digest((ip == null ? "unknown" : ip).getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(encoded);
-        } catch (Exception ex) {
+        } catch (NoSuchAlgorithmException ex) {
             return "unknown";
         }
     }

@@ -38,17 +38,48 @@ Khi xảy ra lỗi:
 }
 ```
 
+Khi đăng ký hoặc đăng nhập, nếu có nhiều ô cần sửa, API trả HTTP 400 kèm một thông báo cho mỗi ô trong `error.fields`. Ví dụ khi nhập sai email và bỏ trống mật khẩu đăng nhập
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Vui lòng kiểm tra lại thông tin đã nhập",
+    "fields": {
+      "email": "Địa chỉ email chưa hợp lệ",
+      "password": "Vui lòng nhập mật khẩu"
+    }
+  }
+}
+```
+
+Frontend hiển thị từng thông báo dưới ô có tên tương ứng và giữ lại dữ liệu đã nhập. Khi đăng ký bằng email đã dùng, API trả HTTP 409 (`DUPLICATE_EMAIL`) kèm `error.fields.email`.
+
+Nếu không có `error.fields`, Frontend hiển thị `error.message` cho cả biểu mẫu. Hai trường hợp thường gặp là JSON sai cú pháp (400, `INVALID_REQUEST_BODY`) và sai email hoặc mật khẩu (401, `INVALID_CREDENTIALS`).
+
+Frontend chỉ gắn lỗi 409 vào ô email khi mã lỗi là `DUPLICATE_EMAIL`. Các lỗi sau dùng thông báo chung trong `error.message`.
+
+| HTTP | Mã lỗi | Khi nào xảy ra |
+| --- | --- | --- |
+| 404 | `NOT_FOUND` | Không tìm thấy đường dẫn hoặc tài nguyên. |
+| 405 | `METHOD_NOT_ALLOWED` | Đường dẫn có tồn tại nhưng không hỗ trợ phương thức đã gửi. Xem tiêu đề `Allow`. |
+| 409 | `DATA_CONFLICT` | Dữ liệu vi phạm ràng buộc khi lưu. |
+| 415 | `UNSUPPORTED_MEDIA_TYPE` | Định dạng nội dung gửi lên không được hỗ trợ. |
+
+Các đường dẫn cần đăng nhập vẫn được kiểm tra quyền trước khi xử lý yêu cầu.
+
 ## 3. Yêu cầu bảo mật (Mục I.3 đề bài)
 
-1. Mật khẩu được băm bằng `BCryptPasswordEncoder` (cost từ 10 trở lên) trong Spring Security và không trả về trường `password_hash` trong DTO response.
-2. Xác thực dùng JWT Access Token (`jjwt`, hạn 15 đến 30 phút) kết hợp Refresh Token lưu trong cookie `HttpOnly`, `Secure`, `SameSite=Lax`.
-3. Phân quyền RBAC áp dụng `@PreAuthorize("hasRole('ADMIN')")` cho toàn bộ `/api/v1/admin/*`, đồng thời kiểm tra quyền sở hữu tài nguyên (`order.userId == currentUser.id`) khi truy xuất đơn hàng hoặc hóa đơn.
+1. Mật khẩu được băm bằng `BCryptPasswordEncoder` (cost từ 10 trở lên) trong Spring Security và không trả về trường `mat_khau_bam` trong DTO response.
+2. Xác thực dùng JWT Access Token (`jjwt`, mặc định 30 phút) kết hợp Refresh Token lưu trong cookie `HttpOnly`, `SameSite=Lax`, đường dẫn `/api/v1/auth`, mặc định 7 ngày. Bật `Secure` khi chạy HTTPS. Cấu hình localhost mặc định tắt thuộc tính này.
+3. Phân quyền RBAC áp dụng `@PreAuthorize("hasRole('ADMIN')")` cho toàn bộ `/api/v1/admin/*`, đồng thời kiểm tra quyền sở hữu tài nguyên (`donHang.nguoiDung.maNguoiDung == maNguoiDung`) khi truy xuất đơn hàng hoặc hóa đơn.
 4. Chống tấn công phổ biến:
    - SQL Injection: dùng Spring Data JPA / Hibernate với truy vấn tham số hóa, không nối chuỗi SQL thô.
    - XSS: kiểm tra dữ liệu đầu vào bằng Jakarta Validation (`@Valid`), lọc sạch nội dung lời chúc trước khi hiển thị và cấu hình Security Headers/CSP.
-   - CSRF và Rate Limit: khai báo CORS whitelist rõ ràng và giới hạn tần suất gọi API cho `/auth/login`, `/greetings/:code/scan` để hạn chế đăng nhập vét cạn và quét QR ảo.
-5. Toàn vẹn thanh toán: kiểm tra chữ ký `HMAC-SHA256` của PayOS và đối chiếu số tiền `amount` giữa Webhook với bản ghi `orders` trong MySQL trước khi cập nhật trạng thái `paid`.
-6. Nhật ký giám sát (`security_audit_logs`): ghi nhận các sự kiện đăng nhập thất bại, sai chữ ký thanh toán, hủy đơn bất thường và thao tác thay đổi giá hoặc chiến dịch của Admin để hiển thị lên Dashboard.
+   - CSRF và giới hạn tần suất. Cấu hình CORS theo nguồn tin cậy, kiểm tra riêng các API nhận cookie và giới hạn tần suất cho `/api/v1/auth/login`, `/api/v1/greetings/{code}/scan` để hạn chế đăng nhập vét cạn và quét QR ảo.
+5. Toàn vẹn thanh toán: kiểm tra chữ ký `HMAC-SHA256` của PayOS và đối chiếu số tiền `amount` giữa Webhook với bản ghi `don_hang` trong MySQL trước khi cập nhật trạng thái `paid`.
+6. Nhật ký giám sát (`nhat_ky_an_toan`): ghi nhận các sự kiện đăng nhập thất bại, sai chữ ký thanh toán, hủy đơn bất thường và thao tác thay đổi giá hoặc chiến dịch của Admin để hiển thị lên Dashboard.
 
 ## 4. Quy chuẩn SEO và hiệu năng (Mục I.4 đề bài)
 

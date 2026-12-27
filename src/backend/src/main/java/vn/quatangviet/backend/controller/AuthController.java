@@ -4,14 +4,16 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import vn.quatangviet.backend.documentation.AuthApi;
+import vn.quatangviet.backend.model.dto.ApiResponse;
 import vn.quatangviet.backend.model.dto.AuthTokens;
 import vn.quatangviet.backend.model.dto.LoginRequest;
 import vn.quatangviet.backend.model.dto.LoginResponse;
@@ -20,62 +22,68 @@ import vn.quatangviet.backend.model.dto.TokenResponse;
 import vn.quatangviet.backend.model.dto.UserInfoResponse;
 import vn.quatangviet.backend.service.AuthCookieService;
 import vn.quatangviet.backend.service.AuthService;
-import vn.quatangviet.backend.model.dto.ApiResponse;
 
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/v1")
-public class AuthController {
+@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", ref = "#/components/responses/ServerError")
+@RequestMapping(value = "/api/v1/auth", produces = MediaType.APPLICATION_JSON_VALUE)
+public class AuthController implements AuthApi {
 
     private final AuthService authService;
-    private final AuthCookieService authCookieService;
+    private final AuthCookieService cookies;
 
-    public AuthController(AuthService authService, AuthCookieService authCookieService) {
+    public AuthController(AuthService authService, AuthCookieService cookies) {
         this.authService = authService;
-        this.authCookieService = authCookieService;
+        this.cookies = cookies;
     }
 
-    @PostMapping("/auth/register")
-    public ResponseEntity<ApiResponse<UserInfoResponse>> register(
-            @Valid @RequestBody RegisterRequest request) {
-        UserInfoResponse user = authService.register(request);
-        return ResponseEntity.status(HttpStatus.CREATED)
-            .body(ApiResponse.ok(user, "Đăng ký tài khoản thành công"));
+    @Override
+    @PostMapping("/register")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ApiResponse<UserInfoResponse> register(@RequestBody RegisterRequest request) {
+        return ApiResponse.ok(authService.register(request), "Bạn đã đăng ký thành công");
     }
 
-    @PostMapping("/auth/login")
-    public ResponseEntity<ApiResponse<LoginResponse>> login(
+    @Override
+    @PostMapping("/login")
+    public ApiResponse<LoginResponse> login(
             @Valid @RequestBody LoginRequest request,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
-        AuthTokens tokens = authService.login(request, httpRequest.getRemoteAddr());
-        authCookieService.attachRefreshCookie(httpResponse, tokens.refreshToken());
-        return ResponseEntity.ok(ApiResponse.ok(new LoginResponse(tokens.accessToken(), tokens.user())));
+        AuthTokens tokens = authService.login(request, resolveClientIp(httpRequest));
+        cookies.attachRefreshCookie(httpResponse, tokens.refreshToken());
+        LoginResponse login = new LoginResponse(tokens.accessToken(), tokens.user());
+        return ApiResponse.ok(login, "Bạn đã đăng nhập thành công");
     }
 
-    @PostMapping("/auth/refresh")
-    public ResponseEntity<ApiResponse<TokenResponse>> refresh(HttpServletRequest httpRequest) {
-        String refreshToken = authCookieService.extractRefreshToken(httpRequest);
-        String newAccessToken = authService.refreshAccessToken(refreshToken);
-        return ResponseEntity.ok(ApiResponse.ok(new TokenResponse(newAccessToken)));
+    @Override
+    @PostMapping("/refresh")
+    public ApiResponse<TokenResponse> refresh(HttpServletRequest httpRequest) {
+        String refreshToken = cookies.extractRefreshToken(httpRequest);
+        String accessToken = authService.refreshAccessToken(refreshToken);
+        return ApiResponse.ok(new TokenResponse(accessToken), "Đã làm mới phiên đăng nhập");
     }
 
-    @PostMapping("/auth/logout")
-    public ResponseEntity<ApiResponse<Map<String, String>>> logout(HttpServletResponse httpResponse) {
-        authCookieService.clearRefreshCookie(httpResponse);
-        return ResponseEntity.ok(ApiResponse.ok(Map.of("message", "Đã đăng xuất")));
+    @Override
+    @PostMapping("/logout")
+    public ApiResponse<Map<String, String>> logout(HttpServletResponse httpResponse) {
+        cookies.clearRefreshCookie(httpResponse);
+        return ApiResponse.ok(Map.of("message", "Đã đăng xuất"), "Bạn đã đăng xuất thành công");
     }
 
-    @GetMapping("/auth/me")
-    public ResponseEntity<ApiResponse<UserInfoResponse>> me(Authentication authentication) {
+    @Override
+    @GetMapping("/me")
+    public ApiResponse<UserInfoResponse> me(Authentication authentication) {
         Long userId = (Long) authentication.getPrincipal();
-        return ResponseEntity.ok(ApiResponse.ok(authService.getCurrentUser(userId)));
+        return ApiResponse.ok(authService.getCurrentUser(userId), "Đã tải thông tin tài khoản");
     }
 
-    @GetMapping("/admin/ping")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<Map<String, String>>> adminPing() {
-        return ResponseEntity.ok(ApiResponse.ok(Map.of("status", "ADMIN_OK")));
+    private String resolveClientIp(HttpServletRequest request) {
+        String forwardedFor = request.getHeader("X-Forwarded-For");
+        if (forwardedFor != null && !forwardedFor.isBlank()) {
+            return forwardedFor.split(",")[0].trim();
+        }
+        return request.getRemoteAddr();
     }
 }

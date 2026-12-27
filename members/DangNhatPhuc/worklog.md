@@ -12,7 +12,7 @@ Cập nhật sau mỗi phiên làm việc hoặc sau khi merge Pull Request.
 
 ## Nhật ký theo ngày
 
-| Ngày       | Nhánh / Commit | Công việc đã làm | Tệp / Minh chứng | Vướng mắc và bước tiếp theo |
+| Ngày       | Nhánh / Commit | Công việc đã làm | Tệp / Minh chứng | Ghi chú / Việc tiếp theo |
 |------------| --- | --- | --- | --- |
 | 2026-12-23 | `init` | Chốt phân vai SV2 (Frontend và Digital Marketing) | `members/DangNhatPhuc/README.md` | Rà soát `docs/specs/04-ui-ux-wireframe.md` và chuẩn bị bộ tài nguyên 5 dịp lễ |
 | 2026-12-25 | `docs/m0-2-wireframe-assets` | Hoàn thiện `M0.2`: bổ sung route `/login`, `/register`, mở rộng CSS Variables 6 theme, vẽ wireframe 4 màn hình trọng tâm và lập danh mục tài nguyên 5 dịp lễ | `docs/specs/04-ui-ux-wireframe.md`, `data/assets/manifest.csv` | Không có vướng mắc; mở PR vào `develop` và chuyển sang dựng khung Next.js + `apiClient` + Auth (`API-01..05`) |

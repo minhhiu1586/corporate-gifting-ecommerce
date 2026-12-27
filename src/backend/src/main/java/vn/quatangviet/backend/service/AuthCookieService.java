@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.WebUtils;
 
 @Service
 public class AuthCookieService {
@@ -25,37 +26,26 @@ public class AuthCookieService {
     }
 
     public void attachRefreshCookie(HttpServletResponse response, String refreshToken) {
-        ResponseCookie cookie = ResponseCookie.from(REFRESH_COOKIE_NAME, refreshToken)
-            .httpOnly(true)
-            .secure(cookieSecure)
-            .sameSite("Lax")
-            .path(COOKIE_PATH)
-            .maxAge(jwtService.getRefreshExpirationSeconds())
-            .build();
-        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        writeCookie(response, refreshToken, jwtService.getRefreshExpirationSeconds());
     }
 
     public void clearRefreshCookie(HttpServletResponse response) {
-        ResponseCookie cookie = ResponseCookie.from(REFRESH_COOKIE_NAME, "")
+        writeCookie(response, "", 0);
+    }
+
+    public String extractRefreshToken(HttpServletRequest request) {
+        Cookie cookie = WebUtils.getCookie(request, REFRESH_COOKIE_NAME);
+        return cookie == null ? null : cookie.getValue();
+    }
+
+    private void writeCookie(HttpServletResponse response, String value, long maxAge) {
+        ResponseCookie cookie = ResponseCookie.from(REFRESH_COOKIE_NAME, value)
             .httpOnly(true)
             .secure(cookieSecure)
             .sameSite("Lax")
             .path(COOKIE_PATH)
-            .maxAge(0)
+            .maxAge(maxAge)
             .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
-    }
-
-    public String extractRefreshToken(HttpServletRequest request) {
-        Cookie[] cookies = request.getCookies();
-        if (cookies == null) {
-            return null;
-        }
-        for (Cookie cookie : cookies) {
-            if (REFRESH_COOKIE_NAME.equals(cookie.getName())) {
-                return cookie.getValue();
-            }
-        }
-        return null;
     }
 }
