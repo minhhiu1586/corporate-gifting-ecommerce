@@ -61,32 +61,32 @@
         <mxCell id="ext_brevo" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;" value="Brevo Email API Gửi hóa đơn PDF &amp; nhắc sự kiện" vertex="1">
           <mxGeometry height="85" width="230" x="1360" y="630" as="geometry" />
         </mxCell>
-        <mxCell id="e_c_t1" edge="1" parent="1" source="clients" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;endArrow=classic;startArrow=classic;fontStyle=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="t1_bg" value="HTTPS (Trình duyệt / Quét QR)">
+        <mxCell id="e_c_t1" edge="1" parent="1" source="clients" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;endArrow=classic;startArrow=classic;fontStyle=1;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="t1_bg" value="HTTPS (Trình duyệt / Quét QR)">
           <mxGeometry relative="1" y="-10" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_t1_t2" edge="1" parent="1" source="t1_bg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;endArrow=classic;startArrow=classic;fontStyle=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="t2_bg" value="REST API / JSON (Bearer JWT và cookie)">
+        <mxCell id="e_t1_t2" edge="1" parent="1" source="t1_bg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;endArrow=classic;startArrow=classic;fontStyle=1;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="t2_bg" value="REST API / JSON (Bearer JWT và cookie)">
           <mxGeometry relative="1" y="-10" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_t2_t3" edge="1" parent="1" source="t2_bg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;endArrow=classic;startArrow=classic;fontStyle=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="t3_bg" value="Spring Data JPA / JDBC (ACID Transaction)">
+        <mxCell id="e_t2_t3" edge="1" parent="1" source="t2_bg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;endArrow=classic;startArrow=classic;fontStyle=1;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="t3_bg" value="Spring Data JPA / JDBC (ACID Transaction)">
           <mxGeometry relative="1" y="-10" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_repo_db" edge="1" parent="1" source="t3_repo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;endArrow=classic;startArrow=classic;fontStyle=1;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="t3_db" value="SQL">
+        <mxCell id="e_repo_db" edge="1" parent="1" source="t3_repo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;endArrow=classic;startArrow=classic;fontStyle=1;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="t3_db" value="SQL">
           <mxGeometry relative="1" y="-10" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_osm" edge="1" parent="1" source="t1_bg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;startArrow=classic;dashed=1;fontSize=10;exitX=1;exitY=0.48;entryX=0;entryY=0.5;" target="ext_osm" value="Bản đồ">
+        <mxCell id="e_osm" edge="1" parent="1" source="t1_bg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;startArrow=classic;dashed=1;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.48;entryX=0;entryY=0.5;" target="ext_osm" value="Bản đồ">
           <mxGeometry relative="1" y="-10" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_cloud" edge="1" parent="1" source="t2_bg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;startArrow=classic;dashed=1;fontSize=10;exitX=1;exitY=0.2;entryX=0;entryY=0.5;" target="ext_cloud" value="Upload">
+        <mxCell id="e_cloud" edge="1" parent="1" source="t2_bg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;startArrow=classic;dashed=1;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.2;entryX=0;entryY=0.5;" target="ext_cloud" value="Upload">
           <mxGeometry relative="1" y="-10" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
@@ -95,7 +95,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_payos" edge="1" parent="1" source="t2_bg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;startArrow=classic;dashed=1;fontSize=10;exitX=1;exitY=0.45;entryX=0;entryY=0.5;" target="ext_payos" value="VietQR/HMAC">
+        <mxCell id="e_payos" edge="1" parent="1" source="t2_bg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;startArrow=classic;dashed=1;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.45;entryX=0;entryY=0.5;" target="ext_payos" value="VietQR/HMAC">
           <mxGeometry relative="1" y="-10" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
@@ -104,7 +104,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_brevo" edge="1" parent="1" source="t2_bg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;startArrow=classic;dashed=1;fontSize=10;exitX=1;exitY=0.8;entryX=0;entryY=0.5;" target="ext_brevo" value="REST API">
+        <mxCell id="e_brevo" edge="1" parent="1" source="t2_bg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;startArrow=classic;dashed=1;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.8;entryX=0;entryY=0.5;" target="ext_brevo" value="REST API">
           <mxGeometry relative="1" y="-10" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
