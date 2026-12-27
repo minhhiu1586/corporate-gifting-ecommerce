@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,7 +15,10 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import vn.quatangviet.backend.model.dto.design.DesignCreateRequest;
 import vn.quatangviet.backend.model.dto.design.DesignCreateResponse;
+import vn.quatangviet.backend.model.dto.design.DesignSummaryResponse;
 import vn.quatangviet.backend.service.design.DesignService;
+
+import java.util.List;
 
 import static vn.quatangviet.backend.model.dto.common.ApiResponse.ok;
 
@@ -29,6 +33,16 @@ public class DesignController {
 
     public DesignController(DesignService designService) {
         this.designService = designService;
+    }
+
+    @Operation(tags = "Canvas Studio và Mã QR", summary = "Xem danh sách thiết kế đã lưu",
+        description = "Trả danh sách thiết kế thiệp và hộp quà cá nhân hóa của tài khoản đang đăng nhập.")
+    @ApiResponse(responseCode = "200", description = "Tải danh sách thiết kế thành công", useReturnTypeSchema = true)
+    @GetMapping
+    public vn.quatangviet.backend.model.dto.common.ApiResponse<List<DesignSummaryResponse>> listMyDesigns(
+            Authentication authentication) {
+        Long userId = (Long) authentication.getPrincipal();
+        return ok(designService.listUserDesigns(userId), "Đã tải danh sách thiết kế");
     }
 
     @Operation(tags = "Canvas Studio và Mã QR", summary = "Lưu thiết kế thiệp và sinh mã QR lời chúc",

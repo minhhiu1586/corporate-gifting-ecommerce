@@ -2,12 +2,14 @@ package vn.quatangviet.backend.service.campaign;
 
 
 import vn.quatangviet.backend.service.auth.SecurityAuditService;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.exception.ErrorCode;
 import vn.quatangviet.backend.mapper.CampaignMapper;
 import vn.quatangviet.backend.mapper.SlugGenerator;
+import vn.quatangviet.backend.model.dto.campaign.ActiveCampaignResponse;
 import vn.quatangviet.backend.model.dto.campaign.AdminCampaignCreateRequest;
 import vn.quatangviet.backend.model.dto.campaign.AdminCampaignResponse;
 import vn.quatangviet.backend.model.dto.campaign.CampaignActivationResponse;
@@ -15,6 +17,8 @@ import vn.quatangviet.backend.model.entity.ChienDichMua;
 import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.repository.campaign.ChienDichMuaRepository;
 import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
+
+import java.util.List;
 
 @Service
 public class AdminCampaignService {
@@ -36,6 +40,14 @@ public class AdminCampaignService {
         this.auditService = auditService;
         this.mapper = mapper;
         this.slugGenerator = slugGenerator;
+    }
+
+    @Transactional(readOnly = true)
+    public List<ActiveCampaignResponse> listCampaigns() {
+        return campaigns.findAll(Sort.by(Sort.Direction.DESC, "maChienDich"))
+                .stream()
+                .map(mapper::toActiveCampaign)
+                .toList();
     }
 
     @Transactional
