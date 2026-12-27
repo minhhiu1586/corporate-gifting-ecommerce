@@ -42,6 +42,8 @@ import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.repository.order.MucGioHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
 import vn.quatangviet.backend.service.auth.SecurityAuditService;
+import vn.quatangviet.backend.service.common.TaxCodeValidator;
+import vn.quatangviet.backend.service.marketing.VoucherService;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -134,6 +136,12 @@ public class OrderService {
         if (Boolean.TRUE.equals(request.xuatHoaDonVat())) {
             if (isBlank(request.tenCongTyVat()) || isBlank(request.maSoThueVat())) {
                 throw new AppException(ErrorCode.VAT_INFO_REQUIRED);
+            }
+            if (!TaxCodeValidator.isValid(request.maSoThueVat())) {
+                throw new AppException(
+                        ErrorCode.VALIDATION_ERROR,
+                        Map.of("maSoThueVat", "Mã số thuế chưa đúng định dạng")
+                );
             }
         }
 
@@ -429,28 +437,14 @@ public class OrderService {
     private MaGiamGia resolveValidVoucher(String code, BigDecimal subtotal) {
         MaGiamGia voucher = vouchers.findByMaCodeIgnoreCase(code)
                 .orElseThrow(() -> new AppException(ErrorCode.INVALID_VOUCHER));
-        LocalDateTime now = LocalDateTime.now();
-        boolean valid = Boolean.TRUE.equals(voucher.getTrangThai())
-                && !now.isBefore(voucher.getNgayBatDau())
-                && !now.isAfter(voucher.getNgayHetHan())
-                && voucher.getSoLuotDaDung() < voucher.getSoLuotToiDa()
-                && subtotal.compareTo(voucher.getDonToiThieu()) >= 0;
-        if (!valid) {
+        if (!VoucherService.isVoucherApplicable(voucher, subtotal, LocalDateTime.now())) {
             throw new AppException(ErrorCode.INVALID_VOUCHER);
         }
         return voucher;
     }
 
     private BigDecimal calculateVoucherDiscount(MaGiamGia voucher, BigDecimal subtotal) {
-        if ("PERCENT".equalsIgnoreCase(voucher.getLoaiGiam())) {
-            BigDecimal computed = subtotal.multiply(voucher.getGiaTriGiam())
-                    .divide(HUNDRED, 2, RoundingMode.HALF_UP);
-            if (voucher.getGiamToiDa() != null) {
-                return computed.min(voucher.getGiamToiDa());
-            }
-            return computed;
-        }
-        return voucher.getGiaTriGiam().min(subtotal);
+        return VoucherService.calculateDiscountAmount(voucher, subtotal);
     }
 
     private TrangThaiDon parseStatus(String raw) {

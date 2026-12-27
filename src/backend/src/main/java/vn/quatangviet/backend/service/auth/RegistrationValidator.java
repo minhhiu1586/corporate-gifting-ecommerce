@@ -7,13 +7,11 @@ import org.springframework.validation.Errors;
 import org.springframework.validation.Validator;
 import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.model.dto.auth.RegisterRequest;
-
-import java.util.regex.Pattern;
+import vn.quatangviet.backend.service.common.TaxCodeValidator;
 
 @Component
 public class RegistrationValidator {
 
-    private static final Pattern TAX_CODE = Pattern.compile("[0-9]{10}(-[0-9]{3})?");
     private final Validator validator;
 
     public RegistrationValidator(@Qualifier("mvcValidator") Validator validator) {
@@ -42,7 +40,7 @@ public class RegistrationValidator {
 
         if (request.maSoThue() == null || request.maSoThue().isEmpty()) {
             errors.rejectValue("maSoThue", "NotBlank", "Vui lòng nhập mã số thuế");
-        } else if (!TAX_CODE.matcher(request.maSoThue()).matches()) {
+        } else if (!TaxCodeValidator.isValid(request.maSoThue())) {
             errors.rejectValue("maSoThue", "Pattern", "Mã số thuế chưa đúng định dạng");
         }
     }
