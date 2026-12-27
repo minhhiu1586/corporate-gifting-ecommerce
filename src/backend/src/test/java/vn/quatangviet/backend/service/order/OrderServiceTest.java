@@ -14,6 +14,7 @@ import vn.quatangviet.backend.model.dto.order.OrderShipmentRequest;
 import vn.quatangviet.backend.model.entity.ChiTietDon;
 import vn.quatangviet.backend.model.entity.DonHang;
 import vn.quatangviet.backend.model.entity.HopQua;
+import vn.quatangviet.backend.model.entity.MaGiamGia;
 import vn.quatangviet.backend.model.entity.MucGioHang;
 import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.model.entity.TrangThaiDon;
@@ -29,6 +30,7 @@ import vn.quatangviet.backend.repository.order.MucGioHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -82,6 +84,65 @@ class OrderServiceTest {
 
         AppException ex = assertThrows(AppException.class, () -> orderService.createOrder(1L, req));
         assertEquals(ErrorCode.SHIPMENT_QTY_MISMATCH, ex.getErrorCode());
+    }
+
+    @Test
+    void createOrder_atomicStockUnavailable_throwsOutOfStock() {
+        NguoiDung user = createUser(1L);
+        HopQua gift = createProduct(1L, 5);
+        MucGioHang item = new MucGioHang();
+        item.setHopQua(gift);
+        item.setSoLuong(5);
+
+        when(users.findById(1L)).thenReturn(Optional.of(user));
+        when(cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(1L)).thenReturn(List.of(item));
+        when(products.decrementStockIfAvailable(1L, 5)).thenReturn(0);
+        when(products.existsById(1L)).thenReturn(true);
+
+        OrderCreateRequest req = new OrderCreateRequest(
+                List.of(new OrderShipmentRequest(
+                        "Anh Nam", "0901234567", "123 Lê Lợi", null, null, "TP.HCM",
+                        new BigDecimal("10.77"), new BigDecimal("106.70"), 5)),
+                null, false, null, null, null);
+
+        AppException ex = assertThrows(AppException.class, () -> orderService.createOrder(1L, req));
+        assertEquals(ErrorCode.OUT_OF_STOCK, ex.getErrorCode());
+    }
+
+    @Test
+    void createOrder_atomicVoucherLimitReached_throwsInvalidVoucher() {
+        NguoiDung user = createUser(1L);
+        HopQua gift = createProduct(1L, 20);
+        MucGioHang item = new MucGioHang();
+        item.setHopQua(gift);
+        item.setSoLuong(2);
+
+        MaGiamGia voucher = new MaGiamGia();
+        voucher.setMaVoucher(7L);
+        voucher.setMaCode("TET2027");
+        voucher.setLoaiGiam("FIXED");
+        voucher.setGiaTriGiam(new BigDecimal("100000"));
+        voucher.setDonToiThieu(BigDecimal.ZERO);
+        voucher.setSoLuotToiDa(10);
+        voucher.setSoLuotDaDung(9);
+        voucher.setNgayBatDau(LocalDateTime.now().minusDays(1));
+        voucher.setNgayHetHan(LocalDateTime.now().plusDays(1));
+        voucher.setTrangThai(true);
+
+        when(users.findById(1L)).thenReturn(Optional.of(user));
+        when(cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(1L)).thenReturn(List.of(item));
+        when(products.decrementStockIfAvailable(1L, 2)).thenReturn(1);
+        when(vouchers.findByMaCodeIgnoreCase("TET2027")).thenReturn(Optional.of(voucher));
+        when(vouchers.incrementUsageIfAvailable(7L)).thenReturn(0);
+
+        OrderCreateRequest req = new OrderCreateRequest(
+                List.of(new OrderShipmentRequest(
+                        "Anh Nam", "0901234567", "123 Lê Lợi", null, null, "TP.HCM",
+                        new BigDecimal("10.77"), new BigDecimal("106.70"), 2)),
+                "TET2027", false, null, null, null);
+
+        AppException ex = assertThrows(AppException.class, () -> orderService.createOrder(1L, req));
+        assertEquals(ErrorCode.INVALID_VOUCHER, ex.getErrorCode());
     }
 
     @Test

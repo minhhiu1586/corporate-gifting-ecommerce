@@ -1,6 +1,9 @@
 package vn.quatangviet.backend.repository.campaign;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import vn.quatangviet.backend.model.entity.MaGiamGia;
 
 import java.time.LocalDateTime;
@@ -16,4 +19,8 @@ public interface MaGiamGiaRepository extends JpaRepository<MaGiamGia, Long> {
     List<MaGiamGia> findByChienDichMua_MaChienDichAndTrangThaiTrueAndNgayHetHanAfterOrderByNgayHetHanAsc(
             Long maChienDich,
             LocalDateTime now);
+
+    @Modifying
+    @Query("UPDATE MaGiamGia v SET v.soLuotDaDung = v.soLuotDaDung + 1 WHERE v.maVoucher = :id AND v.soLuotDaDung < v.soLuotToiDa")
+    int incrementUsageIfAvailable(@Param("id") Long id);
 }
