@@ -1,0 +1,435 @@
+"use client";
+
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  Building2,
+  CalendarDays,
+  ChevronDown,
+  Gift,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  Menu,
+  Search,
+  ShoppingBag,
+  UserPlus,
+  X,
+} from "lucide-react";
+import { SeasonalEffectToggle } from "@/components/seasonal/SeasonalEffectToggle";
+import { useAuth } from "@/contexts/AuthContext";
+import { VAI_TRO } from "@/types/auth";
+
+interface NavItem {
+  label: string;
+  href: string;
+}
+
+const NAV_ITEMS: ReadonlyArray<NavItem> = [
+  { label: "Sản phẩm", href: "/products" },
+  { label: "Chiến dịch", href: "/campaigns/tet-2027" },
+  { label: "Canvas Studio", href: "/studio" },
+  { label: "Đặt quà B2B", href: "/#b2b-process" },
+];
+
+export function SiteHeader() {
+  const router = useRouter();
+  const { user, isLoading, isAuthenticated, logout } = useAuth();
+
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [isAccountMenuOpen, setIsAccountMenuOpen] = useState<boolean>(false);
+  const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState<boolean>(false);
+  const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false);
+
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
+  const cartCount = 0;
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        event.target instanceof Node &&
+        !dropdownRef.current.contains(event.target)
+      ) {
+        setIsAccountMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsAccountMenuOpen(false);
+        setIsMobileDrawerOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
+  const handleSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const trimmed = searchQuery.trim();
+    const targetUrl = trimmed
+      ? `/products?q=${encodeURIComponent(trimmed)}`
+      : "/products";
+    setIsMobileDrawerOpen(false);
+    router.push(targetUrl);
+  };
+
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await logout();
+      setIsAccountMenuOpen(false);
+      setIsMobileDrawerOpen(false);
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
+
+  const isBusinessAccount = user?.vaiTro === VAI_TRO.DOANH_NGHIEP;
+  const isAdminAccount = user?.vaiTro === VAI_TRO.ADMIN;
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        {/* Logo */}
+        <Link
+          href="/"
+          className="flex shrink-0 items-center gap-2.5 focus:outline-none"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white shadow-sm">
+            <Gift className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div className="leading-tight">
+            <span className="block text-base font-bold tracking-tight text-ink">
+              Quà Tặng Việt
+            </span>
+            <span className="hidden text-[11px] font-medium text-muted sm:block">
+              Quà Doanh Nghiệp & Thiệp QR
+            </span>
+          </div>
+        </Link>
+
+        {/* Desktop Nav */}
+        <nav
+          aria-label="Điều hướng chính"
+          className="hidden items-center gap-1 lg:flex"
+        >
+          {NAV_ITEMS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="rounded-lg px-3 py-2 text-sm font-medium text-ink transition hover:bg-page hover:text-primary"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        {/* Desktop Search + Actions */}
+        <div className="hidden flex-1 items-center justify-end gap-2.5 md:flex">
+          <form
+            onSubmit={handleSearchSubmit}
+            className="relative w-full max-w-xs"
+            role="search"
+          >
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Tìm combo quà tặng..."
+              aria-label="Tìm kiếm hộp quà"
+              className="w-full rounded-xl border border-border bg-page py-2 pr-9 pl-3.5 text-sm text-ink placeholder:text-muted focus:border-primary focus:bg-surface focus:outline-none"
+            />
+            <button
+              type="submit"
+              aria-label="Tìm kiếm"
+              className="absolute top-1/2 right-2.5 -translate-y-1/2 text-muted transition hover:text-primary"
+            >
+              <Search className="h-4 w-4" />
+            </button>
+          </form>
+
+          <SeasonalEffectToggle />
+
+          <Link
+            href="/cart"
+            aria-label={`Giỏ hàng (${cartCount} sản phẩm)`}
+            className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-ink transition hover:border-primary hover:bg-page"
+          >
+            <ShoppingBag className="h-4 w-4" />
+            <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-white">
+              {cartCount}
+            </span>
+          </Link>
+
+          {/* Khu Tài khoản nối thật useAuth() */}
+          {isLoading ? (
+            <div
+              aria-hidden="true"
+              className="h-10 w-28 animate-pulse rounded-xl bg-page"
+            />
+          ) : !isAuthenticated || !user ? (
+            <div className="flex shrink-0 items-center gap-2">
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-2 text-sm font-semibold text-ink transition hover:bg-page"
+              >
+                <LogIn className="h-4 w-4" />
+                <span>Đăng nhập</span>
+              </Link>
+              <Link
+                href="/register"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-sm font-semibold text-white transition hover:opacity-95"
+              >
+                <UserPlus className="h-4 w-4" />
+                <span>Đăng ký</span>
+              </Link>
+            </div>
+          ) : (
+            <div ref={dropdownRef} className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsAccountMenuOpen((prev) => !prev)}
+                aria-expanded={isAccountMenuOpen}
+                aria-haspopup="menu"
+                className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-semibold text-ink transition hover:border-primary hover:bg-page"
+              >
+                <span className="max-w-32 truncate">{user.hoTen}</span>
+                {isBusinessAccount ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-accent bg-page px-2 py-0.5 text-[11px] font-semibold text-ink">
+                    <Building2 className="h-3 w-3" aria-hidden="true" />
+                    Doanh nghiệp
+                  </span>
+                ) : null}
+                <ChevronDown className="h-4 w-4 text-muted" />
+              </button>
+
+              {isAccountMenuOpen ? (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-2 w-60 rounded-2xl border border-border bg-surface p-2 shadow-lg"
+                >
+                  <div className="mb-1.5 border-b border-border px-3 py-2">
+                    <p className="truncate text-sm font-bold text-ink">
+                      {user.hoTen}
+                    </p>
+                    <p className="truncate text-xs text-muted">{user.email}</p>
+                  </div>
+
+                  <Link
+                    href="/account/events"
+                    role="menuitem"
+                    onClick={() => setIsAccountMenuOpen(false)}
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-ink transition hover:bg-page"
+                  >
+                    <CalendarDays className="h-4 w-4 text-muted" />
+                    <span>Lịch sự kiện</span>
+                  </Link>
+
+                  {isAdminAccount ? (
+                    <Link
+                      href="/admin/dashboard"
+                      role="menuitem"
+                      onClick={() => setIsAccountMenuOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-ink transition hover:bg-page"
+                    >
+                      <LayoutDashboard className="h-4 w-4 text-muted" />
+                      <span>Admin Dashboard</span>
+                    </Link>
+                  ) : null}
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    disabled={isLoggingOut}
+                    onClick={handleLogout}
+                    className="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-60"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    <span>{isLoggingOut ? "Đang đăng xuất..." : "Đăng xuất"}</span>
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          )}
+        </div>
+
+        {/* Mobile Actions (< 768px): Giỏ hàng + Hamburger */}
+        <div className="flex items-center gap-2 md:hidden">
+          <Link
+            href="/cart"
+            aria-label={`Giỏ hàng (${cartCount} sản phẩm)`}
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-ink"
+          >
+            <ShoppingBag className="h-4 w-4" />
+            <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-white">
+              {cartCount}
+            </span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setIsMobileDrawerOpen(true)}
+            aria-label="Mở menu điều hướng"
+            aria-expanded={isMobileDrawerOpen}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-ink"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Drawer */}
+      {isMobileDrawerOpen ? (
+        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true">
+          <div
+            className="fixed inset-0 bg-black/40"
+            onClick={() => setIsMobileDrawerOpen(false)}
+          />
+          <div className="fixed inset-y-0 right-0 flex w-full max-w-xs flex-col border-l border-border bg-surface shadow-xl">
+            <div className="flex items-center justify-between border-b border-border px-4 py-4">
+              <span className="text-base font-bold text-ink">
+                Quà Tặng Việt
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsMobileDrawerOpen(false)}
+                aria-label="Đóng menu"
+                className="rounded-lg p-1.5 text-muted hover:bg-page hover:text-ink"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="flex-1 space-y-5 overflow-y-auto p-4">
+              {/* Mobile Search */}
+              <form onSubmit={handleSearchSubmit} className="relative" role="search">
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder="Tìm combo quà tặng..."
+                  aria-label="Tìm kiếm hộp quà"
+                  className="w-full rounded-xl border border-border bg-page py-2.5 pr-10 pl-3.5 text-sm text-ink placeholder:text-muted focus:border-primary focus:bg-surface focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  aria-label="Tìm kiếm"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 text-muted"
+                >
+                  <Search className="h-4 w-4" />
+                </button>
+              </form>
+
+              {/* Mobile Nav Links */}
+              <nav aria-label="Menu di động" className="space-y-1">
+                {NAV_ITEMS.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setIsMobileDrawerOpen(false)}
+                    className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-ink transition hover:bg-page"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
+
+              {/* Seasonal Effect Toggle */}
+              <div className="border-t border-border pt-4">
+                <SeasonalEffectToggle showDefaultNote className="w-full justify-center" />
+              </div>
+
+              {/* Mobile Auth Area */}
+              <div className="border-t border-border pt-4">
+                {isLoading ? (
+                  <div className="h-10 animate-pulse rounded-xl bg-page" />
+                ) : !isAuthenticated || !user ? (
+                  <div className="grid grid-cols-1 gap-2">
+                    <Link
+                      href="/login"
+                      onClick={() => setIsMobileDrawerOpen(false)}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink"
+                    >
+                      <LogIn className="h-4 w-4" />
+                      <span>Đăng nhập</span>
+                    </Link>
+                    <Link
+                      href="/register"
+                      onClick={() => setIsMobileDrawerOpen(false)}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white"
+                    >
+                      <UserPlus className="h-4 w-4" />
+                      <span>Đăng ký</span>
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="rounded-xl border border-border bg-page p-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-bold text-ink">{user.hoTen}</p>
+                        {isBusinessAccount ? (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-accent bg-surface px-2 py-0.5 text-[11px] font-semibold text-ink">
+                            <Building2 className="h-3 w-3" />
+                            Doanh nghiệp
+                          </span>
+                        ) : null}
+                      </div>
+                      <p className="mt-0.5 truncate text-xs text-muted">
+                        {user.email}
+                      </p>
+                    </div>
+
+                    <Link
+                      href="/account/events"
+                      onClick={() => setIsMobileDrawerOpen(false)}
+                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink hover:bg-page"
+                    >
+                      <CalendarDays className="h-4 w-4 text-muted" />
+                      <span>Lịch sự kiện</span>
+                    </Link>
+
+                    {isAdminAccount ? (
+                      <Link
+                        href="/admin/dashboard"
+                        onClick={() => setIsMobileDrawerOpen(false)}
+                        className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink hover:bg-page"
+                      >
+                        <LayoutDashboard className="h-4 w-4 text-muted" />
+                        <span>Admin Dashboard</span>
+                      </Link>
+                    ) : null}
+
+                    <button
+                      type="button"
+                      disabled={isLoggingOut}
+                      onClick={handleLogout}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      <span>
+                        {isLoggingOut ? "Đang đăng xuất..." : "Đăng xuất"}
+                      </span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </header>
+  );
+}

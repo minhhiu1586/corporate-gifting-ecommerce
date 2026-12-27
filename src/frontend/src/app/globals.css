@@ -11,6 +11,56 @@
   --border: #CBD5E1;
 }
 
+[data-theme="tet"] {
+  --primary: #991B1B;
+  --accent: #F59E0B;
+  --bg-page: #FFFBF5;
+  --bg-surface: #FFFFFF;
+  --text-primary: #291212;
+  --text-muted: #6B423E;
+  --border: #E7CFC8;
+}
+
+[data-theme="noel"] {
+  --primary: #14532D;
+  --accent: #DC2626;
+  --bg-page: #F6FAF7;
+  --bg-surface: #FFFFFF;
+  --text-primary: #0F2417;
+  --text-muted: #3F5949;
+  --border: #C9DDD0;
+}
+
+[data-theme="womens_day"] {
+  --primary: #9D174D;
+  --accent: #F472B6;
+  --bg-page: #FFF8FA;
+  --bg-surface: #FFFFFF;
+  --text-primary: #2E1020;
+  --text-muted: #6E3F57;
+  --border: #EBC9D8;
+}
+
+[data-theme="mid_autumn"] {
+  --primary: #7C2D12;
+  --accent: #FBBF24;
+  --bg-page: #FFFBF2;
+  --bg-surface: #FFFFFF;
+  --text-primary: #2B1608;
+  --text-muted: #664733;
+  --border: #E6D2BC;
+}
+
+[data-theme="teachers_day"] {
+  --primary: #1E3A8A;
+  --accent: #D97706;
+  --bg-page: #F8FAFF;
+  --bg-surface: #FFFFFF;
+  --text-primary: #0F1E46;
+  --text-muted: #44537A;
+  --border: #CBD5EC;
+}
+
 @theme inline {
   --color-primary: var(--primary);
   --color-accent: var(--accent);
@@ -29,4 +79,99 @@ body {
   background-color: var(--bg-page);
   color: var(--text-primary);
   font-family: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+@keyframes qtv-fall-sway {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.88;
+  }
+  50% {
+    transform: translate3d(var(--qtv-drift, 24px), 50vh, 0) rotate(160deg);
+    opacity: 0.85;
+  }
+  90% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(calc(var(--qtv-drift, 24px) * -0.5), 112vh, 0)
+      rotate(320deg);
+    opacity: 0;
+  }
+}
+
+@keyframes qtv-float-lantern {
+  0% {
+    transform: translate3d(0, 108vh, 0) rotate(-3deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(var(--qtv-drift, 18px), 48vh, 0) rotate(3deg);
+    opacity: 0.9;
+  }
+  88% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(calc(var(--qtv-drift, 18px) * -0.4), -14vh, 0)
+      rotate(-2deg);
+    opacity: 0;
+  }
+}
+
+@keyframes qtv-sparkle-drift {
+  0% {
+    transform: translate3d(0, -8vh, 0) scale(0.7) rotate(0deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(var(--qtv-drift, 16px), 46vh, 0) scale(1.1)
+      rotate(180deg);
+    opacity: 0.55;
+  }
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(calc(var(--qtv-drift, 16px) * -0.5), 108vh, 0)
+      scale(0.8) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.qtv-particle-fall {
+  will-change: transform, opacity;
+  animation-name: qtv-fall-sway;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.qtv-particle-lantern {
+  will-change: transform, opacity;
+  animation-name: qtv-float-lantern;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.qtv-particle-confetti {
+  will-change: transform, opacity;
+  animation-name: qtv-sparkle-drift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-effect-layer {
+    display: none !important;
+  }
 }
