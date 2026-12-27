@@ -26,7 +26,7 @@ Lọc sản phẩm theo dịp qua danh mục. Hộp quà không có khóa ngoạ
 
 ## 3. Quy tắc tích hợp
 
-Dùng tiền tố `/api/v1`. Hợp đồng Excel có 42 mã API, gồm cả các chức năng dự kiến. Chỉ các controller tài khoản và kiểm tra quyền quản trị đã có trong mã nguồn. Swagger UI tại [localhost](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
+Dùng tiền tố `/api/v1`. Hợp đồng Excel có 42 mã API, trong đó Backend đã cài đặt 38/42 mã thuộc phạm vi `M1.1` đến `M5.1` (còn 4 mã thống kê hành vi và BI Dashboard `API-31`, `API-34`, `API-35`, `API-36` thuộc phần SV3). Swagger UI tại [localhost](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
 
 ### Tài khoản và phân quyền
 
