@@ -6,7 +6,7 @@ Năm tệp nguồn trong [thư mục sơ đồ](../) có tổng cộng bảy tra
 
 | Sơ đồ | Trang 1 | Trang 2 |
 |---|---|---|
-| Use Case | [Use Case tổng quát](use-case-diagram.jpg) | |
+| Use Case | [Use Case tổng quát](use-case-diagram.png) | |
 | Kiến trúc | [Kiến trúc hệ thống 3 tầng](so-do-kien-truc-3-tang.png) | |
 | Luồng dữ liệu | [DFD Mức 0](dfd-muc-0.jpg) | [DFD Mức 1](dfd-muc-1.png) |
 | Cơ sở dữ liệu | [ERD 18 bảng](erd.png) | |

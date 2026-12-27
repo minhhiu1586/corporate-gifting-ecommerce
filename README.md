@@ -59,9 +59,9 @@ Hệ thống áp dụng **kiến trúc 3 tầng (3-Tier Architecture)** tách bi
 ![Sơ đồ kiến trúc hệ thống 3 tầng](docs/diagrams/images/so-do-kien-truc-3-tang.png)
 
 <details>
-<summary><b>Xem thêm: Sơ đồ Use Case tổng quát (20 Use Case, 8 tác nhân)</b></summary>
+<summary><b>Xem thêm: Sơ đồ Use Case tổng quát (19 Use Case, 8 tác nhân)</b></summary>
 <br />
-<img src="docs/diagrams/images/use-case-diagram.jpg" alt="Sơ đồ Use Case Quà Tặng Việt" />
+<img src="docs/diagrams/images/use-case-diagram.png" alt="Sơ đồ Use Case Quà Tặng Việt" />
 </details>
 
 <details>

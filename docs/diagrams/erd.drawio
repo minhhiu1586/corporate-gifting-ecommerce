@@ -223,12 +223,12 @@
         <mxCell id="t_slog_p3" parent="t_slog" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="loaiCanhBao : VARCHAR(40)&lt;br/&gt;mucDo : VARCHAR(15)&lt;br/&gt;endpoint : VARCHAR(150)&lt;br/&gt;ipBam : VARCHAR(64)&lt;br/&gt;chiTiet : TEXT&lt;br/&gt;daXuLy : TINYINT(1) = 0&lt;br/&gt;thoiDiem : DATETIME" vertex="1">
           <mxGeometry height="156" width="430" y="94" as="geometry" />
         </mxCell>
-        <mxCell id="e1" edge="1" parent="1" source="t_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="t_event" value="lưu">
+        <mxCell id="e1" edge="1" parent="1" source="t_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_event" value="lưu">
           <mxGeometry relative="1" y="-12" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e2" edge="1" parent="1" source="t_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=0;entryY=0.4;" target="t_order" value="đặt">
+        <mxCell id="e2" edge="1" parent="1" source="t_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=0;entryY=0.4;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_order" value="đặt">
           <mxGeometry relative="1" y="-12" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
@@ -237,8 +237,8 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e3" edge="1" parent="1" source="t_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.8;exitY=1;entryX=0.2;entryY=0;" target="t_design" value="tạo">
-          <mxGeometry relative="1" y="-12" as="geometry">
+        <mxCell id="e3" edge="1" parent="1" source="t_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.8;exitY=1;entryX=0.2;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_design" value="tạo">
+          <mxGeometry relative="1" y="-12" as="geometry" x="0.35">
             <mxPoint as="offset" />
             <Array as="points">
               <mxPoint x="434" y="570" />
@@ -246,12 +246,12 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e4" edge="1" parent="1" source="t_cat" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="t_prod" value="chứa">
+        <mxCell id="e4" edge="1" parent="1" source="t_cat" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_prod" value="chứa">
           <mxGeometry relative="1" y="-12" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e5" edge="1" parent="1" source="t_prod" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.2;exitY=1;entryX=0.8;entryY=0;" target="t_tier" value="áp dụng">
+        <mxCell id="e5" edge="1" parent="1" source="t_prod" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.2;exitY=1;entryX=0.8;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_tier" value="áp dụng">
           <mxGeometry relative="1" y="-12" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
@@ -260,7 +260,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e6" edge="1" parent="1" source="t_prod" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.85;entryX=1;entryY=0.2;" target="t_oitem" value="thuộc">
+        <mxCell id="e6" edge="1" parent="1" source="t_prod" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.85;entryX=1;entryY=0.2;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_oitem" value="thuộc">
           <mxGeometry relative="1" y="-12" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
@@ -269,7 +269,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e6b" edge="1" parent="1" source="t_prod" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.8;exitY=1;entryX=0.5;entryY=0;" target="t_design" value="cá nhân hóa">
+        <mxCell id="e6b" edge="1" parent="1" source="t_prod" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.8;exitY=1;entryX=0.5;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_design" value="cá nhân hóa">
           <mxGeometry relative="1" y="-12" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
@@ -278,17 +278,17 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e7" edge="1" parent="1" source="t_tpl" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="t_design" value="làm nền">
+        <mxCell id="e7" edge="1" parent="1" source="t_tpl" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_design" value="làm nền">
           <mxGeometry relative="1" y="-12" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e8" edge="1" parent="1" source="t_design" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="t_qr" value="sinh">
+        <mxCell id="e8" edge="1" parent="1" source="t_design" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_qr" value="sinh">
           <mxGeometry relative="1" y="-12" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e9" edge="1" parent="1" source="t_design" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.2;exitY=1;entryX=0.8;entryY=0;" target="t_oitem" value="đính kèm">
+        <mxCell id="e9" edge="1" parent="1" source="t_design" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.2;exitY=1;entryX=0.8;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_oitem" value="đính kèm">
           <mxGeometry relative="1" y="-12" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
@@ -297,12 +297,12 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e10" edge="1" parent="1" source="t_order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERoneToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="t_oitem" value="gồm">
+        <mxCell id="e10" edge="1" parent="1" source="t_order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERoneToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_oitem" value="gồm">
           <mxGeometry relative="1" y="-12" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e11" edge="1" parent="1" source="t_order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERoneToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.8;exitY=0;entryX=0.5;entryY=0;" target="t_ship" value="giao tới">
+        <mxCell id="e11" edge="1" parent="1" source="t_order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERoneToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.8;exitY=0;entryX=0.5;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_ship" value="giao tới">
           <mxGeometry relative="1" y="-12" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
@@ -311,91 +311,91 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e12" edge="1" parent="1" source="t_order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.7;exitY=1;entryX=0.2;entryY=0;" target="t_pay" value="thanh toán">
-          <mxGeometry relative="1" y="-12" as="geometry">
+        <mxCell id="e12" edge="1" parent="1" source="t_order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.7;exitY=1;entryX=0.2;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_pay" value="thanh toán">
+          <mxGeometry relative="1" y="-12" as="geometry" x="-0.15">
             <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="391" y="1725" />
-              <mxPoint x="766" y="1725" />
+              <mxPoint x="391" y="1705" />
+              <mxPoint x="766" y="1705" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e13" edge="1" parent="1" source="t_order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.92;exitY=1;entryX=0.2;entryY=1;" target="t_qr" value="kích hoạt">
+        <mxCell id="e13" edge="1" parent="1" source="t_order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.92;exitY=1;entryX=0.2;entryY=1;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_qr" value="kích hoạt">
           <mxGeometry relative="1" y="-12" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="485" y="1760" />
-              <mxPoint x="1946" y="1760" />
+              <mxPoint x="485" y="1780" />
+              <mxPoint x="1946" y="1780" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e14" edge="1" parent="1" source="t_vouch" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.35;exitY=0;entryX=0.35;entryY=1;" target="t_order" value="giảm giá">
+        <mxCell id="e14" edge="1" parent="1" source="t_vouch" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.35;exitY=0;entryX=0.35;entryY=1;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_order" value="giảm giá">
           <mxGeometry relative="1" y="-12" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e15" edge="1" parent="1" source="t_camp" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0.5;entryY=1;" target="t_vouch" value="phát hành">
-          <mxGeometry relative="1" y="-12" as="geometry">
+        <mxCell id="e15" edge="1" parent="1" source="t_camp" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0.5;entryY=1;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_vouch" value="phát hành">
+          <mxGeometry relative="1" y="-12" as="geometry" x="0.35">
             <mxPoint as="offset" />
             <Array as="points">
               <mxPoint x="2360" y="290" />
-              <mxPoint x="2360" y="2230" />
-              <mxPoint x="305" y="2230" />
+              <mxPoint x="2360" y="2215" />
+              <mxPoint x="305" y="2215" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e16" edge="1" parent="1" source="t_qr" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.6;exitY=1;entryX=0.6;entryY=0;" target="t_scan" value="ghi nhận">
+        <mxCell id="e16" edge="1" parent="1" source="t_qr" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.6;exitY=1;entryX=0.6;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_scan" value="ghi nhận">
           <mxGeometry relative="1" y="-12" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e17" edge="1" parent="1" source="t_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.82;entryX=0.3;entryY=0;" target="t_elog" value="phát sinh">
-          <mxGeometry relative="1" y="-12" as="geometry">
+        <mxCell id="e17" edge="1" parent="1" source="t_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.82;entryX=0.3;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_elog" value="phát sinh">
+          <mxGeometry relative="1" y="-12" as="geometry" x="0.25">
             <mxPoint as="offset" />
             <Array as="points">
               <mxPoint x="580" y="440" />
-              <mxPoint x="580" y="1725" />
-              <mxPoint x="1399" y="1725" />
+              <mxPoint x="580" y="1745" />
+              <mxPoint x="1399" y="1745" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e18" edge="1" parent="1" source="t_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.92;entryX=0.2;entryY=0;" target="t_slog" value="kiểm toán">
-          <mxGeometry relative="1" y="-12" as="geometry">
+        <mxCell id="e18" edge="1" parent="1" source="t_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.92;entryX=0.2;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_slog" value="kiểm toán">
+          <mxGeometry relative="1" y="-12" as="geometry" x="0.6">
             <mxPoint as="offset" />
             <Array as="points">
               <mxPoint x="625" y="480" />
-              <mxPoint x="625" y="2275" />
-              <mxPoint x="1356" y="2275" />
+              <mxPoint x="625" y="2325" />
+              <mxPoint x="1356" y="2325" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e19" edge="1" parent="1" source="t_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.72;entryX=0.2;entryY=0;" target="t_cart" value="thêm giỏ">
-          <mxGeometry relative="1" y="-12" as="geometry">
+        <mxCell id="e19" edge="1" parent="1" source="t_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.72;entryX=0.2;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_cart" value="thêm giỏ">
+          <mxGeometry relative="1" y="-12" as="geometry" x="0.55">
             <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="550" y="400" />
-              <mxPoint x="550" y="2275" />
-              <mxPoint x="766" y="2275" />
+              <mxPoint x="535" y="400" />
+              <mxPoint x="535" y="2260" />
+              <mxPoint x="766" y="2260" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e20" edge="1" parent="1" source="t_prod" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.95;entryX=0.8;entryY=0;" target="t_cart" value="chọn mua">
+        <mxCell id="e20" edge="1" parent="1" source="t_prod" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.95;entryX=0.8;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_cart" value="chọn mua">
           <mxGeometry relative="1" y="-12" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
               <mxPoint x="1155" y="505" />
-              <mxPoint x="1155" y="2275" />
-              <mxPoint x="1024" y="2275" />
+              <mxPoint x="1155" y="2290" />
+              <mxPoint x="1024" y="2290" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e21" edge="1" parent="1" source="t_design" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.9;entryX=0.5;entryY=0;" target="t_cart" value="đính kèm giỏ">
-          <mxGeometry relative="1" y="-12" as="geometry">
+        <mxCell id="e21" edge="1" parent="1" source="t_design" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.9;entryX=0.5;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_cart" value="đính kèm giỏ">
+          <mxGeometry relative="1" y="-12" as="geometry" x="-0.2">
             <mxPoint as="offset" />
             <Array as="points">
               <mxPoint x="1780" y="1020" />
-              <mxPoint x="1780" y="2255" />
-              <mxPoint x="895" y="2255" />
+              <mxPoint x="1780" y="2260" />
+              <mxPoint x="895" y="2260" />
             </Array>
           </mxGeometry>
         </mxCell>
