@@ -1,6 +1,7 @@
 package vn.quatangviet.backend.service.payment;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -21,10 +22,12 @@ import vn.quatangviet.backend.service.auth.SecurityAuditService;
 import vn.quatangviet.backend.service.marketing.BrevoEmailService;
 import vn.quatangviet.backend.service.order.OrderService;
 
+import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 @Service
 public class PaymentService {
@@ -88,7 +91,7 @@ public class PaymentService {
         ThanhToan payment = new ThanhToan();
         payment.setDonHang(order);
         payment.setCongThanhToan("PAYOS");
-        payment.setMaGiaoDich(transactionCode);
+        payment.setMaGiaoDich(gatewayResponse.maGiaoDich());
         payment.setSoTien(order.getTongThanhToan());
         payment.setDonViTienTe("VND");
         payment.setMaVietQr(gatewayResponse.qrCode());
@@ -97,6 +100,147 @@ public class PaymentService {
         payments.save(payment);
 
         return gatewayResponse;
+    }
+
+    @Transactional(noRollbackFor = AppException.class)
+    public PayOsWebhookResponse handlePayOsWebhookPayload(JsonNode payload, String clientIp) {
+        if (payload == null || !payload.isObject()) {
+            throw new AppException(ErrorCode.VALIDATION_ERROR, Map.of("payload", "Dữ liệu webhook không hợp lệ"));
+        }
+        if (payload.has("data") && payload.get("data").isObject()) {
+            return handlePayOsV2Webhook(payload, clientIp);
+        }
+        PayOsWebhookRequest flatRequest = parseFlatWebhook(payload);
+        return handlePayOsWebhook(flatRequest, clientIp);
+    }
+
+    private PayOsWebhookResponse handlePayOsV2Webhook(JsonNode payload, String clientIp) {
+        JsonNode data = payload.get("data");
+        String signature = payload.path("signature").asText("");
+        String orderCodeStr = data.path("orderCode").asText("").trim();
+
+        if (!paymentGateway.verifyPayOsV2Signature(data, signature)) {
+            auditService.recordEvent(
+                    null,
+                    "INVALID_PAYMENT_SIGNATURE",
+                    "HIGH",
+                    "/api/v1/payments/payos/webhook",
+                    clientIp,
+                    "Chữ ký HMAC PayOS v2 không hợp lệ cho mã giao dịch " + orderCodeStr
+            );
+            throw new AppException(ErrorCode.INVALID_PAYMENT_SIGNATURE);
+        }
+
+        String paymentLinkId = data.path("paymentLinkId").asText("").trim();
+        ThanhToan payment = findPaymentForV2(orderCodeStr, paymentLinkId)
+                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
+        DonHang order = payment.getDonHang();
+
+        BigDecimal amount = parseDecimalAmount(data.get("amount"));
+        if (amount == null || order.getTongThanhToan().compareTo(amount) != 0) {
+            auditService.recordEvent(
+                    order.getNguoiDung(),
+                    "INVALID_PAYMENT_SIGNATURE",
+                    "HIGH",
+                    "/api/v1/payments/payos/webhook",
+                    clientIp,
+                    "Lệch số tiền thanh toán đơn " + order.getSoDonHang()
+            );
+            throw new AppException(ErrorCode.PAYMENT_AMOUNT_MISMATCH);
+        }
+
+        if (isAlreadyPaidOrProgressed(order.getTrangThai())) {
+            return new PayOsWebhookResponse(
+                    true,
+                    order.getSoDonHang(),
+                    order.getTrangThai().name().toLowerCase(Locale.ROOT)
+            );
+        }
+
+        boolean isSuccess = "00".equals(payload.path("code").asText(""))
+                && payload.path("success").asBoolean(true)
+                && "00".equals(data.path("code").asText("00"));
+
+        payment.setChuKyHmacHopLe(true);
+        payment.setDuLieuPhanHoi(payload.toString());
+        if (isSuccess) {
+            markOrderAndPaymentPaid(order, payment);
+        } else {
+            payment.setTrangThai("FAILED");
+            payments.save(payment);
+        }
+
+        return new PayOsWebhookResponse(
+                true,
+                order.getSoDonHang(),
+                order.getTrangThai().name().toLowerCase(Locale.ROOT)
+        );
+    }
+
+    private java.util.Optional<ThanhToan> findPaymentForV2(String orderCodeStr, String paymentLinkId) {
+        if (!orderCodeStr.isBlank()) {
+            java.util.Optional<ThanhToan> byOrderCode = payments.findByMaGiaoDichIgnoreCase(orderCodeStr);
+            if (byOrderCode.isPresent()) {
+                return byOrderCode;
+            }
+        }
+        if (!paymentLinkId.isBlank()) {
+            return payments.findByMaGiaoDichIgnoreCase(paymentLinkId);
+        }
+        return java.util.Optional.empty();
+    }
+
+    private PayOsWebhookRequest parseFlatWebhook(JsonNode payload) {
+        String soDonHang = payload.path("soDonHang").asText("").trim();
+        String maGiaoDich = payload.path("maGiaoDich").asText("").trim();
+        BigDecimal amount = parseDecimalAmount(payload.get("amount"));
+        String status = payload.path("status").asText("").trim();
+        String signature = payload.path("signature").asText("").trim();
+        if (soDonHang.isBlank() || maGiaoDich.isBlank() || amount == null || status.isBlank() || signature.isBlank()) {
+            throw new AppException(ErrorCode.VALIDATION_ERROR, Map.of("webhook", "Thiếu thông tin webhook thanh toán"));
+        }
+        return new PayOsWebhookRequest(soDonHang, maGiaoDich, amount, status, signature);
+    }
+
+    private BigDecimal parseDecimalAmount(JsonNode amountNode) {
+        if (amountNode == null || amountNode.isNull()) {
+            return null;
+        }
+        try {
+            return new BigDecimal(amountNode.asText().trim());
+        } catch (NumberFormatException ex) {
+            return null;
+        }
+    }
+
+    private boolean isAlreadyPaidOrProgressed(TrangThaiDon status) {
+        return status == TrangThaiDon.PAID
+                || status == TrangThaiDon.PREPARING
+                || status == TrangThaiDon.SHIPPING
+                || status == TrangThaiDon.DELIVERED;
+    }
+
+    private void markOrderAndPaymentPaid(DonHang order, ThanhToan payment) {
+        LocalDateTime now = LocalDateTime.now();
+        payment.setTrangThai("PAID");
+        payment.setThoiDiemThanhToan(now);
+        if (payment.getMaXacThucPdf() == null || payment.getMaXacThucPdf().isBlank()) {
+            payment.setMaXacThucPdf("INV-" + randomToken(10));
+        }
+        payments.save(payment);
+
+        order.setTrangThai(TrangThaiDon.PAID);
+        order.setHoaDonPdfUrl("/api/v1/orders/" + order.getSoDonHang() + "/invoice");
+        orders.save(order);
+
+        List<MaQrLoiChuc> linkedQrs = qrCodes.findByDonHang_MaDonHang(order.getMaDonHang());
+        for (MaQrLoiChuc qr : linkedQrs) {
+            qr.setDaKichHoat(true);
+            qr.setNgayKichHoat(now);
+        }
+        qrCodes.saveAll(linkedQrs);
+
+        sendPaidInvoiceEmail(order);
     }
 
     @Transactional(noRollbackFor = AppException.class)
@@ -128,10 +272,7 @@ public class PaymentService {
             throw new AppException(ErrorCode.PAYMENT_AMOUNT_MISMATCH);
         }
 
-        if (order.getTrangThai() == TrangThaiDon.PAID
-                || order.getTrangThai() == TrangThaiDon.PREPARING
-                || order.getTrangThai() == TrangThaiDon.SHIPPING
-                || order.getTrangThai() == TrangThaiDon.DELIVERED) {
+        if (isAlreadyPaidOrProgressed(order.getTrangThai())) {
             return new PayOsWebhookResponse(
                     true,
                     order.getSoDonHang(),
@@ -154,26 +295,7 @@ public class PaymentService {
         payment.setDuLieuPhanHoi(serializeWebhook(webhook));
 
         if ("PAID".equalsIgnoreCase(webhook.status().trim())) {
-            LocalDateTime now = LocalDateTime.now();
-            payment.setTrangThai("PAID");
-            payment.setThoiDiemThanhToan(now);
-            if (payment.getMaXacThucPdf() == null || payment.getMaXacThucPdf().isBlank()) {
-                payment.setMaXacThucPdf("INV-" + randomToken(10));
-            }
-            payments.save(payment);
-
-            order.setTrangThai(TrangThaiDon.PAID);
-            order.setHoaDonPdfUrl("/api/v1/orders/" + order.getSoDonHang() + "/invoice");
-            orders.save(order);
-
-            List<MaQrLoiChuc> linkedQrs = qrCodes.findByDonHang_MaDonHang(order.getMaDonHang());
-            for (MaQrLoiChuc qr : linkedQrs) {
-                qr.setDaKichHoat(true);
-                qr.setNgayKichHoat(now);
-            }
-            qrCodes.saveAll(linkedQrs);
-
-            sendPaidInvoiceEmail(order);
+            markOrderAndPaymentPaid(order, payment);
         } else {
             payment.setTrangThai(webhook.status().trim().toUpperCase(Locale.ROOT));
             payments.save(payment);

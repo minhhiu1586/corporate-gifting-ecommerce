@@ -1,5 +1,6 @@
 package vn.quatangviet.backend.controller.payment;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -15,7 +16,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import vn.quatangviet.backend.model.dto.payment.PayOsCreateRequest;
 import vn.quatangviet.backend.model.dto.payment.PayOsCreateResponse;
-import vn.quatangviet.backend.model.dto.payment.PayOsWebhookRequest;
 import vn.quatangviet.backend.model.dto.payment.PayOsWebhookResponse;
 import vn.quatangviet.backend.security.ClientIpResolver;
 import vn.quatangviet.backend.service.payment.PaymentService;
@@ -50,13 +50,13 @@ public class PaymentController {
     }
 
     @Operation(tags = "Đơn hàng và Thanh toán", summary = "Webhook xác nhận thanh toán PayOS",
-        description = "Xác thực chữ ký HMAC-SHA256, đối chiếu số tiền, chuyển đơn sang paid và kích hoạt mã QR lời chúc.")
+        description = "Hỗ trợ cả payload webhook chuẩn PayOS v2 (code/data/signature) và định dạng kiểm thử cục bộ; xác thực HMAC-SHA256, đối chiếu số tiền, chuyển đơn sang paid và kích hoạt mã QR lời chúc.")
     @ApiResponse(responseCode = "200", description = "Xác nhận thanh toán thành công", useReturnTypeSchema = true)
     @PostMapping("/webhook")
     public vn.quatangviet.backend.model.dto.common.ApiResponse<PayOsWebhookResponse> handleWebhook(
-            @Valid @RequestBody PayOsWebhookRequest request,
+            @RequestBody JsonNode request,
             HttpServletRequest httpRequest) {
-        PayOsWebhookResponse response = paymentService.handlePayOsWebhook(
+        PayOsWebhookResponse response = paymentService.handlePayOsWebhookPayload(
                 request, clientIpResolver.resolve(httpRequest));
         return ok(response, "Đã xử lý webhook thanh toán");
     }
