@@ -36,6 +36,7 @@ public class SecurityConfig {
         "/api/v1/products/**",
         "/api/v1/templates/**",
         "/api/v1/greetings/**",
+        "/api/v1/uploads/files/**",
         "/api/v1/events/track",
         "/api/v1/payments/payos/webhook"
     };

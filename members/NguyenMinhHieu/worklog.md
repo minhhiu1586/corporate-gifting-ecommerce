@@ -6,7 +6,7 @@ Cập nhật sau mỗi phiên làm việc hoặc sau khi merge Pull Request.
 - `M0.1` (ERD 18 bảng MySQL, Class Diagram và Excel API): Hoàn thành
 - `M1.1` (Spring Boot 3 theo mô hình MVC, JPA MySQL, Auth JWT và bảo mật): Hoàn thành
 - `M2.1` (API sản phẩm và chiến dịch mùa vụ): Hoàn thành
-- `M3.1` (API lưu thiết kế và tracking QR): Chưa bắt đầu
+- `M3.1` (API lưu thiết kế và tracking QR): Hoàn thành
 - `M4.1` (Đặt hàng nhiều địa chỉ, thanh toán PayOS và PDF hóa đơn): Chưa bắt đầu
 - `M5.1` (API voucher và cron email tự động qua Brevo): Chưa bắt đầu
 - `M7.1` (Deploy Backend/DB, benchmark và viết báo cáo): Chưa bắt đầu
@@ -33,3 +33,4 @@ Cập nhật sau mỗi phiên làm việc hoặc sau khi merge Pull Request.
 | 2026-12-27 | Hợp đồng API | Khôi phục bốn khai báo XML bị thiếu ở trang Danh sách API. | `docs/specs/danh-sach-api.xlsx` | Excel mở đủ 3 trang và đọc đúng 42 mã API. Dữ liệu, công thức và định dạng giữ nguyên. |
 | 2026-12-27 | UC-10 | Đồng bộ DFD mức 0 và mức 1. Bổ sung luồng giỏ hàng, chiết khấu theo mã, thanh toán, gửi hóa đơn và cập nhật đơn. | `dfd.drawio`, `dfd-muc-0.jpg`, `dfd-muc-1.png` | Đã đối chiếu tác nhân và chiều trao đổi dữ liệu ở hai mức, kiểm tra đường nối và ảnh xuất. |
 | 2026-12-27 | `feature/UC-02-product-campaign-api` | Cài đặt 8 API Module 2 cho danh mục, tìm kiếm lọc hộp quà đa tiêu chí, chiết khấu số lượng, chiến dịch mùa vụ và quản trị sản phẩm/chiến dịch (API-06..10, API-32, API-39, API-41), chia gói con theo nghiệp vụ và bổ sung 5 lớp Unit Test JUnit 5 + Mockito. | `controller/`, `service/`, `repository/`, `model/dto/`, `docs/specs/danh-sach-api.xlsx` | Đạt 95/95 kiểm thử JUnit 5 (`mvn test`), kiểm thử thực tế thành công trên Swagger UI và nối thật `API-06` đổi giao diện Tết trên Frontend. Đóng `M2.1`, tạo PR vào `develop` và chuyển sang `M3.1`. |
+| 2026-12-28 | `feature/UC-04-canvas-qr-api` | Cài đặt 5 API Module 3 cho mẫu thiệp, tải ảnh Cloudinary (có lưu cục bộ khi dev), lưu thiết kế Canvas chống XSS, sinh mã QR động bằng ZXing và ghi nhận lượt quét QR chống spam 429 (API-11..15) kèm 4 lớp Unit Test. | `controller/design/`, `service/design/`, `repository/design/`, `model/dto/design/`, `docs/specs/danh-sach-api.xlsx` | Đạt 106/106 kiểm thử JUnit 5 (`mvn test`) và kiểm thử thực tế thành công trên Swagger UI (sinh mã QR, lọc XSS, chặn spam 429). Đóng `M3.1`, tạo PR vào `develop` và chuyển sang `M4.1`. |

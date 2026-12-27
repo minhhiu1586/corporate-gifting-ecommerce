@@ -33,7 +33,16 @@ public enum ErrorCode {
     INVALID_PRICE_RANGE(HttpStatus.BAD_REQUEST, "Khoảng giá lọc chưa hợp lệ"),
     INVALID_DATE_RANGE(HttpStatus.BAD_REQUEST, "Ngày kết thúc phải sau ngày bắt đầu"),
     INVALID_DISCOUNT_TIERS(HttpStatus.BAD_REQUEST, "Bậc chiết khấu số lượng chưa hợp lệ"),
-    INVALID_COMBO_JSON(HttpStatus.BAD_REQUEST, "Thành phần hộp quà chưa đúng định dạng");
+    INVALID_COMBO_JSON(HttpStatus.BAD_REQUEST, "Thành phần hộp quà chưa đúng định dạng"),
+
+    TEMPLATE_NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy mẫu thiệp"),
+    GREETING_NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy mã QR lời chúc"),
+    PRODUCT_NOT_CUSTOMIZABLE(HttpStatus.BAD_REQUEST, "Hộp quà này chưa hỗ trợ cá nhân hóa"),
+    INVALID_UPLOAD_FILE(HttpStatus.BAD_REQUEST, "Chỉ hỗ trợ ảnh PNG hoặc JPG tối đa 5MB"),
+    INVALID_UPLOAD_FOLDER(HttpStatus.BAD_REQUEST, "Thư mục lưu ảnh không hợp lệ"),
+    UPLOAD_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "Không thể tải ảnh lên lúc này"),
+    INVALID_CANVAS_JSON(HttpStatus.BAD_REQUEST, "Dữ liệu thiết kế thiệp chưa đúng định dạng"),
+    RATE_LIMIT_EXCEEDED(HttpStatus.TOO_MANY_REQUESTS, "Bạn thao tác quá nhanh, vui lòng thử lại sau");
 
     private final HttpStatus status;
     private final String code;
