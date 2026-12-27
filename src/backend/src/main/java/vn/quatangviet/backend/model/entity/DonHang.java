@@ -31,8 +31,8 @@ public class DonHang {
     @Column(name = "tam_tinh", nullable = false, precision = 12, scale = 2)
     private BigDecimal tamTinh = BigDecimal.ZERO;
 
-    @Column(name = "giam_b2b", nullable = false, precision = 12, scale = 2)
-    private BigDecimal giamB2B = BigDecimal.ZERO;
+    @Column(name = "giam_theo_so_luong", nullable = false, precision = 12, scale = 2)
+    private BigDecimal giamTheoSoLuong = BigDecimal.ZERO;
 
     @Column(name = "giam_voucher", nullable = false, precision = 12, scale = 2)
     private BigDecimal giamVoucher = BigDecimal.ZERO;
@@ -84,8 +84,8 @@ public class DonHang {
     public void setSoDonHang(String soDonHang) { this.soDonHang = soDonHang; }
     public BigDecimal getTamTinh() { return tamTinh; }
     public void setTamTinh(BigDecimal tamTinh) { this.tamTinh = tamTinh; }
-    public BigDecimal getGiamB2B() { return giamB2B; }
-    public void setGiamB2B(BigDecimal giamB2B) { this.giamB2B = giamB2B; }
+    public BigDecimal getGiamTheoSoLuong() { return giamTheoSoLuong; }
+    public void setGiamTheoSoLuong(BigDecimal giamTheoSoLuong) { this.giamTheoSoLuong = giamTheoSoLuong; }
     public BigDecimal getGiamVoucher() { return giamVoucher; }
     public void setGiamVoucher(BigDecimal giamVoucher) { this.giamVoucher = giamVoucher; }
     public BigDecimal getTongPhuPhiPremium() { return tongPhuPhiPremium; }
