@@ -23,7 +23,17 @@ public enum ErrorCode {
     INVALID_TOKEN(HttpStatus.UNAUTHORIZED, "Vui lòng đăng nhập lại để tiếp tục"),
     TOKEN_EXPIRED(HttpStatus.UNAUTHORIZED, "Phiên đăng nhập đã hết hạn"),
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy tài khoản"),
-    SESSION_USER_NOT_FOUND(HttpStatus.UNAUTHORIZED, "USER_NOT_FOUND", "Tài khoản không tồn tại");
+    SESSION_USER_NOT_FOUND(HttpStatus.UNAUTHORIZED, "USER_NOT_FOUND", "Tài khoản không tồn tại"),
+
+    CATEGORY_NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy danh mục sản phẩm"),
+    PRODUCT_NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy hộp quà"),
+    CAMPAIGN_NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy chiến dịch mùa vụ"),
+    DUPLICATE_SKU(HttpStatus.CONFLICT, "Mã SKU này đã tồn tại"),
+    DUPLICATE_SLUG(HttpStatus.CONFLICT, "Đường dẫn slug này đã tồn tại"),
+    INVALID_PRICE_RANGE(HttpStatus.BAD_REQUEST, "Khoảng giá lọc chưa hợp lệ"),
+    INVALID_DATE_RANGE(HttpStatus.BAD_REQUEST, "Ngày kết thúc phải sau ngày bắt đầu"),
+    INVALID_DISCOUNT_TIERS(HttpStatus.BAD_REQUEST, "Bậc chiết khấu số lượng chưa hợp lệ"),
+    INVALID_COMBO_JSON(HttpStatus.BAD_REQUEST, "Thành phần hộp quà chưa đúng định dạng");
 
     private final HttpStatus status;
     private final String code;

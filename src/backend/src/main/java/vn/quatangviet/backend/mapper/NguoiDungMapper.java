@@ -1,8 +1,8 @@
 package vn.quatangviet.backend.mapper;
 
 import org.springframework.stereotype.Component;
-import vn.quatangviet.backend.model.dto.RegisterRequest;
-import vn.quatangviet.backend.model.dto.UserInfoResponse;
+import vn.quatangviet.backend.model.dto.auth.RegisterRequest;
+import vn.quatangviet.backend.model.dto.auth.UserInfoResponse;
 import vn.quatangviet.backend.model.entity.NguoiDung;
 
 @Component

@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
-import vn.quatangviet.backend.model.dto.ApiResponse;
+import vn.quatangviet.backend.model.dto.common.ApiResponse;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {

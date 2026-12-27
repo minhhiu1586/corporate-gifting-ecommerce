@@ -10,7 +10,7 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
 import vn.quatangviet.backend.exception.ErrorCode;
-import vn.quatangviet.backend.model.dto.ApiResponse;
+import vn.quatangviet.backend.model.dto.common.ApiResponse;
 
 import java.io.IOException;
 
