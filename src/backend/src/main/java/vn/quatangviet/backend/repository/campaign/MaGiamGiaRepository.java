@@ -5,8 +5,11 @@ import vn.quatangviet.backend.model.entity.MaGiamGia;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 public interface MaGiamGiaRepository extends JpaRepository<MaGiamGia, Long> {
+
+    Optional<MaGiamGia> findByMaCodeIgnoreCase(String maCode);
 
     List<MaGiamGia> findByChienDichMua_MaChienDichAndTrangThaiTrueAndNgayHetHanAfterOrderByNgayHetHanAsc(
             Long maChienDich,

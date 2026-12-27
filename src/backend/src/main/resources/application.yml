@@ -2,6 +2,10 @@ server:
   port: ${SERVER_PORT:8080}
 
 spring:
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../../.env[.properties]
   application:
     name: quatangviet-backend
   servlet:
@@ -39,3 +43,12 @@ app:
     api-secret: ${CLOUDINARY_API_SECRET:}
   upload:
     local-dir: ${UPLOAD_LOCAL_DIR:uploads}
+  warehouse:
+    latitude: ${WAREHOUSE_LAT:10.850632}
+    longitude: ${WAREHOUSE_LNG:106.771913}
+  payos:
+    client-id: ${PAYOS_CLIENT_ID:}
+    api-key: ${PAYOS_API_KEY:}
+    checksum-key: ${PAYOS_CHECKSUM_KEY:quatangviet-dev-payos-checksum-key-2026}
+    return-url: ${PAYOS_RETURN_URL:http://localhost:3000/checkout/success}
+    cancel-url: ${PAYOS_CANCEL_URL:http://localhost:3000/checkout/cancel}

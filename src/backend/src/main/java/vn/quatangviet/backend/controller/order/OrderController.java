@@ -1,0 +1,115 @@
+package vn.quatangviet.backend.controller.order;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import vn.quatangviet.backend.model.dto.order.OrderCancelRequest;
+import vn.quatangviet.backend.model.dto.order.OrderCancelResponse;
+import vn.quatangviet.backend.model.dto.order.OrderCreateRequest;
+import vn.quatangviet.backend.model.dto.order.OrderCreateResponse;
+import vn.quatangviet.backend.model.dto.order.OrderDetailResponse;
+import vn.quatangviet.backend.model.dto.order.OrderListResponse;
+import vn.quatangviet.backend.model.dto.order.OrderPageResult;
+import vn.quatangviet.backend.service.order.OrderService;
+import vn.quatangviet.backend.service.payment.InvoicePdfService;
+
+import static vn.quatangviet.backend.model.dto.common.ApiResponse.ok;
+
+@RestController
+@RequestMapping(value = "/api/v1/orders", produces = MediaType.APPLICATION_JSON_VALUE)
+@SecurityRequirement(name = "BearerAuth")
+@ApiResponse(responseCode = "401", ref = "#/components/responses/Unauthorized")
+@ApiResponse(responseCode = "500", ref = "#/components/responses/ServerError")
+public class OrderController {
+
+    private final OrderService orderService;
+    private final InvoicePdfService invoicePdfService;
+
+    public OrderController(OrderService orderService, InvoicePdfService invoicePdfService) {
+        this.orderService = orderService;
+        this.invoicePdfService = invoicePdfService;
+    }
+
+    @Operation(tags = "Đơn hàng và Thanh toán", summary = "Tạo đơn hàng nhiều địa chỉ",
+        description = "Kiểm tra tồn kho, áp dụng chiết khấu số lượng, miễn phí Premium, phí ship Haversine và tạo đơn.")
+    @ApiResponse(responseCode = "201", description = "Tạo đơn hàng thành công", useReturnTypeSchema = true)
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public vn.quatangviet.backend.model.dto.common.ApiResponse<OrderCreateResponse> createOrder(
+            @Valid @RequestBody OrderCreateRequest request,
+            Authentication authentication) {
+        Long userId = (Long) authentication.getPrincipal();
+        return ok(orderService.createOrder(userId, request), "Đã tạo đơn hàng thành công");
+    }
+
+    @Operation(tags = "Đơn hàng và Thanh toán", summary = "Xem danh sách đơn hàng của tôi",
+        description = "Lấy lịch sử đơn hàng của người dùng hiện tại, hỗ trợ lọc theo trạng thái và phân trang.")
+    @ApiResponse(responseCode = "200", description = "Tải danh sách đơn hàng thành công", useReturnTypeSchema = true)
+    @GetMapping
+    public vn.quatangviet.backend.model.dto.common.ApiResponse<OrderListResponse> listOrders(
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false, defaultValue = "1") Integer page,
+            @RequestParam(required = false, defaultValue = "12") Integer limit,
+            Authentication authentication) {
+        Long userId = (Long) authentication.getPrincipal();
+        OrderPageResult result = orderService.listUserOrders(userId, status, page, limit);
+        return ok(result.data(), result.meta());
+    }
+
+    @Operation(tags = "Đơn hàng và Thanh toán", summary = "Xem chi tiết đơn hàng",
+        description = "Trả chi tiết dòng sản phẩm, điểm giao hàng, thanh toán và quyền tự hủy đơn.")
+    @ApiResponse(responseCode = "200", description = "Tải chi tiết đơn hàng thành công", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "403", ref = "#/components/responses/Forbidden")
+    @ApiResponse(responseCode = "404", ref = "#/components/responses/NotFound")
+    @GetMapping("/{code}")
+    public vn.quatangviet.backend.model.dto.common.ApiResponse<OrderDetailResponse> getOrderDetail(
+            @PathVariable String code,
+            Authentication authentication) {
+        Long userId = (Long) authentication.getPrincipal();
+        return ok(orderService.getOrderDetail(userId, code), "Đã tải chi tiết đơn hàng");
+    }
+
+    @Operation(tags = "Đơn hàng và Thanh toán", summary = "Hủy đơn hàng",
+        description = "Cho phép khách tự hủy khi đơn ở trạng thái pending hoặc paid, khóa hủy khi đã sang preparing.")
+    @ApiResponse(responseCode = "200", description = "Hủy đơn hàng thành công", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "403", ref = "#/components/responses/Forbidden")
+    @PostMapping("/{code}/cancel")
+    public vn.quatangviet.backend.model.dto.common.ApiResponse<OrderCancelResponse> cancelOrder(
+            @PathVariable String code,
+            @Valid @RequestBody OrderCancelRequest request,
+            Authentication authentication) {
+        Long userId = (Long) authentication.getPrincipal();
+        return ok(orderService.cancelOrder(userId, code, request), "Đã hủy đơn hàng");
+    }
+
+    @Operation(tags = "Đơn hàng và Thanh toán", summary = "Tải hóa đơn PDF",
+        description = "Xuất hóa đơn PDF kèm mã xác thực cho đơn hàng đã thanh toán.")
+    @ApiResponse(responseCode = "200", description = "Xuất hóa đơn PDF thành công")
+    @ApiResponse(responseCode = "403", ref = "#/components/responses/Forbidden")
+    @ApiResponse(responseCode = "404", ref = "#/components/responses/NotFound")
+    @GetMapping(value = "/{code}/invoice", produces = MediaType.APPLICATION_PDF_VALUE)
+    public ResponseEntity<byte[]> downloadInvoice(
+            @PathVariable String code,
+            Authentication authentication) {
+        Long userId = (Long) authentication.getPrincipal();
+        byte[] pdfBytes = invoicePdfService.generateInvoicePdf(userId, code);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"invoice-" + code + ".pdf\"")
+                .body(pdfBytes);
+    }
+}

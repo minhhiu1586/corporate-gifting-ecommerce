@@ -42,7 +42,22 @@ public enum ErrorCode {
     INVALID_UPLOAD_FOLDER(HttpStatus.BAD_REQUEST, "Thư mục lưu ảnh không hợp lệ"),
     UPLOAD_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "Không thể tải ảnh lên lúc này"),
     INVALID_CANVAS_JSON(HttpStatus.BAD_REQUEST, "Dữ liệu thiết kế thiệp chưa đúng định dạng"),
-    RATE_LIMIT_EXCEEDED(HttpStatus.TOO_MANY_REQUESTS, "Bạn thao tác quá nhanh, vui lòng thử lại sau");
+    RATE_LIMIT_EXCEEDED(HttpStatus.TOO_MANY_REQUESTS, "Bạn thao tác quá nhanh, vui lòng thử lại sau"),
+
+    CART_ITEM_NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy sản phẩm trong giỏ hàng"),
+    CART_EMPTY(HttpStatus.BAD_REQUEST, "Giỏ hàng hiện đang trống"),
+    OUT_OF_STOCK(HttpStatus.CONFLICT, "Số lượng vượt quá tồn kho hiện có"),
+    DESIGN_NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy thiết kế thiệp"),
+    SHIPMENT_QTY_MISMATCH(HttpStatus.BAD_REQUEST, "Tổng số hộp giao không khớp giỏ hàng"),
+    VAT_INFO_REQUIRED(HttpStatus.BAD_REQUEST, "Vui lòng nhập đủ tên công ty và mã số thuế"),
+    ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy đơn hàng"),
+    ORDER_CANCEL_LOCKED(HttpStatus.BAD_REQUEST, "Đơn đang chuẩn bị quà, không thể tự hủy"),
+    INVALID_ORDER_STATUS(HttpStatus.BAD_REQUEST, "Trạng thái chuyển đơn không hợp lệ"),
+    INVALID_VOUCHER(HttpStatus.BAD_REQUEST, "Mã giảm giá không hợp lệ hoặc đã hết hạn"),
+    INVALID_PAYMENT_SIGNATURE(HttpStatus.BAD_REQUEST, "Chữ ký xác thực thanh toán không hợp lệ"),
+    PAYMENT_AMOUNT_MISMATCH(HttpStatus.BAD_REQUEST, "Số tiền thanh toán không khớp đơn hàng"),
+    ORDER_NOT_PAYABLE(HttpStatus.BAD_REQUEST, "Đơn hàng này không ở trạng thái chờ thanh toán"),
+    INVOICE_NOT_AVAILABLE(HttpStatus.BAD_REQUEST, "Chỉ xuất hóa đơn cho đơn đã thanh toán");
 
     private final HttpStatus status;
     private final String code;
