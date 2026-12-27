@@ -95,7 +95,7 @@ export function LoginForm() {
         <h1 className="text-2xl font-bold text-[var(--text-primary)]">
           Đăng nhập hệ thống
         </h1>
-        <p className="text-sm text-[var(--text-muted)]">
+        <p className="text-sm text-[var(--text-muted-foreground)]">
           Đăng nhập để thiết kế thiệp, đặt combo B2B và theo dõi đơn hàng.
         </p>
       </div>
@@ -160,7 +160,7 @@ export function LoginForm() {
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-              className="absolute top-1/2 right-3 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              className="absolute top-1/2 right-3 -translate-y-1/2 text-[var(--text-muted-foreground)] hover:text-[var(--text-primary)]"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" />
@@ -190,7 +190,7 @@ export function LoginForm() {
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-[var(--text-muted)]">
+      <p className="mt-6 text-center text-sm text-[var(--text-muted-foreground)]">
         Chưa có tài khoản?{" "}
         <Link
           href="/register"

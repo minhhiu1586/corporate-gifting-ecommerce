@@ -1,4 +1,69 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* Storefront & Seasonal Theme tokens */
+  --color-primary: var(--primary);
+  --color-accent: var(--accent);
+  --color-page: var(--bg-page);
+  --color-surface: var(--bg-surface);
+  --color-ink: var(--text-primary);
+  --color-border: var(--border);
+
+  /* Fonts (khớp với next/font/google trong src/app/layout.tsx) */
+  --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+  --font-inter: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-merriweather), ui-serif, Georgia, serif;
+
+  /* shadcn/ui semantic color tokens */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Charts & Sidebar (Admin BI Dashboard) */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Border radius scale */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* ==========================================================================
+   6 Seasonal Themes (WCAG AA)
+   ========================================================================== */
 
 :root,
 [data-theme="default"] {
@@ -11,22 +76,240 @@
   --border: #CBD5E1;
 }
 
-@theme inline {
-  --color-primary: var(--primary);
-  --color-accent: var(--accent);
-  --color-page: var(--bg-page);
-  --color-surface: var(--bg-surface);
-  --color-ink: var(--text-primary);
-  --color-muted: var(--text-muted);
-  --color-border: var(--border);
-  --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
-  --font-inter: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-merriweather), ui-serif, Georgia, serif;
+[data-theme="tet"] {
+  --primary: #991B1B;
+  --accent: #F59E0B;
+  --bg-page: #FFFBF5;
+  --bg-surface: #FFFFFF;
+  --text-primary: #291212;
+  --text-muted: #6B423E;
+  --border: #E7CFC8;
 }
 
-html,
-body {
-  background-color: var(--bg-page);
-  color: var(--text-primary);
-  font-family: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+[data-theme="noel"] {
+  --primary: #14532D;
+  --accent: #DC2626;
+  --bg-page: #F6FAF7;
+  --bg-surface: #FFFFFF;
+  --text-primary: #0F2417;
+  --text-muted: #3F5949;
+  --border: #C9DDD0;
+}
+
+[data-theme="womens_day"] {
+  --primary: #9D174D;
+  --accent: #F472B6;
+  --bg-page: #FFF8FA;
+  --bg-surface: #FFFFFF;
+  --text-primary: #2E1020;
+  --text-muted: #6E3F57;
+  --border: #EBC9D8;
+}
+
+[data-theme="mid_autumn"] {
+  --primary: #7C2D12;
+  --accent: #FBBF24;
+  --bg-page: #FFFBF2;
+  --bg-surface: #FFFFFF;
+  --text-primary: #2B1608;
+  --text-muted: #664733;
+  --border: #E6D2BC;
+}
+
+[data-theme="teachers_day"] {
+  --primary: #1E3A8A;
+  --accent: #D97706;
+  --bg-page: #F8FAFF;
+  --bg-surface: #FFFFFF;
+  --text-primary: #0F1E46;
+  --text-muted: #44537A;
+  --border: #CBD5EC;
+}
+
+/* ==========================================================================
+   Cầu nối shadcn/ui: tự động kế thừa màu từ 6 Seasonal Theme
+   ========================================================================== */
+
+:root,
+[data-theme] {
+  --background: var(--bg-page);
+  --foreground: var(--text-primary);
+  --card: var(--bg-surface);
+  --card-foreground: var(--text-primary);
+  --popover: var(--bg-surface);
+  --popover-foreground: var(--text-primary);
+  --primary-foreground: #FFFFFF;
+  --secondary: var(--bg-page);
+  --secondary-foreground: var(--text-primary);
+  --muted: var(--bg-page);
+  --muted-foreground: var(--text-muted);
+  --accent-foreground: var(--text-primary);
+  --destructive: #DC2626;
+  --input: var(--border);
+  --ring: var(--primary);
+  --radius: 0.75rem;
+
+  /* Charts & Sidebar mặc định kế thừa theme */
+  --chart-1: var(--primary);
+  --chart-2: var(--accent);
+  --chart-3: #0F766E;
+  --chart-4: #4F46E5;
+  --chart-5: #B45309;
+  --sidebar: var(--bg-surface);
+  --sidebar-foreground: var(--text-primary);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: var(--bg-page);
+  --sidebar-accent-foreground: var(--text-primary);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--primary);
+}
+
+/* Riêng Noel có --accent #DC2626 -> dùng chữ trắng để đạt WCAG AA (4.83:1) */
+[data-theme="noel"] {
+  --accent-foreground: #FFFFFF;
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+  }
+
+  html,
+  body {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+}
+
+/* ==========================================================================
+   Seasonal Effect GPU-friendly Animations
+   ========================================================================== */
+
+@keyframes qtv-fall-sway {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.88;
+  }
+  50% {
+    transform: translate3d(var(--qtv-drift, 24px), 50vh, 0) rotate(160deg);
+    opacity: 0.85;
+  }
+  90% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(calc(var(--qtv-drift, 24px) * -0.5), 112vh, 0)
+      rotate(320deg);
+    opacity: 0;
+  }
+}
+
+@keyframes qtv-float-lantern {
+  0% {
+    transform: translate3d(0, 108vh, 0) rotate(-3deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(var(--qtv-drift, 18px), 48vh, 0) rotate(3deg);
+    opacity: 0.9;
+  }
+  88% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(calc(var(--qtv-drift, 18px) * -0.4), -14vh, 0)
+      rotate(-2deg);
+    opacity: 0;
+  }
+}
+
+@keyframes qtv-sparkle-drift {
+  0% {
+    transform: translate3d(0, -8vh, 0) scale(0.7) rotate(0deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(var(--qtv-drift, 16px), 46vh, 0) scale(1.1)
+      rotate(180deg);
+    opacity: 0.55;
+  }
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(calc(var(--qtv-drift, 16px) * -0.5), 108vh, 0)
+      scale(0.8) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.qtv-particle-fall {
+  will-change: transform, opacity;
+  animation-name: qtv-fall-sway;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.qtv-particle-lantern {
+  will-change: transform, opacity;
+  animation-name: qtv-float-lantern;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.qtv-particle-confetti {
+  will-change: transform, opacity;
+  animation-name: qtv-sparkle-drift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-effect-layer {
+    display: none !important;
+  }
 }

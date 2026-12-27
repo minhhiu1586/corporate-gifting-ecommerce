@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro, Inter, Merriweather } from "next/font/google";
+import { Be_Vietnam_Pro, Inter, Merriweather, Geist } from "next/font/google";
 import type { ReactNode } from "react";
 import { AppProviders } from "@/components/AppProviders";
 import "./globals.css";
+import { cn } from "@/lib/utils";
+
+const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["vietnamese", "latin"],
@@ -40,7 +43,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
     <html
       lang="vi"
       data-theme="default"
-      className={`${beVietnamPro.variable} ${inter.variable} ${merriweather.variable}`}
+      className={cn(beVietnamPro.variable, inter.variable, merriweather.variable, "font-sans", geist.variable)}
     >
       <body className="min-h-screen antialiased">
         <AppProviders>{children}</AppProviders>
