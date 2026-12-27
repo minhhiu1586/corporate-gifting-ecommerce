@@ -5,12 +5,12 @@
 | Nội dung | Nguồn chính |
 |---|---|
 | Bảng, cột và quan hệ trong MySQL 8 | [ERD](../diagrams/erd.drawio) và [18 entity JPA](../../src/backend/src/main/java/vn/quatangviet/backend/model/entity/) |
-| Mô hình miền và thiết kế dịch vụ dự kiến | [Class Diagram](../diagrams/class-diagram.drawio) |
-| Luồng dữ liệu và hệ thống tích hợp | [DFD](../diagrams/dfd.drawio) và [kiến trúc](../diagrams/architecture.drawio) |
+| Lớp thực thể và lớp xử lý nghiệp vụ | [Class Diagram](../diagrams/class-diagram.drawio) |
+| Luồng dữ liệu mức 0, mức 1 và các hệ thống tích hợp | [DFD](../diagrams/dfd.drawio) và [kiến trúc](../diagrams/architecture.drawio) |
 | Đường dẫn, quyền, dữ liệu gửi nhận và trạng thái tích hợp | [Danh sách API](danh-sach-api.xlsx), trang Danh sách API |
 | Phản hồi JSON và mã lỗi | [Quy ước kỹ thuật](../quy-uoc-ky-thuat.md) |
 
-Sơ đồ lớp mô tả nghiệp vụ. Hồ sơ doanh nghiệp dùng chung bảng `nguoi_dung` với tài khoản cá nhân. `TrangThaiDon` là enum. Các lớp dịch vụ dự kiến ở trang 2 chưa phản ánh toàn bộ mã đã triển khai.
+Hồ sơ doanh nghiệp dùng chung bảng `nguoi_dung` với tài khoản cá nhân. `TrangThaiDon` là enum. Trang “Lớp xử lý nghiệp vụ” mô tả thiết kế dự kiến và chưa phản ánh đầy đủ mã nguồn hiện tại.
 
 ## 2. Mô hình lưu trữ
 
