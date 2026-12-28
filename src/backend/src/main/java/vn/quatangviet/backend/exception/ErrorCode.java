@@ -48,6 +48,7 @@ public enum ErrorCode {
 
     CART_ITEM_NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy sản phẩm trong giỏ hàng"),
     CART_EMPTY(HttpStatus.BAD_REQUEST, "Giỏ hàng hiện đang trống"),
+    PRODUCT_UNAVAILABLE(HttpStatus.CONFLICT, "Hộp quà này đã ngừng bán"),
     OUT_OF_STOCK(HttpStatus.CONFLICT, "Số lượng vượt quá tồn kho hiện có"),
     DESIGN_NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy thiết kế thiệp"),
     SHIPMENT_QTY_MISMATCH(HttpStatus.BAD_REQUEST, "Tổng số hộp giao không khớp giỏ hàng"),

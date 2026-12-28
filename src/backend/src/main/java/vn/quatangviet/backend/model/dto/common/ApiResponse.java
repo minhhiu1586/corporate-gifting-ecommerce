@@ -25,7 +25,11 @@ public record ApiResponse<T>(boolean success, T data, Object meta, String messag
     }
 
     public static ApiResponse<Void> fail(ErrorCode error, Map<String, String> fields) {
-        var detail = new ErrorResponse(error.code(), error.message(), fields);
+        return fail(error, error.message(), fields);
+    }
+
+    public static ApiResponse<Void> fail(ErrorCode error, String message, Map<String, String> fields) {
+        var detail = new ErrorResponse(error.code(), message, fields);
         return new ApiResponse<>(false, null, null, null, detail);
     }
 }

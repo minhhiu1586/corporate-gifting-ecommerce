@@ -50,8 +50,9 @@ public class CartController {
     }
 
     @Operation(tags = "Giỏ hàng", summary = "Thêm hộp quà vào giỏ hàng",
-        description = "Thêm sản phẩm (có thể kèm thiết kế thiệp) và kiểm tra tồn kho.")
+        description = "Cộng số hộp cùng mã trong giỏ, kể cả khi chọn thiệp khác. Thêm vào giỏ chưa giữ hàng.")
     @ApiResponse(responseCode = "201", description = "Thêm vào giỏ hàng thành công", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "Không đủ hàng hoặc hộp quà đã ngừng bán")
     @PostMapping("/items")
     @ResponseStatus(HttpStatus.CREATED)
     public vn.quatangviet.backend.model.dto.common.ApiResponse<CartItemMutationResponse> addItem(
@@ -62,8 +63,9 @@ public class CartController {
     }
 
     @Operation(tags = "Giỏ hàng", summary = "Cập nhật số lượng mục trong giỏ",
-        description = "Cập nhật số lượng hộp quà và tính lại tổng tiền dự kiến.")
+        description = "Thay số lượng của dòng đã chọn và tính cả các dòng khác cùng mã hộp quà khi kiểm tra tồn kho.")
     @ApiResponse(responseCode = "200", description = "Cập nhật giỏ hàng thành công", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "Không đủ hàng hoặc hộp quà đã ngừng bán")
     @PatchMapping("/items/{id}")
     public vn.quatangviet.backend.model.dto.common.ApiResponse<CartItemUpdateResponse> updateItem(
             @PathVariable Long id,

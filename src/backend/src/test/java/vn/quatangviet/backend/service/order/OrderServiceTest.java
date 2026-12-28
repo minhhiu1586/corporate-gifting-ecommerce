@@ -111,7 +111,7 @@ class OrderServiceTest {
         when(users.findLockedByMaNguoiDung(1L)).thenReturn(Optional.of(user));
         when(cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(1L)).thenReturn(List.of(item));
         when(products.decrementStockIfAvailable(1L, 5)).thenReturn(0);
-        when(products.existsById(1L)).thenReturn(true);
+        when(products.findLockedByMaHopQua(1L)).thenReturn(Optional.of(createProduct(1L, 2)));
 
         OrderCreateRequest req = new OrderCreateRequest(
                 List.of(new OrderShipmentRequest(
@@ -121,6 +121,7 @@ class OrderServiceTest {
 
         AppException ex = assertThrows(AppException.class, () -> orderService.createOrder(1L, req));
         assertEquals(ErrorCode.OUT_OF_STOCK, ex.getErrorCode());
+        assertEquals("Hộp Quà Tết chỉ còn 2 hộp", ex.getMessage());
     }
 
     @Test

@@ -18,7 +18,15 @@ public class AppException extends RuntimeException {
     }
 
     public AppException(ErrorCode errorCode, Map<String, String> fields) {
-        super(errorCode.message());
+        this(errorCode, errorCode.message(), fields);
+    }
+
+    public AppException(ErrorCode errorCode, String message) {
+        this(errorCode, message, errorCode.fields());
+    }
+
+    private AppException(ErrorCode errorCode, String message, Map<String, String> fields) {
+        super(message);
         this.errorCode = errorCode;
         this.fields = Collections.unmodifiableMap(new LinkedHashMap<>(fields));
     }

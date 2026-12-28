@@ -34,6 +34,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -52,6 +53,21 @@ class CheckoutConcurrencyTest {
 
     private final String code = UUID.randomUUID().toString().substring(0, 12);
     private Long productId;
+
+    @Test
+    void discontinuedProduct_keepsCartAndStock() {
+        createProduct(10);
+        Long user = customerWithCart(3);
+        var product = products.findById(productId).orElseThrow();
+        product.setTrangThai("INACTIVE");
+        products.save(product);
+
+        var error = assertThrows(AppException.class, () -> checkout.createOrder(user, request(3, null)));
+
+        assertThat(error.getErrorCode()).isEqualTo(ErrorCode.PRODUCT_UNAVAILABLE);
+        assertThat(stock()).isEqualTo(10);
+        assertThat(cart.getCart(user).tongSoLuong()).isEqualTo(3);
+    }
 
     @Test
     void unpaidOrderExpiresOnce_withoutChangingCurrentCart() {

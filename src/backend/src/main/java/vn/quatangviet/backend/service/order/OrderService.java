@@ -146,10 +146,11 @@ public class OrderService {
         for (Map.Entry<Long, Integer> entry : requiredByProduct.entrySet()) {
             int updated = products.decrementStockIfAvailable(entry.getKey(), entry.getValue());
             if (updated == 0) {
-                if (!products.existsById(entry.getKey())) {
-                    throw new AppException(ErrorCode.PRODUCT_NOT_FOUND);
-                }
-                throw new AppException(ErrorCode.OUT_OF_STOCK);
+                var product = products.findLockedByMaHopQua(entry.getKey())
+                        .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
+                StockValidator.checkAvailable(product);
+                throw new AppException(ErrorCode.OUT_OF_STOCK,
+                        product.getTenHopQua() + " chỉ còn " + product.getTonKho() + " hộp");
             }
         }
 

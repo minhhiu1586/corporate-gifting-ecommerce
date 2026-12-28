@@ -1,7 +1,9 @@
 package vn.quatangviet.backend.repository.catalog;
 
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -24,8 +26,14 @@ public interface HopQuaRepository extends JpaRepository<HopQua, Long>, JpaSpecif
 
     boolean existsByDuongDanSlugIgnoreCaseAndMaHopQuaNot(String duongDanSlug, Long maHopQua);
 
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    Optional<HopQua> findLockedByMaHopQua(Long maHopQua);
+
     @Modifying
-    @Query("UPDATE HopQua h SET h.tonKho = h.tonKho - :quantity WHERE h.maHopQua = :id AND h.tonKho >= :quantity")
+    @Query("""
+            UPDATE HopQua h SET h.tonKho = h.tonKho - :quantity
+            WHERE h.maHopQua = :id AND h.trangThai = 'ACTIVE' AND h.tonKho >= :quantity
+            """)
     int decrementStockIfAvailable(@Param("id") Long id, @Param("quantity") int quantity);
 
     @Modifying
