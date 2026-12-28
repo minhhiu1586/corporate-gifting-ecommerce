@@ -7,9 +7,11 @@ import com.lowagie.text.Font;
 import com.lowagie.text.FontFactory;
 import com.lowagie.text.Paragraph;
 import com.lowagie.text.Phrase;
+import com.lowagie.text.pdf.BaseFont;
 import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.quatangviet.backend.exception.AppException;
@@ -25,6 +27,8 @@ import vn.quatangviet.backend.repository.order.ThanhToanRepository;
 import vn.quatangviet.backend.service.order.OrderService;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.format.DateTimeFormatter;
@@ -35,6 +39,8 @@ import java.util.Locale;
 public class InvoicePdfService {
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private static final String REGULAR_FONT_PATH = "fonts/BeVietnamPro-Regular.ttf";
+    private static final String BOLD_FONT_PATH = "fonts/BeVietnamPro-Bold.ttf";
 
     private final OrderService orderService;
     private final ChiTietDonRepository orderItems;
@@ -82,34 +88,34 @@ public class InvoicePdfService {
             PdfWriter.getInstance(doc, out);
             doc.open();
 
-            Font titleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16);
-            Font headingFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11);
-            Font normalFont = FontFactory.getFont(FontFactory.HELVETICA, 10);
+            Font titleFont = loadVietnameseFont(BOLD_FONT_PATH, 16, FontFactory.HELVETICA_BOLD);
+            Font headingFont = loadVietnameseFont(BOLD_FONT_PATH, 11, FontFactory.HELVETICA_BOLD);
+            Font normalFont = loadVietnameseFont(REGULAR_FONT_PATH, 10, FontFactory.HELVETICA);
 
-            Paragraph title = new Paragraph("QUA TANG VIET - HOA DON DIEN TU", titleFont);
+            Paragraph title = new Paragraph("QUÀ TẶNG VIỆT - HÓA ĐƠN ĐIỆN TỬ", titleFont);
             title.setAlignment(Element.ALIGN_CENTER);
             title.setSpacingAfter(12f);
             doc.add(title);
 
-            doc.add(new Paragraph("Ma don hang: " + order.getSoDonHang(), headingFont));
-            doc.add(new Paragraph("Ngay tao: " + order.getNgayTao().format(DATE_FMT), normalFont));
-            doc.add(new Paragraph("Trang thai: " + order.getTrangThai().name(), normalFont));
+            doc.add(new Paragraph("Mã đơn hàng: " + order.getSoDonHang(), headingFont));
+            doc.add(new Paragraph("Ngày tạo: " + order.getNgayTao().format(DATE_FMT), normalFont));
+            doc.add(new Paragraph("Trạng thái: " + order.getTrangThai().name(), normalFont));
             if (payment != null && payment.getMaXacThucPdf() != null) {
-                doc.add(new Paragraph("Ma xac thuc hoa don: " + payment.getMaXacThucPdf(), headingFont));
+                doc.add(new Paragraph("Mã xác thực hóa đơn: " + payment.getMaXacThucPdf(), headingFont));
             }
             if (Boolean.TRUE.equals(order.getXuatHoaDonVat())) {
-                doc.add(new Paragraph("Cong ty VAT: " + order.getTenCongTyVat(), normalFont));
-                doc.add(new Paragraph("Ma so thue: " + order.getMaSoThueVat(), normalFont));
+                doc.add(new Paragraph("Công ty xuất VAT: " + order.getTenCongTyVat(), normalFont));
+                doc.add(new Paragraph("Mã số thuế: " + order.getMaSoThueVat(), normalFont));
             }
             doc.add(new Paragraph(" ", normalFont));
 
             PdfPTable table = new PdfPTable(5);
             table.setWidthPercentage(100);
-            addHeaderCell(table, "San pham", headingFont);
+            addHeaderCell(table, "Sản phẩm", headingFont);
             addHeaderCell(table, "SL", headingFont);
-            addHeaderCell(table, "Don gia", headingFont);
-            addHeaderCell(table, "Giam (%)", headingFont);
-            addHeaderCell(table, "Thanh tien", headingFont);
+            addHeaderCell(table, "Đơn giá", headingFont);
+            addHeaderCell(table, "Giảm (%)", headingFont);
+            addHeaderCell(table, "Thành tiền", headingFont);
 
             for (ChiTietDon item : items) {
                 table.addCell(new Phrase(item.getTenHopQuaLucDat(), normalFont));
@@ -121,18 +127,42 @@ public class InvoicePdfService {
             doc.add(table);
             doc.add(new Paragraph(" ", normalFont));
 
-            doc.add(new Paragraph("Tam tinh: " + formatVnd(order.getTamTinh()), normalFont));
-            doc.add(new Paragraph("Giam theo so luong: -" + formatVnd(order.getGiamTheoSoLuong()), normalFont));
-            doc.add(new Paragraph("Giam voucher: -" + formatVnd(order.getGiamVoucher()), normalFont));
-            doc.add(new Paragraph("Phu phi Premium: " + formatVnd(order.getTongPhuPhiPremium()), normalFont));
-            doc.add(new Paragraph("Tong phi van chuyen (" + shipList.size() + " diem giao): "
+            doc.add(new Paragraph("Tạm tính: " + formatVnd(order.getTamTinh()), normalFont));
+            doc.add(new Paragraph("Giảm theo số lượng: -" + formatVnd(order.getGiamTheoSoLuong()), normalFont));
+            doc.add(new Paragraph("Giảm mã ưu đãi: -" + formatVnd(order.getGiamVoucher()), normalFont));
+            doc.add(new Paragraph("Phụ phí Premium: " + formatVnd(order.getTongPhuPhiPremium()), normalFont));
+            doc.add(new Paragraph("Tổng phí vận chuyển (" + shipList.size() + " điểm giao): "
                     + formatVnd(order.getTongPhiShip()), normalFont));
-            doc.add(new Paragraph("TONG THANH TOAN: " + formatVnd(order.getTongThanhToan()), headingFont));
+            doc.add(new Paragraph("TỔNG THANH TOÁN: " + formatVnd(order.getTongThanhToan()), headingFont));
 
             doc.close();
             return out.toByteArray();
         } catch (DocumentException ex) {
             throw new IllegalStateException("Failed to render invoice PDF", ex);
+        }
+    }
+
+    private Font loadVietnameseFont(String resourcePath, float size, String fallbackFont) {
+        try {
+            ClassPathResource resource = new ClassPathResource(resourcePath);
+            if (!resource.exists()) {
+                return FontFactory.getFont(fallbackFont, size);
+            }
+            byte[] fontBytes;
+            try (InputStream in = resource.getInputStream()) {
+                fontBytes = in.readAllBytes();
+            }
+            BaseFont baseFont = BaseFont.createFont(
+                    resourcePath,
+                    BaseFont.IDENTITY_H,
+                    BaseFont.EMBEDDED,
+                    true,
+                    fontBytes,
+                    null
+            );
+            return new Font(baseFont, size);
+        } catch (IOException | DocumentException ex) {
+            return FontFactory.getFont(fallbackFont, size);
         }
     }
 
