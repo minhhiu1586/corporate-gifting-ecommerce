@@ -2,6 +2,9 @@ package vn.quatangviet.backend.repository.catalog;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import vn.quatangviet.backend.model.entity.HopQua;
 
 import java.util.List;
@@ -20,4 +23,12 @@ public interface HopQuaRepository extends JpaRepository<HopQua, Long>, JpaSpecif
     boolean existsByDuongDanSlugIgnoreCase(String duongDanSlug);
 
     boolean existsByDuongDanSlugIgnoreCaseAndMaHopQuaNot(String duongDanSlug, Long maHopQua);
+
+    @Modifying
+    @Query("UPDATE HopQua h SET h.tonKho = h.tonKho - :quantity WHERE h.maHopQua = :id AND h.tonKho >= :quantity")
+    int decrementStockIfAvailable(@Param("id") Long id, @Param("quantity") int quantity);
+
+    @Modifying
+    @Query("UPDATE HopQua h SET h.tonKho = h.tonKho + :quantity WHERE h.maHopQua = :id")
+    int incrementStock(@Param("id") Long id, @Param("quantity") int quantity);
 }

@@ -127,13 +127,13 @@ public class OrderService {
             requiredByProduct.merge(item.getHopQua().getMaHopQua(), item.getSoLuong(), Integer::sum);
         }
         for (Map.Entry<Long, Integer> entry : requiredByProduct.entrySet()) {
-            HopQua product = products.findById(entry.getKey())
-                    .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
-            if (product.getTonKho() < entry.getValue()) {
+            int updated = products.decrementStockIfAvailable(entry.getKey(), entry.getValue());
+            if (updated == 0) {
+                if (!products.existsById(entry.getKey())) {
+                    throw new AppException(ErrorCode.PRODUCT_NOT_FOUND);
+                }
                 throw new AppException(ErrorCode.OUT_OF_STOCK);
             }
-            product.setTonKho(product.getTonKho() - entry.getValue());
-            products.save(product);
         }
 
         CartResponse priced = pricing.calculateCart(userCart);
@@ -143,8 +143,10 @@ public class OrderService {
         if (!isBlank(request.maVoucher())) {
             appliedVoucher = resolveValidVoucher(request.maVoucher().trim(), priced.tamTinh());
             voucherDiscount = calculateVoucherDiscount(appliedVoucher, priced.tamTinh());
-            appliedVoucher.setSoLuotDaDung(appliedVoucher.getSoLuotDaDung() + 1);
-            vouchers.save(appliedVoucher);
+            int claimed = vouchers.incrementUsageIfAvailable(appliedVoucher.getMaVoucher());
+            if (claimed == 0) {
+                throw new AppException(ErrorCode.INVALID_VOUCHER);
+            }
         }
 
         BigDecimal totalShipping = BigDecimal.ZERO;
