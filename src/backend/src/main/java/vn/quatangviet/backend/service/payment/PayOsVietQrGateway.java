@@ -11,8 +11,10 @@ import vn.quatangviet.backend.model.dto.payment.PayOsWebhookRequest;
 import vn.quatangviet.backend.model.entity.DonHang;
 
 import java.time.Instant;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.TreeMap;
 
 @Component
 public class PayOsVietQrGateway implements PaymentGateway {
@@ -66,6 +68,41 @@ public class PayOsVietQrGateway implements PaymentGateway {
         return hmac.verify(canonical, webhook.signature(), checksumKey);
     }
 
+    @Override
+    public boolean verifyPayOsV2Signature(JsonNode dataNode, String signature) {
+        if (dataNode == null || !dataNode.isObject() || signature == null || signature.isBlank()) {
+            return false;
+        }
+        String canonical = buildPayOsV2CanonicalPayload(dataNode);
+        return hmac.verify(canonical, signature.trim(), checksumKey);
+    }
+
+    public String buildPayOsV2CanonicalPayload(JsonNode dataNode) {
+        Map<String, String> sorted = new TreeMap<>();
+        Iterator<Map.Entry<String, JsonNode>> fields = dataNode.fields();
+        while (fields.hasNext()) {
+            Map.Entry<String, JsonNode> entry = fields.next();
+            JsonNode value = entry.getValue();
+            if (value == null || value.isNull()) {
+                sorted.put(entry.getKey(), "");
+            } else if (value.isValueNode()) {
+                sorted.put(entry.getKey(), value.asText());
+            } else {
+                sorted.put(entry.getKey(), value.toString());
+            }
+        }
+        StringBuilder sb = new StringBuilder();
+        boolean first = true;
+        for (Map.Entry<String, String> entry : sorted.entrySet()) {
+            if (!first) {
+                sb.append('&');
+            }
+            sb.append(entry.getKey()).append('=').append(entry.getValue());
+            first = false;
+        }
+        return sb.toString();
+    }
+
     public String buildCanonicalPayload(PayOsWebhookRequest webhook) {
         String amountStr = webhook.amount().stripTrailingZeros().toPlainString();
         return "amount=" + amountStr
@@ -114,7 +151,7 @@ public class PayOsVietQrGateway implements PaymentGateway {
         JsonNode data = response.get("data");
         String checkoutUrl = data.path("checkoutUrl").asText();
         String qrCode = data.path("qrCode").asText();
-        String txCode = data.path("paymentLinkId").asText(transactionCode);
+        String txCode = String.valueOf(orderCode);
         return new PayOsCreateResponse(checkoutUrl, qrCode, txCode, order.getTongThanhToan());
     }
 
