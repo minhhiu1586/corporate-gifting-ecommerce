@@ -154,6 +154,28 @@ class OrderServiceTest {
     }
 
     @Test
+    void createOrder_invalidVatTaxCode_throwsValidationError() {
+        NguoiDung user = createUser(1L);
+        HopQua gift = createProduct(1L, 50);
+        MucGioHang item = new MucGioHang();
+        item.setHopQua(gift);
+        item.setSoLuong(2);
+
+        when(users.findById(1L)).thenReturn(Optional.of(user));
+        when(cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(1L)).thenReturn(List.of(item));
+
+        OrderCreateRequest req = new OrderCreateRequest(
+                List.of(new OrderShipmentRequest(
+                        "Anh Nam", "0901234567", "123 Lê Lợi", null, null, "TP.HCM",
+                        new BigDecimal("10.77"), new BigDecimal("106.70"), 2)),
+                null, true, "Công ty TNHH ABC", "12345", null);
+
+        AppException ex = assertThrows(AppException.class, () -> orderService.createOrder(1L, req));
+        assertEquals(ErrorCode.VALIDATION_ERROR, ex.getErrorCode());
+        assertEquals("Mã số thuế chưa đúng định dạng", ex.getFields().get("maSoThueVat"));
+    }
+
+    @Test
     void cancelOrder_whenPreparing_throwsCancelLocked() {
         DonHang order = createOrder(1L, "QTV-20261228-1001", TrangThaiDon.PREPARING);
         when(orders.findBySoDonHangIgnoreCase("QTV-20261228-1001")).thenReturn(Optional.of(order));

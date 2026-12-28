@@ -47,19 +47,29 @@ public class VoucherService {
         MaGiamGia voucher = vouchers.findByMaCodeIgnoreCase(request.maCode().trim())
                 .orElseThrow(() -> new AppException(ErrorCode.INVALID_VOUCHER));
 
-        LocalDateTime now = LocalDateTime.now();
-        boolean valid = Boolean.TRUE.equals(voucher.getTrangThai())
-                && !now.isBefore(voucher.getNgayBatDau())
-                && !now.isAfter(voucher.getNgayHetHan())
-                && voucher.getSoLuotDaDung() < voucher.getSoLuotToiDa()
-                && request.tamTinh().compareTo(voucher.getDonToiThieu()) >= 0;
-
-        if (!valid) {
+        if (!isVoucherApplicable(voucher, request.tamTinh(), LocalDateTime.now())) {
             throw new AppException(ErrorCode.INVALID_VOUCHER);
         }
 
-        BigDecimal discountAmount = computeDiscount(voucher, request.tamTinh());
+        BigDecimal discountAmount = calculateDiscountAmount(voucher, request.tamTinh());
         return new VoucherValidateResponse(true, discountAmount, "Áp dụng mã giảm giá thành công");
+    }
+
+    public static boolean isVoucherApplicable(MaGiamGia voucher, BigDecimal subtotal, LocalDateTime now) {
+        return Boolean.TRUE.equals(voucher.getTrangThai())
+                && !now.isBefore(voucher.getNgayBatDau())
+                && !now.isAfter(voucher.getNgayHetHan())
+                && voucher.getSoLuotDaDung() < voucher.getSoLuotToiDa()
+                && subtotal.compareTo(voucher.getDonToiThieu()) >= 0;
+    }
+
+    public static BigDecimal calculateDiscountAmount(MaGiamGia voucher, BigDecimal subtotal) {
+        if ("PERCENT".equalsIgnoreCase(voucher.getLoaiGiam())) {
+            BigDecimal computed = subtotal.multiply(voucher.getGiaTriGiam())
+                    .divide(HUNDRED, 2, RoundingMode.HALF_UP);
+            return voucher.getGiamToiDa() != null ? computed.min(voucher.getGiamToiDa()) : computed;
+        }
+        return voucher.getGiaTriGiam().min(subtotal);
     }
 
     @Transactional
@@ -109,14 +119,5 @@ public class VoucherService {
                 "Tạo mã giảm giá " + saved.getMaCode() + " (ID=" + saved.getMaVoucher() + ")"
         );
         return new AdminVoucherResponse(saved.getMaVoucher(), saved.getMaCode());
-    }
-
-    private BigDecimal computeDiscount(MaGiamGia voucher, BigDecimal subtotal) {
-        if ("PERCENT".equalsIgnoreCase(voucher.getLoaiGiam())) {
-            BigDecimal computed = subtotal.multiply(voucher.getGiaTriGiam())
-                    .divide(HUNDRED, 2, RoundingMode.HALF_UP);
-            return voucher.getGiamToiDa() != null ? computed.min(voucher.getGiamToiDa()) : computed;
-        }
-        return voucher.getGiaTriGiam().min(subtotal);
     }
 }
