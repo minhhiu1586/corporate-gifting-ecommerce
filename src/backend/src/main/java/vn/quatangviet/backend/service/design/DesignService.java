@@ -10,6 +10,7 @@ import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.exception.ErrorCode;
 import vn.quatangviet.backend.model.dto.design.DesignCreateRequest;
 import vn.quatangviet.backend.model.dto.design.DesignCreateResponse;
+import vn.quatangviet.backend.model.dto.design.DesignSummaryResponse;
 import vn.quatangviet.backend.model.entity.HopQua;
 import vn.quatangviet.backend.model.entity.MaQrLoiChuc;
 import vn.quatangviet.backend.model.entity.MauThiep;
@@ -22,6 +23,7 @@ import vn.quatangviet.backend.repository.design.MauThiepRepository;
 import vn.quatangviet.backend.repository.design.ThietKeCaNhanRepository;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Service
 public class DesignService {
@@ -115,6 +117,23 @@ public class DesignService {
                 qrUrl,
                 qrImageBase64
         );
+    }
+
+    @Transactional(readOnly = true)
+    public List<DesignSummaryResponse> listUserDesigns(Long userId) {
+        return designs.findByNguoiDung_MaNguoiDungOrderByNgayCapNhatDesc(userId)
+                .stream()
+                .map(d -> new DesignSummaryResponse(
+                        d.getMaThietKe(),
+                        d.getHopQua().getMaHopQua(),
+                        d.getHopQua().getTenHopQua(),
+                        d.getMauThiep().getMaMauThiep(),
+                        d.getTenThietKe(),
+                        d.getAnhXemTruocUrl(),
+                        d.getDungGoiPremium(),
+                        d.getPhuPhiPremium(),
+                        d.getNgayCapNhat()))
+                .toList();
     }
 
     private String allocateUniqueCode() {

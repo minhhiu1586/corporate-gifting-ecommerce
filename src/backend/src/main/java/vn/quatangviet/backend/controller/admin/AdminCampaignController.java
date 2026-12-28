@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,11 +17,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import vn.quatangviet.backend.model.dto.campaign.ActiveCampaignResponse;
 import vn.quatangviet.backend.model.dto.campaign.AdminCampaignCreateRequest;
 import vn.quatangviet.backend.model.dto.campaign.AdminCampaignResponse;
 import vn.quatangviet.backend.model.dto.campaign.CampaignActivationResponse;
 import vn.quatangviet.backend.security.ClientIpResolver;
 import vn.quatangviet.backend.service.campaign.AdminCampaignService;
+
+import java.util.List;
 
 import static vn.quatangviet.backend.model.dto.common.ApiResponse.ok;
 
@@ -41,6 +45,14 @@ public class AdminCampaignController {
             ClientIpResolver clientIpResolver) {
         this.adminCampaignService = adminCampaignService;
         this.clientIpResolver = clientIpResolver;
+    }
+
+    @Operation(tags = "Quản trị", summary = "Xem danh sách chiến dịch mùa vụ",
+        description = "Liệt kê toàn bộ chiến dịch mùa vụ để quản trị viên theo dõi và chọn kích hoạt.")
+    @ApiResponse(responseCode = "200", description = "Tải danh sách chiến dịch thành công", useReturnTypeSchema = true)
+    @GetMapping
+    public vn.quatangviet.backend.model.dto.common.ApiResponse<List<ActiveCampaignResponse>> listCampaigns() {
+        return ok(adminCampaignService.listCampaigns(), "Đã tải danh sách chiến dịch");
     }
 
     @Operation(tags = "Quản trị", summary = "Tạo chiến dịch mùa vụ mới",
