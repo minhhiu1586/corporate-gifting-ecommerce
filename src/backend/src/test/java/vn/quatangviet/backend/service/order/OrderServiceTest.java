@@ -87,7 +87,7 @@ class OrderServiceTest {
         item.setHopQua(gift);
         item.setSoLuong(5);
 
-        when(users.findById(1L)).thenReturn(Optional.of(user));
+        when(users.findLockedByMaNguoiDung(1L)).thenReturn(Optional.of(user));
         when(cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(1L)).thenReturn(List.of(item));
 
         OrderCreateRequest req = new OrderCreateRequest(
@@ -108,7 +108,7 @@ class OrderServiceTest {
         item.setHopQua(gift);
         item.setSoLuong(5);
 
-        when(users.findById(1L)).thenReturn(Optional.of(user));
+        when(users.findLockedByMaNguoiDung(1L)).thenReturn(Optional.of(user));
         when(cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(1L)).thenReturn(List.of(item));
         when(products.decrementStockIfAvailable(1L, 5)).thenReturn(0);
         when(products.existsById(1L)).thenReturn(true);
@@ -143,7 +143,7 @@ class OrderServiceTest {
         voucher.setNgayHetHan(LocalDateTime.now().plusDays(1));
         voucher.setTrangThai(true);
 
-        when(users.findById(1L)).thenReturn(Optional.of(user));
+        when(users.findLockedByMaNguoiDung(1L)).thenReturn(Optional.of(user));
         when(cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(1L)).thenReturn(List.of(item));
         when(products.decrementStockIfAvailable(1L, 2)).thenReturn(1);
         when(vouchers.findByMaCodeIgnoreCase("TET2027")).thenReturn(Optional.of(voucher));
@@ -167,7 +167,7 @@ class OrderServiceTest {
         item.setHopQua(gift);
         item.setSoLuong(2);
 
-        when(users.findById(1L)).thenReturn(Optional.of(user));
+        when(users.findLockedByMaNguoiDung(1L)).thenReturn(Optional.of(user));
         when(cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(1L)).thenReturn(List.of(item));
 
         OrderCreateRequest req = new OrderCreateRequest(

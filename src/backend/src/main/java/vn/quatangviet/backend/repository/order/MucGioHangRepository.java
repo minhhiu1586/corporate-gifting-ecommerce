@@ -21,6 +21,4 @@ public interface MucGioHangRepository extends JpaRepository<MucGioHang, Long> {
     Optional<MucGioHang> findByNguoiDung_MaNguoiDungAndHopQua_MaHopQuaAndThietKeCaNhanIsNull(
             Long maNguoiDung,
             Long maHopQua);
-
-    void deleteByNguoiDung_MaNguoiDung(Long maNguoiDung);
 }

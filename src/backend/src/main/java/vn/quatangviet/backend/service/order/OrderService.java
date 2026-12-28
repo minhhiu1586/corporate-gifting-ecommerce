@@ -51,11 +51,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.TreeMap;
 
 @Service
 public class OrderService {
@@ -111,7 +111,7 @@ public class OrderService {
 
     @Transactional
     public OrderCreateResponse createOrder(Long userId, OrderCreateRequest request) {
-        NguoiDung user = users.findById(userId)
+        NguoiDung user = users.findLockedByMaNguoiDung(userId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
 
         List<MucGioHang> userCart = cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(userId);
@@ -139,7 +139,7 @@ public class OrderService {
             throw new AppException(ErrorCode.SHIPMENT_QTY_MISMATCH);
         }
 
-        Map<Long, Integer> requiredByProduct = new HashMap<>();
+        Map<Long, Integer> requiredByProduct = new TreeMap<>();
         for (MucGioHang item : userCart) {
             requiredByProduct.merge(item.getHopQua().getMaHopQua(), item.getSoLuong(), Integer::sum);
         }
@@ -255,7 +255,7 @@ public class OrderService {
             qrCodes.saveAll(linkedQrs);
         }
 
-        cartItems.deleteByNguoiDung_MaNguoiDung(userId);
+        cartItems.deleteAll(userCart);
 
         return new OrderCreateResponse(
                 savedOrder.getMaDonHang(),

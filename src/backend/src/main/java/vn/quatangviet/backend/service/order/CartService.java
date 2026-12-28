@@ -53,8 +53,7 @@ public class CartService {
 
     @Transactional
     public CartItemMutationResponse addItem(Long userId, CartItemAddRequest request) {
-        NguoiDung user = users.findById(userId)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+        NguoiDung user = lockCartOwner(userId);
         HopQua product = products.findById(request.maHopQua())
                 .filter(p -> "ACTIVE".equalsIgnoreCase(p.getTrangThai()))
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
@@ -98,11 +97,7 @@ public class CartService {
 
     @Transactional
     public CartItemUpdateResponse updateItem(Long userId, Long itemId, CartItemUpdateRequest request) {
-        MucGioHang item = cartItems.findById(itemId)
-                .orElseThrow(() -> new AppException(ErrorCode.CART_ITEM_NOT_FOUND));
-        if (!Objects.equals(item.getNguoiDung().getMaNguoiDung(), userId)) {
-            throw new AppException(ErrorCode.FORBIDDEN);
-        }
+        MucGioHang item = findItemForUpdate(userId, itemId);
         if (request.soLuong() > item.getHopQua().getTonKho()) {
             throw new AppException(ErrorCode.OUT_OF_STOCK);
         }
@@ -115,12 +110,22 @@ public class CartService {
 
     @Transactional
     public DeleteResponse deleteItem(Long userId, Long itemId) {
+        cartItems.delete(findItemForUpdate(userId, itemId));
+        return new DeleteResponse(true);
+    }
+
+    private NguoiDung lockCartOwner(Long userId) {
+        return users.findLockedByMaNguoiDung(userId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+    }
+
+    private MucGioHang findItemForUpdate(Long userId, Long itemId) {
+        lockCartOwner(userId);
         MucGioHang item = cartItems.findById(itemId)
                 .orElseThrow(() -> new AppException(ErrorCode.CART_ITEM_NOT_FOUND));
         if (!Objects.equals(item.getNguoiDung().getMaNguoiDung(), userId)) {
             throw new AppException(ErrorCode.FORBIDDEN);
         }
-        cartItems.delete(item);
-        return new DeleteResponse(true);
+        return item;
     }
 }
