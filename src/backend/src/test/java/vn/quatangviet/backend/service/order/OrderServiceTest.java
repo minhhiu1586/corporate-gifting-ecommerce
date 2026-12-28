@@ -22,6 +22,7 @@ import vn.quatangviet.backend.model.entity.MucGioHang;
 import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.model.entity.TrangThaiDon;
 import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
+import vn.quatangviet.backend.repository.campaign.ChienDichMuaRepository;
 import vn.quatangviet.backend.repository.campaign.MaGiamGiaRepository;
 import vn.quatangviet.backend.repository.catalog.ChietKhauSoLuongRepository;
 import vn.quatangviet.backend.repository.catalog.HopQuaRepository;
@@ -32,6 +33,7 @@ import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.repository.order.MucGioHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
 import vn.quatangviet.backend.service.auth.SecurityAuditService;
+import vn.quatangviet.backend.service.marketing.VoucherService;
 import vn.quatangviet.backend.service.payment.RefundService;
 
 import java.math.BigDecimal;
@@ -61,6 +63,7 @@ class OrderServiceTest {
     @Mock private MucGioHangRepository cartItems;
     @Mock private HopQuaRepository products;
     @Mock private MaGiamGiaRepository vouchers;
+    @Mock private ChienDichMuaRepository campaigns;
     @Mock private MaQrLoiChucRepository qrCodes;
     @Mock private NguoiDungRepository users;
     @Mock private ChietKhauSoLuongRepository discounts;
@@ -73,7 +76,7 @@ class OrderServiceTest {
     void setUp() {
         orderService = new OrderService(
                 orders, orderItems, shipments, payments, cartItems, products,
-                vouchers, qrCodes, users,
+                new VoucherService(vouchers, campaigns, users, auditService), qrCodes, users,
                 new PricingCalculator(discounts),
                 new ShippingCalculator(10.850632, 106.771913),
                 auditService, refunds
@@ -154,7 +157,7 @@ class OrderServiceTest {
         when(users.findLockedByMaNguoiDung(1L)).thenReturn(Optional.of(user));
         when(cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(1L)).thenReturn(List.of(item));
         when(products.decrementStockIfAvailable(1L, 2)).thenReturn(1);
-        when(vouchers.findByMaCodeIgnoreCase("TET2027")).thenReturn(Optional.of(voucher));
+        when(vouchers.findLockedByMaCodeIgnoreCase("TET2027")).thenReturn(Optional.of(voucher));
         when(vouchers.incrementUsageIfAvailable(7L)).thenReturn(0);
 
         OrderCreateRequest req = new OrderCreateRequest(
@@ -165,6 +168,22 @@ class OrderServiceTest {
 
         AppException ex = assertThrows(AppException.class, () -> orderService.createOrder(1L, req));
         assertEquals(ErrorCode.INVALID_VOUCHER, ex.getErrorCode());
+        assertEquals("Mã giảm giá đã hết lượt sử dụng", ex.getFields().get("maVoucher"));
+        verifyNoInteractions(orders);
+    }
+
+    @Test
+    void missingInvoiceDetails_reportsBothFieldsBeforeReservingStock() {
+        when(users.findLockedByMaNguoiDung(1L)).thenReturn(Optional.of(createUser(1L)));
+        when(cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(1L)).thenReturn(List.of(new MucGioHang()));
+        var request = new OrderCreateRequest(List.of(), null, true, " ", null, null);
+
+        var error = assertThrows(AppException.class, () -> orderService.createOrder(1L, request));
+
+        assertEquals(ErrorCode.VAT_INFO_REQUIRED, error.getErrorCode());
+        assertEquals("Vui lòng nhập tên công ty", error.getFields().get("tenCongTyVat"));
+        assertEquals("Vui lòng nhập mã số thuế", error.getFields().get("maSoThueVat"));
+        verifyNoInteractions(orders, products, vouchers);
     }
 
     @Test
@@ -189,14 +208,22 @@ class OrderServiceTest {
         assertEquals("Mã số thuế chưa đúng định dạng", ex.getFields().get("maSoThueVat"));
     }
 
-    @Test
-    void cancelOrder_whenPreparing_throwsCancelLocked() {
-        DonHang order = createOrder(1L, "QTV-20261228-1001", TrangThaiDon.PREPARING);
+    @ParameterizedTest
+    @CsvSource({
+            "PREPARING, 'Đơn đang chuẩn bị quà, không thể tự hủy'",
+            "SHIPPING, 'Đơn đang giao, bạn không thể hủy'",
+            "DELIVERED, 'Đơn đã giao, bạn không thể hủy'",
+            "CANCELLED, Đơn hàng này đã được hủy"
+    })
+    void cancelOrder_explainsCurrentStatus(TrangThaiDon status, String message) {
+        DonHang order = createOrder(1L, "QTV-20261228-1001", status);
         when(orders.findLockedBySoDonHang("QTV-20261228-1001")).thenReturn(Optional.of(order));
 
         AppException ex = assertThrows(AppException.class,
                 () -> orderService.cancelOrder(1L, "QTV-20261228-1001", new OrderCancelRequest("Đổi ý")));
         assertEquals(ErrorCode.ORDER_CANCEL_LOCKED, ex.getErrorCode());
+        assertEquals(message, ex.getMessage());
+        verifyNoInteractions(products, vouchers, refunds);
         assertNull(order.getThoiDiemHuy());
     }
 

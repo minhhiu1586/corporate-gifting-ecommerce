@@ -62,13 +62,14 @@ class CheckoutConcurrencyTest {
                 "TP.HCM", new BigDecimal("10.77"), new BigDecimal("106.70"), 2);
         var second = new OrderShipmentRequest("Trần Bình", "+84 903 456 789", "12 Lê Lợi", null, null,
                 "TP.HCM", first.viDo(), first.kinhDo(), 3);
-        var request = new OrderCreateRequest(List.of(first, second), null, false, null, null, null);
+        var request = new OrderCreateRequest(List.of(first, second), null, true, "Công ty An", "0312345678001", null);
 
         var result = checkout.createOrder(user, request);
         var detail = checkout.getOrderDetail(user, result.soDonHang());
         var deliveries = detail.shipments();
 
         assertThat(deliveries).hasSize(2);
+        assertThat(detail.maSoThueVat()).isEqualTo("0312345678-001");
         assertThat(deliveries.getFirst().tenNguoiNhan()).isEqualTo("Nguyễn An");
         assertThat(deliveries.getFirst().sdtNguoiNhan()).isEqualTo("0901234567");
         assertThat(deliveries.getLast().sdtNguoiNhan()).isEqualTo("+84903456789");

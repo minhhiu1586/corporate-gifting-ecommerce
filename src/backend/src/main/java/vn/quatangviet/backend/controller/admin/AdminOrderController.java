@@ -51,6 +51,7 @@ public class AdminOrderController {
     @Operation(tags = "Quản trị", summary = "Quản lý danh sách đơn hàng",
         description = "Lọc đơn hàng theo trạng thái, từ khóa và khoảng ngày dành cho quản trị viên.")
     @ApiResponse(responseCode = "200", description = "Tải danh sách đơn hàng thành công", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Kiểm tra trạng thái hoặc khoảng ngày đã chọn")
     @GetMapping
     public vn.quatangviet.backend.model.dto.common.ApiResponse<Map<String, List<AdminOrderSummaryResponse>>> listOrders(
             @RequestParam(required = false) String status,
@@ -66,6 +67,7 @@ public class AdminOrderController {
     @Operation(tags = "Quản trị", summary = "Cập nhật trạng thái xử lý đơn hàng",
         description = "Chuyển đơn theo vòng đời paid -> preparing -> shipping -> delivered và ghi nhật ký quản trị.")
     @ApiResponse(responseCode = "200", description = "Cập nhật trạng thái đơn hàng thành công", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Đơn chưa thể chuyển sang trạng thái đã chọn")
     @ApiResponse(responseCode = "404", ref = "#/components/responses/NotFound")
     @PatchMapping("/{code}/status")
     public vn.quatangviet.backend.model.dto.common.ApiResponse<AdminOrderStatusResponse> updateStatus(

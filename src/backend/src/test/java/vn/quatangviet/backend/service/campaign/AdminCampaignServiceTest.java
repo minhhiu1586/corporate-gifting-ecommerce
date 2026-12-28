@@ -69,6 +69,7 @@ class AdminCampaignServiceTest {
         AppException ex = assertThrows(AppException.class,
                 () -> adminCampaignService.createCampaign(request, 1L, "127.0.0.1"));
         assertEquals(ErrorCode.INVALID_DATE_RANGE, ex.getErrorCode());
+        assertEquals(ex.getMessage(), ex.getFields().get("ngayKetThuc"));
     }
 
     @Test

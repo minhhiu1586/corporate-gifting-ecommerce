@@ -9,10 +9,15 @@ public final class TaxCodeValidator {
     private TaxCodeValidator() {
     }
 
-    public static boolean isValid(String taxCode) {
-        if (taxCode == null || taxCode.isBlank()) {
-            return false;
+    public static String normalize(String value) {
+        String code = value == null ? null : value.strip();
+        if (code != null && code.matches("[0-9]{13}")) {
+            return code.substring(0, 10) + "-" + code.substring(10);
         }
-        return TAX_CODE_PATTERN.matcher(taxCode.trim()).matches();
+        return code;
+    }
+
+    public static boolean isValid(String taxCode) {
+        return taxCode != null && TAX_CODE_PATTERN.matcher(normalize(taxCode)).matches();
     }
 }

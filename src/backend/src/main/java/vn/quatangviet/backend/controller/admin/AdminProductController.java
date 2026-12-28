@@ -30,6 +30,8 @@ import static vn.quatangviet.backend.model.dto.common.ApiResponse.ok;
 @PreAuthorize("hasRole('ADMIN')")
 @ApiResponse(responseCode = "401", ref = "#/components/responses/Unauthorized")
 @ApiResponse(responseCode = "403", ref = "#/components/responses/Forbidden")
+@ApiResponse(responseCode = "400", description = "Kiểm tra thông tin hộp quà và bậc chiết khấu")
+@ApiResponse(responseCode = "409", description = "Mã sản phẩm hoặc đường dẫn đã tồn tại")
 @ApiResponse(responseCode = "500", ref = "#/components/responses/ServerError")
 public class AdminProductController {
 

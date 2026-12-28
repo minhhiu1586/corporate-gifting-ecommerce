@@ -32,6 +32,7 @@ public class ProductController {
     @Operation(tags = "Danh mục và Sản phẩm", summary = "Tìm kiếm và lọc hộp quà",
         description = "Hỗ trợ lọc theo từ khóa, danh mục, dịp lễ, khoảng giá, cá nhân hóa, sắp xếp và phân trang.")
     @ApiResponse(responseCode = "200", description = "Tải danh sách hộp quà thành công", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Kiểm tra lại bộ lọc sản phẩm")
     @GetMapping
     public vn.quatangviet.backend.model.dto.common.ApiResponse<ProductListResponse> listProducts(
             @RequestParam(required = false) String q,

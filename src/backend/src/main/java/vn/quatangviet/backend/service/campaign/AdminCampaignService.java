@@ -56,7 +56,8 @@ public class AdminCampaignService {
             Long adminId,
             String clientIp) {
         if (request.ngayKetThuc().isBefore(request.ngayBatDau())) {
-            throw new AppException(ErrorCode.INVALID_DATE_RANGE);
+            throw AppException.forField(ErrorCode.INVALID_DATE_RANGE, "ngayKetThuc",
+                    "Ngày kết thúc không được trước ngày bắt đầu");
         }
 
         String rawSlug = (request.duongDanSlug() != null && !request.duongDanSlug().isBlank())
@@ -64,10 +65,11 @@ public class AdminCampaignService {
                 : request.tenChienDich();
         String slug = slugGenerator.toSlug(rawSlug);
         if (slug.isBlank()) {
-            throw new AppException(ErrorCode.VALIDATION_ERROR);
+            throw AppException.forField(ErrorCode.VALIDATION_ERROR, "duongDanSlug",
+                    "Đường dẫn cần có chữ hoặc số");
         }
         if (campaigns.existsByDuongDanSlugIgnoreCase(slug)) {
-            throw new AppException(ErrorCode.DUPLICATE_SLUG);
+            throw AppException.forField(ErrorCode.DUPLICATE_SLUG, "duongDanSlug");
         }
 
         ChienDichMua campaign = new ChienDichMua();

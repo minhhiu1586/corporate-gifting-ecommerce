@@ -123,6 +123,7 @@ class AdminProductServiceTest {
         AppException ex = assertThrows(AppException.class,
                 () -> adminProductService.createProduct(request, 99L, "127.0.0.1"));
         assertEquals(ErrorCode.DUPLICATE_SKU, ex.getErrorCode());
+        assertEquals(ex.getMessage(), ex.getFields().get("maSku"));
     }
 
     @Test
@@ -142,6 +143,7 @@ class AdminProductServiceTest {
         AppException ex = assertThrows(AppException.class,
                 () -> adminProductService.createProduct(request, 99L, "127.0.0.1"));
         assertEquals(ErrorCode.INVALID_DISCOUNT_TIERS, ex.getErrorCode());
+        assertEquals(ex.getMessage(), ex.getFields().get("chietKhauSoLuong[1].minQty"));
     }
 
     @Test

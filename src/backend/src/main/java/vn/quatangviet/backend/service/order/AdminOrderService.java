@@ -52,11 +52,15 @@ public class AdminOrderService {
             Integer limit) {
         int safePage = page == null || page < 1 ? 1 : page;
         int safeLimit = limit == null || limit < 1 ? 12 : Math.min(limit, 50);
+        if (from != null && to != null && from.isAfter(to)) {
+            throw AppException.forField(ErrorCode.INVALID_DATE_RANGE, "to", "Ngày kết thúc không được trước ngày bắt đầu");
+        }
+        TrangThaiDon filter = status == null || status.isBlank() ? null : parseStatus(status, "status");
 
         Specification<DonHang> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
-            if (status != null && !status.isBlank()) {
-                predicates.add(cb.equal(root.get("trangThai"), parseStatus(status)));
+            if (filter != null) {
+                predicates.add(cb.equal(root.get("trangThai"), filter));
             }
             if (q != null && !q.isBlank()) {
                 String pattern = "%" + q.trim().toLowerCase(Locale.ROOT) + "%";
@@ -100,11 +104,9 @@ public class AdminOrderService {
             String clientIp) {
         DonHang order = orders.findLockedBySoDonHang(orderCode.trim().toUpperCase(Locale.ROOT))
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
-        TrangThaiDon next = parseStatus(request.trangThai());
+        TrangThaiDon next = parseStatus(request.trangThai(), "trangThai");
 
-        if (!isValidTransition(order.getTrangThai(), next)) {
-            throw new AppException(ErrorCode.INVALID_ORDER_STATUS);
-        }
+        validateTransition(order.getTrangThai(), next);
 
         order.setTrangThai(next);
         orders.save(order);
@@ -125,20 +127,25 @@ public class AdminOrderService {
         );
     }
 
-    private boolean isValidTransition(TrangThaiDon current, TrangThaiDon next) {
-        return switch (current) {
-            case PAID -> next == TrangThaiDon.PREPARING;
-            case PREPARING -> next == TrangThaiDon.SHIPPING;
-            case SHIPPING -> next == TrangThaiDon.DELIVERED;
-            default -> false;
+    private void validateTransition(TrangThaiDon current, TrangThaiDon next) {
+        String message = switch (current) {
+            case PENDING -> "Vui lòng chờ xác nhận thanh toán";
+            case PAID -> next == TrangThaiDon.PREPARING ? null : "Hãy chuyển đơn sang bước chuẩn bị quà";
+            case PREPARING -> next == TrangThaiDon.SHIPPING ? null : "Hãy chuyển đơn sang trạng thái đang giao";
+            case SHIPPING -> next == TrangThaiDon.DELIVERED ? null : "Chỉ có thể xác nhận đã giao hàng";
+            case DELIVERED -> "Đơn hàng này đã giao thành công";
+            case CANCELLED -> "Không thể cập nhật đơn đã hủy";
         };
+        if (message != null) {
+            throw AppException.forField(ErrorCode.INVALID_ORDER_STATUS, "trangThai", message);
+        }
     }
 
-    private TrangThaiDon parseStatus(String raw) {
+    private TrangThaiDon parseStatus(String raw, String field) {
         try {
             return TrangThaiDon.valueOf(raw.trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException ex) {
-            throw new AppException(ErrorCode.INVALID_ORDER_STATUS);
+            throw AppException.forField(ErrorCode.INVALID_ORDER_STATUS, field, "Vui lòng chọn lại trạng thái đơn hàng");
         }
     }
 }

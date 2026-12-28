@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -64,6 +65,26 @@ class PaymentServiceTest {
         paymentService = new PaymentService(
                 orders, payments, qrCodes, orderService, gateway, auditService, new ObjectMapper(),
                 new RefundService(payments, auditService), events);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "PAID, false, Đơn hàng này đã được thanh toán",
+            "SHIPPING, false, Đơn hàng này đã được thanh toán",
+            "CANCELLED, false, 'Đơn đã hủy, không thể thanh toán'",
+            "CANCELLED, true, Đơn đã hủy do hết hạn thanh toán"
+    })
+    void refusesPaymentForClosedOrders(TrangThaiDon status, boolean expired, String message) {
+        var order = new DonHang();
+        order.setTrangThai(status);
+        order.setHuyTuDong(expired);
+        when(orderService.lockOwnedOrder(1L, "QTV-01")).thenReturn(order);
+
+        var error = assertThrows(AppException.class, () -> paymentService.createPayOsPayment(1L, "QTV-01"));
+
+        assertEquals(ErrorCode.ORDER_NOT_PAYABLE, error.getErrorCode());
+        assertEquals(message, error.getMessage());
+        verifyNoInteractions(payments);
     }
 
     @Test

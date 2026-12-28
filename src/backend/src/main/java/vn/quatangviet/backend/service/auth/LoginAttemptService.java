@@ -6,6 +6,7 @@ import vn.quatangviet.backend.exception.ErrorCode;
 import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 
 @Service
@@ -25,7 +26,7 @@ public class LoginAttemptService {
 
     public void assertAccountNotLocked(NguoiDung user) {
         if (user.kiemTraDangKhoa()) {
-            throw new AppException(ErrorCode.ACCOUNT_LOCKED);
+            throw lockedAccount(user);
         }
         clearExpiredLock(user);
     }
@@ -41,11 +42,17 @@ public class LoginAttemptService {
 
         if (failedCount >= MAX_FAILED_ATTEMPTS) {
             lockAccount(user, clientIp);
-            throw new AppException(ErrorCode.ACCOUNT_LOCKED);
+            throw lockedAccount(user);
         }
 
         users.save(user);
         recordFailure(user, clientIp, "Sai mật khẩu lần thứ " + failedCount);
+    }
+
+    private AppException lockedAccount(NguoiDung user) {
+        Duration remaining = Duration.between(LocalDateTime.now(), user.getKhoaDenLuc());
+        long minutes = Math.max(1, Math.ceilDiv(remaining.toMillis(), 60_000L));
+        return new AppException(ErrorCode.ACCOUNT_LOCKED, "Vui lòng đăng nhập lại sau " + minutes + " phút");
     }
 
     private void lockAccount(NguoiDung user, String clientIp) {

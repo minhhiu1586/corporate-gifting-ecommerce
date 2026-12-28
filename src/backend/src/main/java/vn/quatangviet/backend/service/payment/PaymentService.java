@@ -68,8 +68,14 @@ public class PaymentService {
     @Transactional
     public PayOsCreateResponse createPayOsPayment(Long userId, String orderCode) {
         DonHang order = orderService.lockOwnedOrder(userId, orderCode);
+        if (order.getTrangThai() == TrangThaiDon.CANCELLED) {
+            String message = order.isHuyTuDong()
+                    ? "Đơn đã hủy do hết hạn thanh toán"
+                    : "Đơn đã hủy, không thể thanh toán";
+            throw new AppException(ErrorCode.ORDER_NOT_PAYABLE, message);
+        }
         if (order.getTrangThai() != TrangThaiDon.PENDING) {
-            throw new AppException(ErrorCode.ORDER_NOT_PAYABLE);
+            throw new AppException(ErrorCode.ORDER_NOT_PAYABLE, "Đơn hàng này đã được thanh toán");
         }
         if (!LocalDateTime.now().isBefore(order.hanThanhToan())) {
             throw new AppException(ErrorCode.PAYMENT_WINDOW_CLOSED);

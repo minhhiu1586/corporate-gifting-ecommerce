@@ -32,6 +32,7 @@ Dùng tiền tố `/api/v1`. Hợp đồng Excel có 42 mã API, trong đó Back
 
 - API-01 tạo tài khoản và trả HTTP 201. Frontend kiểm tra xác nhận mật khẩu trước khi gửi. Sau khi tạo thành công, Frontend cần gọi API-02 để đăng nhập theo [UC-01](02-usecase-srs.md). Nếu bước đăng nhập lỗi, tài khoản vẫn đã được tạo.
 - API-02 trả `data.accessToken`, `data.user` và đặt cookie `refreshToken`. API-03 nhận cookie để cấp Access Token mới. API-05 và API-42 yêu cầu Bearer Token.
+- API-02 và API-03 trả HTTP 423 (`ACCOUNT_LOCKED`) với số phút còn chờ, làm tròn lên. Lần nhập sai thứ năm khóa 15 phút. Thử lại trong thời gian này không gia hạn khóa.
 - API-04 xóa cookie. Frontend xóa Access Token đã lưu. Access Token đã cấp có thể còn hiệu lực đến khi hết hạn.
 - API-42 kiểm tra RBAC trên Swagger. Chưa xác thực trả 401, khách hàng trả 403, quản trị viên nhận `data.status = ADMIN_OK`.
 
@@ -51,6 +52,8 @@ Dùng tiền tố `/api/v1`. Hợp đồng Excel có 42 mã API, trong đó Back
 - API-22 yêu cầu thêm `tenNguoiNhan`, `sdtNguoiNhan` và `diaChiChiTiet` theo [UC-08](02-usecase-srs.md#uc-08-giao-nhiều-địa-chỉ). Backend bỏ khoảng trắng trong số điện thoại trước khi kiểm tra và lưu.
 - Khi dữ liệu điểm giao sai, hai API trả HTTP 400 (`VALIDATION_ERROR`). Frontend đọc `error.fields` theo chỉ số từ 0. Ví dụ `shipments[1]` là điểm giao thứ hai bị bỏ trống, `shipments[1].sdtNguoiNhan` là lỗi số điện thoại tại điểm đó. Giữ lại các ô khách đã nhập đúng.
 - Chỉ API-22 đối chiếu tổng số hộp với giỏ hàng. Nếu lệch, trả HTTP 400 (`SHIPMENT_QTY_MISMATCH`) kèm số hộp thiếu hoặc thừa trong `error.message` trước khi trừ kho hoặc dùng voucher.
+- API-21 nhận `maCode` và `tamTinh` của API-16. API-22 nhận `maVoucher` và tự tính lại `tamTinh`. Cả hai dùng [điều kiện UC-11](02-usecase-srs.md#uc-11-áp-dụng-mã-giảm-giá). Lỗi HTTP 400 (`INVALID_VOUCHER`) có lý do tại `error.message` và `error.fields.maCode` hoặc `error.fields.maVoucher` tương ứng.
+- Khi xuất hóa đơn, API-22 trả lỗi tại `tenCongTyVat` và `maSoThueVat`. Mã số thuế dùng quy tắc đăng ký. Dãy 13 chữ số được lưu với dấu gạch nối trước ba số cuối.
 - API-17 cộng số lượng mới với tất cả các dòng cùng mã hộp quà, kể cả khi khác thiệp. API-18 thay số lượng của dòng đang sửa, giữ nguyên các dòng khác. Ví dụ kho còn 10 hộp, thiệp A đã có 7 hộp thì thiệp B được chọn tối đa 3 hộp.
 - Thêm vào giỏ chưa giữ hàng. API-22 chỉ trừ kho khi hộp quà còn bán và đủ số lượng. Nếu voucher hết lượt, không trừ kho.
 - API-17, API-18 và API-22 trả HTTP 409 khi không đủ hàng (`OUT_OF_STOCK`) hoặc hộp quà đã ngừng bán (`PRODUCT_UNAVAILABLE`). Giỏ hàng giữ nguyên. Frontend hiển thị `error.message`, giữ thông tin khách đã nhập và cho phép sửa số lượng hoặc xóa sản phẩm. Không tách số lượng từ nội dung thông báo.
@@ -61,5 +64,7 @@ Dùng tiền tố `/api/v1`. Hợp đồng Excel có 42 mã API, trong đó Back
 - API-26 tạo giao dịch PayOS. API-27 kiểm tra chữ ký, mã giao dịch và số tiền của cả giao dịch lẫn đơn. Mã phải khớp bản ghi đã tạo. Với thông báo thử nghiệm, số đơn cũng phải khớp. Gửi lại thông báo thành công cho cùng mã không tạo thêm hóa đơn, lượt kích hoạt QR hay cảnh báo.
 - Đơn hàng dùng chữ hoa trong Java và MySQL, chữ thường trong JSON. Chỉ đơn `pending` được chuyển sang `paid` khi nhận tiền. Sau khi lưu thành công mới gửi email hóa đơn. API-28 lấy chứng từ của giao dịch đã trả tiền.
 - API-25 và API-27 cùng khóa đơn trước khi đổi trạng thái. Nếu khách hủy sau khi trả tiền hoặc tiền đến sau khi hủy, đơn vẫn là `cancelled`. Kho và lượt voucher chỉ được hoàn lúc hủy. Thông báo đến muộn không kích hoạt QR và không gửi hóa đơn.
+- API-25 trả HTTP 400 (`ORDER_CANCEL_LOCKED`) khi đơn đang chuẩn bị, đang giao, đã giao hoặc đã hủy. API-26 dùng `ORDER_NOT_PAYABLE` cho đơn đã trả tiền, hết hạn hoặc đã hủy. Xem API-24 để cập nhật trạng thái thay vì suy đoán từ câu thông báo.
+- API-28 trả PDF khi thành công. Đơn chờ thanh toán hoặc đã hủy trả HTTP 400 (`INVOICE_NOT_AVAILABLE`) dưới dạng JSON.
 - Khi cần hoàn tiền, API-24 trả `thanhToan.trangThai` là `REFUND_PENDING` cho đơn đã hủy. Giao dịch giữ số tiền và thời điểm ghi nhận. Quản trị viên đối chiếu cảnh báo `PAYMENT_REFUND_REQUIRED` mức `HIGH` theo mã đơn và mã giao dịch trước khi hoàn thủ công. Trạng thái này chưa xác nhận đã hoàn tiền.
 - Nếu hai mã giao dịch khác nhau của cùng đơn đều nhận tiền, giữ nguyên giao dịch đã thanh toán cho đơn. Đánh dấu khoản thu thêm để hoàn riêng. Không cộng khoản này vào doanh thu. Sai số tiền ghi `PAYMENT_AMOUNT_MISMATCH`, sai chữ ký ghi `INVALID_PAYMENT_SIGNATURE`.

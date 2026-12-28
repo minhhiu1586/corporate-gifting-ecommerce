@@ -61,7 +61,10 @@ public class InvoicePdfService {
     @Transactional(readOnly = true)
     public byte[] generateInvoicePdf(Long userId, String orderCode) {
         DonHang order = orderService.loadOwnedOrder(userId, orderCode);
-        if (order.getTrangThai() == TrangThaiDon.PENDING || order.getTrangThai() == TrangThaiDon.CANCELLED) {
+        if (order.getTrangThai() == TrangThaiDon.CANCELLED) {
+            throw new AppException(ErrorCode.INVOICE_NOT_AVAILABLE, "Không thể xuất hóa đơn cho đơn đã hủy");
+        }
+        if (order.getTrangThai() == TrangThaiDon.PENDING) {
             throw new AppException(ErrorCode.INVOICE_NOT_AVAILABLE);
         }
         return generateInvoicePdfForOrder(order);

@@ -53,6 +53,12 @@ Cả hai loại tài khoản được miễn Premium khi tiền sản phẩm sau
 
 Ví dụ, 30 hộp cùng mã giá 400.000đ mỗi hộp được giảm 10%, còn 10.800.000đ. Cả hai loại tài khoản được miễn Premium, kể cả khi dùng thêm voucher 1.000.000đ.
 
+### UC-11. Áp dụng mã giảm giá
+
+Mã dùng được từ thời điểm bắt đầu đến trước thời điểm hết hạn, khi còn bật, còn lượt và đơn đạt mức tối thiểu. Đơn vừa đủ mức tối thiểu vẫn được giảm. Trang chiến dịch chỉ liệt kê mã đang trong thời gian sử dụng và còn lượt.
+
+Kiểm tra mã chưa giữ lượt. Khi khách đặt đơn, Backend kiểm tra lại trên tiền tạm tính của giỏ. Nếu khách khác đã dùng lượt cuối, đơn không được tạo, giỏ hàng giữ nguyên và kho không bị trừ. Khách có thể đổi mã hoặc bỏ mã để tiếp tục.
+
 ## 2. Quy tắc trạng thái đơn hàng
 
 Vòng đời đơn hàng gồm 6 trạng thái: Chờ thanh toán (`pending`), Đã thanh toán (`paid`), Đang chuẩn bị quà (`preparing`), Đang giao (`shipping`), Hoàn tất (`delivered`) và Đã hủy (`cancelled`). Khách hàng chỉ được tự hủy đơn khi đơn còn ở trạng thái `pending` hoặc `paid`; khi đơn đã chuyển sang Đang chuẩn bị quà (`preparing`), hệ thống khóa nút tự hủy để tránh thất thoát hàng in logo riêng.

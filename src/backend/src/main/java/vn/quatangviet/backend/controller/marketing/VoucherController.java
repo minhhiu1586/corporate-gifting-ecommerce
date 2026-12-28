@@ -28,9 +28,10 @@ public class VoucherController {
         this.voucherService = voucherService;
     }
 
-    @Operation(tags = "Tiếp thị và Nhắc lịch", summary = "Kiểm tra và tính giảm giá Voucher",
-        description = "Xác thực mã giảm giá theo thời hạn, lượt dùng, đơn tối thiểu và trả về số tiền giảm.")
+    @Operation(tags = "Tiếp thị và Nhắc lịch", summary = "Kiểm tra mã giảm giá",
+        description = "Kiểm tra mã theo tiền tạm tính. Chỉ giữ lượt dùng khi tạo đơn thành công.")
     @ApiResponse(responseCode = "200", description = "Mã giảm giá hợp lệ", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Xem lý do tại error.fields.maCode hoặc error.fields.tamTinh")
     @PostMapping("/validate")
     public vn.quatangviet.backend.model.dto.common.ApiResponse<VoucherValidateResponse> validateVoucher(
             @Valid @RequestBody VoucherValidateRequest request) {

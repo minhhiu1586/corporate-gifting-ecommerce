@@ -58,7 +58,7 @@ Frontend hiển thị từng thông báo dưới ô có tên tương ứng và g
 
 Nếu không có `error.fields`, Frontend hiển thị `error.message` cho cả biểu mẫu. Hai trường hợp thường gặp là JSON sai cú pháp (400, `INVALID_REQUEST_BODY`) và sai email hoặc mật khẩu (401, `INVALID_CREDENTIALS`).
 
-Frontend chỉ gắn lỗi 409 vào ô email khi mã lỗi là `DUPLICATE_EMAIL`. Các lỗi sau dùng thông báo chung trong `error.message`.
+Frontend chỉ gắn lỗi 409 vào ô email khi mã lỗi là `DUPLICATE_EMAIL`. Các biểu mẫu khác cũng dùng `error.fields` nếu có. Đọc `error.code` để quyết định thao tác và hiển thị nguyên văn thông báo cho khách. Xem [hướng dẫn tích hợp](ban-giao.md#xử-lý-lỗi-trên-giao-diện).
 
 | HTTP | Mã lỗi | Khi nào xảy ra |
 | --- | --- | --- |
@@ -66,6 +66,9 @@ Frontend chỉ gắn lỗi 409 vào ô email khi mã lỗi là `DUPLICATE_EMAIL`
 | 405 | `METHOD_NOT_ALLOWED` | Đường dẫn có tồn tại nhưng không hỗ trợ phương thức đã gửi. Xem tiêu đề `Allow`. |
 | 409 | `DATA_CONFLICT` | Dữ liệu vi phạm ràng buộc khi lưu. |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | Định dạng nội dung gửi lên không được hỗ trợ. |
+| 423 | `ACCOUNT_LOCKED` | Chờ hết thời gian khóa rồi đăng nhập lại. |
+| 429 | `RATE_LIMIT_EXCEEDED` | Quét cùng mã QR quá nhiều lần trong một phút. |
+| 503 | `PAYMENT_UNAVAILABLE`, `UPLOAD_UNAVAILABLE` | Giữ dữ liệu đã nhập, cho thử lại đúng thao tác. |
 
 Các đường dẫn cần đăng nhập vẫn được kiểm tra quyền trước khi xử lý yêu cầu.
 

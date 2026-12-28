@@ -56,5 +56,5 @@ public record AdminProductCreateRequest(
         String trangThai,
 
         @Valid
-        List<QuantityDiscountDto> chietKhauSoLuong) {
+        List<@NotNull(message = "Vui lòng nhập bậc chiết khấu") QuantityDiscountDto> chietKhauSoLuong) {
 }

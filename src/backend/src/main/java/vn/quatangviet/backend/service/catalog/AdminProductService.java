@@ -71,12 +71,12 @@ public class AdminProductService {
 
         String sku = request.maSku().trim().toUpperCase(Locale.ROOT);
         if (products.existsByMaSkuIgnoreCase(sku)) {
-            throw new AppException(ErrorCode.DUPLICATE_SKU);
+            throw AppException.forField(ErrorCode.DUPLICATE_SKU, "maSku");
         }
 
         String slug = resolveSlug(request.duongDanSlug(), request.tenHopQua());
         if (products.existsByDuongDanSlugIgnoreCase(slug)) {
-            throw new AppException(ErrorCode.DUPLICATE_SLUG);
+            throw AppException.forField(ErrorCode.DUPLICATE_SLUG, "duongDanSlug");
         }
 
         validateDiscountTiers(request.chietKhauSoLuong());
@@ -131,7 +131,7 @@ public class AdminProductService {
         if (request.maSku() != null && !request.maSku().isBlank()) {
             String sku = request.maSku().trim().toUpperCase(Locale.ROOT);
             if (products.existsByMaSkuIgnoreCaseAndMaHopQuaNot(sku, productId)) {
-                throw new AppException(ErrorCode.DUPLICATE_SKU);
+                throw AppException.forField(ErrorCode.DUPLICATE_SKU, "maSku");
             }
             product.setMaSku(sku);
         }
@@ -139,9 +139,9 @@ public class AdminProductService {
             product.setTenHopQua(request.tenHopQua().trim());
         }
         if (request.duongDanSlug() != null && !request.duongDanSlug().isBlank()) {
-            String slug = slugGenerator.toSlug(request.duongDanSlug());
+            String slug = resolveSlug(request.duongDanSlug(), product.getTenHopQua());
             if (products.existsByDuongDanSlugIgnoreCaseAndMaHopQuaNot(slug, productId)) {
-                throw new AppException(ErrorCode.DUPLICATE_SLUG);
+                throw AppException.forField(ErrorCode.DUPLICATE_SLUG, "duongDanSlug");
             }
             product.setDuongDanSlug(slug);
         }
@@ -199,7 +199,8 @@ public class AdminProductService {
         String raw = (requestedSlug != null && !requestedSlug.isBlank()) ? requestedSlug : fallbackName;
         String slug = slugGenerator.toSlug(raw);
         if (slug.isBlank()) {
-            throw new AppException(ErrorCode.VALIDATION_ERROR);
+            throw AppException.forField(ErrorCode.VALIDATION_ERROR, "duongDanSlug",
+                    "Đường dẫn cần có chữ hoặc số");
         }
         return slug;
     }
@@ -220,9 +221,10 @@ public class AdminProductService {
             return;
         }
         Set<Integer> seenQuantities = new HashSet<>();
-        for (QuantityDiscountDto tier : tiers) {
-            if (!seenQuantities.add(tier.minQty())) {
-                throw new AppException(ErrorCode.INVALID_DISCOUNT_TIERS);
+        for (int i = 0; i < tiers.size(); i++) {
+            if (!seenQuantities.add(tiers.get(i).minQty())) {
+                throw AppException.forField(ErrorCode.INVALID_DISCOUNT_TIERS,
+                        "chietKhauSoLuong[" + i + "].minQty", "Số lượng này đã có mức giảm");
             }
         }
     }

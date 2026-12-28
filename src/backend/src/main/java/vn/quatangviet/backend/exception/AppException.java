@@ -31,6 +31,14 @@ public class AppException extends RuntimeException {
         this.fields = Collections.unmodifiableMap(new LinkedHashMap<>(fields));
     }
 
+    public static AppException forField(ErrorCode error, String field) {
+        return forField(error, field, error.message());
+    }
+
+    public static AppException forField(ErrorCode error, String field, String message) {
+        return new AppException(error, message, Map.of(field, message));
+    }
+
     public static AppException validation(Errors errors) {
         Map<String, String> fields = new LinkedHashMap<>();
         errors.getFieldErrors().stream()

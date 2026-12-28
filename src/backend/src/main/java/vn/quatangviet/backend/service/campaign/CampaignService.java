@@ -59,8 +59,7 @@ public class CampaignService {
                 .toList();
 
         List<CampaignVoucherSummary> campaignVouchers = vouchers
-                .findByChienDichMua_MaChienDichAndTrangThaiTrueAndNgayHetHanAfterOrderByNgayHetHanAsc(
-                        campaign.getMaChienDich(), LocalDateTime.now())
+                .findAvailableForCampaign(campaign.getMaChienDich(), LocalDateTime.now())
                 .stream()
                 .map(campaignMapper::toVoucherSummary)
                 .toList();

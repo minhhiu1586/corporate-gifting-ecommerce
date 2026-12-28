@@ -1,6 +1,7 @@
 package vn.quatangviet.backend.service.auth;
 
 import vn.quatangviet.backend.model.dto.auth.RegisterRequest;
+import vn.quatangviet.backend.service.common.TaxCodeValidator;
 
 import java.util.Locale;
 
@@ -20,16 +21,8 @@ final class RegistrationNormalizer {
             strip(input.soDienThoai()),
             role,
             corporate ? strip(input.tenCongTy()) : null,
-            corporate ? normalizeTaxCode(input.maSoThue()) : null
+            corporate ? TaxCodeValidator.normalize(input.maSoThue()) : null
         );
-    }
-
-    private static String normalizeTaxCode(String value) {
-        String code = strip(value);
-        if (code != null && code.matches("[0-9]{13}")) {
-            return code.substring(0, 10) + "-" + code.substring(10);
-        }
-        return code;
     }
 
     private static String strip(String value) {

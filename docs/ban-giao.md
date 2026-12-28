@@ -10,3 +10,22 @@
 | BG-06: Đặt nhiều địa chỉ, Sandbox và PDF | SV1, SV2 sang cả nhóm | Đặt một dòng hàng giao từ hai địa chỉ trở lên, kiểm tra chiết khấu theo mã và ngưỡng miễn Premium trước voucher, hiển thị bản đồ tính ship, thanh toán PayOS Sandbox xác thực chữ ký thành công và tải được hóa đơn PDF có mã xác thực. |
 | BG-07: Tiếp thị số và BI Dashboard | SV2, SV3 sang cả nhóm | Truy cập link có UTM, đặt hàng và kiểm tra log cập nhật trên Dashboard; Dashboard có từ 5 biểu đồ trở lên hỗ trợ lọc động, lọc chéo hoặc xem chi tiết, hiển thị KPI TMĐT và khu vực giám sát an toàn vận hành. |
 | BG-08: Deploy, minh chứng và báo cáo | Cả nhóm | Deploy HTTPS chạy ổn định; lưu đủ minh chứng trong `results/` (Lighthouse, bảo mật, độ trễ, video demo HD); hoàn thành báo cáo Word 8 chương (tối thiểu 40 trang) khớp bảng `docs/doi-chieu-yeu-cau.md`. |
+
+## Xử lý lỗi trên giao diện
+
+Phúc phụ trách phần này. Các API giữ nguyên đường dẫn và tên trường. Khi nối xong từng API, cập nhật trạng thái trong [danh sách API](specs/danh-sach-api.xlsx).
+
+1. Trong `types/api.ts` và `lib/api-client.ts`, giữ `error.fields` dưới dạng `Record<string, string>` nếu có. Trên biểu mẫu, hiện lỗi cạnh từng ô, giữ giá trị đã nhập và đưa con trỏ tới ô sai đầu tiên. Nếu không tìm thấy ô tương ứng, hiện `error.message` ở đầu biểu mẫu.
+2. Với lỗi mạng, nhắc khách kiểm tra kết nối. Với HTTP 500, dùng thông báo chung. Với HTTP 503, giữ thông báo của API tải ảnh hoặc thanh toán. Không hiển thị mã HTTP, nội dung ngoại lệ hoặc phản hồi HTML cho khách.
+3. Dùng mã lỗi để chọn hành động. Không tách số tiền, số lượng hay thời gian chờ từ câu thông báo.
+
+| Màn hình | Việc cần làm |
+| --- | --- |
+| Đăng ký | Bắt buộc điện thoại, họ tên 2 đến 100 ký tự, mật khẩu 8 đến 64 ký tự có chữ hoa, chữ thường và số. Kiểm tra xác nhận mật khẩu. Sau khi API-01 trả 201, gọi API-02. Nếu đăng nhập lỗi, báo đã tạo tài khoản và cho đăng nhập lại. |
+| Đăng nhập | Hiển thị số phút còn khóa khi nhận 423. Không tự gửi lại mật khẩu hoặc gọi làm mới phiên khi sai mật khẩu. Không lưu mật khẩu vào bộ nhớ trình duyệt. |
+| Giỏ hàng | Khi gặp `OUT_OF_STOCK` hoặc `PRODUCT_UNAVAILABLE`, tải lại giỏ, giữ thông tin giao hàng. Cho sửa số lượng hoặc xóa sản phẩm. |
+| Giao hàng | Gửi `soHopGiao` dạng số nguyên, kể cả khi nhập CSV. `shipments[1].sdtNguoiNhan` là ô điện thoại của người thứ hai. Hiện lỗi phân bổ cạnh tổng số hộp. |
+| Mã giảm giá | API-21 trả lỗi tại `maCode`, API-22 tại `maVoucher`. Nếu đặt đơn bị từ chối, cho khách sửa hoặc bỏ mã, tính lại tổng tiền rồi xác nhận. Không tự đặt lại. |
+| Hủy và thanh toán | Khi bị từ chối, gọi API-24 để cập nhật trạng thái. Dùng `choPhepTuHuy` để bật nút hủy. Nếu đã hết giờ mà đơn vẫn chờ, báo đang xác minh. Chỉ tạo lại QR cho đơn cũ còn hạn. |
+| Tải hóa đơn | Kiểm tra trạng thái HTTP và loại nội dung trước khi lưu PDF. Đọc JSON nếu có lỗi. |
+| Quản trị | Hiện lỗi tại đúng ô như `duongDanSlug`, `maSku`, `chietKhauSoLuong[1].minQty`, `ngayHetHan` hoặc `trangThai`. Chỉ cho chuyển từng bước sau khi đã thanh toán. |

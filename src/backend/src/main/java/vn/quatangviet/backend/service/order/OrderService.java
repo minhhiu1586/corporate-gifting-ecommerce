@@ -31,7 +31,6 @@ import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.model.entity.ThanhToan;
 import vn.quatangviet.backend.model.entity.TrangThaiDon;
 import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
-import vn.quatangviet.backend.repository.campaign.MaGiamGiaRepository;
 import vn.quatangviet.backend.repository.catalog.HopQuaRepository;
 import vn.quatangviet.backend.repository.design.MaQrLoiChucRepository;
 import vn.quatangviet.backend.repository.order.ChiTietDonRepository;
@@ -72,7 +71,7 @@ public class OrderService {
     private final ThanhToanRepository payments;
     private final MucGioHangRepository cartItems;
     private final HopQuaRepository products;
-    private final MaGiamGiaRepository vouchers;
+    private final VoucherService vouchers;
     private final MaQrLoiChucRepository qrCodes;
     private final NguoiDungRepository users;
     private final PricingCalculator pricing;
@@ -87,7 +86,7 @@ public class OrderService {
             ThanhToanRepository payments,
             MucGioHangRepository cartItems,
             HopQuaRepository products,
-            MaGiamGiaRepository vouchers,
+            VoucherService vouchers,
             MaQrLoiChucRepository qrCodes,
             NguoiDungRepository users,
             PricingCalculator pricing,
@@ -119,18 +118,7 @@ public class OrderService {
             throw new AppException(ErrorCode.CART_EMPTY);
         }
 
-        if (Boolean.TRUE.equals(request.xuatHoaDonVat())) {
-            if (isBlank(request.tenCongTyVat()) || isBlank(request.maSoThueVat())) {
-                throw new AppException(ErrorCode.VAT_INFO_REQUIRED);
-            }
-            if (!TaxCodeValidator.isValid(request.maSoThueVat())) {
-                throw new AppException(
-                        ErrorCode.VALIDATION_ERROR,
-                        Map.of("maSoThueVat", "Mã số thuế chưa đúng định dạng")
-                );
-            }
-        }
-
+        validateInvoice(request);
         validateShipmentQuantities(userCart, request.shipments());
 
         Map<Long, Integer> requiredByProduct = new TreeMap<>();
@@ -153,12 +141,8 @@ public class OrderService {
         MaGiamGia appliedVoucher = null;
         BigDecimal voucherDiscount = BigDecimal.ZERO;
         if (!isBlank(request.maVoucher())) {
-            appliedVoucher = resolveValidVoucher(request.maVoucher().trim(), priced.tamTinh());
-            voucherDiscount = calculateVoucherDiscount(appliedVoucher, priced.tamTinh());
-            int claimed = vouchers.incrementUsageIfAvailable(appliedVoucher.getMaVoucher());
-            if (claimed == 0) {
-                throw new AppException(ErrorCode.INVALID_VOUCHER);
-            }
+            appliedVoucher = vouchers.claimForOrder(request.maVoucher(), priced.tamTinh());
+            voucherDiscount = VoucherService.calculateDiscountAmount(appliedVoucher, priced.tamTinh());
         }
 
         BigDecimal totalShipping = BigDecimal.ZERO;
@@ -205,7 +189,7 @@ public class OrderService {
         order.setTongThanhToan(grandTotal);
         order.setXuatHoaDonVat(Boolean.TRUE.equals(request.xuatHoaDonVat()));
         order.setTenCongTyVat(trimToNull(request.tenCongTyVat()));
-        order.setMaSoThueVat(trimToNull(request.maSoThueVat()));
+        order.setMaSoThueVat(TaxCodeValidator.normalize(trimToNull(request.maSoThueVat())));
         order.setNguonUtm(trimToNull(request.nguonUtm()));
         order.setTrangThai(TrangThaiDon.PENDING);
 
@@ -359,7 +343,13 @@ public class OrderService {
     public OrderCancelResponse cancelOrder(Long userId, String orderCode, OrderCancelRequest request, String clientIp) {
         DonHang order = lockOwnedOrder(userId, orderCode);
         if (!order.getTrangThai().choPhepKhachTuHuy()) {
-            throw new AppException(ErrorCode.ORDER_CANCEL_LOCKED);
+            String message = switch (order.getTrangThai()) {
+                case SHIPPING -> "Đơn đang giao, bạn không thể hủy";
+                case DELIVERED -> "Đơn đã giao, bạn không thể hủy";
+                case CANCELLED -> "Đơn hàng này đã được hủy";
+                default -> "Đơn đang chuẩn bị quà, không thể tự hủy";
+            };
+            throw new AppException(ErrorCode.ORDER_CANCEL_LOCKED, message);
         }
 
         boolean wasPaid = order.getTrangThai() == TrangThaiDon.PAID;
@@ -417,7 +407,7 @@ public class OrderService {
             products.incrementStock(line.getHopQua().getMaHopQua(), line.getSoLuong());
         }
         if (order.getMaGiamGia() != null && order.getMaGiamGia().getMaVoucher() != null) {
-            vouchers.decrementUsageIfPositive(order.getMaGiamGia().getMaVoucher());
+            vouchers.returnUsage(order.getMaGiamGia().getMaVoucher());
         }
     }
 
@@ -451,6 +441,25 @@ public class OrderService {
         }
     }
 
+    private void validateInvoice(OrderCreateRequest request) {
+        if (!Boolean.TRUE.equals(request.xuatHoaDonVat())) {
+            return;
+        }
+        Map<String, String> fields = new TreeMap<>();
+        if (isBlank(request.tenCongTyVat())) {
+            fields.put("tenCongTyVat", "Vui lòng nhập tên công ty");
+        }
+        if (isBlank(request.maSoThueVat())) {
+            fields.put("maSoThueVat", "Vui lòng nhập mã số thuế");
+        } else if (!TaxCodeValidator.isValid(request.maSoThueVat())) {
+            fields.put("maSoThueVat", "Mã số thuế chưa đúng định dạng");
+        }
+        if (!fields.isEmpty()) {
+            boolean missing = isBlank(request.tenCongTyVat()) || isBlank(request.maSoThueVat());
+            throw new AppException(missing ? ErrorCode.VAT_INFO_REQUIRED : ErrorCode.VALIDATION_ERROR, fields);
+        }
+    }
+
     private void validateShipmentQuantities(List<MucGioHang> cart, List<OrderShipmentRequest> shipments) {
         long total = cart.stream().mapToLong(MucGioHang::getSoLuong).sum();
         long allocated = shipments.stream().mapToLong(OrderShipmentRequest::soHopGiao).sum();
@@ -462,24 +471,11 @@ public class OrderService {
         }
     }
 
-    private MaGiamGia resolveValidVoucher(String code, BigDecimal subtotal) {
-        MaGiamGia voucher = vouchers.findByMaCodeIgnoreCase(code)
-                .orElseThrow(() -> new AppException(ErrorCode.INVALID_VOUCHER));
-        if (!VoucherService.isVoucherApplicable(voucher, subtotal, LocalDateTime.now())) {
-            throw new AppException(ErrorCode.INVALID_VOUCHER);
-        }
-        return voucher;
-    }
-
-    private BigDecimal calculateVoucherDiscount(MaGiamGia voucher, BigDecimal subtotal) {
-        return VoucherService.calculateDiscountAmount(voucher, subtotal);
-    }
-
     private TrangThaiDon parseStatus(String raw) {
         try {
             return TrangThaiDon.valueOf(raw.trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException ex) {
-            throw new AppException(ErrorCode.INVALID_ORDER_STATUS);
+            throw AppException.forField(ErrorCode.INVALID_ORDER_STATUS, "status", "Vui lòng chọn lại trạng thái đơn hàng");
         }
     }
 

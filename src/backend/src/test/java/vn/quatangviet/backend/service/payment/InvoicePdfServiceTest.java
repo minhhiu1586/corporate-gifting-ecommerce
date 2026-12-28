@@ -103,6 +103,18 @@ class InvoicePdfServiceTest {
     }
 
     @Test
+    void cancelledInvoice_explainsCancellationEvenIfPreviouslyPaid() {
+        var order = new DonHang();
+        order.setTrangThai(TrangThaiDon.CANCELLED);
+        when(orderService.loadOwnedOrder(1L, "QTV-01")).thenReturn(order);
+
+        var error = assertThrows(AppException.class, () -> invoicePdfService.generateInvoicePdf(1L, "QTV-01"));
+
+        assertEquals(ErrorCode.INVOICE_NOT_AVAILABLE, error.getErrorCode());
+        assertEquals("Không thể xuất hóa đơn cho đơn đã hủy", error.getMessage());
+    }
+
+    @Test
     void generateInvoicePdf_pendingOrder_throwsBadRequest() {
         DonHang order = new DonHang();
         order.setSoDonHang("QTV-20261228-8888");

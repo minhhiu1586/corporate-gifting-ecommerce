@@ -54,7 +54,7 @@ public class OrderController {
     @Operation(tags = "Đơn hàng và Thanh toán", summary = "Tạo đơn hàng nhiều địa chỉ",
         description = "Kiểm tra tồn kho, áp dụng chiết khấu số lượng, miễn phí Premium, phí ship Haversine và tạo đơn.")
     @ApiResponse(responseCode = "201", description = "Tạo đơn hàng thành công", useReturnTypeSchema = true)
-    @ApiResponse(responseCode = "400", description = "Kiểm tra thông tin đơn hàng và số hộp phân bổ")
+    @ApiResponse(responseCode = "400", description = "Kiểm tra giỏ hàng, điểm giao, hóa đơn và mã giảm giá")
     @ApiResponse(responseCode = "409", description = "Không đủ hàng hoặc hộp quà đã ngừng bán")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -68,6 +68,7 @@ public class OrderController {
     @Operation(tags = "Đơn hàng và Thanh toán", summary = "Xem danh sách đơn hàng của tôi",
         description = "Lấy lịch sử đơn hàng của người dùng hiện tại, hỗ trợ lọc theo trạng thái và phân trang.")
     @ApiResponse(responseCode = "200", description = "Tải danh sách đơn hàng thành công", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Bộ lọc đơn hàng không hợp lệ")
     @GetMapping
     public vn.quatangviet.backend.model.dto.common.ApiResponse<OrderListResponse> listOrders(
             @RequestParam(required = false) String status,
@@ -95,6 +96,8 @@ public class OrderController {
     @Operation(tags = "Đơn hàng và Thanh toán", summary = "Hủy đơn hàng",
         description = "Cho phép khách tự hủy khi đơn ở trạng thái pending hoặc paid, khóa hủy khi đã sang preparing.")
     @ApiResponse(responseCode = "200", description = "Hủy đơn hàng thành công", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Kiểm tra lý do hủy hoặc trạng thái đơn hàng")
+    @ApiResponse(responseCode = "404", ref = "#/components/responses/NotFound")
     @ApiResponse(responseCode = "403", ref = "#/components/responses/Forbidden")
     @PostMapping("/{code}/cancel")
     public vn.quatangviet.backend.model.dto.common.ApiResponse<OrderCancelResponse> cancelOrder(
@@ -110,6 +113,7 @@ public class OrderController {
     @Operation(tags = "Đơn hàng và Thanh toán", summary = "Tải hóa đơn PDF",
         description = "Xuất hóa đơn PDF kèm mã xác thực cho đơn hàng đã thanh toán.")
     @ApiResponse(responseCode = "200", description = "Xuất hóa đơn PDF thành công")
+    @ApiResponse(responseCode = "400", description = "Đơn chờ thanh toán hoặc đã hủy")
     @ApiResponse(responseCode = "403", ref = "#/components/responses/Forbidden")
     @ApiResponse(responseCode = "404", ref = "#/components/responses/NotFound")
     @GetMapping(value = "/{code}/invoice", produces = MediaType.APPLICATION_PDF_VALUE)

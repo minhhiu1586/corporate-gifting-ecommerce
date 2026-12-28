@@ -45,6 +45,8 @@ public class PaymentController {
     @SecurityRequirement(name = "BearerAuth")
     @ApiResponse(responseCode = "201", description = "Tạo mã VietQR thành công", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "400", description = "Đơn đã hết hạn hoặc không còn chờ thanh toán")
+    @ApiResponse(responseCode = "403", ref = "#/components/responses/Forbidden")
+    @ApiResponse(responseCode = "404", ref = "#/components/responses/NotFound")
     @ApiResponse(responseCode = "401", ref = "#/components/responses/Unauthorized")
     @ApiResponse(responseCode = "503", description = "Tạm thời chưa thể thanh toán")
     @PostMapping("/create")

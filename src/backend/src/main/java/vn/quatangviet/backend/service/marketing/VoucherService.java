@@ -18,13 +18,16 @@ import vn.quatangviet.backend.service.auth.SecurityAuditService;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.NumberFormat;
 import java.time.LocalDateTime;
 import java.util.Locale;
+import java.util.Optional;
 
 @Service
 public class VoucherService {
 
     private static final BigDecimal HUNDRED = new BigDecimal("100");
+    private static final String NO_USES_LEFT = "Mã giảm giá đã hết lượt sử dụng";
 
     private final MaGiamGiaRepository vouchers;
     private final ChienDichMuaRepository campaigns;
@@ -44,23 +47,49 @@ public class VoucherService {
 
     @Transactional(readOnly = true)
     public VoucherValidateResponse validateVoucher(VoucherValidateRequest request) {
-        MaGiamGia voucher = vouchers.findByMaCodeIgnoreCase(request.maCode().trim())
-                .orElseThrow(() -> new AppException(ErrorCode.INVALID_VOUCHER));
-
-        if (!isVoucherApplicable(voucher, request.tamTinh(), LocalDateTime.now())) {
-            throw new AppException(ErrorCode.INVALID_VOUCHER);
-        }
-
+        var match = vouchers.findByMaCodeIgnoreCase(request.maCode().strip());
+        MaGiamGia voucher = requireVoucher(match, request.tamTinh(), "maCode");
         BigDecimal discountAmount = calculateDiscountAmount(voucher, request.tamTinh());
         return new VoucherValidateResponse(true, discountAmount, "Áp dụng mã giảm giá thành công");
     }
 
-    public static boolean isVoucherApplicable(MaGiamGia voucher, BigDecimal subtotal, LocalDateTime now) {
-        return Boolean.TRUE.equals(voucher.getTrangThai())
-                && !now.isBefore(voucher.getNgayBatDau())
-                && !now.isAfter(voucher.getNgayHetHan())
-                && voucher.getSoLuotDaDung() < voucher.getSoLuotToiDa()
-                && subtotal.compareTo(voucher.getDonToiThieu()) >= 0;
+    @Transactional
+    public MaGiamGia claimForOrder(String code, BigDecimal subtotal) {
+        var match = vouchers.findLockedByMaCodeIgnoreCase(code.strip());
+        MaGiamGia voucher = requireVoucher(match, subtotal, "maVoucher");
+        if (vouchers.incrementUsageIfAvailable(voucher.getMaVoucher()) == 0) {
+            throw AppException.forField(ErrorCode.INVALID_VOUCHER, "maVoucher", NO_USES_LEFT);
+        }
+        return voucher;
+    }
+
+    @Transactional
+    public void returnUsage(Long voucherId) {
+        vouchers.decrementUsageIfPositive(voucherId);
+    }
+
+    private MaGiamGia requireVoucher(Optional<MaGiamGia> match, BigDecimal subtotal, String field) {
+        MaGiamGia voucher = match.orElseThrow(() ->
+                AppException.forField(ErrorCode.INVALID_VOUCHER, field, "Mã giảm giá không tồn tại"));
+        LocalDateTime now = LocalDateTime.now();
+        if (!Boolean.TRUE.equals(voucher.getTrangThai())) {
+            throw AppException.forField(ErrorCode.INVALID_VOUCHER, field, "Mã giảm giá đã ngừng áp dụng");
+        }
+        if (now.isBefore(voucher.getNgayBatDau())) {
+            throw AppException.forField(ErrorCode.INVALID_VOUCHER, field, "Mã giảm giá chưa đến ngày sử dụng");
+        }
+        if (!now.isBefore(voucher.getNgayHetHan())) {
+            throw AppException.forField(ErrorCode.INVALID_VOUCHER, field, "Mã giảm giá đã hết hạn");
+        }
+        if (voucher.getSoLuotDaDung() >= voucher.getSoLuotToiDa()) {
+            throw AppException.forField(ErrorCode.INVALID_VOUCHER, field, NO_USES_LEFT);
+        }
+        if (subtotal.compareTo(voucher.getDonToiThieu()) < 0) {
+            String minimum = NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN"))
+                    .format(voucher.getDonToiThieu());
+            throw AppException.forField(ErrorCode.INVALID_VOUCHER, field, "Mã áp dụng cho đơn từ " + minimum + "đ");
+        }
+        return voucher;
     }
 
     public static BigDecimal calculateDiscountAmount(MaGiamGia voucher, BigDecimal subtotal) {
@@ -79,12 +108,16 @@ public class VoucherService {
             String clientIp) {
         String code = request.maCode().trim().toUpperCase(Locale.ROOT);
         if (vouchers.existsByMaCodeIgnoreCase(code)) {
-            throw new AppException(ErrorCode.DUPLICATE_VOUCHER_CODE);
+            throw AppException.forField(ErrorCode.DUPLICATE_VOUCHER_CODE, "maCode");
+        }
+        if ("PERCENT".equals(request.loaiGiam()) && request.giaTriGiam().compareTo(HUNDRED) > 0) {
+            throw AppException.forField(ErrorCode.VALIDATION_ERROR, "giaTriGiam", "Mức giảm không được vượt quá 100%");
         }
 
         LocalDateTime start = request.ngayBatDau() != null ? request.ngayBatDau() : LocalDateTime.now();
-        if (request.ngayHetHan().isBefore(start)) {
-            throw new AppException(ErrorCode.INVALID_DATE_RANGE);
+        if (!request.ngayHetHan().isAfter(start)) {
+            throw AppException.forField(ErrorCode.INVALID_DATE_RANGE, "ngayHetHan",
+                    "Hạn sử dụng phải sau thời điểm bắt đầu");
         }
 
         ChienDichMua campaign = null;

@@ -58,6 +58,8 @@ public class AdminCampaignController {
     @Operation(tags = "Quản trị", summary = "Tạo chiến dịch mùa vụ mới",
         description = "Thêm chiến dịch mùa vụ với giao diện, hiệu ứng động và ghi nhật ký quản trị.")
     @ApiResponse(responseCode = "201", description = "Tạo chiến dịch thành công", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Kiểm tra thời gian và đường dẫn chiến dịch")
+    @ApiResponse(responseCode = "409", description = "Đường dẫn này đã được sử dụng")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public vn.quatangviet.backend.model.dto.common.ApiResponse<AdminCampaignResponse> createCampaign(

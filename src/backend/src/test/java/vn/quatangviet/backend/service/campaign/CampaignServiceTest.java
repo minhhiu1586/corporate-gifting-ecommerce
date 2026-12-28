@@ -113,8 +113,7 @@ class CampaignServiceTest {
         when(campaigns.findByDuongDanSlugIgnoreCase("tet-2027")).thenReturn(Optional.of(tet));
         when(products.findByTrangThaiAndDanhMuc_DipLeIgnoreCaseOrderByNgayTaoDesc("ACTIVE", "TET"))
                 .thenReturn(List.of(gift));
-        when(vouchers.findByChienDichMua_MaChienDichAndTrangThaiTrueAndNgayHetHanAfterOrderByNgayHetHanAsc(
-                eq(1L), any(LocalDateTime.class)))
+        when(vouchers.findAvailableForCampaign(eq(1L), any(LocalDateTime.class)))
                 .thenReturn(List.of(voucher));
 
         CampaignDetailResponse detail = campaignService.getCampaignBySlug("tet-2027");
