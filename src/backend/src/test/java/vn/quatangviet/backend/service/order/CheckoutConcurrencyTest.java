@@ -15,6 +15,7 @@ import vn.quatangviet.backend.model.entity.DanhMuc;
 import vn.quatangviet.backend.model.entity.HopQua;
 import vn.quatangviet.backend.model.entity.MaGiamGia;
 import vn.quatangviet.backend.model.entity.NguoiDung;
+import vn.quatangviet.backend.model.entity.TrangThaiDon;
 import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
 import vn.quatangviet.backend.repository.campaign.MaGiamGiaRepository;
 import vn.quatangviet.backend.repository.catalog.DanhMucRepository;
@@ -41,6 +42,7 @@ class CheckoutConcurrencyTest {
 
     @Autowired private CartService cart;
     @Autowired private OrderService checkout;
+    @Autowired private OrderExpiryScheduler expiry;
     @Autowired private NguoiDungRepository users;
     @Autowired private DanhMucRepository categories;
     @Autowired private HopQuaRepository products;
@@ -50,6 +52,34 @@ class CheckoutConcurrencyTest {
 
     private final String code = UUID.randomUUID().toString().substring(0, 12);
     private Long productId;
+
+    @Test
+    void unpaidOrderExpiresOnce_withoutChangingCurrentCart() {
+        createProduct(10);
+        createVoucher(1);
+        Long user = customerWithCart(2);
+        var result = checkout.createOrder(user, request(2, code));
+        cart.addItem(user, new CartItemAddRequest(productId, null, 3));
+
+        expiry.expireOrders();
+        assertThat(stock()).isEqualTo(8);
+        assertThat(usedVouchers()).isOne();
+
+        var order = orders.findById(result.maDonHang()).orElseThrow();
+        order.setNgayTao(LocalDateTime.now().minusMinutes(16));
+        orders.save(order);
+        expiry.expireOrders();
+        expiry.expireOrders();
+
+        var cancelled = orders.findById(result.maDonHang()).orElseThrow();
+        assertThat(cancelled.getTrangThai()).isEqualTo(TrangThaiDon.CANCELLED);
+        assertThat(cancelled.isHuyTuDong()).isTrue();
+        assertThat(cancelled.getThoiDiemHuy()).isNotNull();
+        assertThat(orders.countCustomerCancellations(user, LocalDateTime.now().minusDays(1))).isZero();
+        assertThat(stock()).isEqualTo(10);
+        assertThat(usedVouchers()).isZero();
+        assertThat(cart.getCart(user).tongSoLuong()).isEqualTo(3);
+    }
 
     @Test
     void doubleClick_createsOneOrderAndUsesVoucherOnce() throws Exception {

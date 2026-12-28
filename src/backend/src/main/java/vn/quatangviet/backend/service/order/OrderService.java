@@ -362,27 +362,13 @@ public class OrderService {
 
     @Transactional
     public OrderCancelResponse cancelOrder(Long userId, String orderCode, OrderCancelRequest request, String clientIp) {
-        DonHang order = orders.findLockedBySoDonHang(orderCode.trim().toUpperCase(Locale.ROOT))
-                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
-        checkOwner(userId, order);
+        DonHang order = lockOwnedOrder(userId, orderCode);
         if (!order.getTrangThai().choPhepKhachTuHuy()) {
             throw new AppException(ErrorCode.ORDER_CANCEL_LOCKED);
         }
 
         boolean wasPaid = order.getTrangThai() == TrangThaiDon.PAID;
-        order.setTrangThai(TrangThaiDon.CANCELLED);
-        order.setLyDoHuy(request.lyDoHuy().trim());
-        order.setThoiDiemHuy(LocalDateTime.now());
-        orders.save(order);
-
-        List<ChiTietDon> lines = orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(order.getMaDonHang());
-        for (ChiTietDon line : lines) {
-            products.incrementStock(line.getHopQua().getMaHopQua(), line.getSoLuong());
-        }
-
-        if (order.getMaGiamGia() != null && order.getMaGiamGia().getMaVoucher() != null) {
-            vouchers.decrementUsageIfPositive(order.getMaGiamGia().getMaVoucher());
-        }
+        cancelAndRestoreStock(order, request.lyDoHuy().trim());
 
         if (wasPaid) {
             refunds.requestForCancelledOrder(order, clientIp);
@@ -401,15 +387,60 @@ public class OrderService {
         );
     }
 
+    @Transactional
+    public void expireUnpaidOrder(Long orderId, List<String> closedCodes) {
+        DonHang order = orders.findLockedByMaDonHang(orderId).orElse(null);
+        if (order == null || order.getTrangThai() != TrangThaiDon.PENDING
+                || LocalDateTime.now().isBefore(order.hanThanhToan())) {
+            return;
+        }
+
+        List<ThanhToan> attempts = payments.findByDonHang_MaDonHangOrderByMaThanhToanAsc(orderId);
+        if (!closedCodes.equals(attempts.stream().map(ThanhToan::getMaGiaoDich).toList())) {
+            return;
+        }
+        for (ThanhToan payment : attempts) {
+            if (!List.of("PENDING", "FAILED").contains(payment.getTrangThai())
+                    || payment.getThoiDiemThanhToan() != null
+                    || payment.getSoTien().compareTo(order.getTongThanhToan()) != 0) {
+                return;
+            }
+        }
+        attempts.forEach(payment -> payment.setTrangThai("FAILED"));
+        order.setHuyTuDong(true);
+        cancelAndRestoreStock(order, "Đã hết thời hạn thanh toán");
+    }
+
+    private void cancelAndRestoreStock(DonHang order, String reason) {
+        order.setTrangThai(TrangThaiDon.CANCELLED);
+        order.setLyDoHuy(reason);
+        order.setThoiDiemHuy(LocalDateTime.now());
+        orders.save(order);
+
+        List<ChiTietDon> lines = orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(order.getMaDonHang());
+        for (ChiTietDon line : lines) {
+            products.incrementStock(line.getHopQua().getMaHopQua(), line.getSoLuong());
+        }
+        if (order.getMaGiamGia() != null && order.getMaGiamGia().getMaVoucher() != null) {
+            vouchers.decrementUsageIfPositive(order.getMaGiamGia().getMaVoucher());
+        }
+    }
+
     private void recordFrequentCancellations(DonHang order, Long userId, String clientIp) {
-        long count = orders.countByNguoiDung_MaNguoiDungAndTrangThaiAndThoiDiemHuyAfter(
-                userId, TrangThaiDon.CANCELLED, order.getThoiDiemHuy().minusHours(24));
+        long count = orders.countCustomerCancellations(userId, order.getThoiDiemHuy().minusHours(24));
         if (count >= CANCEL_ABUSE_THRESHOLD) {
             String severity = count >= CANCEL_ABUSE_HIGH_THRESHOLD ? "HIGH" : "MEDIUM";
             auditService.recordEvent(order.getNguoiDung(), "ORDER_CANCEL_ABUSE", severity,
                     "/api/v1/orders/" + order.getSoDonHang() + "/cancel", clientIp,
                     "Hủy " + count + " đơn hàng trong 24 giờ gần nhất");
         }
+    }
+
+    public DonHang lockOwnedOrder(Long userId, String orderCode) {
+        DonHang order = orders.findLockedBySoDonHang(orderCode.trim().toUpperCase(Locale.ROOT))
+                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
+        checkOwner(userId, order);
+        return order;
     }
 
     public DonHang loadOwnedOrder(Long userId, String orderCode) {

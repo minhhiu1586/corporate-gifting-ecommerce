@@ -53,6 +53,10 @@ Ví dụ, 30 hộp cùng mã giá 400.000đ mỗi hộp được giảm 10%, cò
 
 Vòng đời đơn hàng gồm 6 trạng thái: Chờ thanh toán (`pending`), Đã thanh toán (`paid`), Đang chuẩn bị quà (`preparing`), Đang giao (`shipping`), Hoàn tất (`delivered`) và Đã hủy (`cancelled`). Khách hàng chỉ được tự hủy đơn khi đơn còn ở trạng thái `pending` hoặc `paid`; khi đơn đã chuyển sang Đang chuẩn bị quà (`preparing`), hệ thống khóa nút tự hủy để tránh thất thoát hàng in logo riêng.
 
+Đơn chờ thanh toán được giữ hàng 15 phút từ lúc tạo. Tạo lại mã QR không gia hạn. Mỗi phút, Backend kiểm tra các đơn quá hạn. Đơn chưa tạo giao dịch có thể hủy ngay trong lượt kiểm tra. Nếu đã có giao dịch, chỉ hủy khi PayOS xác nhận tất cả đã đóng và chưa thu tiền. Nếu chưa rõ kết quả, giữ nguyên đơn để đối soát.
+
+Khi hủy do hết hạn, hoàn kho và lượt voucher một lần, giữ lịch sử đơn và giữ nguyên giỏ hiện tại. Khách có thể chọn đặt lại từ lịch sử. Trước khi đặt lại, cần kiểm tra giá, tồn kho, thiết kế và ưu đãi hiện hành.
+
 ## 3. Yêu cầu phi chức năng cốt lõi
 
 - Hiệu năng và SEO: điểm Google Lighthouse trên trang chủ và trang sản phẩm đạt SEO từ 90 trở lên, Performance từ 85 trở lên, Best Practices từ 90 trở lên; API lọc sản phẩm trung bình dưới 300ms; lọc chéo Dashboard dưới 2 giây.

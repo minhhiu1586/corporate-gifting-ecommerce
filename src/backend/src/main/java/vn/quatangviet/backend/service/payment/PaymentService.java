@@ -67,9 +67,12 @@ public class PaymentService {
 
     @Transactional
     public PayOsCreateResponse createPayOsPayment(Long userId, String orderCode) {
-        DonHang order = orderService.loadOwnedOrder(userId, orderCode);
+        DonHang order = orderService.lockOwnedOrder(userId, orderCode);
         if (order.getTrangThai() != TrangThaiDon.PENDING) {
             throw new AppException(ErrorCode.ORDER_NOT_PAYABLE);
+        }
+        if (!LocalDateTime.now().isBefore(order.hanThanhToan())) {
+            throw new AppException(ErrorCode.PAYMENT_WINDOW_CLOSED);
         }
 
         PayOsCreateResponse gatewayResponse = paymentGateway.createPayment(order);

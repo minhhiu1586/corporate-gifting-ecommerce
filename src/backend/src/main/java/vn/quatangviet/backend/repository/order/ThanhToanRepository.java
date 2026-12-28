@@ -10,6 +10,8 @@ import java.util.Optional;
 
 public interface ThanhToanRepository extends JpaRepository<ThanhToan, Long> {
 
+    List<ThanhToan> findByDonHang_MaDonHangOrderByMaThanhToanAsc(Long maDonHang);
+
     Optional<ThanhToan> findFirstByDonHang_MaDonHangOrderByNgayTaoDesc(Long maDonHang);
 
     List<ThanhToan> findByDonHang_MaDonHangAndTrangThai(Long maDonHang, String trangThai);

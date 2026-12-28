@@ -153,6 +153,8 @@ Nếu dùng schema cũ có bảng `chiet_khau_b2b`, xem [hướng dẫn chuyển
 
 ### Các bước khởi chạy
 
+Với MySQL đã có dữ liệu, [kiểm tra cột và đơn chờ thanh toán](data/README.md#uc-08-hủy-đơn-quá-hạn) trước khi chạy Backend. Tác vụ hủy đơn áp dụng cả cho đơn cũ ở dev và prod.
+
 Nếu chưa có `.env`, sao chép [.env.example](.env.example) thành `.env` ở thư mục gốc. Điền thông tin kết nối MySQL và `JWT_SECRET` ngẫu nhiên dài ít nhất 32 byte. Với MySQL cục bộ, dùng đúng mật khẩu đã đặt cho `app_user`. Không đưa `.env` vào Git.
 
 ```powershell

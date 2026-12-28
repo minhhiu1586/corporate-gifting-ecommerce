@@ -31,9 +31,9 @@ class DonHangRepositoryTest {
         saveCancelledOrder(customer, "DH03", now.minusHours(25));
         saveCancelledOrder(customer, "DH04", null);
         saveCancelledOrder(other, "DH05", now.minusHours(1));
+        saveCancelledOrder(customer, "DH06", now.minusHours(1)).setHuyTuDong(true);
 
-        long count = orders.countByNguoiDung_MaNguoiDungAndTrangThaiAndThoiDiemHuyAfter(
-                customer.getMaNguoiDung(), TrangThaiDon.CANCELLED, now.minusHours(24));
+        long count = orders.countCustomerCancellations(customer.getMaNguoiDung(), now.minusHours(24));
 
         assertEquals(1, count);
     }
@@ -46,13 +46,13 @@ class DonHangRepositoryTest {
         return entityManager.persist(user);
     }
 
-    private void saveCancelledOrder(NguoiDung user, String code, LocalDateTime cancelledAt) {
+    private DonHang saveCancelledOrder(NguoiDung user, String code, LocalDateTime cancelledAt) {
         DonHang order = new DonHang();
         order.setNguoiDung(user);
         order.setSoDonHang(code);
         order.setNgayTao(LocalDateTime.of(2026, 12, 20, 10, 0));
         order.setTrangThai(TrangThaiDon.CANCELLED);
         order.setThoiDiemHuy(cancelledAt);
-        orders.save(order);
+        return orders.save(order);
     }
 }

@@ -1,0 +1,2 @@
+ALTER TABLE don_hang
+    ADD COLUMN huy_tu_dong BOOLEAN NOT NULL DEFAULT FALSE;

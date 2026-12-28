@@ -38,7 +38,7 @@ Dùng tiền tố `/api/v1`. Hợp đồng Excel có 42 mã API, trong đó Back
 ### Dịch vụ bên ngoài
 
 - API-12 trả HTTP 503 với mã `UPLOAD_UNAVAILABLE` khi chưa cấu hình Cloudinary. Ảnh mới chỉ lưu qua Cloudinary.
-- API-26 trả HTTP 503 với mã `PAYMENT_UNAVAILABLE` nếu PayOS chưa được cấu hình, không phản hồi hoặc không trả đủ thông tin thanh toán. Frontend giữ đơn chờ thanh toán và cho phép thử lại.
+- API-26 trả HTTP 503 với mã `PAYMENT_UNAVAILABLE` nếu PayOS chưa được cấu hình, không phản hồi hoặc không trả đủ thông tin thanh toán. Frontend giữ đơn chờ thanh toán và cho phép thử lại khi còn hạn.
 - API-27 trên `prod` chỉ nhận thông báo PayOS v2 có đối tượng `data`. Dữ liệu sai định dạng trả HTTP 400. Khi thiếu cấu hình PayOS ở `dev`, không xử lý giao dịch và trả HTTP 503.
 - Khi Brevo chưa được cấu hình, tác vụ nhắc lịch giữ nguyên trạng thái chưa gửi.
 
@@ -49,6 +49,9 @@ Dùng tiền tố `/api/v1`. Hợp đồng Excel có 42 mã API, trong đó Back
 - API-20 tính phí theo điểm giao. Bảng `diem_giao_hang` chỉ lưu tổng số hộp mỗi nơi. Chưa có quan hệ phân bổ tới từng dòng `chi_tiet_don`. Không suy ra người nhận từng mẫu quà hoặc thiệp từ tổng số hộp.
 - Thêm vào giỏ chưa giữ hàng. API-22 kiểm tra và trừ kho khi tạo đơn. Nếu không đủ hàng, trả HTTP 409 (`OUT_OF_STOCK`) và giữ nguyên giỏ. Nếu voucher hết lượt, không trừ kho.
 - Với cùng một tài khoản, thao tác sửa giỏ và đặt hàng được xử lý lần lượt. Chỉ xóa các dòng đã đặt. Khi giỏ đã trống, yêu cầu đặt lần nữa trả HTTP 400 (`CART_EMPTY`). Nếu mất kết nối lúc đặt, kiểm tra lịch sử đơn qua `GET /api/v1/orders` trước khi gửi lại.
+- API-26 chỉ cho tạo QR khi đơn còn chờ và chưa đủ 15 phút từ `ngayTao`. Quá hạn trả HTTP 400 với mã `ORDER_NOT_PAYABLE`. Frontend dùng `ngayTao` từ API-24 để đếm ngược theo múi giờ Backend. Khi hết giờ, tải lại đơn để biết trạng thái thực tế. Nếu đơn vẫn chờ, hiển thị đang xác minh thanh toán.
+- Tác vụ hủy đơn gọi PayOS cho từng giao dịch đã lưu. Chỉ chấp nhận phản hồi hợp lệ, khớp mã và tiền, trạng thái `EXPIRED` hoặc `CANCELLED`, số đã thu bằng 0 và không có giao dịch chuyển tiền. Khi chưa đủ căn cứ, thử lại ở lượt sau. Nếu PayOS báo đã thu tiền nhưng chưa có webhook, cần đối soát và kiểm tra webhook trước khi xử lý tiếp.
+- API-24 giữ thông tin đơn đã hủy. Khi khách chọn Đặt lại, Frontend đọc `items` và dùng `POST /api/v1/cart/items` với `maHopQua`, `maThietKe`, `soLuong` sau khi xác nhận. Thông báo riêng dòng không thêm được, không tự áp dụng voucher cũ.
 - API-26 tạo giao dịch PayOS. API-27 kiểm tra chữ ký, mã giao dịch và số tiền của cả giao dịch lẫn đơn. Mã phải khớp bản ghi đã tạo. Với thông báo thử nghiệm, số đơn cũng phải khớp. Gửi lại thông báo thành công cho cùng mã không tạo thêm hóa đơn, lượt kích hoạt QR hay cảnh báo.
 - Đơn hàng dùng chữ hoa trong Java và MySQL, chữ thường trong JSON. Chỉ đơn `pending` được chuyển sang `paid` khi nhận tiền. Sau khi lưu thành công mới gửi email hóa đơn. API-28 lấy chứng từ của giao dịch đã trả tiền.
 - API-25 và API-27 cùng khóa đơn trước khi đổi trạng thái. Nếu khách hủy sau khi trả tiền hoặc tiền đến sau khi hủy, đơn vẫn là `cancelled`. Kho và lượt voucher chỉ được hoàn lúc hủy. Thông báo đến muộn không kích hoạt QR và không gửi hóa đơn.

@@ -22,9 +22,11 @@ import vn.quatangviet.backend.repository.order.ThanhToanRepository;
 import vn.quatangviet.backend.service.design.MediaUploadService;
 import vn.quatangviet.backend.service.marketing.BrevoEmailService;
 import vn.quatangviet.backend.service.marketing.ReminderSchedulerService;
+import vn.quatangviet.backend.service.order.OrderExpiryScheduler;
 import vn.quatangviet.backend.service.order.OrderService;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CyclicBarrier;
@@ -47,6 +49,7 @@ import static org.mockito.Mockito.when;
 class PaymentConcurrencyTest {
 
     @Autowired private PaymentService paymentService;
+    @Autowired private OrderExpiryScheduler expiry;
     @Autowired private OrderService orderService;
     @Autowired private NguoiDungRepository users;
     @Autowired private DonHangRepository orders;
@@ -166,6 +169,80 @@ class PaymentConcurrencyTest {
         assertEquals("REFUND_PENDING", payments.findById(extraId).orElseThrow().getTrangThai());
         assertEquals(1, refundAlertCount("EXTRA-" + code));
         verify(invoices).generateInvoicePdfForOrder(any());
+    }
+
+    @Test
+    void expiredOrder_cannotRequestAnotherQr() {
+        makeOverdue();
+
+        var error = assertThrows(AppException.class, () -> paymentService.createPayOsPayment(customerId, code));
+
+        assertEquals(ErrorCode.PAYMENT_WINDOW_CLOSED, error.getErrorCode());
+        verifyNoInteractions(gateway);
+    }
+
+    @Test
+    void uncertainPayment_keepsOrderUntilConfirmedClosed() {
+        makeOverdue();
+        when(gateway.isClosedWithoutPayment(any())).thenThrow(new IllegalStateException());
+        expiry.expireOrders();
+        assertEquals(TrangThaiDon.PENDING, currentOrder().getTrangThai());
+
+        org.mockito.Mockito.doReturn(true).when(gateway).isClosedWithoutPayment(any());
+        expiry.expireOrders();
+        assertEquals(TrangThaiDon.CANCELLED, currentOrder().getTrangThai());
+        assertEquals("FAILED", currentPayment().getTrangThai());
+
+        pay();
+        pay();
+        assertOneRefund();
+        verifyNoInteractions(email, invoices);
+    }
+
+    @Test
+    void anotherPaymentStillOpen_preventsAutomaticCancellation() {
+        makeOverdue();
+        newPayment(currentOrder(), "OTHER-" + code);
+        when(gateway.isClosedWithoutPayment(any())).thenAnswer(call ->
+                call.getArgument(0, ThanhToan.class).getMaThanhToan().equals(paymentId));
+
+        expiry.expireOrders();
+
+        assertEquals(TrangThaiDon.PENDING, currentOrder().getTrangThai());
+        assertEquals("PENDING", currentPayment().getTrangThai());
+    }
+
+    @Test
+    void paymentConfirmedDuringLookup_isNotCancelled() {
+        makeOverdue();
+        when(gateway.isClosedWithoutPayment(any())).thenAnswer(call -> {
+            if (call.getArgument(0, ThanhToan.class).getMaThanhToan().equals(paymentId)) {
+                pay();
+            }
+            return true;
+        });
+
+        expiry.expireOrders();
+
+        assertEquals(TrangThaiDon.PAID, currentOrder().getTrangThai());
+        assertEquals("PAID", currentPayment().getTrangThai());
+    }
+
+    @Test
+    void newPaymentWhileChecking_invalidatesPreviousResult() {
+        makeOverdue();
+        var order = currentOrder();
+        newPayment(order, "OTHER-" + code);
+
+        orderService.expireUnpaidOrder(order.getMaDonHang(), List.of("PAY-" + code));
+
+        assertEquals(TrangThaiDon.PENDING, currentOrder().getTrangThai());
+    }
+
+    private void makeOverdue() {
+        var order = currentOrder();
+        order.setNgayTao(LocalDateTime.now().minusMinutes(16));
+        orders.save(order);
     }
 
     private void pay() {

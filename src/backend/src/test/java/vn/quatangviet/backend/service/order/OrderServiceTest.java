@@ -226,8 +226,7 @@ class OrderServiceTest {
         when(orders.findLockedBySoDonHang("QTV-20261228-1003")).thenReturn(Optional.of(order));
         when(orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(100L)).thenReturn(List.of());
         when(qrCodes.findByDonHang_MaDonHang(100L)).thenReturn(List.of(qr));
-        when(orders.countByNguoiDung_MaNguoiDungAndTrangThaiAndThoiDiemHuyAfter(
-                eq(1L), eq(TrangThaiDon.CANCELLED), any(LocalDateTime.class))).thenReturn(count);
+        when(orders.countCustomerCancellations(eq(1L), any(LocalDateTime.class))).thenReturn(count);
 
         OrderCancelResponse res = orderService.cancelOrder(
                 1L, "QTV-20261228-1003", new OrderCancelRequest("Hủy đơn đã thanh toán"), "10.0.0.1");
@@ -235,8 +234,7 @@ class OrderServiceTest {
         assertEquals("cancelled", res.trangThai());
         assertFalse(qr.getDaKichHoat());
         assertNotNull(order.getThoiDiemHuy());
-        verify(orders).countByNguoiDung_MaNguoiDungAndTrangThaiAndThoiDiemHuyAfter(
-                1L, TrangThaiDon.CANCELLED, order.getThoiDiemHuy().minusHours(24));
+        verify(orders).countCustomerCancellations(1L, order.getThoiDiemHuy().minusHours(24));
         verify(refunds).requestForCancelledOrder(order, "10.0.0.1");
         verify(vouchers).decrementUsageIfPositive(15L);
         verify(qrCodes).saveAll(List.of(qr));

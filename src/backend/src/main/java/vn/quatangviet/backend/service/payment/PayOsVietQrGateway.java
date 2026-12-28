@@ -11,8 +11,9 @@ import vn.quatangviet.backend.exception.ErrorCode;
 import vn.quatangviet.backend.model.dto.payment.PayOsCreateResponse;
 import vn.quatangviet.backend.model.dto.payment.PayOsWebhookRequest;
 import vn.quatangviet.backend.model.entity.DonHang;
+import vn.quatangviet.backend.model.entity.ThanhToan;
 
-import java.time.Instant;
+import java.time.ZoneId;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -22,7 +23,6 @@ import java.util.TreeMap;
 public class PayOsVietQrGateway implements PaymentGateway {
 
     private static final String PAYOS_API_URL = "https://api-merchant.payos.vn/v2/payment-requests";
-    private static final long PAYMENT_TTL_SECONDS = 900L;
 
     private final HmacSignatureService hmac;
     private final String clientId;
@@ -57,6 +57,30 @@ public class PayOsVietQrGateway implements PaymentGateway {
         } catch (RestClientException ex) {
             throw new AppException(ErrorCode.PAYMENT_UNAVAILABLE);
         }
+    }
+
+    @Override
+    public boolean isClosedWithoutPayment(ThanhToan payment) {
+        requireConfiguration();
+        JsonNode response = restClient.get()
+                .uri(PAYOS_API_URL + "/{code}", payment.getMaGiaoDich())
+                .header("x-client-id", clientId)
+                .header("x-api-key", apiKey)
+                .retrieve()
+                .body(JsonNode.class);
+        if (response == null || !"00".equals(response.path("code").asText())) {
+            return false;
+        }
+        JsonNode data = response.path("data");
+        String status = data.path("status").asText();
+        return ("EXPIRED".equals(status) || "CANCELLED".equals(status))
+                && payment.getMaGiaoDich().equals(data.path("orderCode").asText())
+                && data.path("amount").isNumber()
+                && payment.getSoTien().compareTo(data.path("amount").decimalValue()) == 0
+                && data.path("amountPaid").isNumber()
+                && data.path("amountPaid").decimalValue().signum() == 0
+                && data.path("transactions").isArray() && data.path("transactions").isEmpty()
+                && verifyPayOsV2Signature(data, response.path("signature").asText());
     }
 
     private void requireConfiguration() {
@@ -134,7 +158,7 @@ public class PayOsVietQrGateway implements PaymentGateway {
         body.put("description", description);
         body.put("cancelUrl", cancelUrl);
         body.put("returnUrl", returnUrl);
-        body.put("expiredAt", Instant.now().plusSeconds(PAYMENT_TTL_SECONDS).getEpochSecond());
+        body.put("expiredAt", order.hanThanhToan().atZone(ZoneId.systemDefault()).toEpochSecond());
         body.put("signature", signature);
 
         JsonNode response = restClient.post()

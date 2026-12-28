@@ -4,6 +4,10 @@ server:
 spring:
   profiles:
     default: dev
+  http:
+    client:
+      connect-timeout: 3s
+      read-timeout: 5s
   application:
     name: quatangviet-backend
   servlet:

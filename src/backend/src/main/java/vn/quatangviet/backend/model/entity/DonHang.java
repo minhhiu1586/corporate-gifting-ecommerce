@@ -2,6 +2,7 @@ package vn.quatangviet.backend.model.entity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDateTime;
 
 @Entity
@@ -11,6 +12,8 @@ import java.time.LocalDateTime;
     @Index(name = "idx_don_hang_ngay_tao", columnList = "ngay_tao")
 })
 public class DonHang {
+
+    public static final Duration THOI_GIAN_GIU_HANG = Duration.ofMinutes(15);
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -71,11 +74,18 @@ public class DonHang {
     @Column(name = "thoi_diem_huy")
     private LocalDateTime thoiDiemHuy;
 
+    @Column(name = "huy_tu_dong", nullable = false, columnDefinition = "BOOLEAN DEFAULT FALSE")
+    private boolean huyTuDong;
+
     @Column(name = "nguon_utm", length = 80)
     private String nguonUtm;
 
     @Column(name = "ngay_tao", nullable = false)
     private LocalDateTime ngayTao = LocalDateTime.now();
+
+    public LocalDateTime hanThanhToan() {
+        return ngayTao.plus(THOI_GIAN_GIU_HANG);
+    }
 
     public Long getMaDonHang() { return maDonHang; }
     public void setMaDonHang(Long maDonHang) { this.maDonHang = maDonHang; }
@@ -113,6 +123,8 @@ public class DonHang {
     public void setLyDoHuy(String lyDoHuy) { this.lyDoHuy = lyDoHuy; }
     public LocalDateTime getThoiDiemHuy() { return thoiDiemHuy; }
     public void setThoiDiemHuy(LocalDateTime thoiDiemHuy) { this.thoiDiemHuy = thoiDiemHuy; }
+    public boolean isHuyTuDong() { return huyTuDong; }
+    public void setHuyTuDong(boolean huyTuDong) { this.huyTuDong = huyTuDong; }
     public String getNguonUtm() { return nguonUtm; }
     public void setNguonUtm(String nguonUtm) { this.nguonUtm = nguonUtm; }
     public LocalDateTime getNgayTao() { return ngayTao; }

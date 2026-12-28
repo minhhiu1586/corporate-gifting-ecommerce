@@ -41,9 +41,10 @@ public class PaymentController {
     }
 
     @Operation(tags = "Đơn hàng và Thanh toán", summary = "Tạo liên kết và mã VietQR PayOS",
-        description = "Khởi tạo giao dịch thanh toán VietQR động cho đơn hàng ở trạng thái pending.")
+        description = "Tạo mã VietQR trong 15 phút từ lúc đặt hàng. Tạo lại mã không kéo dài thời hạn.")
     @SecurityRequirement(name = "BearerAuth")
     @ApiResponse(responseCode = "201", description = "Tạo mã VietQR thành công", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Đơn đã hết hạn hoặc không còn chờ thanh toán")
     @ApiResponse(responseCode = "401", ref = "#/components/responses/Unauthorized")
     @ApiResponse(responseCode = "503", description = "Tạm thời chưa thể thanh toán")
     @PostMapping("/create")

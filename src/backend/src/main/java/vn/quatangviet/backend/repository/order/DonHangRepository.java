@@ -1,6 +1,7 @@
 package vn.quatangviet.backend.repository.order;
 
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -12,6 +13,7 @@ import vn.quatangviet.backend.model.entity.DonHang;
 import vn.quatangviet.backend.model.entity.TrangThaiDon;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 public interface DonHangRepository extends JpaRepository<DonHang, Long>, JpaSpecificationExecutor<DonHang> {
@@ -20,6 +22,17 @@ public interface DonHangRepository extends JpaRepository<DonHang, Long>, JpaSpec
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<DonHang> findLockedBySoDonHang(String soDonHang);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<DonHang> findLockedByMaDonHang(Long maDonHang);
+
+    @Query("""
+            select d.maDonHang from DonHang d
+            where d.trangThai = vn.quatangviet.backend.model.entity.TrangThaiDon.PENDING
+              and d.ngayTao <= :cutoff and d.maDonHang > :afterId
+            order by d.maDonHang
+            """)
+    List<Long> findExpiredOrderIds(@Param("cutoff") LocalDateTime cutoff, @Param("afterId") Long afterId, Limit limit);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
@@ -36,8 +49,11 @@ public interface DonHangRepository extends JpaRepository<DonHang, Long>, JpaSpec
             TrangThaiDon trangThai,
             Pageable pageable);
 
-    long countByNguoiDung_MaNguoiDungAndTrangThaiAndThoiDiemHuyAfter(
-            Long maNguoiDung,
-            TrangThaiDon trangThai,
-            LocalDateTime since);
+    @Query("""
+            select count(d) from DonHang d
+            where d.nguoiDung.maNguoiDung = :userId and d.huyTuDong = false
+              and d.trangThai = vn.quatangviet.backend.model.entity.TrangThaiDon.CANCELLED
+              and d.thoiDiemHuy > :since
+            """)
+    long countCustomerCancellations(@Param("userId") Long userId, @Param("since") LocalDateTime since);
 }

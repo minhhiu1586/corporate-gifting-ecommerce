@@ -15,6 +15,22 @@ Hệ thống lưu dữ liệu trong MySQL 8.0 với quy mô đủ lớn để ph
 - `assets/`: file `manifest.csv` ghi nguồn ảnh hộp quà, sticker SVG, font Google Fonts và thông tin bản quyền.
 - `exports/`: bảng thống kê mô tả dữ liệu (số lượng bản ghi, khoảng thời gian, phân bố trạng thái và danh mục) dùng cho Chương 3 báo cáo.
 
+### UC-08. Hủy đơn quá hạn
+
+Với MySQL đã có dữ liệu, dừng Backend, sao lưu và kiểm tra đúng database trước khi chạy phiên bản mới.
+
+```sql
+SELECT DATABASE();
+SHOW COLUMNS FROM don_hang WHERE Field IN ('thoi_diem_huy', 'huy_tu_dong');
+SELECT so_don_hang, ngay_tao FROM don_hang
+WHERE trang_thai = 'PENDING' AND ngay_tao <= NOW() - INTERVAL 15 MINUTE;
+```
+
+- Chỉ chạy [SQL thời điểm hủy](migrations/UC-08-thoi-diem-huy-don.sql) nếu còn thiếu `thoi_diem_huy`. Chỉ chạy [SQL hủy tự động](migrations/UC-08-huy-tu-dong.sql) nếu còn thiếu `huy_tu_dong`. Kiểm tra lại hai cột trước khi khởi động. Cột mới mặc định bằng 0 cho dữ liệu cũ.
+- Với database dev mới, Hibernate có thể tạo bảng theo entity. Trên prod, chuẩn bị schema trước vì Hibernate chỉ kiểm tra.
+- Rà soát các đơn chờ cũ, đặc biệt là đơn mẫu chưa từng trừ kho. Khi khởi động, tác vụ có thể hủy các đơn đủ điều kiện và hoàn kho, lượt voucher. Dùng database thử riêng để kiểm tra.
+- Khi hủy tự động, Backend ghi `huy_tu_dong = 1` và thời điểm hủy. Loại các đơn này khỏi thống kê khách chủ động hủy trong 24 giờ.
+
 ### Dữ liệu chiết khấu UC-10
 
 Tính riêng từng cặp mã đơn và mã hộp quà theo [UC-10](../docs/specs/02-usecase-srs.md). Dùng chung các mốc 10, 30, 100 hộp và mức giảm 5%, 10%, 15% cho cả cá nhân và doanh nghiệp. Không nhân số lượng theo số điểm giao. Khi tổng hợp doanh thu, chỉ trừ tiền giảm của đơn một lần.
