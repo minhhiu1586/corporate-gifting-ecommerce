@@ -171,7 +171,7 @@ npm run dev
 
 Sau khi Backend khởi chạy, mở tài liệu và kiểm thử API trực quan tại `http://localhost:8080/swagger-ui.html` (xem quy trình kiểm thử chi tiết tại [CONTRIBUTING.md](CONTRIBUTING.md)).
 
-Thông số kết nối MySQL cục bộ mặc định được khai báo trong [docker-compose.yml](docker-compose.yml) và [src/backend/.env.example](src/backend/.env.example): `localhost:3307`, tên cơ sở dữ liệu `corporate_gifting`, tài khoản `app_user`.
+Thông số kết nối MySQL cục bộ mặc định và các khóa tích hợp PayOS, Cloudinary, Brevo được khai báo mẫu trong [docker-compose.yml](docker-compose.yml) và [.env.example](.env.example): `localhost:3307`, tên cơ sở dữ liệu `corporate_gifting`, tài khoản `app_user`.
 
 ## 6. Tài liệu dự án và tiến độ
 
@@ -191,10 +191,10 @@ Thông số kết nối MySQL cục bộ mặc định được khai báo trong 
 | Module | Nội dung chính | Trạng thái |
 | :--- | :--- | :--- |
 | **Module 0** | Phân tích yêu cầu, 5 sơ đồ thiết kế, hợp đồng 42 mã API, bộ kiểm thử IEEE 829 | Hoàn thành |
-| **Module 1** | Khung Backend Spring Boot 3 theo mô hình MVC, 18 bảng JPA MySQL, xác thực `UC-01` (JWT, RBAC, khóa 5 lần sai, Swagger, JUnit 5), Seed Data 12 tháng | Đang thực hiện (Backend Auth đã có, đang kiểm thử tích hợp) |
-| **Module 2** | Danh mục hộp quà, chiết khấu theo số lượng, chiến dịch mùa vụ, Storefront Next.js và Technical SEO | Đang thực hiện (cần đồng bộ biểu mẫu đăng ký với API-01 và API-02) |
-| **Module 3** | Trình thiết kế thiệp Canvas/SVG, chữ ký điện tử, gói nâng cấp Luxury và trang lời chúc QR | Kế hoạch |
-| **Module 4** | Giỏ hàng, đặt đơn nhiều địa chỉ + Leaflet/Haversine, thanh toán PayOS VietQR và hóa đơn PDF | Kế hoạch |
-| **Module 5** | Voucher, lịch sự kiện nhắc qua Brevo, chiến dịch UTM và ghi nhận hành vi người dùng | Kế hoạch |
+| **Module 1** | Khung Backend Spring Boot 3 theo mô hình MVC, 18 bảng JPA MySQL, xác thực `UC-01` (JWT, RBAC, khóa 5 lần sai, Swagger, JUnit 5), Seed Data 12 tháng | Đang thực hiện (Backend `M1.1` hoàn thành, chờ Seed Data `M1.3`) |
+| **Module 2** | Danh mục hộp quà, chiết khấu theo số lượng, chiến dịch mùa vụ, Storefront Next.js và Technical SEO | Đang thực hiện (Backend `M2.1` hoàn thành, Frontend `M2.2` đang triển khai) |
+| **Module 3** | Trình thiết kế thiệp Canvas/SVG, chữ ký điện tử, gói nâng cấp Luxury và trang lời chúc QR | Đang thực hiện (Backend `M3.1` hoàn thành, chờ Frontend `M3.2`) |
+| **Module 4** | Giỏ hàng, đặt đơn nhiều địa chỉ + Leaflet/Haversine, thanh toán PayOS VietQR và hóa đơn PDF | Đang thực hiện (Backend `M4.1` hoàn thành, chờ Frontend `M4.2`) |
+| **Module 5** | Voucher, lịch sự kiện nhắc qua Brevo, chiến dịch UTM và ghi nhận hành vi người dùng | Đang thực hiện (Backend `M5.1` hoàn thành, chờ Frontend `M5.2` và Analytics `M5.3`) |
 | **Module 6** | Pipeline phân tích MySQL và Admin BI Dashboard tương tác (Apache ECharts, Giám sát an toàn) | Kế hoạch |
 | **Module 7** | Triển khai thực tế, kiểm thử Lighthouse/Bảo mật/Độ trễ, Video Demo và Báo cáo cuối kỳ | Kế hoạch |
