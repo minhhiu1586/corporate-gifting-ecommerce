@@ -3,7 +3,9 @@ package vn.quatangviet.backend.service.payment;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.exception.ErrorCode;
@@ -17,6 +19,7 @@ import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
 import vn.quatangviet.backend.repository.auth.NhatKyAnToanRepository;
 import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
+import vn.quatangviet.backend.service.design.MediaUploadService;
 import vn.quatangviet.backend.service.marketing.BrevoEmailService;
 import vn.quatangviet.backend.service.marketing.ReminderSchedulerService;
 import vn.quatangviet.backend.service.order.OrderService;
@@ -37,12 +40,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-@SpringBootTest(properties = {
-        "spring.datasource.url=jdbc:h2:mem:payments;DB_CLOSE_DELAY=-1",
-        "spring.datasource.driver-class-name=org.h2.Driver",
-        "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
-        "spring.jpa.hibernate.ddl-auto=create-drop"
-})
+@ActiveProfiles("test")
+@MockitoBean(types = MediaUploadService.class)
+@SpringBootTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY)
 class PaymentConcurrencyTest {
 
     @Autowired private PaymentService paymentService;

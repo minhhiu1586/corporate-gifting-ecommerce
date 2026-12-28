@@ -40,6 +40,8 @@ public enum ErrorCode {
     PRODUCT_NOT_CUSTOMIZABLE(HttpStatus.BAD_REQUEST, "Hộp quà này chưa hỗ trợ cá nhân hóa"),
     INVALID_UPLOAD_FILE(HttpStatus.BAD_REQUEST, "Chỉ hỗ trợ ảnh PNG hoặc JPG tối đa 5MB"),
     INVALID_UPLOAD_FOLDER(HttpStatus.BAD_REQUEST, "Thư mục lưu ảnh không hợp lệ"),
+    UPLOAD_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Tạm thời chưa thể tải ảnh lên"),
+    PAYMENT_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Tạm thời chưa thể thanh toán"),
     UPLOAD_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "Không thể tải ảnh lên lúc này"),
     INVALID_CANVAS_JSON(HttpStatus.BAD_REQUEST, "Dữ liệu thiết kế thiệp chưa đúng định dạng"),
     RATE_LIMIT_EXCEEDED(HttpStatus.TOO_MANY_REQUESTS, "Bạn thao tác quá nhanh, vui lòng thử lại sau"),

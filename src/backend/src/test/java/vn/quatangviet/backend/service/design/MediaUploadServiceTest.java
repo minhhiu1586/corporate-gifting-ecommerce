@@ -5,13 +5,13 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.mock.web.MockMultipartFile;
 import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.exception.ErrorCode;
-import vn.quatangviet.backend.model.dto.design.MediaUploadResponse;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class MediaUploadServiceTest {
 
@@ -23,14 +23,14 @@ class MediaUploadServiceTest {
     Path tempDir;
 
     @Test
-    void uploadImage_validPngWithoutCloudinary_savesLocally() {
+    void uploadImage_withoutCloudinary_rejectsUploadWithoutWritingFile() {
         MediaUploadService service = new MediaUploadService("", "", "", tempDir.toString());
         MockMultipartFile file = new MockMultipartFile("file", "logo.png", "image/png", PNG_HEADER);
 
-        MediaUploadResponse response = service.uploadImage(file, "logo");
+        AppException ex = assertThrows(AppException.class, () -> service.uploadImage(file, "logo"));
 
-        assertTrue(response.url().startsWith("/api/v1/uploads/files/logo/"));
-        assertTrue(response.publicId().startsWith("local/logo/"));
+        assertEquals(ErrorCode.UPLOAD_UNAVAILABLE, ex.getErrorCode());
+        assertFalse(Files.exists(tempDir.resolve("logo")));
     }
 
     @Test

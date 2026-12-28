@@ -10,6 +10,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.web.client.RestClient;
 import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.exception.ErrorCode;
 import vn.quatangviet.backend.model.dto.payment.PayOsWebhookRequest;
@@ -58,7 +59,8 @@ class PaymentServiceTest {
     @BeforeEach
     void setUp() {
         hmac = new HmacSignatureService();
-        gateway = new PayOsVietQrGateway(hmac, SECRET, "http://localhost:3000/checkout/success");
+        gateway = new PayOsVietQrGateway(hmac, "test", "test", SECRET,
+                "https://example.com/success", "https://example.com/cancel", RestClient.builder());
         paymentService = new PaymentService(
                 orders, payments, qrCodes, orderService, gateway, auditService, new ObjectMapper(),
                 new RefundService(payments, auditService), events);

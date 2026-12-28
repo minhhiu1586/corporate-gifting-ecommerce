@@ -3,6 +3,7 @@ package vn.quatangviet.backend.controller;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
@@ -22,7 +23,12 @@ import vn.quatangviet.backend.repository.order.DiemGiaoHangRepository;
 import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.repository.order.MucGioHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
+import vn.quatangviet.backend.service.design.MediaUploadService;
+import vn.quatangviet.backend.service.marketing.BrevoEmailService;
+import vn.quatangviet.backend.service.payment.PaymentGateway;
 
+@ActiveProfiles("test")
+@MockitoBean(types = {PaymentGateway.class, BrevoEmailService.class, MediaUploadService.class})
 @SpringBootTest(properties = "spring.autoconfigure.exclude="
     + "org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration")
 @AutoConfigureMockMvc

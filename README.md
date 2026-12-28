@@ -153,25 +153,37 @@ Nếu dùng schema cũ có bảng `chiet_khau_b2b`, xem [hướng dẫn chuyển
 
 ### Các bước khởi chạy
 
+Nếu chưa có `.env`, sao chép [.env.example](.env.example) thành `.env` ở thư mục gốc. Điền thông tin kết nối MySQL và `JWT_SECRET` ngẫu nhiên dài ít nhất 32 byte. Với MySQL cục bộ, dùng đúng mật khẩu đã đặt cho `app_user`. Không đưa `.env` vào Git.
+
 ```powershell
 # 1. Khởi chạy cơ sở dữ liệu MySQL 8.0 (cổng host 3307 tránh xung đột cổng 3306 mặc định)
 docker compose up -d mysql
 docker ps
 
-# 2. Chạy Backend Spring Boot và chạy Unit Test
-cd src/backend
-mvn spring-boot:run
+# 2. Kiểm thử rồi chạy Backend
+Set-Location src/backend
 mvn test
+mvn spring-boot:run
 
-# 3. Cài đặt và chạy Frontend Next.js (sau khi khởi tạo Module 2)
-cd src/frontend
+# 3. Mở terminal khác từ thư mục gốc để chạy Frontend
+Set-Location src/frontend
 npm install
 npm run dev
 ```
 
 Sau khi Backend khởi chạy, mở tài liệu và kiểm thử API trực quan tại `http://localhost:8080/swagger-ui.html` (xem quy trình kiểm thử chi tiết tại [CONTRIBUTING.md](CONTRIBUTING.md)).
 
-Thông số kết nối MySQL cục bộ mặc định và các khóa tích hợp PayOS, Cloudinary, Brevo được khai báo mẫu trong [docker-compose.yml](docker-compose.yml) và [.env.example](.env.example): `localhost:3307`, tên cơ sở dữ liệu `corporate_gifting`, tài khoản `app_user`.
+### Môi trường Backend
+
+| Môi trường | Cách chọn | Dữ liệu và dịch vụ |
+| --- | --- | --- |
+| `dev` | Mặc định khi chạy Backend | Đọc `.env`, MySQL cục bộ, Hibernate `update`, mở Swagger. |
+| `test` | Các bài kiểm thử Spring dùng `@ActiveProfiles("test")` | H2 trong bộ nhớ, tạo và xóa bảng khi kiểm thử. Dùng mock cho dịch vụ ngoài, tắt lịch gửi thư. |
+| `prod` | Đặt biến môi trường `SPRING_PROFILES_ACTIVE=prod` trên máy chủ | MySQL đã có schema, Hibernate `validate`, cookie Secure, tắt Swagger và OpenAPI. |
+
+Trong `dev`, PayOS, Brevo và Cloudinary dùng dịch vụ thật. Khi thiếu cấu hình, chức năng tương ứng báo lỗi. Ảnh cũ trên máy vẫn đọc được trong `dev`. Bài kiểm thử không cần khóa dịch vụ thật.
+
+Khi triển khai, cấp các biến trong [.env.example](.env.example) qua môi trường máy chủ, dùng địa chỉ HTTPS cho Frontend, CORS và hai URL PayOS. `prod` không đọc tệp `.env` cục bộ. Đặt khóa JWT riêng và chạy migration cần thiết trước khi khởi động. Không dùng cấu hình MySQL của Docker Compose cục bộ cho máy chủ thật.
 
 ## 6. Tài liệu dự án và tiến độ
 

@@ -7,7 +7,7 @@ import vn.quatangviet.backend.model.entity.DonHang;
 
 public interface PaymentGateway {
 
-    PayOsCreateResponse createPayment(DonHang order, String transactionCode);
+    PayOsCreateResponse createPayment(DonHang order);
 
     boolean verifyWebhookSignature(PayOsWebhookRequest webhook);
 

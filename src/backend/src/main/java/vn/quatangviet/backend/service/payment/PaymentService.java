@@ -72,8 +72,7 @@ public class PaymentService {
             throw new AppException(ErrorCode.ORDER_NOT_PAYABLE);
         }
 
-        String transactionCode = "PAYOS-" + order.getSoDonHang() + "-" + randomToken(6);
-        PayOsCreateResponse gatewayResponse = paymentGateway.createPayment(order, transactionCode);
+        PayOsCreateResponse gatewayResponse = paymentGateway.createPayment(order);
 
         ThanhToan payment = new ThanhToan();
         payment.setDonHang(order);

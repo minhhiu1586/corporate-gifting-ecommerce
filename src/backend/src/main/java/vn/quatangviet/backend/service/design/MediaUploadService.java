@@ -25,7 +25,6 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Set;
-import java.util.UUID;
 
 @Service
 public class MediaUploadService {
@@ -45,28 +44,28 @@ public class MediaUploadService {
             @Value("${app.cloudinary.cloud-name:}") String cloudName,
             @Value("${app.cloudinary.api-key:}") String apiKey,
             @Value("${app.cloudinary.api-secret:}") String apiSecret,
-            @Value("${app.upload.local-dir:uploads}") String localDir) {
+            @Value("${app.upload.local-dir:}") String localDir) {
         this.cloudName = cloudName == null ? "" : cloudName.trim();
         this.apiKey = apiKey == null ? "" : apiKey.trim();
         this.apiSecret = apiSecret == null ? "" : apiSecret.trim();
-        this.localBaseDir = Path.of(localDir).toAbsolutePath().normalize();
+        this.localBaseDir = localDir == null || localDir.isBlank() ? null : Path.of(localDir).toAbsolutePath().normalize();
         this.restClient = RestClient.create();
     }
 
     public MediaUploadResponse uploadImage(MultipartFile file, String folder) {
         String normalizedFolder = validateFolder(folder);
         byte[] bytes = validateAndReadBytes(file);
-        String extension = detectImageExtension(bytes, file.getContentType());
+        String extension = detectImageExtension(bytes);
 
-        if (isCloudinaryConfigured()) {
-            return uploadToCloudinary(bytes, normalizedFolder, extension);
+        if (!isCloudinaryConfigured()) {
+            throw new AppException(ErrorCode.UPLOAD_UNAVAILABLE);
         }
-        return saveLocally(bytes, normalizedFolder, extension);
+        return uploadToCloudinary(bytes, normalizedFolder, extension);
     }
 
     public byte[] loadLocalFile(String folder, String filename) {
         String normalizedFolder = validateFolder(folder);
-        if (filename == null || !filename.matches(SAFE_FILENAME_REGEX)) {
+        if (localBaseDir == null || filename == null || !filename.matches(SAFE_FILENAME_REGEX)) {
             throw new AppException(ErrorCode.NOT_FOUND);
         }
         Path target = localBaseDir.resolve(normalizedFolder).resolve(filename).normalize();
@@ -109,15 +108,12 @@ public class MediaUploadService {
         }
     }
 
-    private String detectImageExtension(byte[] bytes, String contentType) {
+    private String detectImageExtension(byte[] bytes) {
         if (isPng(bytes)) {
             return "png";
         }
         if (isJpeg(bytes)) {
             return "jpg";
-        }
-        if ("image/png".equalsIgnoreCase(contentType) || "image/jpeg".equalsIgnoreCase(contentType)) {
-            throw new AppException(ErrorCode.INVALID_UPLOAD_FILE);
         }
         throw new AppException(ErrorCode.INVALID_UPLOAD_FILE);
     }
@@ -172,22 +168,7 @@ public class MediaUploadService {
         } catch (AppException ex) {
             throw ex;
         } catch (Exception ex) {
-            log.warn("Lỗi tải ảnh lên Cloudinary: {}", ex.getMessage());
-            throw new AppException(ErrorCode.UPLOAD_FAILED);
-        }
-    }
-
-    private MediaUploadResponse saveLocally(byte[] bytes, String folder, String extension) {
-        String filename = UUID.randomUUID() + "." + extension;
-        Path targetDir = localBaseDir.resolve(folder);
-        Path targetFile = targetDir.resolve(filename);
-        try {
-            Files.createDirectories(targetDir);
-            Files.write(targetFile, bytes);
-            String publicId = "local/" + folder + "/" + filename;
-            String url = "/api/v1/uploads/files/" + folder + "/" + filename;
-            return new MediaUploadResponse(url, publicId);
-        } catch (IOException ex) {
+            log.warn("Không thể tải ảnh lên Cloudinary ({})", ex.getClass().getSimpleName());
             throw new AppException(ErrorCode.UPLOAD_FAILED);
         }
     }

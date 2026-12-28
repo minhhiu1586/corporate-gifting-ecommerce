@@ -35,6 +35,13 @@ Dùng tiền tố `/api/v1`. Hợp đồng Excel có 42 mã API, trong đó Back
 - API-04 xóa cookie. Frontend xóa Access Token đã lưu. Access Token đã cấp có thể còn hiệu lực đến khi hết hạn.
 - API-42 kiểm tra RBAC trên Swagger. Chưa xác thực trả 401, khách hàng trả 403, quản trị viên nhận `data.status = ADMIN_OK`.
 
+### Dịch vụ bên ngoài
+
+- API-12 trả HTTP 503 với mã `UPLOAD_UNAVAILABLE` khi chưa cấu hình Cloudinary. Ảnh mới chỉ lưu qua Cloudinary.
+- API-26 trả HTTP 503 với mã `PAYMENT_UNAVAILABLE` nếu PayOS chưa được cấu hình, không phản hồi hoặc không trả đủ thông tin thanh toán. Frontend giữ đơn chờ thanh toán và cho phép thử lại.
+- API-27 trên `prod` chỉ nhận thông báo PayOS v2 có đối tượng `data`. Dữ liệu sai định dạng trả HTTP 400. Khi thiếu cấu hình PayOS ở `dev`, không xử lý giao dịch và trả HTTP 503.
+- Khi Brevo chưa được cấu hình, tác vụ nhắc lịch giữ nguyên trạng thái chưa gửi.
+
 ### Giỏ hàng, đặt hàng và thanh toán
 
 - API-10 trả các bậc `chietKhauSoLuong` của một mã hộp quà. Chọn ngưỡng đang bật lớn nhất không vượt quá tổng số hộp cùng mã trong đơn. Không có bậc phù hợp thì giảm 0%.

@@ -1,11 +1,13 @@
 package vn.quatangviet.backend.service.payment;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import vn.quatangviet.backend.exception.AppException;
+import vn.quatangviet.backend.exception.ErrorCode;
 import vn.quatangviet.backend.model.dto.payment.PayOsCreateResponse;
 import vn.quatangviet.backend.model.dto.payment.PayOsWebhookRequest;
 import vn.quatangviet.backend.model.entity.DonHang;
@@ -32,44 +34,48 @@ public class PayOsVietQrGateway implements PaymentGateway {
 
     public PayOsVietQrGateway(
             HmacSignatureService hmac,
-            String checksumKey,
-            String returnUrl) {
-        this(hmac, "", "", checksumKey, returnUrl, returnUrl);
-    }
-
-    @Autowired
-    public PayOsVietQrGateway(
-            HmacSignatureService hmac,
             @Value("${app.payos.client-id:}") String clientId,
             @Value("${app.payos.api-key:}") String apiKey,
-            @Value("${app.payos.checksum-key:quatangviet-dev-payos-checksum-key-2026}") String checksumKey,
-            @Value("${app.payos.return-url:http://localhost:3000/checkout/success}") String returnUrl,
-            @Value("${app.payos.cancel-url:http://localhost:3000/checkout/cancel}") String cancelUrl) {
+            @Value("${app.payos.checksum-key}") String checksumKey,
+            @Value("${app.payos.return-url}") String returnUrl,
+            @Value("${app.payos.cancel-url}") String cancelUrl,
+            RestClient.Builder builder) {
         this.hmac = hmac;
         this.clientId = clientId == null ? "" : clientId.trim();
         this.apiKey = apiKey == null ? "" : apiKey.trim();
         this.checksumKey = checksumKey == null ? "" : checksumKey.trim();
         this.returnUrl = returnUrl;
         this.cancelUrl = cancelUrl;
-        this.restClient = RestClient.create();
+        this.restClient = builder.build();
     }
 
     @Override
-    public PayOsCreateResponse createPayment(DonHang order, String transactionCode) {
-        if (isLivePayOsConfigured()) {
-            return callLivePayOsApi(order, transactionCode);
+    public PayOsCreateResponse createPayment(DonHang order) {
+        requireConfiguration();
+        try {
+            return requestPayment(order);
+        } catch (RestClientException ex) {
+            throw new AppException(ErrorCode.PAYMENT_UNAVAILABLE);
         }
-        return createLocalDevPayment(order, transactionCode);
+    }
+
+    private void requireConfiguration() {
+        if (clientId.isBlank() || apiKey.isBlank() || checksumKey.isBlank()
+                || returnUrl.isBlank() || cancelUrl.isBlank()) {
+            throw new AppException(ErrorCode.PAYMENT_UNAVAILABLE);
+        }
     }
 
     @Override
     public boolean verifyWebhookSignature(PayOsWebhookRequest webhook) {
+        requireConfiguration();
         String canonical = buildCanonicalPayload(webhook);
         return hmac.verify(canonical, webhook.signature(), checksumKey);
     }
 
     @Override
     public boolean verifyPayOsV2Signature(JsonNode dataNode, String signature) {
+        requireConfiguration();
         if (dataNode == null || !dataNode.isObject() || signature == null || signature.isBlank()) {
             return false;
         }
@@ -111,11 +117,7 @@ public class PayOsVietQrGateway implements PaymentGateway {
                 + "&status=" + webhook.status().trim().toUpperCase();
     }
 
-    private boolean isLivePayOsConfigured() {
-        return !clientId.isBlank() && !apiKey.isBlank() && !checksumKey.isBlank();
-    }
-
-    private PayOsCreateResponse callLivePayOsApi(DonHang order, String transactionCode) {
+    private PayOsCreateResponse requestPayment(DonHang order) {
         long orderCode = buildNumericOrderCode(order);
         int amount = order.getTongThanhToan().intValue();
         String description = buildShortDescription(order.getSoDonHang());
@@ -144,24 +146,17 @@ public class PayOsVietQrGateway implements PaymentGateway {
                 .retrieve()
                 .body(JsonNode.class);
 
-        if (response == null || !"00".equals(response.path("code").asText()) || !response.has("data")) {
-            return createLocalDevPayment(order, transactionCode);
+        if (response == null || !"00".equals(response.path("code").asText())) {
+            throw new AppException(ErrorCode.PAYMENT_UNAVAILABLE);
         }
 
-        JsonNode data = response.get("data");
-        String checkoutUrl = data.path("checkoutUrl").asText();
-        String qrCode = data.path("qrCode").asText();
-        String txCode = String.valueOf(orderCode);
-        return new PayOsCreateResponse(checkoutUrl, qrCode, txCode, order.getTongThanhToan());
-    }
-
-    private PayOsCreateResponse createLocalDevPayment(DonHang order, String transactionCode) {
-        String amountStr = order.getTongThanhToan().stripTrailingZeros().toPlainString();
-        String qrPayload = "00020101021238570010A000000727012700069704360113QUATANGVIET010208QRIBFTTA530370454"
-                + String.format("%02d", amountStr.length()) + amountStr
-                + "5802VN62" + order.getSoDonHang();
-        String checkoutUrl = returnUrl + "?orderCode=" + order.getSoDonHang() + "&tx=" + transactionCode;
-        return new PayOsCreateResponse(checkoutUrl, qrPayload, transactionCode, order.getTongThanhToan());
+        JsonNode data = response.path("data");
+        String checkoutUrl = data.path("checkoutUrl").asText("");
+        String qrCode = data.path("qrCode").asText("");
+        if (!checkoutUrl.startsWith("https://") || qrCode.isBlank()) {
+            throw new AppException(ErrorCode.PAYMENT_UNAVAILABLE);
+        }
+        return new PayOsCreateResponse(checkoutUrl, qrCode, String.valueOf(orderCode), order.getTongThanhToan());
     }
 
     private long buildNumericOrderCode(DonHang order) {
