@@ -15,6 +15,7 @@ import vn.quatangviet.backend.model.entity.ChiTietDon;
 import vn.quatangviet.backend.model.entity.DonHang;
 import vn.quatangviet.backend.model.entity.HopQua;
 import vn.quatangviet.backend.model.entity.MaGiamGia;
+import vn.quatangviet.backend.model.entity.MaQrLoiChuc;
 import vn.quatangviet.backend.model.entity.MucGioHang;
 import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.model.entity.TrangThaiDon;
@@ -28,6 +29,7 @@ import vn.quatangviet.backend.repository.order.DiemGiaoHangRepository;
 import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.repository.order.MucGioHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
+import vn.quatangviet.backend.service.auth.SecurityAuditService;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -35,7 +37,11 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -52,6 +58,7 @@ class OrderServiceTest {
     @Mock private MaQrLoiChucRepository qrCodes;
     @Mock private NguoiDungRepository users;
     @Mock private ChietKhauSoLuongRepository discounts;
+    @Mock private SecurityAuditService auditService;
 
     private OrderService orderService;
 
@@ -61,7 +68,8 @@ class OrderServiceTest {
                 orders, orderItems, shipments, payments, cartItems, products,
                 vouchers, qrCodes, users,
                 new PricingCalculator(discounts),
-                new ShippingCalculator(10.850632, 106.771913)
+                new ShippingCalculator(10.850632, 106.771913),
+                auditService
         );
     }
 
@@ -172,6 +180,39 @@ class OrderServiceTest {
         assertEquals("cancelled", res.trangThai());
         assertEquals(14, gift.getTonKho());
         verify(products).save(gift);
+    }
+
+    @Test
+    void cancelOrder_whenPaidWithVoucherAndAbuseThreshold_restoresVoucherDeactivatesQrAndLogsAudit() {
+        DonHang order = createOrder(1L, "QTV-20261228-1003", TrangThaiDon.PAID);
+        MaGiamGia voucher = new MaGiamGia();
+        voucher.setMaVoucher(15L);
+        order.setMaGiamGia(voucher);
+
+        MaQrLoiChuc qr = new MaQrLoiChuc();
+        qr.setMaQr(99L);
+        qr.setDaKichHoat(true);
+
+        when(orders.findBySoDonHangIgnoreCase("QTV-20261228-1003")).thenReturn(Optional.of(order));
+        when(orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(100L)).thenReturn(List.of());
+        when(qrCodes.findByDonHang_MaDonHang(100L)).thenReturn(List.of(qr));
+        when(orders.countByNguoiDung_MaNguoiDungAndTrangThaiAndNgayCapNhatAfter(
+                eq(1L), eq(TrangThaiDon.CANCELLED), any(LocalDateTime.class))).thenReturn(3L);
+
+        OrderCancelResponse res = orderService.cancelOrder(
+                1L, "QTV-20261228-1003", new OrderCancelRequest("Hủy đơn đã thanh toán"), "10.0.0.1");
+
+        assertEquals("cancelled", res.trangThai());
+        assertFalse(qr.getDaKichHoat());
+        verify(vouchers).decrementUsageIfPositive(15L);
+        verify(qrCodes).saveAll(List.of(qr));
+        verify(auditService).recordEvent(
+                eq(order.getNguoiDung()),
+                eq("ORDER_CANCEL_ABUSE"),
+                eq("MEDIUM"),
+                eq("/api/v1/orders/QTV-20261228-1003/cancel"),
+                eq("10.0.0.1"),
+                contains("3 đơn hàng"));
     }
 
     private NguoiDung createUser(Long id) {
