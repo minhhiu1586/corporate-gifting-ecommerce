@@ -3,6 +3,8 @@ package vn.quatangviet.backend.service.order;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import vn.quatangviet.backend.exception.AppException;
@@ -38,6 +40,8 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.contains;
@@ -183,6 +187,7 @@ class OrderServiceTest {
         AppException ex = assertThrows(AppException.class,
                 () -> orderService.cancelOrder(1L, "QTV-20261228-1001", new OrderCancelRequest("Đổi ý")));
         assertEquals(ErrorCode.ORDER_CANCEL_LOCKED, ex.getErrorCode());
+        assertNull(order.getThoiDiemHuy());
     }
 
     @Test
@@ -200,12 +205,14 @@ class OrderServiceTest {
                 1L, "QTV-20261228-1002", new OrderCancelRequest("Đặt nhầm số lượng"));
 
         assertEquals("cancelled", res.trangThai());
+        assertNotNull(order.getThoiDiemHuy());
         assertEquals(14, gift.getTonKho());
         verify(products).save(gift);
     }
 
-    @Test
-    void cancelOrder_whenPaidWithVoucherAndAbuseThreshold_restoresVoucherDeactivatesQrAndLogsAudit() {
+    @ParameterizedTest
+    @CsvSource({"3, MEDIUM", "5, HIGH"})
+    void cancelOrder_whenPaid_restoresVoucherDeactivatesQrAndLogsAbuse(long count, String severity) {
         DonHang order = createOrder(1L, "QTV-20261228-1003", TrangThaiDon.PAID);
         MaGiamGia voucher = new MaGiamGia();
         voucher.setMaVoucher(15L);
@@ -218,23 +225,26 @@ class OrderServiceTest {
         when(orders.findBySoDonHangIgnoreCase("QTV-20261228-1003")).thenReturn(Optional.of(order));
         when(orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(100L)).thenReturn(List.of());
         when(qrCodes.findByDonHang_MaDonHang(100L)).thenReturn(List.of(qr));
-        when(orders.countByNguoiDung_MaNguoiDungAndTrangThaiAndNgayCapNhatAfter(
-                eq(1L), eq(TrangThaiDon.CANCELLED), any(LocalDateTime.class))).thenReturn(3L);
+        when(orders.countByNguoiDung_MaNguoiDungAndTrangThaiAndThoiDiemHuyAfter(
+                eq(1L), eq(TrangThaiDon.CANCELLED), any(LocalDateTime.class))).thenReturn(count);
 
         OrderCancelResponse res = orderService.cancelOrder(
                 1L, "QTV-20261228-1003", new OrderCancelRequest("Hủy đơn đã thanh toán"), "10.0.0.1");
 
         assertEquals("cancelled", res.trangThai());
         assertFalse(qr.getDaKichHoat());
+        assertNotNull(order.getThoiDiemHuy());
+        verify(orders).countByNguoiDung_MaNguoiDungAndTrangThaiAndThoiDiemHuyAfter(
+                1L, TrangThaiDon.CANCELLED, order.getThoiDiemHuy().minusHours(24));
         verify(vouchers).decrementUsageIfPositive(15L);
         verify(qrCodes).saveAll(List.of(qr));
         verify(auditService).recordEvent(
                 eq(order.getNguoiDung()),
                 eq("ORDER_CANCEL_ABUSE"),
-                eq("MEDIUM"),
+                eq(severity),
                 eq("/api/v1/orders/QTV-20261228-1003/cancel"),
                 eq("10.0.0.1"),
-                contains("3 đơn hàng"));
+                contains(count + " đơn hàng"));
     }
 
     private NguoiDung createUser(Long id) {

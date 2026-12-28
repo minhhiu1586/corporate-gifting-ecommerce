@@ -68,6 +68,9 @@ public class DonHang {
     @Column(name = "ly_do_huy", length = 255)
     private String lyDoHuy;
 
+    @Column(name = "thoi_diem_huy")
+    private LocalDateTime thoiDiemHuy;
+
     @Column(name = "nguon_utm", length = 80)
     private String nguonUtm;
 
@@ -108,6 +111,8 @@ public class DonHang {
     public void setTrangThai(TrangThaiDon trangThai) { this.trangThai = trangThai; }
     public String getLyDoHuy() { return lyDoHuy; }
     public void setLyDoHuy(String lyDoHuy) { this.lyDoHuy = lyDoHuy; }
+    public LocalDateTime getThoiDiemHuy() { return thoiDiemHuy; }
+    public void setThoiDiemHuy(LocalDateTime thoiDiemHuy) { this.thoiDiemHuy = thoiDiemHuy; }
     public String getNguonUtm() { return nguonUtm; }
     public void setNguonUtm(String nguonUtm) { this.nguonUtm = nguonUtm; }
     public LocalDateTime getNgayTao() { return ngayTao; }

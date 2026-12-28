@@ -21,7 +21,7 @@ public interface DonHangRepository extends JpaRepository<DonHang, Long>, JpaSpec
             TrangThaiDon trangThai,
             Pageable pageable);
 
-    long countByNguoiDung_MaNguoiDungAndTrangThaiAndNgayCapNhatAfter(
+    long countByNguoiDung_MaNguoiDungAndTrangThaiAndThoiDiemHuyAfter(
             Long maNguoiDung,
             TrangThaiDon trangThai,
             LocalDateTime since);

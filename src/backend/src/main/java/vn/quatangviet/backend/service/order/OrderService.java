@@ -382,6 +382,7 @@ public class OrderService {
         boolean wasPaid = order.getTrangThai() == TrangThaiDon.PAID;
         order.setTrangThai(TrangThaiDon.CANCELLED);
         order.setLyDoHuy(request.lyDoHuy().trim());
+        order.setThoiDiemHuy(LocalDateTime.now());
         orders.save(order);
 
         List<ChiTietDon> lines = orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(order.getMaDonHang());
@@ -404,8 +405,8 @@ public class OrderService {
         }
 
         if (auditService != null) {
-            long recentCancels = orders.countByNguoiDung_MaNguoiDungAndTrangThaiAndNgayCapNhatAfter(
-                    userId, TrangThaiDon.CANCELLED, LocalDateTime.now().minusHours(24));
+            long recentCancels = orders.countByNguoiDung_MaNguoiDungAndTrangThaiAndThoiDiemHuyAfter(
+                    userId, TrangThaiDon.CANCELLED, order.getThoiDiemHuy().minusHours(24));
             if (recentCancels >= CANCEL_ABUSE_THRESHOLD) {
                 String severity = recentCancels >= CANCEL_ABUSE_HIGH_THRESHOLD ? "HIGH" : "MEDIUM";
                 auditService.recordEvent(
