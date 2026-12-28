@@ -98,7 +98,7 @@ public class AdminOrderService {
             AdminOrderStatusRequest request,
             Long adminId,
             String clientIp) {
-        DonHang order = orders.findBySoDonHangIgnoreCase(orderCode.trim())
+        DonHang order = orders.findLockedBySoDonHang(orderCode.trim().toUpperCase(Locale.ROOT))
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
         TrangThaiDon next = parseStatus(request.trangThai());
 

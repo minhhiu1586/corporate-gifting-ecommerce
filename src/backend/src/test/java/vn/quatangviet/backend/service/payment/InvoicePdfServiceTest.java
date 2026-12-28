@@ -63,7 +63,7 @@ class InvoicePdfServiceTest {
         when(orderService.loadOwnedOrder(1L, "QTV-20261228-9999")).thenReturn(order);
         when(orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(1L)).thenReturn(List.of(item));
         when(shipments.findByDonHang_MaDonHangOrderByMaDiemGiaoAsc(1L)).thenReturn(List.of());
-        when(payments.findFirstByDonHang_MaDonHangOrderByNgayTaoDesc(1L)).thenReturn(Optional.of(payment));
+        when(payments.findFirstByDonHang_MaDonHangAndTrangThaiOrderByNgayTaoDesc(1L, "PAID")).thenReturn(Optional.of(payment));
 
         byte[] pdf = invoicePdfService.generateInvoicePdf(1L, "QTV-20261228-9999");
 
@@ -93,7 +93,7 @@ class InvoicePdfServiceTest {
         when(orderService.loadOwnedOrder(1L, "QTV-20261228-7777")).thenReturn(order);
         when(orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(2L)).thenReturn(List.of(item));
         when(shipments.findByDonHang_MaDonHangOrderByMaDiemGiaoAsc(2L)).thenReturn(List.of());
-        when(payments.findFirstByDonHang_MaDonHangOrderByNgayTaoDesc(2L)).thenReturn(Optional.empty());
+        when(payments.findFirstByDonHang_MaDonHangAndTrangThaiOrderByNgayTaoDesc(2L, "PAID")).thenReturn(Optional.empty());
 
         byte[] pdf = invoicePdfService.generateInvoicePdf(1L, "QTV-20261228-7777");
         String rawPdf = new String(pdf, StandardCharsets.ISO_8859_1);

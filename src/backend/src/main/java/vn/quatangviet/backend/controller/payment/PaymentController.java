@@ -50,8 +50,8 @@ public class PaymentController {
     }
 
     @Operation(tags = "Đơn hàng và Thanh toán", summary = "Webhook xác nhận thanh toán PayOS",
-        description = "Hỗ trợ cả payload webhook chuẩn PayOS v2 (code/data/signature) và định dạng kiểm thử cục bộ; xác thực HMAC-SHA256, đối chiếu số tiền, chuyển đơn sang paid và kích hoạt mã QR lời chúc.")
-    @ApiResponse(responseCode = "200", description = "Xác nhận thanh toán thành công", useReturnTypeSchema = true)
+        description = "Xác minh chữ ký và số tiền. Chỉ đơn chờ thanh toán được chuyển sang paid. Khoản tiền đến sau khi hủy được ghi nhận để hoàn thủ công.")
+    @ApiResponse(responseCode = "200", description = "Đã xử lý thông báo thanh toán", useReturnTypeSchema = true)
     @PostMapping("/webhook")
     public vn.quatangviet.backend.model.dto.common.ApiResponse<PayOsWebhookResponse> handleWebhook(
             @RequestBody JsonNode request,

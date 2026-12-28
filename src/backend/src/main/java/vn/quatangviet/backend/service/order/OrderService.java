@@ -1,6 +1,5 @@
 package vn.quatangviet.backend.service.order;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -25,7 +24,6 @@ import vn.quatangviet.backend.model.dto.order.OrderSummaryResponse;
 import vn.quatangviet.backend.model.entity.ChiTietDon;
 import vn.quatangviet.backend.model.entity.DiemGiaoHang;
 import vn.quatangviet.backend.model.entity.DonHang;
-import vn.quatangviet.backend.model.entity.HopQua;
 import vn.quatangviet.backend.model.entity.MaGiamGia;
 import vn.quatangviet.backend.model.entity.MaQrLoiChuc;
 import vn.quatangviet.backend.model.entity.MucGioHang;
@@ -44,6 +42,7 @@ import vn.quatangviet.backend.repository.order.ThanhToanRepository;
 import vn.quatangviet.backend.service.auth.SecurityAuditService;
 import vn.quatangviet.backend.service.common.TaxCodeValidator;
 import vn.quatangviet.backend.service.marketing.VoucherService;
+import vn.quatangviet.backend.service.payment.RefundService;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -79,23 +78,8 @@ public class OrderService {
     private final PricingCalculator pricing;
     private final ShippingCalculator shipping;
     private final SecurityAuditService auditService;
+    private final RefundService refunds;
 
-    public OrderService(
-            DonHangRepository orders,
-            ChiTietDonRepository orderItems,
-            DiemGiaoHangRepository shipments,
-            ThanhToanRepository payments,
-            MucGioHangRepository cartItems,
-            HopQuaRepository products,
-            MaGiamGiaRepository vouchers,
-            MaQrLoiChucRepository qrCodes,
-            NguoiDungRepository users,
-            PricingCalculator pricing,
-            ShippingCalculator shipping) {
-        this(orders, orderItems, shipments, payments, cartItems, products, vouchers, qrCodes, users, pricing, shipping, null);
-    }
-
-    @Autowired
     public OrderService(
             DonHangRepository orders,
             ChiTietDonRepository orderItems,
@@ -108,7 +92,8 @@ public class OrderService {
             NguoiDungRepository users,
             PricingCalculator pricing,
             ShippingCalculator shipping,
-            SecurityAuditService auditService) {
+            SecurityAuditService auditService,
+            RefundService refunds) {
         this.orders = orders;
         this.orderItems = orderItems;
         this.shipments = shipments;
@@ -121,6 +106,7 @@ public class OrderService {
         this.pricing = pricing;
         this.shipping = shipping;
         this.auditService = auditService;
+        this.refunds = refunds;
     }
 
     @Transactional
@@ -339,8 +325,10 @@ public class OrderService {
                         s.getMaVanDon(),
                         s.getTrangThaiGiao()))
                 .toList();
+        String paymentStatus = order.getTrangThai() == TrangThaiDon.CANCELLED ? "REFUND_PENDING" : "PAID";
         OrderPaymentSummaryDto paymentDto = payments
-                .findFirstByDonHang_MaDonHangOrderByNgayTaoDesc(order.getMaDonHang())
+                .findFirstByDonHang_MaDonHangAndTrangThaiOrderByNgayTaoDesc(order.getMaDonHang(), paymentStatus)
+                .or(() -> payments.findFirstByDonHang_MaDonHangOrderByNgayTaoDesc(order.getMaDonHang()))
                 .map(this::toPaymentSummary)
                 .orElse(null);
 
@@ -374,7 +362,9 @@ public class OrderService {
 
     @Transactional
     public OrderCancelResponse cancelOrder(Long userId, String orderCode, OrderCancelRequest request, String clientIp) {
-        DonHang order = loadOwnedOrder(userId, orderCode);
+        DonHang order = orders.findLockedBySoDonHang(orderCode.trim().toUpperCase(Locale.ROOT))
+                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
+        checkOwner(userId, order);
         if (!order.getTrangThai().choPhepKhachTuHuy()) {
             throw new AppException(ErrorCode.ORDER_CANCEL_LOCKED);
         }
@@ -387,9 +377,7 @@ public class OrderService {
 
         List<ChiTietDon> lines = orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(order.getMaDonHang());
         for (ChiTietDon line : lines) {
-            HopQua product = line.getHopQua();
-            product.setTonKho(product.getTonKho() + line.getSoLuong());
-            products.save(product);
+            products.incrementStock(line.getHopQua().getMaHopQua(), line.getSoLuong());
         }
 
         if (order.getMaGiamGia() != null && order.getMaGiamGia().getMaVoucher() != null) {
@@ -397,6 +385,7 @@ public class OrderService {
         }
 
         if (wasPaid) {
+            refunds.requestForCancelledOrder(order, clientIp);
             List<MaQrLoiChuc> linkedQrs = qrCodes.findByDonHang_MaDonHang(order.getMaDonHang());
             for (MaQrLoiChuc qr : linkedQrs) {
                 qr.setDaKichHoat(false);
@@ -404,21 +393,7 @@ public class OrderService {
             qrCodes.saveAll(linkedQrs);
         }
 
-        if (auditService != null) {
-            long recentCancels = orders.countByNguoiDung_MaNguoiDungAndTrangThaiAndThoiDiemHuyAfter(
-                    userId, TrangThaiDon.CANCELLED, order.getThoiDiemHuy().minusHours(24));
-            if (recentCancels >= CANCEL_ABUSE_THRESHOLD) {
-                String severity = recentCancels >= CANCEL_ABUSE_HIGH_THRESHOLD ? "HIGH" : "MEDIUM";
-                auditService.recordEvent(
-                        order.getNguoiDung(),
-                        "ORDER_CANCEL_ABUSE",
-                        severity,
-                        "/api/v1/orders/" + order.getSoDonHang() + "/cancel",
-                        clientIp,
-                        "Hủy " + recentCancels + " đơn hàng trong 24 giờ gần nhất"
-                );
-            }
-        }
+        recordFrequentCancellations(order, userId, clientIp);
 
         return new OrderCancelResponse(
                 order.getSoDonHang(),
@@ -426,13 +401,28 @@ public class OrderService {
         );
     }
 
+    private void recordFrequentCancellations(DonHang order, Long userId, String clientIp) {
+        long count = orders.countByNguoiDung_MaNguoiDungAndTrangThaiAndThoiDiemHuyAfter(
+                userId, TrangThaiDon.CANCELLED, order.getThoiDiemHuy().minusHours(24));
+        if (count >= CANCEL_ABUSE_THRESHOLD) {
+            String severity = count >= CANCEL_ABUSE_HIGH_THRESHOLD ? "HIGH" : "MEDIUM";
+            auditService.recordEvent(order.getNguoiDung(), "ORDER_CANCEL_ABUSE", severity,
+                    "/api/v1/orders/" + order.getSoDonHang() + "/cancel", clientIp,
+                    "Hủy " + count + " đơn hàng trong 24 giờ gần nhất");
+        }
+    }
+
     public DonHang loadOwnedOrder(Long userId, String orderCode) {
         DonHang order = orders.findBySoDonHangIgnoreCase(orderCode.trim())
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
+        checkOwner(userId, order);
+        return order;
+    }
+
+    private void checkOwner(Long userId, DonHang order) {
         if (!Objects.equals(order.getNguoiDung().getMaNguoiDung(), userId)) {
             throw new AppException(ErrorCode.FORBIDDEN);
         }
-        return order;
     }
 
     private MaGiamGia resolveValidVoucher(String code, BigDecimal subtotal) {

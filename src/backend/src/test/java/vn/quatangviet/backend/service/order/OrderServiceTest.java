@@ -32,6 +32,7 @@ import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.repository.order.MucGioHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
 import vn.quatangviet.backend.service.auth.SecurityAuditService;
+import vn.quatangviet.backend.service.payment.RefundService;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -63,6 +64,7 @@ class OrderServiceTest {
     @Mock private NguoiDungRepository users;
     @Mock private ChietKhauSoLuongRepository discounts;
     @Mock private SecurityAuditService auditService;
+    @Mock private RefundService refunds;
 
     private OrderService orderService;
 
@@ -73,7 +75,7 @@ class OrderServiceTest {
                 vouchers, qrCodes, users,
                 new PricingCalculator(discounts),
                 new ShippingCalculator(10.850632, 106.771913),
-                auditService
+                auditService, refunds
         );
     }
 
@@ -182,7 +184,7 @@ class OrderServiceTest {
     @Test
     void cancelOrder_whenPreparing_throwsCancelLocked() {
         DonHang order = createOrder(1L, "QTV-20261228-1001", TrangThaiDon.PREPARING);
-        when(orders.findBySoDonHangIgnoreCase("QTV-20261228-1001")).thenReturn(Optional.of(order));
+        when(orders.findLockedBySoDonHang("QTV-20261228-1001")).thenReturn(Optional.of(order));
 
         AppException ex = assertThrows(AppException.class,
                 () -> orderService.cancelOrder(1L, "QTV-20261228-1001", new OrderCancelRequest("Đổi ý")));
@@ -198,7 +200,7 @@ class OrderServiceTest {
         line.setHopQua(gift);
         line.setSoLuong(4);
 
-        when(orders.findBySoDonHangIgnoreCase("QTV-20261228-1002")).thenReturn(Optional.of(order));
+        when(orders.findLockedBySoDonHang("QTV-20261228-1002")).thenReturn(Optional.of(order));
         when(orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(100L)).thenReturn(List.of(line));
 
         OrderCancelResponse res = orderService.cancelOrder(
@@ -206,8 +208,7 @@ class OrderServiceTest {
 
         assertEquals("cancelled", res.trangThai());
         assertNotNull(order.getThoiDiemHuy());
-        assertEquals(14, gift.getTonKho());
-        verify(products).save(gift);
+        verify(products).incrementStock(1L, 4);
     }
 
     @ParameterizedTest
@@ -222,7 +223,7 @@ class OrderServiceTest {
         qr.setMaQr(99L);
         qr.setDaKichHoat(true);
 
-        when(orders.findBySoDonHangIgnoreCase("QTV-20261228-1003")).thenReturn(Optional.of(order));
+        when(orders.findLockedBySoDonHang("QTV-20261228-1003")).thenReturn(Optional.of(order));
         when(orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(100L)).thenReturn(List.of());
         when(qrCodes.findByDonHang_MaDonHang(100L)).thenReturn(List.of(qr));
         when(orders.countByNguoiDung_MaNguoiDungAndTrangThaiAndThoiDiemHuyAfter(
@@ -236,6 +237,7 @@ class OrderServiceTest {
         assertNotNull(order.getThoiDiemHuy());
         verify(orders).countByNguoiDung_MaNguoiDungAndTrangThaiAndThoiDiemHuyAfter(
                 1L, TrangThaiDon.CANCELLED, order.getThoiDiemHuy().minusHours(24));
+        verify(refunds).requestForCancelledOrder(order, "10.0.0.1");
         verify(vouchers).decrementUsageIfPositive(15L);
         verify(qrCodes).saveAll(List.of(qr));
         verify(auditService).recordEvent(

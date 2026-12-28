@@ -71,7 +71,7 @@ public class InvoicePdfService {
     public byte[] generateInvoicePdfForOrder(DonHang order) {
         List<ChiTietDon> items = orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(order.getMaDonHang());
         List<DiemGiaoHang> shipList = shipments.findByDonHang_MaDonHangOrderByMaDiemGiaoAsc(order.getMaDonHang());
-        ThanhToan payment = payments.findFirstByDonHang_MaDonHangOrderByNgayTaoDesc(order.getMaDonHang())
+        ThanhToan payment = payments.findFirstByDonHang_MaDonHangAndTrangThaiOrderByNgayTaoDesc(order.getMaDonHang(), "PAID")
                 .orElse(null);
 
         return renderPdf(order, items, shipList, payment);
