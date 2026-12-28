@@ -1,0 +1,37 @@
+{
+  "year": 2026,
+  "timezone": "Asia/Ho_Chi_Minh",
+  "seed": 24110173,
+  "snapshot": "2026-12-31T23:59:59",
+  "simulated_from": "2026-12-29T00:00:00",
+  "database": "corporate_gifting_m13_2026",
+  "warehouse": [10.850632, 106.771913],
+  "counts": {
+    "products": 70, "templates": 35, "users": 150,
+    "orders": 450, "scans": 1000, "audit_logs": 100
+  },
+  "statuses": {
+    "DELIVERED": 405, "SHIPPING": 4, "PREPARING": 3,
+    "PAID": 3, "PENDING": 5, "CANCELLED": 30
+  },
+  "events": {
+    "page_view": 2000, "product_view": 1600, "open_editor": 800,
+    "add_to_cart": 650, "begin_checkout": 535, "purchase": 415
+  },
+  "holidays": {
+    "tet": "2026-02-17", "womens_day": "2026-03-08",
+    "mid_autumn": "2026-09-25", "teachers_day": "2026-11-20",
+    "noel": "2026-12-25"
+  },
+  "closed_ranges": [
+    ["2026-01-01", "2026-01-01"],
+    ["2026-02-14", "2026-02-22"],
+    ["2026-04-30", "2026-05-01"],
+    ["2026-09-01", "2026-09-02"],
+    ["2027-01-01", "2027-01-03"]
+  ],
+  "holiday_sources": [
+    "https://thanglong.chinhphu.vn/giu-tron-binh-yen-giao-thong-thu-do-trong-nhung-ngay-dau-xuan-103260221151909599.htm",
+    "https://thanglong.chinhphu.vn/gin-giu-net-xua-cua-trung-thu-ha-noi-giua-nhip-song-hien-dai-103260907124145309.htm"
+  ]
+}

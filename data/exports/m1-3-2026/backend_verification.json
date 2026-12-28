@@ -1,0 +1,11 @@
+{
+  "mode": "verify",
+  "hibernate_version": "6.6.13.Final",
+  "mapped_tables": 18,
+  "checks_passed": 5322,
+  "spring_boot_context_started": false,
+  "external_services_called": false,
+  "backend_jar_sha256": "b8d662276fe5cb9ecab3bf545e0e95297921ef329f7e32f255275e837c4916e1",
+  "dataset_sha256": "b3134784da595d040deb38b3996262fb4386e62caeb35cd3c1f289b16643523d",
+  "schema_creator": "actual Hibernate mappings from compiled backend jar"
+}
