@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import vn.quatangviet.backend.model.dto.common.PhoneNumber;
 
 import static io.swagger.v3.oas.annotations.media.Schema.AccessMode.WRITE_ONLY;
 import static io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED;
@@ -35,10 +36,7 @@ public record RegisterRequest(
         example = "0901234567", requiredMode = REQUIRED)
     @NotBlank(message = "Vui lòng nhập số điện thoại")
     @Size(max = 15, message = "Số điện thoại tối đa 15 ký tự")
-    @Pattern(
-        regexp = "^(\\+[1-9][0-9]{6,13}|0(3|5|7|8|9)[0-9]{8})$",
-        message = "Số điện thoại không hợp lệ"
-    )
+    @Pattern(regexp = PhoneNumber.PATTERN, message = "Số điện thoại không hợp lệ")
     String soDienThoai,
 
     @Schema(description = "Loại tài khoản", example = "DOANH_NGHIEP",

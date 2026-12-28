@@ -131,13 +131,7 @@ public class OrderService {
             }
         }
 
-        int totalCartBoxes = userCart.stream().mapToInt(MucGioHang::getSoLuong).sum();
-        int totalShipmentBoxes = request.shipments().stream()
-                .mapToInt(OrderShipmentRequest::soHopGiao)
-                .sum();
-        if (totalShipmentBoxes != totalCartBoxes) {
-            throw new AppException(ErrorCode.SHIPMENT_QTY_MISMATCH);
-        }
+        validateShipmentQuantities(userCart, request.shipments());
 
         Map<Long, Integer> requiredByProduct = new TreeMap<>();
         for (MucGioHang item : userCart) {
@@ -176,12 +170,12 @@ public class OrderService {
             totalShipping = totalShipping.add(fee);
 
             DiemGiaoHang entity = new DiemGiaoHang();
-            entity.setTenNguoiNhan(shipReq.tenNguoiNhan().trim());
-            entity.setSdtNguoiNhan(shipReq.sdtNguoiNhan().trim());
-            entity.setDiaChiChiTiet(shipReq.diaChiChiTiet().trim());
+            entity.setTenNguoiNhan(shipReq.tenNguoiNhan());
+            entity.setSdtNguoiNhan(shipReq.sdtNguoiNhan());
+            entity.setDiaChiChiTiet(shipReq.diaChiChiTiet());
             entity.setPhuongXa(trimToNull(shipReq.phuongXa()));
             entity.setQuanHuyen(trimToNull(shipReq.quanHuyen()));
-            entity.setTinhThanh(shipReq.tinhThanh().trim());
+            entity.setTinhThanh(shipReq.tinhThanh());
             entity.setViDo(shipReq.viDo());
             entity.setKinhDo(shipReq.kinhDo());
             entity.setKhoangCachKm(distance);
@@ -454,6 +448,17 @@ public class OrderService {
     private void checkOwner(Long userId, DonHang order) {
         if (!Objects.equals(order.getNguoiDung().getMaNguoiDung(), userId)) {
             throw new AppException(ErrorCode.FORBIDDEN);
+        }
+    }
+
+    private void validateShipmentQuantities(List<MucGioHang> cart, List<OrderShipmentRequest> shipments) {
+        long total = cart.stream().mapToLong(MucGioHang::getSoLuong).sum();
+        long allocated = shipments.stream().mapToLong(OrderShipmentRequest::soHopGiao).sum();
+        if (allocated != total) {
+            String message = allocated < total
+                    ? "Bạn còn " + (total - allocated) + " hộp chưa phân bổ"
+                    : "Bạn đã phân bổ thừa " + (allocated - total) + " hộp";
+            throw new AppException(ErrorCode.SHIPMENT_QTY_MISMATCH, message);
         }
     }
 

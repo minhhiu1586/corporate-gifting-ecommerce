@@ -48,6 +48,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -79,8 +80,12 @@ class OrderServiceTest {
         );
     }
 
-    @Test
-    void createOrder_shipmentQtyMismatch_throwsBadRequest() {
+    @ParameterizedTest
+    @CsvSource({
+            "3, Bạn còn 2 hộp chưa phân bổ",
+            "7, Bạn đã phân bổ thừa 2 hộp"
+    })
+    void createOrder_shipmentQtyMismatch_reportsDifferenceBeforeReservingStock(int quantity, String message) {
         NguoiDung user = createUser(1L);
         HopQua gift = createProduct(1L, 50);
         MucGioHang item = new MucGioHang();
@@ -93,11 +98,13 @@ class OrderServiceTest {
         OrderCreateRequest req = new OrderCreateRequest(
                 List.of(new OrderShipmentRequest(
                         "Anh Nam", "0901234567", "123 Lê Lợi", null, null, "TP.HCM",
-                        new BigDecimal("10.77"), new BigDecimal("106.70"), 3)),
+                        new BigDecimal("10.77"), new BigDecimal("106.70"), quantity)),
                 null, false, null, null, null);
 
         AppException ex = assertThrows(AppException.class, () -> orderService.createOrder(1L, req));
         assertEquals(ErrorCode.SHIPMENT_QTY_MISMATCH, ex.getErrorCode());
+        assertEquals(message, ex.getMessage());
+        verifyNoInteractions(products, orders, vouchers);
     }
 
     @Test

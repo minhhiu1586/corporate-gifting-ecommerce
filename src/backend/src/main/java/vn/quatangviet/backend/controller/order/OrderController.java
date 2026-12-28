@@ -54,6 +54,7 @@ public class OrderController {
     @Operation(tags = "Đơn hàng và Thanh toán", summary = "Tạo đơn hàng nhiều địa chỉ",
         description = "Kiểm tra tồn kho, áp dụng chiết khấu số lượng, miễn phí Premium, phí ship Haversine và tạo đơn.")
     @ApiResponse(responseCode = "201", description = "Tạo đơn hàng thành công", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Kiểm tra thông tin đơn hàng và số hộp phân bổ")
     @ApiResponse(responseCode = "409", description = "Không đủ hàng hoặc hộp quà đã ngừng bán")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

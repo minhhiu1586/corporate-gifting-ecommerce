@@ -30,6 +30,10 @@ Frontend cần gọi API-02 sau khi API-01 trả 201. Email trùng trả 409, d�
 
 Cá nhân và doanh nghiệp đều có thể nhập tay nhiều địa chỉ. UC-12 cho phép doanh nghiệp nhập danh sách từ tệp CSV. Mỗi điểm giao nhận số hộp nguyên dương, tổng phân bổ phải bằng số hộp trong đơn.
 
+Mỗi điểm giao cần tên người nhận từ 2 đến 100 ký tự, số điện thoại theo quy tắc đăng ký, địa chỉ chi tiết từ 2 đến 255 ký tự, tỉnh hoặc thành phố và vị trí trên bản đồ. Khách có thể nhập khoảng trắng trong số điện thoại. Phường, xã và quận, huyện chưa bắt buộc.
+
+Hai người nhận có thể cùng địa chỉ. Mỗi dòng tính phí riêng. Nếu giỏ có 50 hộp mà khách mới chia 45 hộp, trang đặt hàng báo còn 5 hộp chưa phân bổ và giữ thông tin đã nhập.
+
 **Giới hạn hiện tại.** Dữ liệu mới xác định số hộp mỗi nơi. Nếu một đơn có nhiều loại quà hoặc thiệp, chưa xác định được từng nơi nhận mẫu nào. Đề xuất lưu số lượng theo từng cặp dòng hàng và điểm giao, rồi kiểm tra tổng theo từng dòng. Đây là đề xuất, chưa đổi cấu trúc 18 bảng.
 
 ### UC-10. Chiết khấu theo số lượng và miễn Premium

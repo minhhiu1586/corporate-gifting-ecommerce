@@ -55,6 +55,30 @@ class CheckoutConcurrencyTest {
     private Long productId;
 
     @Test
+    void sameAddress_keepsBothRecipientsAndChargesEachDelivery() {
+        createProduct(10);
+        Long user = customerWithCart(5);
+        var first = new OrderShipmentRequest(" Nguyễn An ", "090 123 4567", " 12 Lê Lợi ", null, null,
+                "TP.HCM", new BigDecimal("10.77"), new BigDecimal("106.70"), 2);
+        var second = new OrderShipmentRequest("Trần Bình", "+84 903 456 789", "12 Lê Lợi", null, null,
+                "TP.HCM", first.viDo(), first.kinhDo(), 3);
+        var request = new OrderCreateRequest(List.of(first, second), null, false, null, null, null);
+
+        var result = checkout.createOrder(user, request);
+        var detail = checkout.getOrderDetail(user, result.soDonHang());
+        var deliveries = detail.shipments();
+
+        assertThat(deliveries).hasSize(2);
+        assertThat(deliveries.getFirst().tenNguoiNhan()).isEqualTo("Nguyễn An");
+        assertThat(deliveries.getFirst().sdtNguoiNhan()).isEqualTo("0901234567");
+        assertThat(deliveries.getLast().sdtNguoiNhan()).isEqualTo("+84903456789");
+        assertThat(deliveries).allMatch(point -> point.diaChiChiTiet().equals("12 Lê Lợi"));
+        assertThat(detail.tongPhiShip()).isEqualByComparingTo(
+                deliveries.getFirst().phiVanChuyen().add(deliveries.getLast().phiVanChuyen()));
+        assertThat(stock()).isEqualTo(5);
+    }
+
+    @Test
     void discontinuedProduct_keepsCartAndStock() {
         createProduct(10);
         Long user = customerWithCart(3);
