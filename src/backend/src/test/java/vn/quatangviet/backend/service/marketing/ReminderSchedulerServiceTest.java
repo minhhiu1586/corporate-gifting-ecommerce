@@ -19,6 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -56,6 +58,11 @@ class ReminderSchedulerServiceTest {
 
         assertEquals(1, sent);
         assertEquals(LocalDate.now().getYear(), dueEvent.getNamNhacGanNhat());
+        verify(emailService).sendHtmlEmail(
+                eq("hr@congtyabc.vn"),
+                eq("Nguyễn Văn An"),
+                contains("Quà Tết Đối Tác"),
+                contains("utm_source=email&utm_medium=reminder&utm_campaign=event_reminder"));
         verify(events).save(dueEvent);
     }
 
@@ -79,6 +86,11 @@ class ReminderSchedulerServiceTest {
 
         assertEquals(1, sent);
         assertTrue(stale.getDaGuiNhacBoQuen());
+        verify(emailService).sendHtmlEmail(
+                eq("hr@congtyabc.vn"),
+                eq("Nguyễn Văn An"),
+                contains("Giỏ hàng"),
+                contains("utm_source=email&utm_medium=reminder&utm_campaign=abandoned_cart"));
         verify(cartItems).saveAll(List.of(stale));
     }
 }
