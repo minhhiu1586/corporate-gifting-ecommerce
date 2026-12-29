@@ -27,7 +27,19 @@ Lọc sản phẩm theo dịp qua danh mục. Hộp quà không có khóa ngoạ
 
 ## 3. Quy tắc tích hợp
 
-Dùng tiền tố `/api/v1`. Hợp đồng Excel có 56 mã API, trong đó Backend đã cài đặt 52 mã. Bốn mã thống kê hành vi và BI Dashboard `API-31`, `API-34`, `API-35`, `API-36` thuộc phần SV3. Swagger UI tại [localhost](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
+Dùng tiền tố `/api/v1`. Excel có 61 mã API. Backend đã triển khai 57 mã với 58 thao tác vì API-39 gồm cả POST và PATCH. Kim Cương phụ trách API-31 và API-34 đến API-36, Hiếu phối hợp ở API-31 và API-36. Cả bốn mã đang chờ triển khai. [Swagger UI](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
+
+### Tra cứu và vận hành
+
+| Mã | Thao tác sau tiền tố | Quyền và kết quả |
+|---|---|---|
+| API-57 | GET `/health` | Công khai. Trả `status`, `service` và `timestamp`. Chỉ xác nhận Backend phản hồi, chưa kiểm tra MySQL hay PayOS. |
+| API-58 | GET `/designs` | Đăng nhập. Trả mảng thiết kế của tài khoản, xếp theo `ngayCapNhat` giảm dần. Đối chiếu `maThietKe` với API-53 để nhận biết mẫu yêu thích. |
+| API-59 | GET `/uploads/files/{folder}/{filename}` | Công khai. Chỉ đọc ảnh PNG hoặc JPEG cũ trong `app.upload.local-dir`. Thư mục khác `logo`, `signature`, `preview` trả 400. Thiếu cấu hình hoặc tệp trả 404. Ảnh mới dùng URL từ API-12. |
+| API-60 | POST `/admin/reminders/run` | ADMIN, không gửi body. Chạy cả hai tác vụ nhắc lịch và giỏ hàng bỏ quên. Trả số email đã gửi trong `eventEmailsSent` và `cartEmailsSent`. Có thể gửi email thật. |
+| API-61 | GET `/admin/campaigns` | ADMIN. Trả mảng chiến dịch theo `maChienDich` giảm dần. Dùng API-06 để xác định chiến dịch đang bật. |
+
+API-09, API-23 và API-38 trả danh sách ở `data.items`. Đọc `meta` cùng cấp với `data`, gồm `page`, `limit`, `total` và `totalPages`. API-38 trả thêm thông tin khách hàng cho quản trị viên gồm `khachHang` và `emailKhachHang`.
 
 ### Tài khoản và phân quyền
 
@@ -36,6 +48,12 @@ Dùng tiền tố `/api/v1`. Hợp đồng Excel có 56 mã API, trong đó Back
 - API-02 và API-03 trả HTTP 423 (`ACCOUNT_LOCKED`) với số phút còn chờ, làm tròn lên. Lần nhập sai thứ năm khóa 15 phút. Thử lại trong thời gian này không gia hạn khóa.
 - API-04 xóa cookie. Frontend xóa Access Token đã lưu. Access Token đã cấp có thể còn hiệu lực đến khi hết hạn.
 - API-42 kiểm tra RBAC trên Swagger. Chưa xác thực trả 401, khách hàng trả 403, quản trị viên nhận `data.status = ADMIN_OK`.
+
+### Quyền truy cập giỏ hàng, đơn hàng và quản trị
+
+- API-16 đến API-20, API-29, API-30 và API-37 cần đăng nhập. API-18 và API-19 trả 403 nếu dòng giỏ thuộc tài khoản khác, 404 nếu không tìm thấy dòng đó.
+- API-24, API-25, API-26 và API-28 chỉ dành cho chủ đơn. Chưa đăng nhập trả 401, đơn thuộc tài khoản khác trả 403, không tìm thấy đơn trả 404. API-26 nhận `soDonHang` trong body. Ba API còn lại dùng số đơn trong đường dẫn.
+- Các API dưới `/admin` yêu cầu quyền ADMIN. Chưa đăng nhập trả 401, đăng nhập bằng tài khoản khách trả 403.
 
 ### API-39. Chiết khấu của từng hộp quà
 
@@ -72,6 +90,8 @@ API-11 trả giá lẻ. API-13 và danh sách thiết kế trả phí mỗi hộ
 API-27 dùng PayOS v2 cho Premium. Mã thanh toán bằng 80.000.000.000.000 cộng `ma_dang_ky`. Phản hồi có `soDonHang` dạng `PREMIUM-<ma_dang_ky>` và `trangThai` là `pending` hoặc `paid`. Chỉ cập nhật giao dịch gói. Không tạo đơn quà, xuất kho, dùng voucher, kích hoạt QR lời chúc hay gửi hóa đơn quà.
 
 ### QR lời chúc
+
+API-13 yêu cầu `maHopQua`, `maMauThiep` và `duLieuCanvas`. Có thể gửi `tenThietKe`, `urlLogo`, `urlChuKy`, `anhXemTruocUrl`, `dungGoiPremium`, `tenNguoiGui`, `tenNguoiNhan`, `loiChuc`, `duongDanVideo` và `nhacNenUrl`. Dùng `maQrDuyNhat` từ API-13 làm `{code}` khi gọi API-14. Trong kết quả của API-14, mã này nằm ở `data.maDuyNhat`.
 
 API-13 chỉ tạo QR khi có lời chúc sau khi bỏ thẻ HTML hoặc có liên kết video HTTPS hợp lệ. Nếu thiếu cả hai, vẫn lưu thiết kế và tính phụ phí như thường lệ. Ba trường `maQrDuyNhat`, `urlQr` và `qrImageBase64` đều là `null`. Nếu nhập sai liên kết, API trả HTTP 400 tại `error.fields.duongDanVideo` trước khi lưu. Backend chỉ kiểm tra định dạng liên kết.
 

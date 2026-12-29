@@ -11,6 +11,15 @@
 | BG-07: Tiếp thị số và BI Dashboard | SV2, SV3 sang cả nhóm | Truy cập link có UTM, đặt hàng và kiểm tra log cập nhật trên Dashboard; Dashboard có từ 5 biểu đồ trở lên hỗ trợ lọc động, lọc chéo hoặc xem chi tiết, hiển thị KPI TMĐT và khu vực giám sát an toàn vận hành. |
 | BG-08: Deploy, minh chứng và báo cáo | Cả nhóm | Deploy HTTPS chạy ổn định; lưu đủ minh chứng trong `results/` (Lighthouse, bảo mật, độ trễ, video demo HD); hoàn thành báo cáo Word 8 chương (tối thiểu 40 trang) khớp bảng `docs/doi-chieu-yeu-cau.md`. |
 
+## Tích hợp các API đã bổ sung vào Excel
+
+Các mã API-57 đến API-61 ghi nhận đường dẫn đã có trong Backend. Nhóm giữ nguyên đường dẫn, tên trường và mã API-01 đến API-56. Xem [quyền truy cập và kết quả](specs/03-erd-api-spec.md#tra-cứu-và-vận-hành).
+
+- **Phúc** dùng API-58 để lấy thiết kế đã lưu. Ảnh tải lên từ API-12 dùng trực tiếp `data.url`. API-59 chỉ phục vụ ảnh cũ trên máy phát triển.
+- **Phúc** lấy danh sách chiến dịch bằng API-61. So sánh `maChienDich` với API-06 vì danh sách không có `dangKichHoat`. Nếu API-06 trả `maChienDich` bằng `null`, hiển thị giao diện mặc định.
+- **Phúc và Kim Cương** lấy danh sách tại `data.items` và thông tin phân trang tại `meta` cùng cấp với `data` trên API-09, API-23 và API-38. Chỉ chủ đơn được xem, hủy, tạo thanh toán hoặc tải hóa đơn qua API-24, API-25, API-26 và API-28.
+- **Hiếu** kiểm tra Backend bằng API-57. Chỉ gọi API-60 khi chủ động gửi nhắc lịch và nhắc giỏ hàng. Khi kiểm thử, dùng danh sách người nhận thử nghiệm.
+
 ## Xử lý lỗi trên giao diện
 
 Phúc phụ trách phần này. Các API giữ nguyên đường dẫn và tên trường. Khi nối xong từng API, cập nhật trạng thái trong [danh sách API](specs/danh-sach-api.xlsx).

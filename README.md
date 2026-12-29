@@ -196,7 +196,7 @@ Khi triển khai, cấp các biến trong [.env.example](.env.example) qua môi 
 | Nhóm tài liệu | Liên kết | Nội dung chính |
 | :--- | :--- | :--- |
 | **Đặc tả yêu cầu** | [danh-sach-yeu-cau.xlsx](docs/specs/danh-sach-yeu-cau.xlsx) | 30 yêu cầu, 8 tác nhân, 20 mã Use Case (UC-15 ngoài phạm vi) và 8 bảng đặc tả Cockburn 12 trường |
-| **Hợp đồng API** | [danh-sach-api.xlsx](docs/specs/danh-sach-api.xlsx) | Hợp đồng 56 mã API (`/api/v1`) đồng bộ giữa Frontend và Backend |
+| **Hợp đồng API** | [danh-sach-api.xlsx](docs/specs/danh-sach-api.xlsx) | Hợp đồng 61 mã API (`/api/v1`) đồng bộ giữa Frontend và Backend |
 | **Tài liệu thiết kế** | [01-overview-brd-stories.md](docs/specs/01-overview-brd-stories.md), [02-usecase-srs.md](docs/specs/02-usecase-srs.md), [03-erd-api-spec.md](docs/specs/03-erd-api-spec.md), [04-ui-ux-wireframe.md](docs/specs/04-ui-ux-wireframe.md) | Phân tích nghiệp vụ, SRS, thiết kế cơ sở dữ liệu và khung giao diện |
 | **Kiểm thử phần mềm** | [ke-hoach-kiem-thu.md](tests/ke-hoach-kiem-thu.md), [danh-sach-test-case.xlsx](tests/danh-sach-test-case.xlsx) | Kế hoạch kiểm thử IEEE 829, 36 Test Case và hướng dẫn kiểm thử bằng F12 DevTools |
 | **Quản lý nhóm** | [phan-cong.md](docs/phan-cong.md), [tien-do.csv](docs/tien-do.csv), [CONTRIBUTING.md](CONTRIBUTING.md) | Phân công theo module, bảng tiến độ và quy ước Git |
@@ -206,7 +206,7 @@ Khi triển khai, cấp các biến trong [.env.example](.env.example) qua môi 
 
 | Module | Nội dung chính | Trạng thái |
 | :--- | :--- | :--- |
-| **Module 0** | Phân tích yêu cầu, 5 sơ đồ thiết kế, hợp đồng 56 mã API, bộ kiểm thử IEEE 829 | Hoàn thành |
+| **Module 0** | Phân tích yêu cầu, 5 sơ đồ thiết kế, hợp đồng 61 mã API, bộ kiểm thử IEEE 829 | Hoàn thành |
 | **Module 1** | Khung Backend Spring Boot 3 theo mô hình MVC, 22 bảng JPA MySQL, xác thực `UC-01` (JWT, RBAC, khóa 5 lần sai, Swagger, JUnit 5), Seed Data 12 tháng | Đang thực hiện (Backend `M1.1` hoàn thành, chờ Seed Data `M1.3`) |
 | **Module 2** | Danh mục hộp quà, chiết khấu theo số lượng, chiến dịch mùa vụ, Storefront Next.js và Technical SEO | Đang thực hiện (Backend `M2.1` hoàn thành, Frontend `M2.2` đang triển khai) |
 | **Module 3** | Trình thiết kế thiệp Canvas/SVG, chữ ký điện tử, Premium theo hộp hoặc 30 ngày và trang lời chúc QR | Đang thực hiện (Backend `M3.1` hoàn thành, chờ Frontend `M3.2`) |
