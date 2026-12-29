@@ -187,3 +187,32 @@ Backend hiện đã hoàn tất 57/61 mã API trên 22 bảng MySQL 8.0 (4 mã �
 1. **Dữ liệu seed 22 bảng (`M1.3`, `M1.3.1`):** Chạy nâng cấp đủ 22 bảng theo [data/README.md](../data/README.md), sinh dữ liệu cho cả 4 bảng mới (`dia_chi_giao_hang`, `ban_nhap_dat_hang`, `giao_dich_premium`, `phan_bo_giao_hang`) và kiểm tra không cộng lặp doanh thu khi nối điểm giao.
 2. **4 API Analytics và BI Dashboard (`M5.3`, `M6.3`):** Triển khai `API-31`, `API-34`, `API-35`, `API-36` (tương ứng các lớp đánh dấu dự kiến trên Class Diagram).
 3. **Tách số liệu báo cáo (`M6.3.1`, `M6.3.3`):** Tách doanh thu gói Premium (`giao_dich_premium`) khỏi đơn quà; tách đơn tự hủy, hủy quá hạn (`huy_tu_dong`) và giao dịch chờ hoàn (`REFUND_PENDING`); lọc `luot_quet_qr.nghi_ngo_spam = 0` khi tính lượt quét hợp lệ.
+
+## Quy chuẩn ghi nhận hành vi và thanh toán phục vụ BI
+
+Phần này thống nhất giữa Backend (Hiếu), Frontend Tracker (Phúc) và BI Dashboard (Kim Cương) cho `API-31`, `API-34`, `API-35` và `API-36`.
+
+### 1. Chuẩn sự kiện hành vi (`nhat_ky_hanh_vi`)
+
+| `loai_su_kien` | Thời điểm ghi nhận | Giá trị `ma_doi_tuong` |
+| --- | --- | --- |
+| `page_view` | Khách mở trang cửa hàng hoặc trang chiến dịch | `null` hoặc `ma_chien_dich` |
+| `product_view` | Khách mở trang chi tiết hộp quà | `ma_hop_qua` |
+| `open_editor` | Khách mở Canvas Studio cho một hộp quà | `ma_hop_qua` |
+| `add_to_cart` | Khách thêm hộp quà vào giỏ thành công | `ma_hop_qua` |
+| `begin_checkout` | Khách vào màn hình đặt hàng từ giỏ có sản phẩm | `null` |
+| `purchase` | Đơn hàng được xác nhận thanh toán thành công | `ma_don_hang` |
+
+- `ma_phien` giữ xuyên suốt phiên trình duyệt để tính phễu theo `COUNT(DISTINCT ma_phien)`.
+- `loai_thiet_bi` dùng 3 giá trị chữ thường: `desktop`, `mobile`, `tablet`.
+- `ip_bam` luôn được băm SHA-256 ở Backend, không lưu IP thô hay dữ liệu cá nhân trong log hành vi.
+- Tham số UTM lấy từ URL vào đầu phiên và gắn theo toàn bộ sự kiện trong phiên; nếu không có `utm_source` thì lưu mặc định `direct`. Email nhắc lịch từ Brevo dùng chuẩn `utm_source=email`, `utm_medium=reminder` cùng 3 mã `utm_campaign`: `event_reminder`, `abandoned_cart` và `premium_renewal`.
+- Chống đếm trùng `purchase`: không dựa vào việc tải lại trang kết quả thanh toán để cộng doanh thu; chỉ ghi một sự kiện `purchase` cho mỗi `ma_don_hang` và khi tổng hợp phễu luôn đếm theo `DISTINCT ma_doi_tuong` hoặc `DISTINCT ma_phien`.
+
+### 2. Công thức số liệu thanh toán và vận hành cho BI
+
+- **Doanh thu và số đơn quà:** Chỉ tính `don_hang` có `trang_thai IN ('PAID', 'PREPARING', 'SHIPPING', 'DELIVERED')`. Không tính đơn `PENDING`, `CANCELLED` và không cộng giao dịch `thanh_toan.trang_thai = 'REFUND_PENDING'` vào doanh thu.
+- **Tách lý do hủy đơn:** Dùng `don_hang.thoi_diem_huy` làm mốc thời gian; tách `huy_tu_dong = 0` (khách tự hủy) khỏi `huy_tu_dong = 1` (hệ thống tự hủy sau 15 phút quá hạn thanh toán).
+- **Doanh thu gói Premium:** Tính riêng từ `giao_dich_premium` có `thanh_toan_luc IS NOT NULL`, không cộng gộp vào số đơn quà hoặc AOV đơn quà.
+- **Lượt quét QR hợp lệ:** Chỉ đếm `luot_quet_qr` có `nghi_ngo_spam = 0`, nối `ma_qr_loi_chuc` theo `ma_qr` và nhóm theo `ma_don_hang` để không đếm trùng khi khách đặt lại thiết kế.
+- **Tránh cộng lặp khi nối điểm giao:** Luôn tính doanh thu trên `don_hang` hoặc `chi_tiet_don` trước khi nối `diem_giao_hang` và `phan_bo_giao_hang`.
