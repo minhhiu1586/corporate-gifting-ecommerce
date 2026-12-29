@@ -7,6 +7,8 @@ import vn.quatangviet.backend.model.entity.ChietKhauSoLuong;
 import vn.quatangviet.backend.model.entity.MucGioHang;
 import vn.quatangviet.backend.repository.catalog.ChietKhauSoLuongRepository;
 import vn.quatangviet.backend.service.common.Vnd;
+import vn.quatangviet.backend.service.premium.PremiumPlan;
+import vn.quatangviet.backend.service.premium.PremiumService;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -22,12 +24,14 @@ public class PricingCalculator {
     private static final BigDecimal FREE_PREMIUM_THRESHOLD = new BigDecimal("10000000");
 
     private final ChietKhauSoLuongRepository discounts;
+    private final PremiumService membership;
 
-    public PricingCalculator(ChietKhauSoLuongRepository discounts) {
+    public PricingCalculator(ChietKhauSoLuongRepository discounts, PremiumService premium) {
         this.discounts = discounts;
+        this.membership = premium;
     }
 
-    public CartResponse calculateCart(List<MucGioHang> cartItems) {
+    public CartResponse calculateCart(Long userId, List<MucGioHang> cartItems) {
         var byProduct = cartItems.stream().collect(Collectors.groupingBy(item -> item.getHopQua().getMaHopQua()));
         Map<Long, BigDecimal> rates = new HashMap<>();
         Map<MucGioHang, BigDecimal> lineDiscounts = new HashMap<>();
@@ -46,7 +50,8 @@ public class PricingCalculator {
         }
 
         BigDecimal merchandise = subtotal.subtract(totalDiscount);
-        boolean freePremium = merchandise.compareTo(FREE_PREMIUM_THRESHOLD) >= 0;
+        boolean freePremium = merchandise.compareTo(FREE_PREMIUM_THRESHOLD) >= 0
+                || (!cartItems.isEmpty() && membership.isActive(userId));
         BigDecimal totalPremium = BigDecimal.ZERO;
         List<CartItemDto> lines = new ArrayList<>();
         for (var item : cartItems) {
@@ -80,8 +85,8 @@ public class PricingCalculator {
         BigDecimal price = unitPrice(item);
         BigDecimal quantity = BigDecimal.valueOf(item.getSoLuong());
         BigDecimal premium = BigDecimal.ZERO;
-        if (!freePremium && design != null && design.getPhuPhiPremium() != null) {
-            premium = Vnd.round(design.getPhuPhiPremium()).multiply(quantity);
+        if (!freePremium && design != null) {
+            premium = PremiumPlan.designFee(design.usesPremium()).multiply(quantity);
         }
         BigDecimal amount = price.multiply(quantity).subtract(discount).add(premium);
         return new CartItemDto(item.getMaMucGioHang(), product.getMaHopQua(), product.getTenHopQua(),

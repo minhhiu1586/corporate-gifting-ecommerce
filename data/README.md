@@ -15,6 +15,12 @@ Hệ thống lưu dữ liệu trong MySQL 8.0 với quy mô đủ lớn để ph
 - `assets/`: file `manifest.csv` ghi nguồn ảnh hộp quà, sticker SVG, font Google Fonts và thông tin bản quyền.
 - `exports/`: bảng thống kê mô tả dữ liệu (số lượng bản ghi, khoảng thời gian, phân bố trạng thái và danh mục) dùng cho Chương 3 báo cáo.
 
+### UC-07. Thành viên Premium
+
+Trên MySQL có sẵn dữ liệu, sao lưu và kiểm tra đúng cơ sở dữ liệu trước khi nâng cấp. Dừng Backend, kiểm tra bảng `nguoi_dung`, `thiet_ke_ca_nhan` đã có. Nếu chưa có bảng `giao_dich_premium` và cột `thiet_ke_ca_nhan.yeu_thich`, chạy [SQL UC-07](migrations/UC-07-goi-premium.sql) một lần trước khi khởi động. Nếu Hibernate đã tạo một phần, đối chiếu `SHOW CREATE TABLE` rồi chỉ bổ sung phần thiếu. Thiết kế cũ mặc định chưa được đánh dấu yêu thích.
+
+Mỗi lần mua hoặc gia hạn có một dòng. `thanh_toan_luc` trống nghĩa là chưa ghi nhận tiền. Sau `han_thanh_toan` khách có thể lấy mã mới. Hạn thành viên là `MAX(het_han_luc)` của tài khoản. Không xóa các dòng cũ vì cần đối chiếu giao dịch và nhận biết thông báo lặp.
+
 ### UC-08. Hủy đơn quá hạn
 
 Với MySQL đã có dữ liệu, dừng Backend, sao lưu và kiểm tra đúng database trước khi chạy phiên bản mới.
@@ -49,7 +55,7 @@ Giới hạn mặc định là 20 cho cá nhân (`ADDRESS_PERSONAL_LIMIT`) và 1
 
 Tính riêng từng cặp mã đơn và mã hộp quà theo [UC-10](../docs/specs/02-usecase-srs.md). Dùng chung các mốc 10, 30, 100 hộp và mức giảm 5%, 10%, 15% cho cả cá nhân và doanh nghiệp. Không nhân số lượng theo số điểm giao. Khi tổng hợp doanh thu, chỉ trừ tiền giảm của đơn một lần.
 
-Sau khi trừ chiết khấu theo từng mã, nếu tiền hàng đạt 10.000.000đ thì miễn Premium cho cả hai loại tài khoản. Nếu chưa đạt, tính 20.000đ mỗi hộp dùng Premium. Xét ngưỡng trước voucher và phí giao hàng. Với đơn mẫu giao nhiều nơi, dữ liệu hiện có chỉ xác định tổng số hộp từng điểm, chưa phân bổ từng dòng hàng cho từng người.
+Nếu gói thành viên còn hạn hoặc tiền hàng sau chiết khấu đạt 10.000.000đ thì miễn Premium cho cả hai loại tài khoản. Trường hợp còn lại tính 20.000đ mỗi hộp dùng Premium. Xét ngưỡng trước voucher và phí giao hàng. Với đơn mẫu giao nhiều nơi, dữ liệu hiện có chỉ xác định tổng số hộp từng điểm, chưa phân bổ từng dòng hàng cho từng người.
 
 ### Chuyển dữ liệu UC-10 trên MySQL 8
 

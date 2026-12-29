@@ -4,7 +4,7 @@
 
 | Nội dung | Nguồn chính |
 |---|---|
-| Bảng, cột và quan hệ trong MySQL 8 | [ERD](../diagrams/erd.drawio) và [20 entity JPA](../../src/backend/src/main/java/vn/quatangviet/backend/model/entity/) |
+| Bảng, cột và quan hệ trong MySQL 8 | [ERD trước UC-07](../diagrams/erd.drawio), [SQL bổ sung Premium](../../data/migrations/UC-07-goi-premium.sql) và [21 entity JPA](../../src/backend/src/main/java/vn/quatangviet/backend/model/entity/) |
 | Lớp thực thể và lớp xử lý nghiệp vụ | [Class Diagram](../diagrams/class-diagram.drawio) |
 | Luồng dữ liệu mức 0, mức 1 và các hệ thống tích hợp | [DFD](../diagrams/dfd.drawio) và [kiến trúc](../diagrams/architecture.drawio) |
 | Đường dẫn, quyền, dữ liệu gửi nhận và trạng thái tích hợp | [Danh sách API](danh-sach-api.xlsx), trang Danh sách API |
@@ -19,6 +19,7 @@ Hồ sơ doanh nghiệp dùng chung bảng `nguoi_dung` với tài khoản cá n
 | Tài khoản và an toàn | `nguoi_dung`, `dia_chi_giao_hang`, `nhat_ky_an_toan` |
 | Sản phẩm và chiến dịch | `danh_muc`, `hop_qua`, `chiet_khau_so_luong`, `chien_dich_mua` |
 | Thiệp và lời chúc | `mau_thiep`, `thiet_ke_ca_nhan`, `ma_qr_loi_chuc`, `luot_quet_qr` |
+| Thành viên Premium | `giao_dich_premium` liên kết nhiều giao dịch với một `nguoi_dung`. Cờ `yeu_thich` nằm trên thiết kế của chủ tài khoản. |
 | Giỏ hàng và giao dịch | `muc_gio_hang`, `ban_nhap_dat_hang`, `ma_giam_gia`, `don_hang`, `chi_tiet_don`, `diem_giao_hang`, `thanh_toan` |
 | Nhắc lịch và đo lường | `su_kien_da_luu`, `nhat_ky_hanh_vi` |
 
@@ -26,7 +27,7 @@ Lọc sản phẩm theo dịp qua danh mục. Hộp quà không có khóa ngoạ
 
 ## 3. Quy tắc tích hợp
 
-Dùng tiền tố `/api/v1`. Hợp đồng Excel có 52 mã API, trong đó Backend đã cài đặt 48/52 mã thuộc phạm vi `M1.1` đến `M5.1` (còn 4 mã thống kê hành vi và BI Dashboard `API-31`, `API-34`, `API-35`, `API-36` thuộc phần SV3). Swagger UI tại [localhost](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
+Dùng tiền tố `/api/v1`. Hợp đồng Excel có 56 mã API, trong đó Backend đã cài đặt 52 mã. Bốn mã thống kê hành vi và BI Dashboard `API-31`, `API-34`, `API-35`, `API-36` thuộc phần SV3. Swagger UI tại [localhost](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
 
 ### Tài khoản và phân quyền
 
@@ -42,6 +43,21 @@ Dùng tiền tố `/api/v1`. Hợp đồng Excel có 52 mã API, trong đó Back
 - API-26 trả HTTP 503 với mã `PAYMENT_UNAVAILABLE` nếu PayOS chưa được cấu hình, không phản hồi hoặc không trả đủ thông tin thanh toán. Frontend giữ đơn chờ thanh toán và cho phép thử lại khi còn hạn.
 - API-27 trên `prod` chỉ nhận thông báo PayOS v2 có đối tượng `data`. Dữ liệu sai định dạng trả HTTP 400. Khi thiếu cấu hình PayOS ở `dev`, không xử lý giao dịch và trả HTTP 503.
 - Khi Brevo chưa được cấu hình, tác vụ nhắc lịch giữ nguyên trạng thái chưa gửi.
+
+### Thành viên Premium
+
+API-53 đến API-56 dùng `/api/v1/premium`, chỉ dành cho `KHACH_HANG` và `DOANH_NGHIEP`. Backend lấy tài khoản từ phiên đăng nhập. Các mốc thời gian dùng giờ Việt Nam. Xem [quy tắc UC-07](02-usecase-srs.md#uc-07-cá-nhân-hóa-và-thành-viên-premium).
+
+| API | Yêu cầu | Kết quả |
+|---|---|---|
+| API-53 | GET | 200. `conHieuLuc`, `hetHanLuc`, `giaGoi`, `soNgay`, `phiMoiHop`, `gioiHanYeuThich`, `maThietKeYeuThich`. Chưa từng mua thì hạn là null. |
+| API-54 | POST `/checkout`, không gửi nội dung | 200. `maGiaoDich`, `soTien`, `checkoutUrl`, `qrCode`, `hanThanhToan`. Khi PayOS chưa sẵn sàng, trả 503. |
+| API-55 | PUT `/favorites/{id}` | 200. Trả thông tin như API-53. Thêm lại cùng mã không chiếm thêm chỗ. Khi đầy trả 409 `FAVORITE_LIMIT_REACHED`. |
+| API-56 | DELETE `/favorites/{id}` | 200. Trả thông tin như API-53, giữ thiết kế và QR. Cả hai thao tác trả 404 với thiết kế không thuộc tài khoản. |
+
+API-11 trả giá lẻ. API-13 và danh sách thiết kế trả phí mỗi hộp theo quyền thành viên hiện tại. API-16, API-22 và API-50 xét thêm ngưỡng 10 triệu. API-24 dùng giá đã chốt trên đơn. Cờ Premium trong thiết kế và phí gốc được giữ khi thành viên tạo thiệp.
+
+API-27 dùng PayOS v2 cho Premium. Mã thanh toán bằng 80.000.000.000.000 cộng `ma_dang_ky`. Phản hồi có `soDonHang` dạng `PREMIUM-<ma_dang_ky>` và `trangThai` là `pending` hoặc `paid`. Chỉ cập nhật giao dịch gói. Không tạo đơn quà, xuất kho, dùng voucher, kích hoạt QR lời chúc hay gửi hóa đơn quà.
 
 ### QR lời chúc
 

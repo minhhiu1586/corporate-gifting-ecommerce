@@ -13,7 +13,9 @@ import vn.quatangviet.backend.model.dto.payment.PayOsWebhookRequest;
 import vn.quatangviet.backend.model.entity.DonHang;
 import vn.quatangviet.backend.model.entity.ThanhToan;
 
+import java.math.BigDecimal;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -51,9 +53,15 @@ public class PayOsVietQrGateway implements PaymentGateway {
 
     @Override
     public PayOsCreateResponse createPayment(DonHang order) {
+        return createPayment(buildNumericOrderCode(order), order.getTongThanhToan(),
+                buildShortDescription(order.getSoDonHang()), order.hanThanhToan().atZone(ZoneId.systemDefault()));
+    }
+
+    @Override
+    public PayOsCreateResponse createPayment(long orderCode, BigDecimal amount, String description, ZonedDateTime expiresAt) {
         requireConfiguration();
         try {
-            return requestPayment(order);
+            return requestPayment(orderCode, paymentAmount(amount), description, expiresAt);
         } catch (RestClientException ex) {
             throw new AppException(ErrorCode.PAYMENT_UNAVAILABLE);
         }
@@ -141,10 +149,7 @@ public class PayOsVietQrGateway implements PaymentGateway {
                 + "&status=" + webhook.status().trim().toUpperCase();
     }
 
-    private PayOsCreateResponse requestPayment(DonHang order) {
-        long orderCode = buildNumericOrderCode(order);
-        long amount = paymentAmount(order);
-        String description = buildShortDescription(order.getSoDonHang());
+    private PayOsCreateResponse requestPayment(long orderCode, long amount, String description, ZonedDateTime expiresAt) {
         String rawSignature = "amount=" + amount
                 + "&cancelUrl=" + cancelUrl
                 + "&description=" + description
@@ -158,7 +163,7 @@ public class PayOsVietQrGateway implements PaymentGateway {
         body.put("description", description);
         body.put("cancelUrl", cancelUrl);
         body.put("returnUrl", returnUrl);
-        body.put("expiredAt", order.hanThanhToan().atZone(ZoneId.systemDefault()).toEpochSecond());
+        body.put("expiredAt", expiresAt.toEpochSecond());
         body.put("signature", signature);
 
         JsonNode response = restClient.post()
@@ -180,12 +185,12 @@ public class PayOsVietQrGateway implements PaymentGateway {
         if (!checkoutUrl.startsWith("https://") || qrCode.isBlank()) {
             throw new AppException(ErrorCode.PAYMENT_UNAVAILABLE);
         }
-        return new PayOsCreateResponse(checkoutUrl, qrCode, String.valueOf(orderCode), order.getTongThanhToan());
+        return new PayOsCreateResponse(checkoutUrl, qrCode, String.valueOf(orderCode), BigDecimal.valueOf(amount));
     }
 
-    private long paymentAmount(DonHang order) {
+    private long paymentAmount(BigDecimal total) {
         try {
-            long amount = order.getTongThanhToan().longValueExact();
+            long amount = total.longValueExact();
             if (amount > 0) {
                 return amount;
             }

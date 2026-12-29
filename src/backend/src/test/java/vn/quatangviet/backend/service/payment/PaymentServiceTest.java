@@ -25,6 +25,7 @@ import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
 import vn.quatangviet.backend.service.auth.SecurityAuditService;
 import vn.quatangviet.backend.service.order.OrderService;
+import vn.quatangviet.backend.service.premium.PremiumPaymentService;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -52,6 +53,7 @@ class PaymentServiceTest {
     @Mock private OrderService orderService;
     @Mock private SecurityAuditService auditService;
     @Mock private ApplicationEventPublisher events;
+    @Mock private PremiumPaymentService premium;
 
     private HmacSignatureService hmac;
     private PayOsVietQrGateway gateway;
@@ -64,7 +66,7 @@ class PaymentServiceTest {
                 "https://example.com/success", "https://example.com/cancel", RestClient.builder());
         paymentService = new PaymentService(
                 orders, payments, qrCodes, orderService, gateway, auditService, new ObjectMapper(),
-                new RefundService(payments, auditService), events);
+                new RefundService(payments, auditService), events, premium);
     }
 
     @ParameterizedTest

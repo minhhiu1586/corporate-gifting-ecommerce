@@ -25,6 +25,7 @@ import vn.quatangviet.backend.repository.order.DiemGiaoHangRepository;
 import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.repository.order.MucGioHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
+import vn.quatangviet.backend.repository.premium.GiaoDichPremiumRepository;
 import vn.quatangviet.backend.service.design.MediaUploadService;
 import vn.quatangviet.backend.service.marketing.BrevoEmailService;
 import vn.quatangviet.backend.service.payment.PaymentGateway;
@@ -92,6 +93,9 @@ public abstract class AbstractWebContractTest {
 
     @MockitoBean
     protected ThanhToanRepository payments;
+
+    @MockitoBean
+    protected GiaoDichPremiumRepository premiumPayments;
 
     @MockitoBean
     protected SuKienDaLuuRepository savedEvents;

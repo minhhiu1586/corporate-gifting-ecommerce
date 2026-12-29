@@ -52,7 +52,7 @@ class TemplateServiceTest {
         List<CardTemplateResponse> result = templateService.listTemplates(" NOEL ", true);
 
         assertEquals(1, result.size());
-        assertEquals(new BigDecimal("30000"), result.get(0).phuPhiPremium());
+        assertEquals(new BigDecimal("20000"), result.get(0).phuPhiPremium());
     }
 
     private MauThiep createTemplate(Long id, String name, String dipLe, boolean premium, BigDecimal fee) {

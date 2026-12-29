@@ -19,8 +19,9 @@ import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
 import vn.quatangviet.backend.repository.catalog.HopQuaRepository;
 import vn.quatangviet.backend.repository.design.MauThiepRepository;
 import vn.quatangviet.backend.repository.design.ThietKeCaNhanRepository;
+import vn.quatangviet.backend.service.premium.PremiumPlan;
+import vn.quatangviet.backend.service.premium.PremiumService;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -33,6 +34,7 @@ public class DesignService {
     private final NguoiDungRepository users;
     private final HtmlSanitizer sanitizer;
     private final ObjectMapper objectMapper;
+    private final PremiumService premium;
 
     public DesignService(
             ThietKeCaNhanRepository designs,
@@ -41,7 +43,8 @@ public class DesignService {
             MauThiepRepository templates,
             NguoiDungRepository users,
             HtmlSanitizer sanitizer,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            PremiumService premium) {
         this.designs = designs;
         this.greetingQr = greetingQr;
         this.products = products;
@@ -49,6 +52,7 @@ public class DesignService {
         this.users = users;
         this.sanitizer = sanitizer;
         this.objectMapper = objectMapper;
+        this.premium = premium;
     }
 
     @Transactional
@@ -73,9 +77,17 @@ public class DesignService {
             throw AppException.forField(ErrorCode.VALIDATION_ERROR, "duongDanVideo",
                     "Vui lòng nhập liên kết video HTTPS hợp lệ");
         }
+        String music = trimToNull(request.nhacNenUrl());
+        if (music != null && message == null && video == null) {
+            throw AppException.forField(ErrorCode.VALIDATION_ERROR, "nhacNenUrl", "Hãy thêm lời chúc hoặc video trước");
+        }
+        if (music != null && !VideoLink.isValid(music)) {
+            throw AppException.forField(ErrorCode.VALIDATION_ERROR, "nhacNenUrl", "Vui lòng kiểm tra liên kết nhạc nền");
+        }
         var design = saveDesign(request, user, product, template);
+        var fee = PremiumPlan.designFee(design.usesPremium() && !premium.isActive(userId));
         if (message == null && video == null) {
-            return new DesignCreateResponse(design.getMaThietKe(), design.getPhuPhiPremium(), null, null, null);
+            return new DesignCreateResponse(design.getMaThietKe(), fee, null, null, null);
         }
 
         var qr = new MaQrLoiChuc();
@@ -84,18 +96,14 @@ public class DesignService {
         qr.setTenNguoiNhan(sanitizer.clean(request.tenNguoiNhan()));
         qr.setLoiChuc(message);
         qr.setDuongDanVideo(video);
-        qr.setNhacNenUrl(trimToNull(request.nhacNenUrl()));
+        qr.setNhacNenUrl(music);
         var image = greetingQr.createForDesign(qr);
-        return new DesignCreateResponse(design.getMaThietKe(), design.getPhuPhiPremium(),
+        return new DesignCreateResponse(design.getMaThietKe(), fee,
                 image.maQrDuyNhat(), image.urlQr(), image.qrImageBase64());
     }
 
     private ThietKeCaNhan saveDesign(DesignCreateRequest request, NguoiDung user, HopQua product, MauThiep template) {
-        boolean usePremium = Boolean.TRUE.equals(request.dungGoiPremium())
-                || Boolean.TRUE.equals(template.getGoiPremium());
-        BigDecimal premiumFee = usePremium && template.getPhuPhiPremium() != null
-                ? template.getPhuPhiPremium()
-                : BigDecimal.ZERO;
+        boolean usePremium = PremiumDesign.matches(request, template);
 
         ThietKeCaNhan design = new ThietKeCaNhan();
         design.setNguoiDung(user);
@@ -107,13 +115,14 @@ public class DesignService {
         design.setUrlChuKy(trimToNull(request.urlChuKy()));
         design.setAnhXemTruocUrl(trimToNull(request.anhXemTruocUrl()));
         design.setDungGoiPremium(usePremium);
-        design.setPhuPhiPremium(premiumFee);
+        design.setPhuPhiPremium(PremiumPlan.designFee(usePremium));
 
         return designs.save(design);
     }
 
     @Transactional(readOnly = true)
     public List<DesignSummaryResponse> listUserDesigns(Long userId) {
+        boolean member = premium.isActive(userId);
         return designs.findByNguoiDung_MaNguoiDungOrderByNgayCapNhatDesc(userId)
                 .stream()
                 .map(d -> new DesignSummaryResponse(
@@ -123,8 +132,8 @@ public class DesignService {
                         d.getMauThiep().getMaMauThiep(),
                         d.getTenThietKe(),
                         d.getAnhXemTruocUrl(),
-                        d.getDungGoiPremium(),
-                        d.getPhuPhiPremium(),
+                        d.usesPremium(),
+                        PremiumPlan.designFee(d.usesPremium() && !member),
                         d.getNgayCapNhat()))
                 .toList();
     }

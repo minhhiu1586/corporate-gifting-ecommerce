@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
+import vn.quatangviet.backend.service.premium.PremiumService;
 import org.mockito.junit.jupiter.MockitoExtension;
 import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.exception.ErrorCode;
@@ -33,6 +34,8 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class CartServiceTest {
 
+    @Mock private PremiumService premium;
+
     @Mock private MucGioHangRepository items;
     @Mock private HopQuaRepository products;
     @Mock private ThietKeCaNhanRepository designs;
@@ -51,7 +54,7 @@ class CartServiceTest {
         gift.setGiaCoBan(new BigDecimal("100000"));
         gift.setTonKho(10);
         when(users.findLockedByMaNguoiDung(1L)).thenReturn(Optional.of(user));
-        cart = new CartService(items, products, designs, users, new PricingCalculator(discounts));
+        cart = new CartService(items, products, designs, users, new PricingCalculator(discounts, premium));
     }
 
     @Test

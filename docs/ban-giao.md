@@ -82,6 +82,17 @@ Mỗi địa chỉ trả thêm `maDiaChi`, `tenTinh`, `tenPhuongXa` và `macDinh
 
 Chỉ gọi POST khi khách chọn lưu. Không lưu tự động từ CSV. Nếu gặp 409 (`ADDRESS_LIMIT_REACHED`), giữ nội dung đang nhập và cho phép đặt mà không lưu. Khi dùng lại địa chỉ, điền tên tỉnh và tên cấp xã theo hướng dẫn trên, giữ các điểm giao khác và gọi lại API-20. API-22 vẫn nhận đầy đủ thông tin, không gửi riêng `maDiaChi`.
 
+### Thành viên Premium
+
+**Phúc** dùng các API [UC-07](specs/03-erd-api-spec.md#thành-viên-premium) dưới `/api/v1/premium` cho cả hai loại tài khoản.
+
+1. GET thông tin gói khi mở Studio và trang tài khoản. Hiển thị giá, thời hạn, giới hạn yêu thích và phí lẻ. Nêu rõ gói không tự gia hạn, không bao gồm in đặc biệt. Dùng giờ Việt Nam.
+2. Khi khách chọn đăng ký hoặc gia hạn, POST `/checkout` không có body. Vô hiệu hóa nút trong khi gửi. Dùng `checkoutUrl` hoặc `qrCode` đến `hanThanhToan`. Sau khi quay về, gọi lại GET và so sánh `hetHanLuc` với hạn cũ. Nếu chưa đổi, hiển thị trạng thái chờ và cho kiểm tra lại. Không gọi API tạo đơn quà hoặc tự kích hoạt theo URL.
+3. Khi lưu thiệp, gửi `dungGoiPremium` khi khách chọn Premium, kể cả thành viên. Giữ `fontFamily` trong Canvas, gửi logo, chữ ký, video và nhạc qua các trường riêng. Nhạc nền cần liên kết HTTPS và lời chúc hoặc video. API-13 đã xét quyền thành viên. Dùng phí thực thu ở API-16 khi vào giỏ. Nếu gói vừa hết hạn, tải lại giỏ và cho khách xác nhận số tiền mới trước khi đặt.
+4. Đối chiếu `maThietKeYeuThich` với GET `/api/v1/designs`. Dùng PUT hoặc DELETE `/favorites/{id}` để thay đổi. Khi nhận 409, cho bỏ bớt hoặc gia hạn. Không xóa thiết kế cũ khi hết hạn.
+
+**Kim Cương** tính doanh thu gói theo `SUM(so_tien)` trên `giao_dich_premium` có `thanh_toan_luc` trong kỳ báo cáo. Tách giao dịch đầu và các lần gia hạn theo thứ tự thời điểm thanh toán của mỗi tài khoản. Đếm thành viên còn hạn theo `MAX(het_han_luc)` của từng người. Không cộng số lần mua gói vào số đơn quà, AOV hoặc doanh thu phụ phí từng hộp.
+
 ### Áp dụng voucher khi thanh toán
 
 Phúc dùng `tongTamTinhThanhToan` từ API-16, trừ `soTienGiam` của API-21 rồi cộng `tongPhiShip` của API-20. Tiền giỏ đã gồm chiết khấu số lượng và phụ phí Premium thực thu. Sau khi tạo đơn, hiển thị `tongThanhToan` của API-22.

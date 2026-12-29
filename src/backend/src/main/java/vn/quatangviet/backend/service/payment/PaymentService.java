@@ -19,6 +19,7 @@ import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
 import vn.quatangviet.backend.service.auth.SecurityAuditService;
 import vn.quatangviet.backend.service.order.OrderService;
+import vn.quatangviet.backend.service.premium.PremiumPaymentService;
 
 import java.math.BigDecimal;
 import java.security.SecureRandom;
@@ -43,6 +44,7 @@ public class PaymentService {
     private final ObjectMapper objectMapper;
     private final RefundService refunds;
     private final ApplicationEventPublisher events;
+    private final PremiumPaymentService premium;
 
     public PaymentService(
             DonHangRepository orders,
@@ -53,7 +55,8 @@ public class PaymentService {
             SecurityAuditService auditService,
             ObjectMapper objectMapper,
             RefundService refunds,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events,
+            PremiumPaymentService premium) {
         this.orders = orders;
         this.payments = payments;
         this.qrCodes = qrCodes;
@@ -63,6 +66,7 @@ public class PaymentService {
         this.objectMapper = objectMapper;
         this.refunds = refunds;
         this.events = events;
+        this.premium = premium;
     }
 
     @Transactional
@@ -124,7 +128,14 @@ public class PaymentService {
         boolean success = "00".equals(payload.path("code").asText())
                 && payload.path("success").asBoolean(true)
                 && "00".equals(data.path("code").asText());
-        return processPayment(code, null, parseDecimalAmount(data.get("amount")), success, payload.toString(), clientIp);
+        BigDecimal amount = parseDecimalAmount(data.get("amount"));
+        if (PremiumPaymentService.isPremiumCode(code)) {
+            if (!data.hasNonNull("orderCode") || !"VND".equals(data.path("currency").asText())) {
+                throw new AppException(ErrorCode.VALIDATION_ERROR);
+            }
+            return premium.confirm(code, amount, success && payload.path("success").asBoolean(false));
+        }
+        return processPayment(code, null, amount, success, payload.toString(), clientIp);
     }
 
     @Transactional(noRollbackFor = AppException.class)

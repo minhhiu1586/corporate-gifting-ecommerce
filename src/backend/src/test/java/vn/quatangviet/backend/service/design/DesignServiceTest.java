@@ -24,6 +24,7 @@ import vn.quatangviet.backend.repository.catalog.HopQuaRepository;
 import vn.quatangviet.backend.repository.design.MaQrLoiChucRepository;
 import vn.quatangviet.backend.repository.design.MauThiepRepository;
 import vn.quatangviet.backend.repository.design.ThietKeCaNhanRepository;
+import vn.quatangviet.backend.service.premium.PremiumService;
 
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -56,6 +57,9 @@ class DesignServiceTest {
     @Mock
     private NguoiDungRepository users;
 
+    @Mock
+    private PremiumService premium;
+
     private ObjectMapper objectMapper;
     private DesignService designService;
 
@@ -69,11 +73,11 @@ class DesignServiceTest {
                 templates,
                 users,
                 new HtmlSanitizer(),
-                objectMapper
+                objectMapper, premium
         );
     }
 
-    private void preparePremiumTemplate() {
+    private MauThiep preparePremiumTemplate() {
         NguoiDung user = new NguoiDung();
         user.setMaNguoiDung(1L);
 
@@ -91,15 +95,36 @@ class DesignServiceTest {
         when(users.findById(1L)).thenReturn(Optional.of(user));
         when(products.findById(2L)).thenReturn(Optional.of(product));
         when(templates.findById(3L)).thenReturn(Optional.of(template));
+        return template;
     }
 
-    private void prepareSave() {
-        preparePremiumTemplate();
+    private MauThiep prepareSave() {
+        var template = preparePremiumTemplate();
         when(designs.save(any(ThietKeCaNhan.class))).thenAnswer(inv -> {
             ThietKeCaNhan d = inv.getArgument(0);
             d.setMaThietKe(10L);
             return d;
         });
+        return template;
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Playfair Display", "Cormorant Garamond", "Dancing Script", "Great Vibes"})
+    void premiumFontOnFreeTemplateKeepsBaseFeeAfterMembership(String font) {
+        prepareSave().setGoiPremium(false);
+        var canvas = objectMapper.createObjectNode();
+        canvas.putArray("objects").addObject().put("fontFamily", font);
+        var request = new DesignCreateRequest(2L, 3L, "Thiệp", canvas,
+                null, null, null, false, null, null, null, null, null);
+        when(premium.isActive(1L)).thenReturn(true);
+
+        var response = designService.createDesign(request, 1L);
+
+        assertEquals(BigDecimal.ZERO, response.phuPhiPremium());
+        var saved = ArgumentCaptor.forClass(ThietKeCaNhan.class);
+        verify(designs).save(saved.capture());
+        assertTrue(saved.getValue().getDungGoiPremium());
+        assertEquals(new BigDecimal("20000"), saved.getValue().getPhuPhiPremium());
     }
 
     private DesignCreateRequest request(String message, String video) {
@@ -115,7 +140,7 @@ class DesignServiceTest {
         DesignCreateResponse response = designService.createDesign(request, 1L);
 
         assertEquals(10L, response.maThietKe());
-        assertEquals(new BigDecimal("25000"), response.phuPhiPremium());
+        assertEquals(new BigDecimal("20000"), response.phuPhiPremium());
         assertTrue(response.maQrDuyNhat().startsWith("QTV-"));
         assertTrue(response.urlQr().startsWith("http://localhost:3000/greeting/QTV-"));
         assertTrue(response.qrImageBase64().startsWith("data:image/png;base64,"));
@@ -131,7 +156,7 @@ class DesignServiceTest {
         prepareSave();
         var saved = designService.createDesign(request(null, "   "), 1L);
         assertEquals(10L, saved.maThietKe());
-        assertEquals(new BigDecimal("25000"), saved.phuPhiPremium());
+        assertEquals(new BigDecimal("20000"), saved.phuPhiPremium());
         assertNull(saved.maQrDuyNhat());
         verifyNoInteractions(qrCodes);
     }

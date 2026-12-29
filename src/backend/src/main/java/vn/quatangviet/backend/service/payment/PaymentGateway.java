@@ -6,9 +6,14 @@ import vn.quatangviet.backend.model.dto.payment.PayOsWebhookRequest;
 import vn.quatangviet.backend.model.entity.DonHang;
 import vn.quatangviet.backend.model.entity.ThanhToan;
 
+import java.math.BigDecimal;
+import java.time.ZonedDateTime;
+
 public interface PaymentGateway {
 
     PayOsCreateResponse createPayment(DonHang order);
+
+    PayOsCreateResponse createPayment(long orderCode, BigDecimal amount, String description, ZonedDateTime expiresAt);
 
     boolean isClosedWithoutPayment(ThanhToan payment);
 

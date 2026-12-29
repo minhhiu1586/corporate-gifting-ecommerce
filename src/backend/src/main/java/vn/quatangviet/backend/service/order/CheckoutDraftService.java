@@ -43,7 +43,7 @@ public class CheckoutDraftService {
             return DraftResponse.empty();
         }
         var items = cart.findByNguoiDung_MaNguoiDungOrderByMaMucGioHangAsc(userId);
-        return DraftResponse.from(draft, reviewer.review(draft.getDuLieu(), items));
+        return DraftResponse.from(draft, reviewer.review(userId, draft.getDuLieu(), items));
     }
 
     public DraftResponse save(Long userId, SaveDraftRequest request) {

@@ -59,7 +59,7 @@ public class PaymentController {
     }
 
     @Operation(tags = "Đơn hàng và Thanh toán", summary = "Webhook xác nhận thanh toán PayOS",
-        description = "Xác minh chữ ký và số tiền. Chỉ đơn chờ thanh toán được chuyển sang paid. Khoản tiền đến sau khi hủy được ghi nhận để hoàn thủ công.")
+        description = "Xác minh chữ ký và số tiền. Giao dịch Premium kích hoạt gói riêng. Đơn quà đã hủy chuyển sang chờ hoàn nếu nhận tiền.")
     @ApiResponse(responseCode = "200", description = "Đã xử lý thông báo thanh toán", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "503", description = "Chưa cấu hình dịch vụ thanh toán")
     @PostMapping("/webhook")

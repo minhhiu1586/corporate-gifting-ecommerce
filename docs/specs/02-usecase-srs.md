@@ -26,6 +26,18 @@ Khách nhập họ tên từ 2 đến 100 ký tự, email, số điện thoại 
 
 Frontend cần gọi API-02 sau khi API-01 trả 201. Email trùng trả 409, dữ liệu không hợp lệ trả 400 kèm lỗi từng trường. Khi đăng nhập sai mật khẩu với tài khoản đang hoạt động, lần 1 đến 4 trả 401 và ghi LOGIN_FAILED. Lần thứ 5 trả 423, khóa 15 phút và ghi LOGIN_BRUTE_FORCE.
 
+### UC-07. Cá nhân hóa và thành viên Premium
+
+Khách cá nhân và doanh nghiệp có ba lựa chọn. Dùng mẫu cơ bản và QR lời chúc văn bản miễn phí, dùng tính năng Premium với giá 20.000đ/hộp hoặc mua gói 99.000đ trong 30 ngày. Mỗi hộp chỉ tính phụ phí một lần dù dùng nhiều tính năng.
+
+Premium gồm mẫu Luxury, font nghệ thuật, logo, chữ ký trang trí, video và nhạc nền. Gói còn hạn miễn phụ phí thiết kế số cho mọi hộp, không bao gồm dịch vụ in đặc biệt. Đơn đủ ngưỡng UC-10 vẫn được miễn khi khách chưa đăng ký. Mua đơn lớn không tặng ngày thành viên.
+
+1. Khách đăng nhập, xem hạn hiện tại rồi chọn đăng ký hoặc gia hạn. Mã thanh toán PayOS dùng trong 15 phút. Bấm lại trong lúc chờ trả cùng mã.
+2. Chỉ khi nhận xác nhận thành công có chữ ký hợp lệ, đúng mã, số tiền và đơn vị VND, Backend mới cộng 30 ngày. Nếu gói còn hạn, cộng từ ngày hết hạn. Nếu chưa mua hoặc đã hết hạn, tính từ lúc xác nhận. Một mã chỉ được cộng một lần, kể cả khi xác nhận đến trễ.
+3. Lúc 9 giờ sáng theo giờ Việt Nam, gửi email nhắc trước ngày hết hạn 3 ngày. Nếu chưa gửi được, thử lại vào lần chạy sau khi gói còn hạn. Khách chủ động gia hạn, không tự trừ tiền.
+4. Tài khoản thường được đánh dấu 5 thiết kế yêu thích, thành viên được 50. Hết hạn vẫn xem và bỏ yêu thích được. Chỉ thêm khi số lượng đang lưu thấp hơn giới hạn. Giới hạn này không áp dụng cho toàn bộ thiết kế.
+5. Quyền miễn phí được kiểm tra lại khi mở giỏ, khôi phục bản nháp và đặt đơn. Khi gói hết hạn, đơn đã đặt giữ nguyên số tiền. Mã QR của đơn đã thanh toán tiếp tục theo điều kiện UC-17.
+
 ### UC-08. Giao nhiều địa chỉ
 
 Cá nhân và doanh nghiệp đều có thể nhập tay nhiều địa chỉ. UC-12 cho phép doanh nghiệp nhập danh sách từ tệp CSV. Mỗi điểm giao nhận số hộp nguyên dương, tổng phân bổ phải bằng số hộp trong đơn.
@@ -73,7 +85,7 @@ Cộng tiền giảm của từng mã để ra chiết khấu toàn đơn. Phí 
 
 Làm tròn đơn giá, phụ phí mỗi hộp, tiền giảm của từng mã quà và tiền giảm voucher đến đồng gần nhất. Từ 0,5 đồng làm tròn lên. Nếu cùng mã quà có nhiều mẫu thiệp, chia tiền giảm cho các dòng sao cho tổng không đổi. Ví dụ, 10 hộp giá 200.001đ được giảm 10% thì tổng giảm là 200.001đ, kể cả khi tách thành hai dòng 5 hộp.
 
-Cả hai loại tài khoản được miễn Premium khi tiền sản phẩm sau chiết khấu đạt ít nhất 10.000.000đ. Xét trước voucher và không cộng phí vận chuyển hoặc Premium vào ngưỡng. Nếu chưa đạt, tính 20.000đ cho mỗi hộp dùng Premium. Quyền miễn phí không phụ thuộc việc nhập CSV.
+Cả hai loại tài khoản được miễn Premium khi gói thành viên còn hạn hoặc tiền sản phẩm sau chiết khấu đạt ít nhất 10.000.000đ. Xét trước voucher và không cộng phí vận chuyển hoặc Premium vào ngưỡng. Nếu không được miễn, tính 20.000đ cho mỗi hộp dùng Premium. Quyền miễn phí không phụ thuộc việc nhập CSV.
 
 Ví dụ, 30 hộp cùng mã giá 400.000đ mỗi hộp được giảm 10%, còn 10.800.000đ. Cả hai loại tài khoản được miễn Premium, kể cả khi dùng thêm voucher 1.000.000đ.
 

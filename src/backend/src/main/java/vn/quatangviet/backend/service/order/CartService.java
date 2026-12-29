@@ -47,7 +47,7 @@ public class CartService {
     @Transactional(readOnly = true)
     public CartResponse getCart(Long userId) {
         List<MucGioHang> items = cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(userId);
-        return pricing.calculateCart(items);
+        return pricing.calculateCart(userId, items);
     }
 
     @Transactional
@@ -82,7 +82,7 @@ public class CartService {
         item.setSoLuong(request.soLuong());
         cartItems.save(item);
 
-        CartResponse updated = pricing.calculateCart(items);
+        CartResponse updated = pricing.calculateCart(userId, items);
         return new CartItemUpdateResponse(true, updated.tongTamTinhThanhToan());
     }
 

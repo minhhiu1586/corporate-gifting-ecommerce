@@ -125,7 +125,7 @@ public class OrderService {
         validateShipmentQuantities(userCart, request.shipments());
         reserveStock(userId, userCart);
 
-        CartResponse priced = pricing.calculateCart(userCart);
+        CartResponse priced = pricing.calculateCart(userId, userCart);
 
         MaGiamGia appliedVoucher = null;
         BigDecimal voucherDiscount = BigDecimal.ZERO;

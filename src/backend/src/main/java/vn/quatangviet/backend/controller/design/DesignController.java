@@ -47,7 +47,7 @@ public class DesignController {
 
     @Operation(tags = "Canvas Studio và Mã QR", summary = "Lưu thiết kế thiệp",
         description = "Chỉ tạo QR khi có lời chúc hoặc liên kết video HTTPS hợp lệ. "
-                + "Nếu để trống cả hai, maQrDuyNhat, urlQr và qrImageBase64 đều là null.")
+                + "Nhạc nền cần có lời chúc hoặc video. Phụ phí mỗi hộp đã xét gói thành viên. Giỏ hàng xét thêm ngưỡng miễn phí.")
     @ApiResponse(responseCode = "201", description = "Đã lưu thiết kế thiệp", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "400", description = "Thông tin chưa hợp lệ hoặc hộp quà không hỗ trợ cá nhân hóa")
     @ApiResponse(responseCode = "404", ref = "#/components/responses/NotFound")

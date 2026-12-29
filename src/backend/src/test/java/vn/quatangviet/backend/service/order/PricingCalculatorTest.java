@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
+import vn.quatangviet.backend.service.premium.PremiumService;
 import org.mockito.junit.jupiter.MockitoExtension;
 import vn.quatangviet.backend.model.dto.order.CartResponse;
 import vn.quatangviet.backend.model.entity.ChietKhauSoLuong;
@@ -23,6 +24,8 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class PricingCalculatorTest {
 
+    @Mock private PremiumService premium;
+
     @Mock
     private ChietKhauSoLuongRepository discounts;
 
@@ -30,7 +33,7 @@ class PricingCalculatorTest {
 
     @BeforeEach
     void setUp() {
-        calculator = new PricingCalculator(discounts);
+        calculator = new PricingCalculator(discounts, premium);
     }
 
     @Test
@@ -42,7 +45,7 @@ class PricingCalculatorTest {
         when(discounts.findByHopQua_MaHopQuaAndTrangThaiTrueOrderBySoLuongToiThieuAsc(1L))
                 .thenReturn(List.of(createTier(10, new BigDecimal("10.00"))));
 
-        CartResponse result = calculator.calculateCart(List.of(item));
+        CartResponse result = calculator.calculateCart(1L, List.of(item));
 
         assertEquals(0, new BigDecimal("12000000").compareTo(result.tamTinh()));
         assertEquals(0, new BigDecimal("1200000").compareTo(result.giamTheoSoLuong()));
@@ -62,8 +65,8 @@ class PricingCalculatorTest {
         when(discounts.findByHopQua_MaHopQuaAndTrangThaiTrueOrderBySoLuongToiThieuAsc(1L))
                 .thenReturn(List.of(createTier(10, BigDecimal.TEN)));
 
-        var split = calculator.calculateCart(List.of(second, other, first));
-        var merged = calculator.calculateCart(List.of(createCartItem(1L, gift, null, 10), other));
+        var split = calculator.calculateCart(1L, List.of(second, other, first));
+        var merged = calculator.calculateCart(1L, List.of(createCartItem(1L, gift, null, 10), other));
 
         assertEquals(new BigDecimal("200001"), split.giamTheoSoLuong());
         assertEquals(merged.tongTamTinhThanhToan(), split.tongTamTinhThanhToan());
@@ -81,7 +84,7 @@ class PricingCalculatorTest {
         when(discounts.findByHopQua_MaHopQuaAndTrangThaiTrueOrderBySoLuongToiThieuAsc(1L))
                 .thenReturn(List.of(createTier(1, new BigDecimal("50"))));
 
-        var result = calculator.calculateCart(List.of(item));
+        var result = calculator.calculateCart(1L, List.of(item));
 
         assertEquals(new BigDecimal("10000000"), result.giamTheoSoLuong());
         assertFalse(result.mienPhiPremium());
@@ -92,7 +95,7 @@ class PricingCalculatorTest {
     void exactlyTenMillion_waivesPremiumOnEveryLine() {
         var gift = createProduct(1L, new BigDecimal("500000"));
         var design = createDesign(new BigDecimal("20000"));
-        var result = calculator.calculateCart(List.of(createCartItem(1L, gift, design, 10),
+        var result = calculator.calculateCart(1L, List.of(createCartItem(1L, gift, design, 10),
                 createCartItem(2L, gift, null, 10)));
 
         assertTrue(result.mienPhiPremium());
@@ -112,7 +115,7 @@ class PricingCalculatorTest {
         when(discounts.findByHopQua_MaHopQuaAndTrangThaiTrueOrderBySoLuongToiThieuAsc(1L))
                 .thenReturn(List.of(createTier(10, new BigDecimal("5.00"))));
 
-        CartResponse result = calculator.calculateCart(List.of(item));
+        CartResponse result = calculator.calculateCart(1L, List.of(item));
 
         assertEquals(0, new BigDecimal("2500000").compareTo(result.tamTinh()));
         assertEquals(0, BigDecimal.ZERO.compareTo(result.giamTheoSoLuong()));

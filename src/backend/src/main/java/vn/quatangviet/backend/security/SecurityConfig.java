@@ -72,6 +72,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/v1/locations/provinces",
                         "/api/v1/locations/provinces/{code}/wards").permitAll()
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/v1/premium", "/api/v1/premium/**").hasAnyRole("KHACH_HANG", "DOANH_NGHIEP")
                 .anyRequest().authenticated()
             )
             .exceptionHandling(ex -> ex

@@ -270,7 +270,7 @@ body {
 - **Mapping Component & API:**
     - `StudioWorkspace.tsx`, `StudioToolbarPanel.tsx` (chứa `TemplateSelector.tsx`, `FontPickerPanel.tsx`, `StickerPickerPanel.tsx`, `LogoUploader.tsx`, `SignaturePadModal.tsx`, `GreetingQrConfig.tsx`)
     - `CanvasStage.tsx`, `CanvasActionToolbar.tsx` (Undo/Redo stack, Zoom, Delete active layer)
-    - `StudioPriceSummary.tsx` (tính phụ phí `+20.000đ/hộp` khi chọn mẫu/font Premium, miễn cho cả hai loại tài khoản khi tiền hàng sau chiết khấu, trước voucher và phí giao hàng, đạt ít nhất 10.000.000đ)
+    - `StudioPriceSummary.tsx` hiển thị phí lẻ 20.000đ/hộp, lựa chọn đăng ký 99.000đ/30 ngày và thời hạn gói. Miễn phụ phí khi còn hạn hoặc tiền hàng sau chiết khấu đạt 10.000.000đ trước voucher và phí giao hàng. Xem [hướng dẫn tích hợp](../ban-giao.md#thành-viên-premium).
     - API: `GET /api/v1/templates` (danh sách mẫu thiệp), `POST /api/v1/uploads/media` (tải logo PNG/JPG `<= 5MB`), `POST /api/v1/designs` (lưu thiết kế JSON + ảnh preview PNG), `POST /api/v1/cart/items` (gắn `maThietKe` vào giỏ hàng).
 - **Trạng thái biên (Loading / Empty / Error):**
     - **Loading:** Spinner trong vùng Canvas khi đang nạp phôi mẫu/7 Google Fonts; disable nút Lưu thiết kế & Thêm vào giỏ trong lúc export ảnh preview và gọi API.

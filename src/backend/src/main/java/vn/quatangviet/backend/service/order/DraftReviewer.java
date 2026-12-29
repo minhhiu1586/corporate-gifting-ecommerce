@@ -27,8 +27,8 @@ public class DraftReviewer {
         this.vouchers = vouchers;
     }
 
-    public DraftReview review(DraftSnapshot saved, List<MucGioHang> items) {
-        var cart = pricing.calculateCart(items);
+    public DraftReview review(Long userId, DraftSnapshot saved, List<MucGioHang> items) {
+        var cart = pricing.calculateCart(userId, items);
         var code = saved.form().maVoucher();
         var voucher = code == null || code.isBlank() || items.isEmpty()
                 ? null : vouchers.previewVoucher(code, cart);

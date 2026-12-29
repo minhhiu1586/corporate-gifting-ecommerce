@@ -6,6 +6,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mock;
+import vn.quatangviet.backend.service.premium.PremiumService;
 import org.mockito.junit.jupiter.MockitoExtension;
 import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.exception.ErrorCode;
@@ -60,6 +61,8 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class OrderServiceTest {
 
+    @Mock private PremiumService premium;
+
     @Mock private DonHangRepository orders;
     @Mock private ChiTietDonRepository orderItems;
     @Mock private DiemGiaoHangRepository shipments;
@@ -83,7 +86,7 @@ class OrderServiceTest {
                 orders, orderItems, shipments, payments, cartItems, drafts, products,
                 new VoucherService(vouchers, campaigns, users, auditService),
                 new GreetingQrService(qrCodes, new QrCodeGenerator(), "http://localhost:3000"), users,
-                new PricingCalculator(discounts),
+                new PricingCalculator(discounts, premium),
                 new ShippingCalculator(10.850632, 106.771913),
                 auditService, refunds
         );
