@@ -55,6 +55,39 @@ class CartServiceTest {
     }
 
     @Test
+    void rejectsDesignForAnotherProduct() {
+        var design = design(11L);
+        var other = new HopQua();
+        other.setMaHopQua(3L);
+        design.setHopQua(other);
+        assertRejected(design, ErrorCode.DESIGN_PRODUCT_MISMATCH);
+    }
+
+    @Test
+    void hidesDesignOwnedByAnotherCustomer() {
+        var design = design(11L);
+        var other = new NguoiDung();
+        other.setMaNguoiDung(9L);
+        design.setNguoiDung(other);
+        assertRejected(design, ErrorCode.DESIGN_NOT_FOUND);
+    }
+
+    @Test
+    void rejectsDesignWhenCustomizationIsDisabled() {
+        gift.setChoPhepCaNhanHoa(false);
+        assertRejected(design(11L), ErrorCode.PRODUCT_NOT_CUSTOMIZABLE);
+    }
+
+    private void assertRejected(ThietKeCaNhan design, ErrorCode expected) {
+        when(products.findById(2L)).thenReturn(Optional.of(gift));
+        when(designs.findById(11L)).thenReturn(Optional.of(design));
+        var request = new CartItemAddRequest(2L, 11L, 1);
+        var error = assertThrows(AppException.class, () -> cart.addItem(1L, request));
+        assertThat(error.getErrorCode()).isEqualTo(expected);
+        verify(items, never()).save(any());
+    }
+
+    @Test
     void addingAnotherDesign_countsAllBoxesOfSameProduct() {
         prepareAddition(line(7, design(11L)));
         when(designs.findById(12L)).thenReturn(Optional.of(design(12L)));

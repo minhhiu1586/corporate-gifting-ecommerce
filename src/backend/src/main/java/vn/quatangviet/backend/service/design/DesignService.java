@@ -67,6 +67,30 @@ public class DesignService {
                 .filter(t -> Boolean.TRUE.equals(t.getTrangThai()))
                 .orElseThrow(() -> new AppException(ErrorCode.TEMPLATE_NOT_FOUND));
 
+        String message = sanitizer.clean(request.loiChuc());
+        String video = trimToNull(request.duongDanVideo());
+        if (video != null && !VideoLink.isValid(video)) {
+            throw AppException.forField(ErrorCode.VALIDATION_ERROR, "duongDanVideo",
+                    "Vui lòng nhập liên kết video HTTPS hợp lệ");
+        }
+        var design = saveDesign(request, user, product, template);
+        if (message == null && video == null) {
+            return new DesignCreateResponse(design.getMaThietKe(), design.getPhuPhiPremium(), null, null, null);
+        }
+
+        var qr = new MaQrLoiChuc();
+        qr.setThietKeCaNhan(design);
+        qr.setTenNguoiGui(sanitizer.clean(request.tenNguoiGui()));
+        qr.setTenNguoiNhan(sanitizer.clean(request.tenNguoiNhan()));
+        qr.setLoiChuc(message);
+        qr.setDuongDanVideo(video);
+        qr.setNhacNenUrl(trimToNull(request.nhacNenUrl()));
+        var image = greetingQr.createForDesign(qr);
+        return new DesignCreateResponse(design.getMaThietKe(), design.getPhuPhiPremium(),
+                image.maQrDuyNhat(), image.urlQr(), image.qrImageBase64());
+    }
+
+    private ThietKeCaNhan saveDesign(DesignCreateRequest request, NguoiDung user, HopQua product, MauThiep template) {
         boolean usePremium = Boolean.TRUE.equals(request.dungGoiPremium())
                 || Boolean.TRUE.equals(template.getGoiPremium());
         BigDecimal premiumFee = usePremium && template.getPhuPhiPremium() != null
@@ -85,24 +109,7 @@ public class DesignService {
         design.setDungGoiPremium(usePremium);
         design.setPhuPhiPremium(premiumFee);
 
-        ThietKeCaNhan savedDesign = designs.save(design);
-
-        MaQrLoiChuc qr = new MaQrLoiChuc();
-        qr.setThietKeCaNhan(savedDesign);
-        qr.setTenNguoiGui(sanitizer.clean(request.tenNguoiGui()));
-        qr.setTenNguoiNhan(sanitizer.clean(request.tenNguoiNhan()));
-        qr.setLoiChuc(sanitizer.clean(request.loiChuc()));
-        qr.setDuongDanVideo(trimToNull(request.duongDanVideo()));
-        qr.setNhacNenUrl(trimToNull(request.nhacNenUrl()));
-        var image = greetingQr.createForDesign(qr);
-
-        return new DesignCreateResponse(
-                savedDesign.getMaThietKe(),
-                premiumFee,
-                image.maQrDuyNhat(),
-                image.urlQr(),
-                image.qrImageBase64()
-        );
+        return designs.save(design);
     }
 
     @Transactional(readOnly = true)
@@ -137,7 +144,7 @@ public class DesignService {
         if (value == null) {
             return null;
         }
-        String trimmed = value.trim();
+        String trimmed = value.strip();
         return trimmed.isEmpty() ? null : trimmed;
     }
 }

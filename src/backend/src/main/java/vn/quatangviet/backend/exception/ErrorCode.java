@@ -54,6 +54,7 @@ public enum ErrorCode {
     PRODUCT_UNAVAILABLE(HttpStatus.CONFLICT, "Hộp quà này đã ngừng bán"),
     OUT_OF_STOCK(HttpStatus.CONFLICT, "Số lượng vượt quá tồn kho hiện có"),
     DESIGN_NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy thiết kế thiệp"),
+    DESIGN_PRODUCT_MISMATCH(HttpStatus.BAD_REQUEST, "Thiết kế này dành cho hộp quà khác"),
     SHIPMENT_QTY_MISMATCH(HttpStatus.BAD_REQUEST, "Tổng số hộp giao không khớp giỏ hàng"),
     VAT_INFO_REQUIRED(HttpStatus.BAD_REQUEST, "Vui lòng bổ sung thông tin xuất hóa đơn"),
     ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy đơn hàng"),

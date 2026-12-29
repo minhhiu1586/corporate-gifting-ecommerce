@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -28,11 +30,12 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -70,8 +73,7 @@ class DesignServiceTest {
         );
     }
 
-    @Test
-    void createDesign_validRequest_sanitizesGreetingAndGeneratesQr() {
+    private void preparePremiumTemplate() {
         NguoiDung user = new NguoiDung();
         user.setMaNguoiDung(1L);
 
@@ -89,22 +91,26 @@ class DesignServiceTest {
         when(users.findById(1L)).thenReturn(Optional.of(user));
         when(products.findById(2L)).thenReturn(Optional.of(product));
         when(templates.findById(3L)).thenReturn(Optional.of(template));
+    }
+
+    private void prepareSave() {
+        preparePremiumTemplate();
         when(designs.save(any(ThietKeCaNhan.class))).thenAnswer(inv -> {
             ThietKeCaNhan d = inv.getArgument(0);
             d.setMaThietKe(10L);
             return d;
         });
-        when(qrCodes.existsByMaDuyNhatIgnoreCase(anyString())).thenReturn(false);
-        when(qrCodes.save(any(MaQrLoiChuc.class))).thenAnswer(inv -> inv.getArgument(0));
+    }
 
-        ObjectNode canvas = objectMapper.createObjectNode().put("version", "6.0");
-        DesignCreateRequest request = new DesignCreateRequest(
-                2L, 3L, "Thiệp Tết Công Ty", canvas,
-                null, null, null, true,
-                "Công ty ABC", "Anh Nam",
-                "<script>alert(1)</script>Chúc mừng năm mới!",
-                null, null
-        );
+    private DesignCreateRequest request(String message, String video) {
+        return new DesignCreateRequest(2L, 3L, "Thiệp Tết Công Ty", objectMapper.createObjectNode(),
+                null, null, null, true, "Công ty ABC", "Anh Nam", message, video, null);
+    }
+
+    @Test
+    void createDesign_validRequest_sanitizesGreetingAndGeneratesQr() {
+        prepareSave();
+        var request = request("<script>alert(1)</script>Chúc mừng năm mới!", null);
 
         DesignCreateResponse response = designService.createDesign(request, 1L);
 
@@ -118,6 +124,37 @@ class DesignServiceTest {
         verify(qrCodes).save(qrCaptor.capture());
         assertEquals("Chúc mừng năm mới!", qrCaptor.getValue().getLoiChuc());
         assertFalse(qrCaptor.getValue().getDaKichHoat());
+    }
+
+    @Test
+    void noGreetingKeepsPremiumFeeWithoutGeneratingQr() {
+        prepareSave();
+        var saved = designService.createDesign(request(null, "   "), 1L);
+        assertEquals(10L, saved.maThietKe());
+        assertEquals(new BigDecimal("25000"), saved.phuPhiPremium());
+        assertNull(saved.maQrDuyNhat());
+        verifyNoInteractions(qrCodes);
+    }
+
+    @Test
+    void videoAloneGeneratesQr() {
+        prepareSave();
+        var saved = designService.createDesign(request(null, " https://example.com/thiep.mp4 "), 1L);
+        assertTrue(saved.maQrDuyNhat().startsWith("QTV-"));
+        var qr = ArgumentCaptor.forClass(MaQrLoiChuc.class);
+        verify(qrCodes).save(qr.capture());
+        assertEquals("https://example.com/thiep.mp4", qr.getValue().getDuongDanVideo());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"http://example.com/video", "https://", "https:///video", "không phải liên kết"})
+    void invalidVideoReportsFieldBeforeSaving(String video) {
+        preparePremiumTemplate();
+        var error = assertThrows(AppException.class,
+                () -> designService.createDesign(request("Chúc mừng!", video), 1L));
+        assertEquals(ErrorCode.VALIDATION_ERROR, error.getErrorCode());
+        assertTrue(error.getFields().containsKey("duongDanVideo"));
+        verifyNoInteractions(designs, qrCodes);
     }
 
     @Test

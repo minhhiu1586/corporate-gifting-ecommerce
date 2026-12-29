@@ -2,6 +2,7 @@ package vn.quatangviet.backend.service.design;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.exception.ErrorCode;
 import vn.quatangviet.backend.model.dto.design.GreetingQrDto;
@@ -38,6 +39,9 @@ public class GreetingQrService {
             return;
         }
         for (var original : qrCodes.findOriginalsByDesignIds(designIds)) {
+            if (!StringUtils.hasText(original.getLoiChuc()) && !VideoLink.isValid(original.getDuongDanVideo())) {
+                continue;
+            }
             var qr = original.getDonHang() == null ? original : copyGreeting(original);
             qr.setDonHang(order);
             qrCodes.save(qr);

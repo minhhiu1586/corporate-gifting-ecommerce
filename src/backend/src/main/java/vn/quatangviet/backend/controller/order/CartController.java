@@ -52,6 +52,8 @@ public class CartController {
     @Operation(tags = "Giỏ hàng", summary = "Thêm hộp quà vào giỏ hàng",
         description = "Cộng số hộp cùng mã trong giỏ, kể cả khi chọn thiệp khác. Thêm vào giỏ chưa giữ hàng.")
     @ApiResponse(responseCode = "201", description = "Thêm vào giỏ hàng thành công", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Thiết kế sai hộp quà hoặc hộp quà không hỗ trợ cá nhân hóa")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy hộp quà hoặc thiết kế của bạn")
     @ApiResponse(responseCode = "409", description = "Không đủ hàng hoặc hộp quà đã ngừng bán")
     @PostMapping("/items")
     @ResponseStatus(HttpStatus.CREATED)

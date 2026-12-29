@@ -11,6 +11,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 import vn.quatangviet.backend.exception.AppException;
+import vn.quatangviet.backend.exception.ErrorCode;
 import vn.quatangviet.backend.model.dto.design.DesignCreateRequest;
 import vn.quatangviet.backend.model.dto.design.DesignCreateResponse;
 import vn.quatangviet.backend.model.dto.design.GreetingQrDto;
@@ -88,6 +89,54 @@ class OrderGreetingQrTest {
         template.setTenMauThiep("Thiệp hoa");
         template.setDipLe("Sinh nhật");
         templateId = templates.save(template).getMaMauThiep();
+    }
+
+    @Test
+    void decorativeDesignKeepsItsOrderLineWithoutCreatingQr() {
+        var design = design(" <b> </b> ");
+        assertThat(design.maThietKe()).isNotNull();
+        assertThat(design.maQrDuyNhat()).isNull();
+        assertThat(design.urlQr()).isNull();
+        assertThat(design.qrImageBase64()).isNull();
+        add(design.maThietKe(), 1);
+        var order = place(1);
+        var line = checkout.getOrderDetail(userId, order.soDonHang()).items().getFirst();
+        assertThat(line.maThietKe()).isEqualTo(design.maThietKe());
+        assertThat(line.qrLoiChuc()).isNull();
+        assertThat(codes.findOriginalsByDesignIds(List.of(design.maThietKe()))).isEmpty();
+    }
+
+    @Test
+    void reorderingAnOldEmptyGreetingDoesNotCopyItsCode() {
+        var design = design("Chúc mừng!");
+        var original = codes.findByMaDuyNhatIgnoreCase(design.maQrDuyNhat()).orElseThrow();
+        original.setLoiChuc(null);
+        codes.saveAndFlush(original);
+        add(design.maThietKe(), 1);
+        assertThat(image(place(1))).isNull();
+        assertThat(original.getDonHang()).isNull();
+    }
+
+    @Test
+    void disablingCustomizationAfterAddingBlocksCheckoutAndKeepsCart() {
+        add(design("Chúc mừng!").maThietKe(), 1);
+        var gift = products.findById(productId).orElseThrow();
+        gift.setChoPhepCaNhanHoa(false);
+        products.saveAndFlush(gift);
+
+        var error = assertThrows(AppException.class, () -> place(1));
+        assertThat(error.getErrorCode()).isEqualTo(ErrorCode.PRODUCT_NOT_CUSTOMIZABLE);
+        assertThat(cart.getCart(userId).tongSoLuong()).isOne();
+        assertThat(products.decrementStockIfAvailable(productId, 1, true)).isZero();
+    }
+
+    @Test
+    void plainBoxesDoNotRequireCustomization() {
+        var gift = products.findById(productId).orElseThrow();
+        gift.setChoPhepCaNhanHoa(false);
+        products.saveAndFlush(gift);
+        add(null, 1);
+        assertThat(image(place(1))).isNull();
     }
 
     @Test

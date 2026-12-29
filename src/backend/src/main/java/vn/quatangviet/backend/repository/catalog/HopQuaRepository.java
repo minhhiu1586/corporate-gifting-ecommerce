@@ -33,8 +33,10 @@ public interface HopQuaRepository extends JpaRepository<HopQua, Long>, JpaSpecif
     @Query("""
             UPDATE HopQua h SET h.tonKho = h.tonKho - :quantity
             WHERE h.maHopQua = :id AND h.trangThai = 'ACTIVE' AND h.tonKho >= :quantity
+              AND (:customized = false OR h.choPhepCaNhanHoa = true)
             """)
-    int decrementStockIfAvailable(@Param("id") Long id, @Param("quantity") int quantity);
+    int decrementStockIfAvailable(@Param("id") Long id, @Param("quantity") int quantity,
+                                  @Param("customized") boolean customized);
 
     @Modifying
     @Query("UPDATE HopQua h SET h.tonKho = h.tonKho + :quantity WHERE h.maHopQua = :id")

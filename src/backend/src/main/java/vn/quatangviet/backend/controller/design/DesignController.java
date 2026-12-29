@@ -45,15 +45,19 @@ public class DesignController {
         return ok(designService.listUserDesigns(userId), "Đã tải danh sách thiết kế");
     }
 
-    @Operation(tags = "Canvas Studio và Mã QR", summary = "Lưu thiết kế thiệp và sinh mã QR lời chúc",
-        description = "Lưu dữ liệu Canvas, tính phụ phí Premium và tạo mã QR động cho thiệp cá nhân hóa.")
-    @ApiResponse(responseCode = "201", description = "Lưu thiết kế và sinh mã QR thành công", useReturnTypeSchema = true)
+    @Operation(tags = "Canvas Studio và Mã QR", summary = "Lưu thiết kế thiệp",
+        description = "Chỉ tạo QR khi có lời chúc hoặc liên kết video HTTPS hợp lệ. "
+                + "Nếu để trống cả hai, maQrDuyNhat, urlQr và qrImageBase64 đều là null.")
+    @ApiResponse(responseCode = "201", description = "Đã lưu thiết kế thiệp", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Thông tin chưa hợp lệ hoặc hộp quà không hỗ trợ cá nhân hóa")
+    @ApiResponse(responseCode = "404", ref = "#/components/responses/NotFound")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public vn.quatangviet.backend.model.dto.common.ApiResponse<DesignCreateResponse> createDesign(
             @Valid @RequestBody DesignCreateRequest request,
             Authentication authentication) {
         Long userId = (Long) authentication.getPrincipal();
-        return ok(designService.createDesign(request, userId), "Đã lưu thiết kế và tạo mã QR");
+        var design = designService.createDesign(request, userId);
+        return ok(design, design.maQrDuyNhat() == null ? "Đã lưu thiết kế thiệp" : "Đã lưu thiết kế và tạo mã QR");
     }
 }

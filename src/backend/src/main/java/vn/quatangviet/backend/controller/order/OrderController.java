@@ -54,7 +54,8 @@ public class OrderController {
     @Operation(tags = "Đơn hàng và Thanh toán", summary = "Tạo đơn hàng nhiều địa chỉ",
         description = "Kiểm tra tồn kho, áp dụng chiết khấu số lượng, miễn phí Premium, phí ship Haversine và tạo đơn.")
     @ApiResponse(responseCode = "201", description = "Tạo đơn hàng thành công", useReturnTypeSchema = true)
-    @ApiResponse(responseCode = "400", description = "Kiểm tra giỏ hàng, điểm giao, hóa đơn và mã giảm giá")
+    @ApiResponse(responseCode = "400", description = "Kiểm tra giỏ hàng, thiết kế, điểm giao, hóa đơn và mã giảm giá")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy hộp quà hoặc thiết kế của bạn")
     @ApiResponse(responseCode = "409", description = "Không đủ hàng hoặc hộp quà đã ngừng bán")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -81,7 +82,7 @@ public class OrderController {
     }
 
     @Operation(tags = "Đơn hàng và Thanh toán", summary = "Xem chi tiết đơn hàng",
-        description = "Mỗi dòng có thiệp kèm mã và ảnh QR của đơn này tại items[].qrLoiChuc. "
+        description = "Xem mã và ảnh QR của từng dòng tại items[].qrLoiChuc. "
                 + "Trường này là null nếu dòng hàng không có mã QR.")
     @ApiResponse(responseCode = "200", description = "Tải chi tiết đơn hàng thành công", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "403", ref = "#/components/responses/Forbidden")

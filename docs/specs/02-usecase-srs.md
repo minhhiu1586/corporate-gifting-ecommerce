@@ -12,7 +12,7 @@ Hệ thống gồm 4 Primary Actor (Khách hàng, Khách hàng doanh nghiệp k�
 
 8 Use Case ưu tiên đã đặc tả đầy đủ 12 trường trong sheet `Đặc tả Use Case (12 trường)` của file Excel:
 1. `UC-01`: Đăng ký và đăng nhập hệ thống (Access Token qua Bearer, Refresh Token qua cookie HttpOnly, phân quyền theo vai trò).
-2. `UC-04`: Thiết kế hộp quà và thiệp trên Canvas/SVG (bao gồm `UC-05` tạo mã QR lời chúc, mở rộng bởi `UC-07` nâng cấp gói Premium Add-on).
+2. `UC-04`: Thiết kế hộp quà và thiệp trên Canvas/SVG. Khách có thể nâng cấp Premium (`UC-07`). Chỉ tạo QR (`UC-05`) khi khách nhập lời chúc hoặc liên kết video hợp lệ.
 3. `UC-08`: Tạo đơn hàng 1 hoặc nhiều địa chỉ dành cho mọi Khách hàng (bao gồm `UC-09` tính phí ship qua bản đồ và `UC-10` tính chiết khấu theo số lượng; mở rộng bởi `UC-11` áp Voucher và `UC-12` nhập địa chỉ từ tệp CSV cho doanh nghiệp).
 4. `UC-13`: Thanh toán qua PayOS VietQR động (`UC-14`) và xuất hóa đơn PDF có mã xác thực (`UC-16`). `UC-15` giữ mã cho VNPay Sandbox, ngoài phạm vi triển khai.
 5. `UC-17`: Quét mã QR xem lời chúc cá nhân hóa (không cần đăng nhập, có chống spam/quét ảo).

@@ -20,6 +20,7 @@ import vn.quatangviet.backend.model.entity.MaGiamGia;
 import vn.quatangviet.backend.model.entity.MaQrLoiChuc;
 import vn.quatangviet.backend.model.entity.MucGioHang;
 import vn.quatangviet.backend.model.entity.NguoiDung;
+import vn.quatangviet.backend.model.entity.ThietKeCaNhan;
 import vn.quatangviet.backend.model.entity.TrangThaiDon;
 import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
 import vn.quatangviet.backend.repository.campaign.ChienDichMuaRepository;
@@ -116,6 +117,28 @@ class OrderServiceTest {
     }
 
     @Test
+    void checkoutRejectsMismatchedDesignBeforeReservingStock() {
+        var user = createUser(1L);
+        var design = new ThietKeCaNhan();
+        design.setNguoiDung(user);
+        design.setHopQua(createProduct(2L, 10));
+        var item = new MucGioHang();
+        item.setHopQua(createProduct(1L, 10));
+        item.setThietKeCaNhan(design);
+        item.setSoLuong(1);
+        when(users.findLockedByMaNguoiDung(1L)).thenReturn(Optional.of(user));
+        when(cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(1L)).thenReturn(List.of(item));
+
+        var shipment = new OrderShipmentRequest("Anh Nam", "0901234567", "123 Lê Lợi", null, null,
+                "TP.HCM", new BigDecimal("10.77"), new BigDecimal("106.70"), 1);
+        var request = new OrderCreateRequest(List.of(shipment), null, false, null, null, null);
+        var error = assertThrows(AppException.class, () -> orderService.createOrder(1L, request));
+
+        assertEquals(ErrorCode.DESIGN_PRODUCT_MISMATCH, error.getErrorCode());
+        verifyNoInteractions(products, vouchers, orders, qrCodes, drafts);
+    }
+
+    @Test
     void createOrder_atomicStockUnavailable_throwsOutOfStock() {
         NguoiDung user = createUser(1L);
         HopQua gift = createProduct(1L, 5);
@@ -125,7 +148,7 @@ class OrderServiceTest {
 
         when(users.findLockedByMaNguoiDung(1L)).thenReturn(Optional.of(user));
         when(cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(1L)).thenReturn(List.of(item));
-        when(products.decrementStockIfAvailable(1L, 5)).thenReturn(0);
+        when(products.decrementStockIfAvailable(1L, 5, false)).thenReturn(0);
         when(products.findLockedByMaHopQua(1L)).thenReturn(Optional.of(createProduct(1L, 2)));
 
         OrderCreateRequest req = new OrderCreateRequest(
@@ -161,7 +184,7 @@ class OrderServiceTest {
 
         when(users.findLockedByMaNguoiDung(1L)).thenReturn(Optional.of(user));
         when(cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(1L)).thenReturn(List.of(item));
-        when(products.decrementStockIfAvailable(1L, 2)).thenReturn(1);
+        when(products.decrementStockIfAvailable(1L, 2, false)).thenReturn(1);
         when(vouchers.findLockedByMaCodeIgnoreCase("TET2027")).thenReturn(Optional.of(voucher));
         when(vouchers.incrementUsageIfAvailable(7L)).thenReturn(0);
 

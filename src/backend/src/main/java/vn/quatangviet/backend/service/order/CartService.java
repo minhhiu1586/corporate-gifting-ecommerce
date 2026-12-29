@@ -56,7 +56,8 @@ public class CartService {
         HopQua product = products.findById(request.maHopQua())
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
 
-        ThietKeCaNhan design = findDesign(userId, request.maThietKe());
+        ThietKeCaNhan design = findDesign(request.maThietKe());
+        DesignValidator.check(userId, product, design);
         List<MucGioHang> items = cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(userId);
         long inCart = quantityOf(items, product);
         StockValidator.checkAddition(product, inCart, request.soLuong());
@@ -98,12 +99,11 @@ public class CartService {
                 .sum();
     }
 
-    private ThietKeCaNhan findDesign(Long userId, Long designId) {
+    private ThietKeCaNhan findDesign(Long designId) {
         if (designId == null) {
             return null;
         }
         return designs.findById(designId)
-                .filter(design -> userId.equals(design.getNguoiDung().getMaNguoiDung()))
                 .orElseThrow(() -> new AppException(ErrorCode.DESIGN_NOT_FOUND));
     }
 

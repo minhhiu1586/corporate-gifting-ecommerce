@@ -32,6 +32,10 @@ Phúc phụ trách phần này. Các API giữ nguyên đường dẫn và tên 
 
 ### Mở thiệp bằng mã QR
 
+Khi lưu thiệp chỉ có phần trang trí, API-13 trả `maThietKe` và phụ phí, còn `maQrDuyNhat`, `urlQr` và `qrImageBase64` đều là `null`. Phúc bỏ lớp QR trên Canvas và vẫn cho thêm thiết kế vào giỏ. Nếu liên kết video sai, hiện `error.fields.duongDanVideo` dưới ô nhập và giữ nguyên thiết kế.
+
+Chỉ cho chọn thiết kế của đúng hộp quà. Nếu API-17 hoặc API-22 báo `DESIGN_PRODUCT_MISMATCH` hay `PRODUCT_NOT_CUSTOMIZABLE`, giữ thông tin giao hàng và cho khách chọn lại. Chỉ bỏ thiết kế khi khách đồng ý mua hộp thường. Kim Cương dùng dữ liệu đơn hàng để đếm hộp cá nhân hóa vì có thiết kế không kèm QR.
+
 Khi khách đặt lại, Phúc gửi `maThietKe` như cũ. Để lấy ảnh in, gọi API-24 bằng `soDonHang` của đơn cần in. Đặt `data.items[].qrLoiChuc.qrImageBase64` vào lớp QR riêng trên Canvas, thay ảnh xem trước của API-13. Nếu `qrLoiChuc` là `null`, bỏ lớp QR. Không lưu ảnh chỉ theo `maThietKe` vì hai đơn dùng cùng thiết kế có mã khác nhau.
 
 Kim Cương đối chiếu lượt quét theo `ma_qr` và `ma_don_hang`. Nếu chỉ nối theo `ma_thiet_ke`, một lượt quét có thể bị tính cho nhiều đơn.

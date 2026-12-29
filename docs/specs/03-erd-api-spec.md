@@ -45,7 +45,9 @@ Dùng tiền tố `/api/v1`. Hợp đồng Excel có 52 mã API, trong đó Back
 
 ### QR lời chúc
 
-API-13 tạo mã gốc khi lưu thiết kế. API-22 gắn mã đó vào đơn đầu tiên. Khi đặt lại, Backend tạo một dòng mới trong `ma_qr_loi_chuc` cho mỗi thiết kế có mã. Chỉ sao chép tên người gửi, người nhận, lời chúc, đường dẫn video và nhạc nền. Mã mới chưa kích hoạt và chưa có lượt quét. Nếu tạo đơn thất bại, giao dịch cũng hoàn tác việc cấp mã.
+API-13 chỉ tạo QR khi có lời chúc sau khi bỏ thẻ HTML hoặc có liên kết video HTTPS hợp lệ. Nếu thiếu cả hai, vẫn lưu thiết kế và tính phụ phí như thường lệ. Ba trường `maQrDuyNhat`, `urlQr` và `qrImageBase64` đều là `null`. Nếu nhập sai liên kết, API trả HTTP 400 tại `error.fields.duongDanVideo` trước khi lưu. Backend chỉ kiểm tra định dạng liên kết.
+
+API-22 gắn mã gốc vào đơn đầu tiên. Khi đặt lại, Backend tạo một dòng mới trong `ma_qr_loi_chuc` cho mỗi thiết kế có mã và nội dung. Chỉ sao chép tên người gửi, người nhận, lời chúc, đường dẫn video và nhạc nền. Mã mới chưa kích hoạt và chưa có lượt quét. Nếu tạo đơn thất bại, giao dịch cũng hoàn tác việc cấp mã.
 
 API-24 trả `data.items[].qrLoiChuc` theo đúng đơn và thiết kế. Trường này chứa `maQrDuyNhat`, `urlQr` và `qrImageBase64` (ảnh PNG dạng data URL), hoặc `null` nếu dòng hàng không có mã. Đây là QR lời chúc, tách biệt với VietQR thanh toán của API-26.
 
@@ -104,6 +106,7 @@ Xem [ví dụ tích hợp](../ban-giao.md#bản-nháp-đặt-hàng) và [hướn
 - Chỉ API-22 đối chiếu tổng số hộp với giỏ hàng. Nếu lệch, trả HTTP 400 (`SHIPMENT_QTY_MISMATCH`) kèm số hộp thiếu hoặc thừa trong `error.message` trước khi trừ kho hoặc dùng voucher.
 - API-21 nhận `maCode` và `tamTinh` của API-16. API-22 nhận `maVoucher` và tự tính lại `tamTinh`. Cả hai dùng [điều kiện UC-11](02-usecase-srs.md#uc-11-áp-dụng-mã-giảm-giá). Lỗi HTTP 400 (`INVALID_VOUCHER`) có lý do tại `error.message` và `error.fields.maCode` hoặc `error.fields.maVoucher` tương ứng.
 - Khi xuất hóa đơn, API-22 trả lỗi tại `tenCongTyVat` và `maSoThueVat`. Mã số thuế dùng quy tắc đăng ký. Dãy 13 chữ số được lưu với dấu gạch nối trước ba số cuối.
+- Khi có `maThietKe`, API-17 và API-22 kiểm tra chủ sở hữu, hộp quà và quyền cá nhân hóa. Thiết kế không tồn tại hoặc thuộc tài khoản khác trả 404 (`NOT_FOUND`). Thiết kế sai hộp trả 400 (`DESIGN_PRODUCT_MISMATCH`). Hộp đã tắt cá nhân hóa trả 400 (`PRODUCT_NOT_CUSTOMIZABLE`) và vẫn cho mua không kèm thiết kế.
 - API-17 cộng số lượng mới với tất cả các dòng cùng mã hộp quà, kể cả khi khác thiệp. API-18 thay số lượng của dòng đang sửa, giữ nguyên các dòng khác. Ví dụ kho còn 10 hộp, thiệp A đã có 7 hộp thì thiệp B được chọn tối đa 3 hộp.
 - Thêm vào giỏ chưa giữ hàng. API-22 chỉ trừ kho khi hộp quà còn bán và đủ số lượng. Nếu voucher hết lượt, không trừ kho.
 - API-17, API-18 và API-22 trả HTTP 409 khi không đủ hàng (`OUT_OF_STOCK`) hoặc hộp quà đã ngừng bán (`PRODUCT_UNAVAILABLE`). Giỏ hàng giữ nguyên. Frontend hiển thị `error.message`, giữ thông tin khách đã nhập và cho phép sửa số lượng hoặc xóa sản phẩm. Không tách số lượng từ nội dung thông báo.

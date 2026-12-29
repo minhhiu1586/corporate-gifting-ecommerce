@@ -125,21 +125,7 @@ public class OrderService {
 
         validateInvoice(request);
         validateShipmentQuantities(userCart, request.shipments());
-
-        Map<Long, Integer> requiredByProduct = new TreeMap<>();
-        for (MucGioHang item : userCart) {
-            requiredByProduct.merge(item.getHopQua().getMaHopQua(), item.getSoLuong(), Integer::sum);
-        }
-        for (Map.Entry<Long, Integer> entry : requiredByProduct.entrySet()) {
-            int updated = products.decrementStockIfAvailable(entry.getKey(), entry.getValue());
-            if (updated == 0) {
-                var product = products.findLockedByMaHopQua(entry.getKey())
-                        .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
-                StockValidator.checkAvailable(product);
-                throw new AppException(ErrorCode.OUT_OF_STOCK,
-                        product.getTenHopQua() + " chỉ còn " + product.getTonKho() + " hộp");
-            }
-        }
+        reserveStock(userId, userCart);
 
         CartResponse priced = pricing.calculateCart(userCart);
 
@@ -425,6 +411,35 @@ public class OrderService {
         if (!Objects.equals(order.getNguoiDung().getMaNguoiDung(), userId)) {
             throw new AppException(ErrorCode.FORBIDDEN);
         }
+    }
+
+    private void reserveStock(Long userId, List<MucGioHang> cart) {
+        Map<Long, Integer> quantities = new TreeMap<>();
+        var customized = new HashSet<Long>();
+        for (var item : cart) {
+            var product = item.getHopQua();
+            var design = item.getThietKeCaNhan();
+            DesignValidator.check(userId, product, design);
+            quantities.merge(product.getMaHopQua(), item.getSoLuong(), Integer::sum);
+            if (design != null) {
+                customized.add(product.getMaHopQua());
+            }
+        }
+        quantities.forEach((id, quantity) -> reserveProduct(id, quantity, customized.contains(id)));
+    }
+
+    private void reserveProduct(Long id, int quantity, boolean customized) {
+        if (products.decrementStockIfAvailable(id, quantity, customized) > 0) {
+            return;
+        }
+        var product = products.findLockedByMaHopQua(id)
+                .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
+        StockValidator.checkAvailable(product);
+        if (customized && !Boolean.TRUE.equals(product.getChoPhepCaNhanHoa())) {
+            throw new AppException(ErrorCode.PRODUCT_NOT_CUSTOMIZABLE);
+        }
+        throw new AppException(ErrorCode.OUT_OF_STOCK,
+                product.getTenHopQua() + " chỉ còn " + product.getTonKho() + " hộp");
     }
 
     private void validateInvoice(OrderCreateRequest request) {
