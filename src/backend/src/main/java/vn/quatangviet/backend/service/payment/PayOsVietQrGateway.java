@@ -143,7 +143,7 @@ public class PayOsVietQrGateway implements PaymentGateway {
 
     private PayOsCreateResponse requestPayment(DonHang order) {
         long orderCode = buildNumericOrderCode(order);
-        int amount = order.getTongThanhToan().intValue();
+        long amount = paymentAmount(order);
         String description = buildShortDescription(order.getSoDonHang());
         String rawSignature = "amount=" + amount
                 + "&cancelUrl=" + cancelUrl
@@ -181,6 +181,18 @@ public class PayOsVietQrGateway implements PaymentGateway {
             throw new AppException(ErrorCode.PAYMENT_UNAVAILABLE);
         }
         return new PayOsCreateResponse(checkoutUrl, qrCode, String.valueOf(orderCode), order.getTongThanhToan());
+    }
+
+    private long paymentAmount(DonHang order) {
+        try {
+            long amount = order.getTongThanhToan().longValueExact();
+            if (amount > 0) {
+                return amount;
+            }
+        } catch (ArithmeticException ex) {
+            throw new AppException(ErrorCode.ORDER_NOT_PAYABLE, "Vui lòng kiểm tra lại số tiền thanh toán");
+        }
+        throw new AppException(ErrorCode.ORDER_NOT_PAYABLE, "Số tiền thanh toán phải lớn hơn 0đ");
     }
 
     private long buildNumericOrderCode(DonHang order) {

@@ -1,5 +1,7 @@
 package vn.quatangviet.backend.service.payment;
 
+import com.lowagie.text.pdf.PdfReader;
+import com.lowagie.text.pdf.parser.PdfTextExtractor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,6 +18,7 @@ import vn.quatangviet.backend.repository.order.DiemGiaoHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
 import vn.quatangviet.backend.service.order.OrderService;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -42,20 +45,22 @@ class InvoicePdfServiceTest {
     }
 
     @Test
-    void generateInvoicePdf_paidOrder_returnsValidPdfBytes() {
+    void generateInvoicePdf_paidOrder_printsSavedAmounts() throws IOException {
         DonHang order = new DonHang();
         order.setMaDonHang(1L);
         order.setSoDonHang("QTV-20261228-9999");
         order.setTrangThai(TrangThaiDon.PAID);
-        order.setTamTinh(new BigDecimal("850000"));
-        order.setTongThanhToan(new BigDecimal("875000"));
+        order.setTamTinh(new BigDecimal("200001"));
+        order.setGiamVoucher(new BigDecimal("20000"));
+        order.setTongPhiShip(new BigDecimal("53625"));
+        order.setTongThanhToan(new BigDecimal("233626.00"));
 
         ChiTietDon item = new ChiTietDon();
         item.setTenHopQuaLucDat("Hop Qua Tet An Khang");
         item.setSoLuong(1);
-        item.setDonGia(new BigDecimal("850000"));
+        item.setDonGia(order.getTamTinh());
         item.setPhanTramGiam(BigDecimal.ZERO);
-        item.setThanhTien(new BigDecimal("850000"));
+        item.setThanhTien(order.getTamTinh());
 
         ThanhToan payment = new ThanhToan();
         payment.setMaXacThucPdf("INV-VERIFY1234");
@@ -69,6 +74,11 @@ class InvoicePdfServiceTest {
 
         assertTrue(pdf.length > 500);
         assertEquals("%PDF-", new String(pdf, 0, 5, StandardCharsets.US_ASCII));
+        try (var reader = new PdfReader(pdf)) {
+            String text = new PdfTextExtractor(reader).getTextFromPage(1);
+            assertTrue(text.contains("-20,000 VND"), text);
+            assertTrue(text.contains("233,626 VND"), text);
+        }
     }
 
     @Test

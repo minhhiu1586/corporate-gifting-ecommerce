@@ -15,9 +15,9 @@ import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
 import vn.quatangviet.backend.repository.campaign.ChienDichMuaRepository;
 import vn.quatangviet.backend.repository.campaign.MaGiamGiaRepository;
 import vn.quatangviet.backend.service.auth.SecurityAuditService;
+import vn.quatangviet.backend.service.common.Vnd;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.text.NumberFormat;
 import java.time.LocalDateTime;
 import java.util.Locale;
@@ -106,11 +106,10 @@ public class VoucherService {
 
     public static BigDecimal calculateDiscountAmount(MaGiamGia voucher, BigDecimal subtotal) {
         if ("PERCENT".equalsIgnoreCase(voucher.getLoaiGiam())) {
-            BigDecimal computed = subtotal.multiply(voucher.getGiaTriGiam())
-                    .divide(HUNDRED, 2, RoundingMode.HALF_UP);
-            return voucher.getGiamToiDa() != null ? computed.min(voucher.getGiamToiDa()) : computed;
+            BigDecimal computed = subtotal.multiply(voucher.getGiaTriGiam()).movePointLeft(2);
+            return Vnd.round(voucher.getGiamToiDa() != null ? computed.min(voucher.getGiamToiDa()) : computed);
         }
-        return voucher.getGiaTriGiam().min(subtotal);
+        return Vnd.round(voucher.getGiaTriGiam().min(subtotal));
     }
 
     @Transactional

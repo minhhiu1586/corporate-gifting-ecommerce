@@ -48,6 +48,21 @@ class VoucherServiceTest {
         voucherService = new VoucherService(vouchers, campaigns, users, auditService);
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "PERCENT, 10,       200001,      20000",
+            "PERCENT, 10,       200005,      20001",
+            "PERCENT, 0.01,     1004999,     100",
+            "FIXED,   10000.50, 200001,      10001"
+    })
+    void discountRoundsOnceToWholeDong(String type, BigDecimal value, BigDecimal subtotal, BigDecimal expected) {
+        var voucher = new MaGiamGia();
+        voucher.setLoaiGiam(type);
+        voucher.setGiaTriGiam(value);
+
+        assertEquals(expected, VoucherService.calculateDiscountAmount(voucher, subtotal));
+    }
+
     @Test
     void validateVoucher_percentWithCap_returnsCappedDiscount() {
         MaGiamGia voucher = new MaGiamGia();

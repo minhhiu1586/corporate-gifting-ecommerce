@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
@@ -54,12 +55,28 @@ class PayOsVietQrGatewayTest {
         assertUnavailable(gateway("test"));
     }
 
-    @Test
-    void successfulPayment_returnsProviderQr() {
+    @ParameterizedTest
+    @ValueSource(strings = {"233625.90", "0", "-1", "9223372036854775808"})
+    void invalidAmount_doesNotCallPayOs(String amount) {
         var order = order();
+        order.setTongThanhToan(new BigDecimal(amount));
+        var gateway = gateway("test");
+
+        var error = assertThrows(AppException.class, () -> gateway.createPayment(order));
+
+        assertEquals(ErrorCode.ORDER_NOT_PAYABLE, error.getErrorCode());
+        server.verify();
+    }
+
+    @ParameterizedTest
+    @ValueSource(longs = {233626L, 3000000000L})
+    void successfulPayment_sendsExactAmountAndReturnsProviderQr(long amount) {
+        var order = order();
+        order.setTongThanhToan(BigDecimal.valueOf(amount).setScale(2));
         order.setNgayTao(LocalDateTime.now().minusMinutes(10));
         long deadline = order.getNgayTao().plusMinutes(15).atZone(ZoneId.systemDefault()).toEpochSecond();
-        server.expect(anything()).andExpect(jsonPath("$.expiredAt").value(deadline)).andRespond(withSuccess("""
+        server.expect(anything()).andExpect(jsonPath("$.amount").value(amount))
+                .andExpect(jsonPath("$.expiredAt").value(deadline)).andRespond(withSuccess("""
                 {"code":"00","data":{"checkoutUrl":"https://example.com/link","qrCode":"provider-qr"}}
                 """, MediaType.APPLICATION_JSON));
 

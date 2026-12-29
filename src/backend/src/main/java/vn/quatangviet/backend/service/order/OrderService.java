@@ -45,7 +45,6 @@ import vn.quatangviet.backend.service.marketing.VoucherService;
 import vn.quatangviet.backend.service.payment.RefundService;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -61,7 +60,6 @@ import java.util.TreeMap;
 @Service
 public class OrderService {
 
-    private static final BigDecimal HUNDRED = new BigDecimal("100");
     private static final int CANCEL_ABUSE_THRESHOLD = 3;
     private static final int CANCEL_ABUSE_HIGH_THRESHOLD = 5;
     private static final DateTimeFormatter DATE_CODE_FMT = DateTimeFormatter.ofPattern("yyyyMMdd");
@@ -160,10 +158,8 @@ public class OrderService {
             shipmentEntities.add(entity);
         }
 
-        BigDecimal grandTotal = priced.tamTinh()
-                .subtract(priced.giamTheoSoLuong())
+        BigDecimal grandTotal = priced.tongTamTinhThanhToan()
                 .subtract(voucherDiscount)
-                .add(priced.tongPhuPhiPremium())
                 .add(totalShipping)
                 .max(BigDecimal.ZERO);
 
@@ -199,12 +195,8 @@ public class OrderService {
             detail.setSoLuong(cartItem.getSoLuong());
             detail.setDonGia(dto.donGia());
             detail.setPhanTramGiam(dto.phanTramGiam());
-            detail.setPhuPhiPremium(priced.mienPhiPremium() ? BigDecimal.ZERO : dto.phuPhiPremium());
-            BigDecimal lineNet = dto.donGia().multiply(BigDecimal.valueOf(cartItem.getSoLuong()))
-                    .multiply(HUNDRED.subtract(dto.phanTramGiam()))
-                    .divide(HUNDRED, 2, RoundingMode.HALF_UP)
-                    .add(detail.getPhuPhiPremium());
-            detail.setThanhTien(lineNet);
+            detail.setPhuPhiPremium(dto.phuPhiPremium());
+            detail.setThanhTien(dto.thanhTien());
             orderItems.save(detail);
 
             if (cartItem.getThietKeCaNhan() != null) {

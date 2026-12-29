@@ -71,6 +71,8 @@ Khách cá nhân và doanh nghiệp hưởng cùng mức giảm. Trong một đ�
 
 Cộng tiền giảm của từng mã để ra chiết khấu toàn đơn. Phí vận chuyển và phụ phí cá nhân hóa không được giảm theo số lượng. Khi khách đổi số lượng, tính lại bậc của mã đó trước khi áp voucher.
 
+Làm tròn đơn giá, phụ phí mỗi hộp, tiền giảm của từng mã quà và tiền giảm voucher đến đồng gần nhất. Từ 0,5 đồng làm tròn lên. Nếu cùng mã quà có nhiều mẫu thiệp, chia tiền giảm cho các dòng sao cho tổng không đổi. Ví dụ, 10 hộp giá 200.001đ được giảm 10% thì tổng giảm là 200.001đ, kể cả khi tách thành hai dòng 5 hộp.
+
 Cả hai loại tài khoản được miễn Premium khi tiền sản phẩm sau chiết khấu đạt ít nhất 10.000.000đ. Xét trước voucher và không cộng phí vận chuyển hoặc Premium vào ngưỡng. Nếu chưa đạt, tính 20.000đ cho mỗi hộp dùng Premium. Quyền miễn phí không phụ thuộc việc nhập CSV.
 
 Ví dụ, 30 hộp cùng mã giá 400.000đ mỗi hộp được giảm 10%, còn 10.800.000đ. Cả hai loại tài khoản được miễn Premium, kể cả khi dùng thêm voucher 1.000.000đ.

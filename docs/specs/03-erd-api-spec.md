@@ -109,6 +109,8 @@ Xem [ví dụ tích hợp](../ban-giao.md#bản-nháp-đặt-hàng) và [hướn
 
 - API-10 trả các bậc `chietKhauSoLuong` của một mã hộp quà. Chọn ngưỡng đang bật lớn nhất không vượt quá tổng số hộp cùng mã trong đơn. Không có bậc phù hợp thì giảm 0%.
 - API-16 trả tổng tiền giảm trong `giamTheoSoLuong`. Tính theo [UC-10](02-usecase-srs.md). Khi tạo đơn qua API-22, Backend cần tính lại giá và lưu tỷ lệ của từng dòng vào `chi_tiet_don.phan_tram_giam`, tổng tiền giảm vào `don_hang.giam_theo_so_luong`. Đơn cũ dùng số tiền đã lưu.
+- API-16 và API-24 trả `thanhTien` từng dòng đã trừ chiết khấu và cộng phụ phí thực thu. Khi miễn Premium, `phuPhiPremium` của từng dòng bằng 0. Với cùng mã quà, Backend tính phần giảm mỗi dòng bằng chênh lệch tiền giảm lũy kế đã làm tròn theo thứ tự `maMucGioHang` tăng dần. Giao diện dùng trực tiếp `thanhTien`. Tổng các dòng ở API-16 bằng `tongTamTinhThanhToan` trước voucher và phí giao hàng.
+- API-26 chỉ gửi số tiền nguyên đồng lớn hơn 0 sang PayOS. Đơn có số tiền lẻ dưới một đồng hoặc tổng tiền không dương trả HTTP 400 (`ORDER_NOT_PAYABLE`). Giữ nguyên số tiền đã lưu trên đơn cũ.
 - API-20 tính phí theo điểm giao. Bảng `diem_giao_hang` chỉ lưu tổng số hộp mỗi nơi. Chưa có quan hệ phân bổ tới từng dòng `chi_tiet_don`. Không suy ra người nhận từng mẫu quà hoặc thiệp từ tổng số hộp.
 - API-20 và API-22 nhận `shipments` có ít nhất một điểm giao. Mỗi dòng cần `tinhThanh`, `viDo`, `kinhDo` và `soHopGiao` là số nguyên dương. Gửi số như `3`, tránh chuỗi `"3"` và số thập phân. Các dòng cùng địa chỉ vẫn tính phí riêng.
 - API-22 yêu cầu thêm `tenNguoiNhan`, `sdtNguoiNhan` và `diaChiChiTiet` theo [UC-08](02-usecase-srs.md#uc-08-giao-nhiều-địa-chỉ). Backend bỏ khoảng trắng trong số điện thoại trước khi kiểm tra và lưu.
