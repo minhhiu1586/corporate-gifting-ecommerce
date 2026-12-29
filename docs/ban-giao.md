@@ -15,7 +15,7 @@
 
 Phúc phụ trách phần này. Các API giữ nguyên đường dẫn và tên trường. Khi nối xong từng API, cập nhật trạng thái trong [danh sách API](specs/danh-sach-api.xlsx).
 
-1. Trong `types/api.ts` và `lib/api-client.ts`, giữ `error.fields` dưới dạng `Record<string, string>` nếu có. Trên biểu mẫu, hiện lỗi cạnh từng ô, giữ giá trị đã nhập và đưa con trỏ tới ô sai đầu tiên. Nếu không tìm thấy ô tương ứng, hiện `error.message` ở đầu biểu mẫu.
+1. Trong [types/api.ts](../src/frontend/src/types/api.ts), thêm `fields?: Record<string, string>` vào `ApiErrorDetail`. Trong [lib/api-client.ts](../src/frontend/src/lib/api-client.ts), truyền `payload.error.fields` vào `ApiClientError` khi tạo lỗi. Trên biểu mẫu, hiện lỗi cạnh từng ô, giữ giá trị đã nhập và đưa con trỏ tới ô sai đầu tiên. Nếu không tìm thấy ô tương ứng, hiện `error.message` ở đầu biểu mẫu.
 2. Với lỗi mạng, nhắc khách kiểm tra kết nối. Với HTTP 500, dùng thông báo chung. Với HTTP 503, giữ thông báo của API tải ảnh hoặc thanh toán. Không hiển thị mã HTTP, nội dung ngoại lệ hoặc phản hồi HTML cho khách.
 3. Dùng mã lỗi để chọn hành động. Không tách số tiền, số lượng hay thời gian chờ từ câu thông báo.
 
@@ -29,3 +29,10 @@ Phúc phụ trách phần này. Các API giữ nguyên đường dẫn và tên 
 | Hủy và thanh toán | Khi bị từ chối, gọi API-24 để cập nhật trạng thái. Dùng `choPhepTuHuy` để bật nút hủy. Nếu đã hết giờ mà đơn vẫn chờ, báo đang xác minh. Chỉ tạo lại QR cho đơn cũ còn hạn. |
 | Tải hóa đơn | Kiểm tra trạng thái HTTP và loại nội dung trước khi lưu PDF. Đọc JSON nếu có lỗi. |
 | Quản trị | Hiện lỗi tại đúng ô như `duongDanSlug`, `maSku`, `chietKhauSoLuong[1].minQty`, `ngayHetHan` hoặc `trangThai`. Chỉ cho chuyển từng bước sau khi đã thanh toán. |
+
+### Lịch sử và chi tiết đơn hàng
+
+- **API-23** `GET /api/v1/orders` trả danh sách tại `data.items`. Mỗi đơn có `maDonHang`, `soDonHang`, `tongThanhToan`, `trangThai` và `ngayTao`. Đọc `meta` cùng cấp với `data`. Bổ sung `totalPages: number` vào `ApiPaginationMeta` bên cạnh `page`, `limit` và `total`.
+- **API-24** `GET /api/v1/orders/{code}` dùng `soDonHang` từ danh sách làm `code`. Đọc trực tiếp `data.soDonHang`, `data.trangThai`, `data.items`, `data.shipments` và `data.choPhepTuHuy`. Khi `data.thanhToan` là `null`, chưa có thông tin giao dịch để hiển thị.
+
+Khi kiểm tra giao diện, thử lọc theo trạng thái chưa có đơn. Nếu API trả 200 với `data.items` rỗng và `meta.total = 0`, hiện “Chưa có đơn hàng phù hợp” và ẩn phân trang. Nếu API trả 400 với `INVALID_ORDER_STATUS`, hiện `error.fields.status` cạnh bộ lọc và cho khách chọn lại.
