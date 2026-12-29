@@ -58,7 +58,7 @@
           <mxGeometry x="1120" y="290" width="230" height="66" as="geometry" />
         </mxCell>
 
-        <mxCell id="uc08" value="UC-08: Tạo đơn hàng&lt;br&gt;(1 hoặc nhiều địa chỉ)" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontStyle=1;fillColor=#F5F5F5;strokeColor=#000000;strokeWidth=1.8;" vertex="1" parent="1">
+        <mxCell id="uc08" value="UC-08: Đặt hàng và chia quà&lt;br&gt;theo từng điểm giao" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontStyle=1;fillColor=#F5F5F5;strokeColor=#000000;strokeWidth=1.8;" vertex="1" parent="1">
           <mxGeometry x="500" y="480" width="230" height="70" as="geometry" />
         </mxCell>
         <mxCell id="uc12" value="UC-12: Nhập địa chỉ từ CSV&lt;br&gt;(Doanh nghiệp)" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">

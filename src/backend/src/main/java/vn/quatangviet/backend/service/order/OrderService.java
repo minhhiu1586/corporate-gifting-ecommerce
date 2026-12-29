@@ -22,12 +22,14 @@ import vn.quatangviet.backend.model.dto.order.OrderPaymentSummaryDto;
 import vn.quatangviet.backend.model.dto.order.OrderShipmentDetailDto;
 import vn.quatangviet.backend.model.dto.order.OrderShipmentRequest;
 import vn.quatangviet.backend.model.dto.order.OrderSummaryResponse;
+import vn.quatangviet.backend.model.dto.order.ShipmentLineDetail;
 import vn.quatangviet.backend.model.entity.ChiTietDon;
 import vn.quatangviet.backend.model.entity.DiemGiaoHang;
 import vn.quatangviet.backend.model.entity.DonHang;
 import vn.quatangviet.backend.model.entity.MaGiamGia;
 import vn.quatangviet.backend.model.entity.MucGioHang;
 import vn.quatangviet.backend.model.entity.NguoiDung;
+import vn.quatangviet.backend.model.entity.PhanBoGiaoHang;
 import vn.quatangviet.backend.model.entity.ThanhToan;
 import vn.quatangviet.backend.model.entity.TrangThaiDon;
 import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
@@ -37,6 +39,7 @@ import vn.quatangviet.backend.repository.order.ChiTietDonRepository;
 import vn.quatangviet.backend.repository.order.DiemGiaoHangRepository;
 import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.repository.order.MucGioHangRepository;
+import vn.quatangviet.backend.repository.order.PhanBoGiaoHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
 import vn.quatangviet.backend.service.auth.SecurityAuditService;
 import vn.quatangviet.backend.service.common.TaxCodeValidator;
@@ -50,6 +53,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -68,6 +72,7 @@ public class OrderService {
     private final DonHangRepository orders;
     private final ChiTietDonRepository orderItems;
     private final DiemGiaoHangRepository shipments;
+    private final PhanBoGiaoHangRepository allocations;
     private final ThanhToanRepository payments;
     private final MucGioHangRepository cartItems;
     private final BanNhapDatHangRepository drafts;
@@ -84,6 +89,7 @@ public class OrderService {
             DonHangRepository orders,
             ChiTietDonRepository orderItems,
             DiemGiaoHangRepository shipments,
+            PhanBoGiaoHangRepository allocations,
             ThanhToanRepository payments,
             MucGioHangRepository cartItems,
             BanNhapDatHangRepository drafts,
@@ -98,6 +104,7 @@ public class OrderService {
         this.orders = orders;
         this.orderItems = orderItems;
         this.shipments = shipments;
+        this.allocations = allocations;
         this.payments = payments;
         this.cartItems = cartItems;
         this.drafts = drafts;
@@ -122,7 +129,7 @@ public class OrderService {
         }
 
         validateInvoice(request);
-        validateShipmentQuantities(userCart, request.shipments());
+        var plan = ShipmentAllocation.forOrder(userCart, request.shipments());
         reserveStock(userId, userCart);
 
         CartResponse priced = pricing.calculateCart(userId, userCart);
@@ -183,6 +190,7 @@ public class OrderService {
         DonHang savedOrder = orders.save(order);
 
         var linkedDesignIds = new HashSet<Long>();
+        var linesByCartId = new HashMap<Long, ChiTietDon>();
         for (int i = 0; i < userCart.size(); i++) {
             MucGioHang cartItem = userCart.get(i);
             CartItemDto dto = priced.items().get(i);
@@ -197,7 +205,7 @@ public class OrderService {
             detail.setPhanTramGiam(dto.phanTramGiam());
             detail.setPhuPhiPremium(dto.phuPhiPremium());
             detail.setThanhTien(dto.thanhTien());
-            orderItems.save(detail);
+            linesByCartId.put(cartItem.getMaMucGioHang(), orderItems.save(detail));
 
             if (cartItem.getThietKeCaNhan() != null) {
                 linkedDesignIds.add(cartItem.getThietKeCaNhan().getMaThietKe());
@@ -208,6 +216,7 @@ public class OrderService {
             shipEntity.setDonHang(savedOrder);
         }
         shipments.saveAll(shipmentEntities);
+        saveAllocations(plan, shipmentEntities, linesByCartId);
 
         greetingQr.assignToOrder(savedOrder, linkedDesignIds);
 
@@ -255,6 +264,7 @@ public class OrderService {
         Map<Long, GreetingQrDto> images = lines.stream().anyMatch(line -> line.getThietKeCaNhan() != null)
                 ? greetingQr.imagesByDesign(order.getMaDonHang()) : Map.of();
         var itemDtos = lines.stream().map(line -> OrderItemDetailDto.from(line, images)).toList();
+        var byShipment = allocationDetails(order.getMaDonHang());
         List<OrderShipmentDetailDto> shipmentDtos = shipments
                 .findByDonHang_MaDonHangOrderByMaDiemGiaoAsc(order.getMaDonHang())
                 .stream()
@@ -270,7 +280,8 @@ public class OrderService {
                         s.getSoHopGiao(),
                         s.getPhiVanChuyen(),
                         s.getMaVanDon(),
-                        s.getTrangThaiGiao()))
+                        s.getTrangThaiGiao(),
+                        byShipment.getOrDefault(s.getMaDiemGiao(), List.of())))
                 .toList();
         String paymentStatus = order.getTrangThai() == TrangThaiDon.CANCELLED ? "REFUND_PENDING" : "PAID";
         OrderPaymentSummaryDto paymentDto = payments
@@ -453,15 +464,25 @@ public class OrderService {
         }
     }
 
-    private void validateShipmentQuantities(List<MucGioHang> cart, List<OrderShipmentRequest> shipments) {
-        long total = cart.stream().mapToLong(MucGioHang::getSoLuong).sum();
-        long allocated = shipments.stream().mapToLong(OrderShipmentRequest::soHopGiao).sum();
-        if (allocated != total) {
-            String message = allocated < total
-                    ? "Bạn còn " + (total - allocated) + " hộp chưa phân bổ"
-                    : "Bạn đã phân bổ thừa " + (allocated - total) + " hộp";
-            throw new AppException(ErrorCode.SHIPMENT_QTY_MISMATCH, message);
+    private void saveAllocations(List<ShipmentAllocation> plan, List<DiemGiaoHang> points,
+                                 Map<Long, ChiTietDon> linesByCartId) {
+        var rows = new ArrayList<PhanBoGiaoHang>();
+        for (int i = 0; i < points.size(); i++) {
+            for (var line : plan.get(i).lines()) {
+                var detail = linesByCartId.get(line.maMucGioHang());
+                rows.add(new PhanBoGiaoHang(points.get(i), detail, line.soLuong()));
+            }
         }
+        allocations.saveAll(rows);
+    }
+
+    private Map<Long, List<ShipmentLineDetail>> allocationDetails(Long orderId) {
+        Map<Long, List<ShipmentLineDetail>> byShipment = new HashMap<>();
+        for (var row : allocations.findForOrder(orderId)) {
+            var detail = new ShipmentLineDetail(row.getDongDon().getMaDongDon(), row.getSoLuong());
+            byShipment.computeIfAbsent(row.getDiemGiao().getMaDiemGiao(), id -> new ArrayList<>()).add(detail);
+        }
+        return byShipment;
     }
 
     private TrangThaiDon parseStatus(String raw) {

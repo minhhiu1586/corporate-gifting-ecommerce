@@ -1,13 +1,17 @@
 package vn.quatangviet.backend.model.dto.checkout;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import vn.quatangviet.backend.model.dto.order.ShipmentLineRequest;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public record DraftShipment(
         @Schema(example = "Nguyễn An")
@@ -55,5 +59,8 @@ public record DraftShipment(
         @Digits(integer = 10, fraction = 0, message = "Số hộp giao phải là số nguyên")
         @DecimalMax(value = "2147483647", message = "Số hộp giao quá lớn")
         @Min(value = 1, message = "Số hộp giao phải từ 1 trở lên")
-        BigDecimal soHopGiao) {
+        BigDecimal soHopGiao,
+
+        @Valid
+        List<@NotNull(message = "Vui lòng kiểm tra dòng quà") ShipmentLineRequest> phanBo) {
 }

@@ -24,6 +24,7 @@ import vn.quatangviet.backend.repository.catalog.HopQuaRepository;
 import vn.quatangviet.backend.repository.design.MaQrLoiChucRepository;
 import vn.quatangviet.backend.repository.design.MauThiepRepository;
 import vn.quatangviet.backend.repository.order.DonHangRepository;
+import vn.quatangviet.backend.repository.order.PhanBoGiaoHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
 import vn.quatangviet.backend.service.design.DesignService;
 import vn.quatangviet.backend.service.design.GreetingService;
@@ -58,6 +59,7 @@ class OrderGreetingQrTest {
     @Autowired private MauThiepRepository templates;
     @Autowired private MaQrLoiChucRepository codes;
     @Autowired private DonHangRepository orders;
+    @Autowired private PhanBoGiaoHangRepository allocations;
     @Autowired private ThanhToanRepository payments;
 
     private Long userId;
@@ -89,6 +91,44 @@ class OrderGreetingQrTest {
         template.setTenMauThiep("Thiệp hoa");
         template.setDipLe("Sinh nhật");
         templateId = templates.save(template).getMaMauThiep();
+    }
+
+    @Test
+    void legacyOrderWithoutAllocationsKeepsShipmentTotals() {
+        cart.addItem(userId, new CartItemAddRequest(productId, null, 2));
+        var point = new OrderShipmentRequest("Nguyễn An", "0901234567", "12 Lê Lợi", null, null,
+                "TP.HCM", BigDecimal.TEN, BigDecimal.ONE, 2, null);
+        var created = checkout.createOrder(userId, new OrderCreateRequest(List.of(point), null, false, null, null, null));
+        var order = checkout.getOrderDetail(userId, created.soDonHang());
+        allocations.deleteAll(allocations.findForOrder(order.maDonHang()));
+        allocations.flush();
+
+        var legacy = checkout.getOrderDetail(userId, created.soDonHang());
+        assertThat(legacy.shipments().getFirst().phanBo()).isEmpty();
+        assertThat(legacy.shipments().getFirst().soHopGiao()).isEqualTo(2);
+    }
+
+    @Test
+    void allocationsKeepDifferentDesignsOfTheSameProductAndTheirQrCodes() {
+        var a = design("Chúc An!");
+        var b = design("Chúc Bình!");
+        Long first = cart.addItem(userId, new CartItemAddRequest(productId, a.maThietKe(), 7)).maMucGioHang();
+        Long second = cart.addItem(userId, new CartItemAddRequest(productId, b.maThietKe(), 3)).maMucGioHang();
+        var points = List.of(
+                new OrderShipmentRequest("Nguyễn An", "0901234567", "12 Lê Lợi", null, null,
+                        "TP.HCM", BigDecimal.TEN, BigDecimal.ONE, 6, List.of(new ShipmentLineRequest(first, 6))),
+                new OrderShipmentRequest("Trần Bình", "0901234568", "12 Lê Lợi", null, null,
+                        "TP.HCM", BigDecimal.TEN, BigDecimal.ONE, 4,
+                        List.of(new ShipmentLineRequest(second, 3), new ShipmentLineRequest(first, 1))));
+        var created = checkout.createOrder(userId, new OrderCreateRequest(points, null, false, null, null, null));
+        var detail = checkout.getOrderDetail(userId, created.soDonHang());
+        var lineA = detail.items().stream().filter(l -> l.maThietKe().equals(a.maThietKe())).findFirst().orElseThrow();
+        var lineB = detail.items().stream().filter(l -> l.maThietKe().equals(b.maThietKe())).findFirst().orElseThrow();
+
+        assertThat(detail.shipments().getFirst().phanBo()).containsExactly(new ShipmentLineDetail(lineA.maDongDon(), 6));
+        assertThat(detail.shipments().getLast().phanBo()).containsExactlyInAnyOrder(
+                new ShipmentLineDetail(lineA.maDongDon(), 1), new ShipmentLineDetail(lineB.maDongDon(), 3));
+        assertThat(lineA.qrLoiChuc().maQrDuyNhat()).isNotEqualTo(lineB.qrLoiChuc().maQrDuyNhat());
     }
 
     @Test
@@ -234,7 +274,7 @@ class OrderGreetingQrTest {
 
     private OrderCreateResponse place(int quantity) {
         var shipment = new OrderShipmentRequest("Bình", "0901234567", "12 Lê Lợi", null, null,
-                "TP.HCM", new BigDecimal("10.77"), new BigDecimal("106.70"), quantity);
+                "TP.HCM", new BigDecimal("10.77"), new BigDecimal("106.70"), quantity, null);
         return checkout.createOrder(userId, new OrderCreateRequest(List.of(shipment), null, false, null, null, null));
     }
 

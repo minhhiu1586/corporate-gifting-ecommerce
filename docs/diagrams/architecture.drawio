@@ -35,7 +35,7 @@
         <mxCell id="t2_s1" value="&lt;b&gt;Danh mục và thiết kế&lt;/b&gt;&lt;br&gt;Hộp quà, thiệp yêu thích, QR (ZXing)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
           <mxGeometry x="80" y="506" width="290" height="74" as="geometry" />
         </mxCell>
-        <mxCell id="t2_s2" value="&lt;b&gt;Đơn hàng và thanh toán&lt;/b&gt;&lt;br&gt;Chiết khấu, phí giao, hóa đơn PDF&lt;br&gt;Đăng ký và gia hạn Premium" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
+        <mxCell id="t2_s2" value="&lt;b&gt;Đơn hàng và thanh toán&lt;/b&gt;&lt;br&gt;Chia quà theo điểm giao, tính phí&lt;br&gt;Hóa đơn PDF và gói Premium" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
           <mxGeometry x="405" y="506" width="290" height="74" as="geometry" />
         </mxCell>
         <mxCell id="t2_s3" value="&lt;b&gt;Tiếp thị &amp;amp; Phân tích BI&lt;/b&gt;&lt;br&gt;Chiến dịch, UTM, @Scheduled" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
@@ -48,7 +48,7 @@
         <mxCell id="t3_repo" value="&lt;b&gt;Spring Data JPA (Hibernate)&lt;/b&gt;&lt;br&gt;Repositories, Parameterized Query, @Transactional" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
           <mxGeometry x="80" y="704" width="520" height="86" as="geometry" />
         </mxCell>
-        <mxCell id="t3_db" value="&lt;b&gt;MySQL 8.0&lt;/b&gt;&lt;br&gt;21 bảng, 25 khóa ngoại" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fontFamily=Arial;fontSize=13;align=center;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;" vertex="1" parent="1">
+        <mxCell id="t3_db" value="&lt;b&gt;MySQL 8.0&lt;/b&gt;&lt;br&gt;22 bảng, 27 khóa ngoại" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fontFamily=Arial;fontSize=13;align=center;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;" vertex="1" parent="1">
           <mxGeometry x="720" y="700" width="300" height="94" as="geometry" />
         </mxCell>
 

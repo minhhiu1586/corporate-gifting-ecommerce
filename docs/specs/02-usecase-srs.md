@@ -46,7 +46,9 @@ Mỗi điểm giao cần tên người nhận từ 2 đến 100 ký tự, số �
 
 Hai người nhận có thể cùng địa chỉ. Mỗi dòng tính phí riêng. Nếu giỏ có 50 hộp mà khách mới chia 45 hộp, trang đặt hàng báo còn 5 hộp chưa phân bổ và giữ thông tin đã nhập.
 
-**Giới hạn hiện tại.** Dữ liệu mới xác định số hộp mỗi nơi. Nếu một đơn có nhiều loại quà hoặc thiệp, chưa xác định được từng nơi nhận mẫu nào. Đề xuất lưu số lượng theo từng cặp dòng hàng và điểm giao, rồi kiểm tra tổng theo từng dòng. Phần phân bổ theo dòng chưa được triển khai.
+**Chia quà theo điểm giao.** Khi có nhiều dòng trong giỏ và nhiều điểm giao, khách chọn số hộp của từng dòng cho mỗi nơi. Hai mẫu thiệp trên cùng một loại quà là hai dòng riêng. Có thể chia một dòng cho nhiều nơi. Mỗi cặp dòng và điểm giao chỉ xuất hiện một lần. Tổng mỗi dòng phải khớp giỏ, tổng mỗi nơi phải khớp số hộp giao. Nếu chỉ có một dòng hoặc một nơi, Backend có thể tự chia.
+
+Ví dụ, giỏ có 7 hộp thiệp A và 3 hộp thiệp B. An nhận 6 A, Bình nhận 1 A và 3 B. Nếu Bình chọn 2 A và 2 B, tổng vẫn là 10 nhưng thiếu 1 B và thừa 1 A. Khách cần chỉnh lại trước khi đặt. Với UC-12, sau khi nhập CSV, khách kiểm tra cách chia trên cùng biểu mẫu. Việc chia quà không thay đổi bậc chiết khấu theo sản phẩm.
 
 #### Lưu thông tin đặt hàng đang nhập
 

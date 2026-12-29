@@ -34,6 +34,7 @@ import vn.quatangviet.backend.repository.order.ChiTietDonRepository;
 import vn.quatangviet.backend.repository.order.DiemGiaoHangRepository;
 import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.repository.order.MucGioHangRepository;
+import vn.quatangviet.backend.repository.order.PhanBoGiaoHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
 import vn.quatangviet.backend.service.auth.SecurityAuditService;
 import vn.quatangviet.backend.service.design.GreetingQrService;
@@ -66,6 +67,7 @@ class OrderServiceTest {
     @Mock private DonHangRepository orders;
     @Mock private ChiTietDonRepository orderItems;
     @Mock private DiemGiaoHangRepository shipments;
+    @Mock private PhanBoGiaoHangRepository allocations;
     @Mock private ThanhToanRepository payments;
     @Mock private MucGioHangRepository cartItems;
     @Mock private BanNhapDatHangRepository drafts;
@@ -83,7 +85,7 @@ class OrderServiceTest {
     @BeforeEach
     void setUp() {
         orderService = new OrderService(
-                orders, orderItems, shipments, payments, cartItems, drafts, products,
+                orders, orderItems, shipments, allocations, payments, cartItems, drafts, products,
                 new VoucherService(vouchers, campaigns, users, auditService),
                 new GreetingQrService(qrCodes, new QrCodeGenerator(), "http://localhost:3000"), users,
                 new PricingCalculator(discounts, premium),
@@ -110,7 +112,7 @@ class OrderServiceTest {
         OrderCreateRequest req = new OrderCreateRequest(
                 List.of(new OrderShipmentRequest(
                         "Anh Nam", "0901234567", "123 Lê Lợi", null, null, "TP.HCM",
-                        new BigDecimal("10.77"), new BigDecimal("106.70"), quantity)),
+                        new BigDecimal("10.77"), new BigDecimal("106.70"), quantity, null)),
                 null, false, null, null, null);
 
         AppException ex = assertThrows(AppException.class, () -> orderService.createOrder(1L, req));
@@ -133,7 +135,7 @@ class OrderServiceTest {
         when(cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(1L)).thenReturn(List.of(item));
 
         var shipment = new OrderShipmentRequest("Anh Nam", "0901234567", "123 Lê Lợi", null, null,
-                "TP.HCM", new BigDecimal("10.77"), new BigDecimal("106.70"), 1);
+                "TP.HCM", new BigDecimal("10.77"), new BigDecimal("106.70"), 1, null);
         var request = new OrderCreateRequest(List.of(shipment), null, false, null, null, null);
         var error = assertThrows(AppException.class, () -> orderService.createOrder(1L, request));
 
@@ -157,7 +159,7 @@ class OrderServiceTest {
         OrderCreateRequest req = new OrderCreateRequest(
                 List.of(new OrderShipmentRequest(
                         "Anh Nam", "0901234567", "123 Lê Lợi", null, null, "TP.HCM",
-                        new BigDecimal("10.77"), new BigDecimal("106.70"), 5)),
+                        new BigDecimal("10.77"), new BigDecimal("106.70"), 5, null)),
                 null, false, null, null, null);
 
         AppException ex = assertThrows(AppException.class, () -> orderService.createOrder(1L, req));
@@ -194,7 +196,7 @@ class OrderServiceTest {
         OrderCreateRequest req = new OrderCreateRequest(
                 List.of(new OrderShipmentRequest(
                         "Anh Nam", "0901234567", "123 Lê Lợi", null, null, "TP.HCM",
-                        new BigDecimal("10.77"), new BigDecimal("106.70"), 2)),
+                        new BigDecimal("10.77"), new BigDecimal("106.70"), 2, null)),
                 "TET2027", false, null, null, null);
 
         AppException ex = assertThrows(AppException.class, () -> orderService.createOrder(1L, req));
@@ -231,7 +233,7 @@ class OrderServiceTest {
         OrderCreateRequest req = new OrderCreateRequest(
                 List.of(new OrderShipmentRequest(
                         "Anh Nam", "0901234567", "123 Lê Lợi", null, null, "TP.HCM",
-                        new BigDecimal("10.77"), new BigDecimal("106.70"), 2)),
+                        new BigDecimal("10.77"), new BigDecimal("106.70"), 2, null)),
                 null, true, "Công ty TNHH ABC", "12345", null);
 
         AppException ex = assertThrows(AppException.class, () -> orderService.createOrder(1L, req));

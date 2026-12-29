@@ -322,7 +322,7 @@ body {
 - **Mapping Component & API:**
     - `CheckoutCartPreview.tsx` (hiển thị ảnh preview thiệp đã thiết kế từ `/studio`)
     - `DeliveryModeToggle.tsx`, `CsvAddressUploader.tsx` (chỉ dành cho doanh nghiệp, tải file mẫu CSV & parse/validate cột địa chỉ, SĐT, số hộp)
-    - `AddressAllocationTable.tsx` (kiểm tra tổng số hộp từng điểm giao so với giỏ hàng. Chưa có dữ liệu phân bổ từng mẫu theo điểm giao, xem [UC-08](02-usecase-srs.md))
+    - `AddressAllocationTable.tsx` (kiểm tra số hộp theo từng dòng giỏ và từng điểm giao. Gửi `phanBo` khi có nhiều dòng và nhiều nơi, xem [UC-08](02-usecase-srs.md))
     - `LeafletLocationPicker.tsx` (import động `ssr: false`, ghim tọa độ kho & các điểm giao) -> `POST /api/v1/shipping/quote`
     - `VoucherInputBox.tsx` -> `POST /api/v1/vouchers/validate`
     - `OrderPaymentSummary.tsx`, `PayosCheckoutButton.tsx` -> `POST /api/v1/orders` & `POST /api/v1/payments/payos/create`
@@ -330,6 +330,7 @@ body {
     - **Loading:** Skeleton cho cột phí vận chuyển từng điểm khi đang gọi `POST /api/v1/shipping/quote`; spinner trên nút Áp dụng voucher và nút Thanh toán PayOS Sandbox (chống double-submit).
     - **Empty:** Nếu giỏ hàng trống, hiển thị trạng thái rỗng kèm nút quay về `/products`; ở chế độ "Giao nhiều địa chỉ" chưa có dòng nào, doanh nghiệp có thể tải CSV mẫu, mọi khách hàng có thể bấm **+ Thêm điểm giao**.
     - **Error:**
+        - **Chia sai mẫu quà:** Hiện số còn lại cạnh từng mẫu và giữ các địa chỉ đã nhập. Chỉ cho đặt khi tất cả dòng và điểm giao đều khớp.
         - **Lệch tổng số hộp phân bổ:** Khi `tổng hộp đã phân bổ !== tổng hộp trong giỏ hàng` (thiếu hoặc dư), hiển thị khung cảnh báo đỏ rõ số hộp chênh lệch và **vô hiệu hóa (disable) nút Thanh toán PayOS Sandbox** cho đến khi khớp `100%`.
         - **File CSV lỗi định dạng/thiếu cột/số hộp <= 0:** Liệt kê cụ thể số dòng lỗi trong CSV để người dùng sửa lại.
         - **Lỗi Voucher / Shipping Quote / PayOS:** Hiển thị thông báo lỗi cụ thể từ API (hết hạn, không đạt giá trị tối thiểu, tọa độ ngoài vùng giao hoặc timeout cổng thanh toán) kèm nút thử lại.

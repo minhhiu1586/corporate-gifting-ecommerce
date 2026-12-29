@@ -1,5 +1,5 @@
 <mxfile host="app.diagrams.net" agent="Antigravity">
-  <diagram id="erd-1" name="ERD 21 bảng (MySQL 8.0)">
+  <diagram id="erd-1" name="ERD 22 bảng (MySQL 8.0)">
     <mxGraphModel dx="1907" dy="1041" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2500" pageHeight="2800" math="0" shadow="0">
       <root>
         <mxCell id="0" />
@@ -458,6 +458,28 @@
               <mxPoint x="555" y="445" />
               <mxPoint x="555" y="870" />
               <mxPoint x="305" y="870" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t_allocation" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="680" y="910" width="430" height="162" as="geometry" />
+        </mxCell>
+        <mxCell id="t_allocation_h" parent="t_allocation" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="PHAN_BO_GIAO_HANG">
+          <mxGeometry x="0" y="0" width="430" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="t_allocation_p2" parent="t_allocation" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- maPhanBo : BIGINT &amp;lt;&amp;lt;PK&amp;gt;&amp;gt;&lt;br/&gt;- maDiemGiao : BIGINT &amp;lt;&amp;lt;FK&amp;gt;&amp;gt;&lt;br/&gt;- maDongDon : BIGINT &amp;lt;&amp;lt;FK&amp;gt;&amp;gt;">
+          <mxGeometry x="0" y="38" width="430" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="t_allocation_p3" parent="t_allocation" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="soLuong : INT &amp;gt; 0&lt;br/&gt;UNIQUE (maDiemGiao, maDongDon)">
+          <mxGeometry x="0" y="108" width="430" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="e25" edge="1" parent="1" source="t_oitem" target="t_allocation" value="chia theo dòng" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;exitX=0.25;exitY=0;entryX=0.25;entryY=1;">
+          <mxGeometry relative="1" x="0.25" y="0" as="geometry" />
+        </mxCell>
+        <mxCell id="e26" edge="1" parent="1" source="t_ship" target="t_allocation" value="nhận quà" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;exitX=0.2;exitY=0;entryX=1;entryY=0.5;">
+          <mxGeometry relative="1" x="-0.38" y="0" as="geometry">
+            <Array as="points">
+              <mxPoint x="1356" y="991" />
             </Array>
           </mxGeometry>
         </mxCell>

@@ -1,6 +1,8 @@
 package vn.quatangviet.backend.model.dto.order;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
@@ -11,6 +13,7 @@ import jakarta.validation.constraints.Size;
 import vn.quatangviet.backend.model.dto.common.PhoneNumber;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public record OrderShipmentRequest(
         @NotBlank(message = "Vui lòng nhập tên người nhận")
@@ -48,7 +51,11 @@ public record OrderShipmentRequest(
         @JsonDeserialize(converter = ShipmentQuantityConverter.class)
         @NotNull(message = "Số hộp giao phải là số nguyên dương")
         @Min(value = 1, message = "Số hộp giao phải từ 1 trở lên")
-        Integer soHopGiao) {
+        Integer soHopGiao,
+
+        @Schema(description = "Bắt buộc khi giỏ có nhiều dòng và giao nhiều nơi")
+        @Valid
+        List<@NotNull(message = "Vui lòng kiểm tra dòng quà") ShipmentLineRequest> phanBo) {
 
     public OrderShipmentRequest {
         tenNguoiNhan = tenNguoiNhan == null ? null : tenNguoiNhan.strip();

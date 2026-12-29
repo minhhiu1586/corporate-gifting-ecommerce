@@ -184,7 +184,7 @@ class PremiumIntegrationTest {
         qr.setDaKichHoat(true);
         var greeting = qrCodes.createForDesign(qr);
         var shipment = new OrderShipmentRequest("Anh Nam", "0901234567", "123 Lê Lợi", null, null,
-                "TP.HCM", new BigDecimal("10.77"), new BigDecimal("106.70"), 2);
+                "TP.HCM", new BigDecimal("10.77"), new BigDecimal("106.70"), 2, null);
         var order = orders.createOrder(owner, new OrderCreateRequest(List.of(shipment), null, false, null, null, null));
         var paid = orderRecords.findById(order.maDonHang()).orElseThrow();
         paid.setTrangThai(TrangThaiDon.PAID);

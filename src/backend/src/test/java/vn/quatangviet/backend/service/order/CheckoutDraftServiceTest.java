@@ -174,8 +174,8 @@ class CheckoutDraftServiceTest {
 
     private SaveDraftRequest request(String version, String phone) {
         var first = new DraftShipment("An", phone, "12 Lê Lợi", "79", "26740", "TP.HCM",
-                "Phường Sài Gòn", null, new BigDecimal("10.77"), new BigDecimal("106.7"), BigDecimal.ONE);
-        var second = new DraftShipment("Bình", null, null, "01", "00004", null, null, null, null, null, null);
+                "Phường Sài Gòn", null, new BigDecimal("10.77"), new BigDecimal("106.7"), BigDecimal.ONE, null);
+        var second = new DraftShipment("Bình", null, null, "01", "00004", null, null, null, null, null, null, null);
         var data = new CheckoutDraftData(List.of(first, second), "KHONGCO", true, "Công ty An", "03");
         return new SaveDraftRequest(version, data);
     }

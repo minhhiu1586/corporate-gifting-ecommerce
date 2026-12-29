@@ -24,7 +24,7 @@ Phúc phụ trách phần này. Các API giữ nguyên đường dẫn và tên 
 | Đăng ký | Bắt buộc điện thoại, họ tên 2 đến 100 ký tự, mật khẩu 8 đến 64 ký tự có chữ hoa, chữ thường và số. Kiểm tra xác nhận mật khẩu. Sau khi API-01 trả 201, gọi API-02. Nếu đăng nhập lỗi, báo đã tạo tài khoản và cho đăng nhập lại. |
 | Đăng nhập | Hiển thị số phút còn khóa khi nhận 423. Không tự gửi lại mật khẩu hoặc gọi làm mới phiên khi sai mật khẩu. Không lưu mật khẩu vào bộ nhớ trình duyệt. |
 | Giỏ hàng | Khi gặp `OUT_OF_STOCK` hoặc `PRODUCT_UNAVAILABLE`, tải lại giỏ, giữ thông tin giao hàng. Cho sửa số lượng hoặc xóa sản phẩm. |
-| Giao hàng | Gửi `soHopGiao` dạng số nguyên, kể cả khi nhập CSV. `shipments[1].sdtNguoiNhan` là ô điện thoại của người thứ hai. Hiện lỗi phân bổ cạnh tổng số hộp. |
+| Giao hàng | Gửi `soHopGiao` dạng số nguyên, kể cả khi nhập CSV. `shipments[1].sdtNguoiNhan` là ô điện thoại của người thứ hai. Hiện lỗi tổng cạnh số hộp và lỗi từng mẫu cạnh ô tương ứng. |
 | Mã giảm giá | API-21 chỉ gửi `{"maCode":"TET"}`. Khi giỏ thay đổi, kiểm tra lại mã và dùng `soTienGiam` Backend trả về. Nếu gặp `CART_EMPTY`, tải lại giỏ và bỏ mức giảm cũ. Lỗi mã nằm ở `maCode` trên API-21 hoặc `maVoucher` trên API-22. Cho khách sửa hoặc bỏ mã rồi xác nhận lại. |
 | Hủy và thanh toán | Khi bị từ chối, gọi API-24 để cập nhật trạng thái. Dùng `choPhepTuHuy` để bật nút hủy. Nếu đã hết giờ mà đơn vẫn chờ, báo đang xác minh. Chỉ tạo lại QR cho đơn cũ còn hạn. |
 | Tải hóa đơn | Kiểm tra trạng thái HTTP và loại nội dung trước khi lưu PDF. Đọc JSON nếu có lỗi. |
@@ -104,6 +104,25 @@ Kim Cương dùng mức giảm đã lưu trên từng dòng đơn khi tổng h�
 ### Áp dụng voucher khi thanh toán
 
 Phúc dùng `tongTamTinhThanhToan` từ API-16, trừ `soTienGiam` của API-21 rồi cộng `tongPhiShip` của API-20. Tiền giỏ đã gồm chiết khấu số lượng và phụ phí Premium thực thu. Sau khi tạo đơn, hiển thị `tongThanhToan` của API-22.
+
+### Chia quà theo điểm giao
+
+**Phúc** lấy `maMucGioHang` từ API-16. Dùng cùng bảng chia cho cả nhập tay và CSV. Với nhiều dòng và nhiều nơi, yêu cầu khách xác nhận số lượng từng mẫu sau khi nhập địa chỉ. Chỉ gửi các dòng có số lượng dương. Không gộp theo `maHopQua` vì có thể khác thiệp. Khi chỉ có một nơi hoặc một dòng giỏ, có thể bỏ `phanBo`.
+
+Ví dụ phần số lượng trong hai điểm giao của API-22, dòng 4 có 7 thiệp A và dòng 5 có 3 thiệp B. Khi gửi, bổ sung thông tin người nhận, địa chỉ và tọa độ của từng điểm.
+
+```json
+[
+  {"soHopGiao": 6, "phanBo": [{"maMucGioHang": 4, "soLuong": 6}]},
+  {"soHopGiao": 4, "phanBo": [{"maMucGioHang": 4, "soLuong": 1}, {"maMucGioHang": 5, "soLuong": 3}]}
+]
+```
+
+- API-20 vẫn tính phí theo số hộp mỗi nơi. API-51 lưu cách chia trong `duLieu.shipments`. Nếu API-50 trả `canPhanBoLai = true`, giữ người nhận, đối chiếu lại giỏ và chờ khách sửa trước khi tính phí.
+- API-22 trả `SHIPMENT_QTY_MISMATCH` khi lệch tổng. Với `INVALID_SHIPMENT_ALLOCATION`, đọc `error.fields`. Ví dụ `shipments[1].phanBo[0].soLuong` là số hộp dòng đầu đã gửi ở nơi thứ hai. Nếu mã giỏ không còn, tải lại API-16 và cho khách chọn lại.
+- API-24 trả mã dòng đơn thay cho mã dòng giỏ. Ghép `shipments[].phanBo[].maDongDon` với `items[].maDongDon`. Nếu `phanBo` rỗng, chỉ hiện tổng số hộp tại điểm giao, không đoán mẫu thiệp.
+
+**Kim Cương** dùng `phan_bo_giao_hang.so_luong` để đếm hộp theo mẫu và nơi giao. Đơn cũ chỉ có tổng tại `diem_giao_hang`. Tính doanh thu theo đơn hoặc dòng đơn trước khi nối với các điểm giao để tránh cộng lặp. Khi tạo dữ liệu mẫu, xem [hướng dẫn UC-08](../data/README.md#uc-08-phân-bổ-quà-theo-điểm-giao).
 
 ### Bản nháp đặt hàng
 

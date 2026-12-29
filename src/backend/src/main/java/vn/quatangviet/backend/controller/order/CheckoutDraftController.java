@@ -31,7 +31,8 @@ public class CheckoutDraftController {
     }
 
     @GetMapping
-    @Operation(summary = "Xem lại bản nháp và kiểm tra giỏ hàng", description = "Xem lại không gia hạn bản nháp.")
+    @Operation(summary = "Xem lại bản nháp và kiểm tra giỏ hàng",
+            description = "Nếu canPhanBoLai là true, hãy kiểm tra số hộp từng dòng và từng điểm. Xem lại không gia hạn bản nháp.")
     @ApiResponse(responseCode = "200", description = "Kiểm tra coBanNhap trước khi điền biểu mẫu", useReturnTypeSchema = true)
     public vn.quatangviet.backend.model.dto.common.ApiResponse<DraftResponse> get(
             @AuthenticationPrincipal Long userId) {
@@ -41,7 +42,8 @@ public class CheckoutDraftController {
 
     @PutMapping
     @Operation(summary = "Lưu thông tin đặt hàng trong 12 giờ",
-            description = "Gửi toàn bộ biểu mẫu. Khi sửa, gửi kèm phienBan mới nhất. Không giữ hàng hay lượt giảm giá.")
+            description = "Gửi toàn bộ biểu mẫu, gồm phanBo đã chọn ở từng điểm dù chưa chia đủ. "
+                    + "Khi sửa, gửi kèm phienBan mới nhất. Không giữ hàng hay lượt giảm giá.")
     @ApiResponse(responseCode = "200", description = "Đã lưu, trả phiên bản để sửa tiếp", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "400", description = "Giỏ trống hoặc thông tin chưa hợp lệ")
     @ApiResponse(responseCode = "409", description = "Bản nháp đã thay đổi hoặc hết hạn")

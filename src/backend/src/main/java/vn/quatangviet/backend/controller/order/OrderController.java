@@ -52,7 +52,8 @@ public class OrderController {
     }
 
     @Operation(tags = "Đơn hàng và Thanh toán", summary = "Tạo đơn hàng nhiều địa chỉ",
-        description = "Kiểm tra tồn kho, áp dụng chiết khấu số lượng, miễn phí Premium, phí ship Haversine và tạo đơn.")
+        description = "Mỗi điểm giao cần soHopGiao. Khi có nhiều dòng giỏ và nhiều điểm, gửi thêm phanBo "
+                + "gồm maMucGioHang và soLuong ở từng điểm. Nếu chỉ có một dòng hoặc một điểm, có thể bỏ qua phanBo.")
     @ApiResponse(responseCode = "201", description = "Tạo đơn hàng thành công", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "400", description = "Kiểm tra giỏ hàng, thiết kế, điểm giao, hóa đơn và mã giảm giá")
     @ApiResponse(responseCode = "404", description = "Không tìm thấy hộp quà hoặc thiết kế của bạn")
@@ -82,7 +83,8 @@ public class OrderController {
     }
 
     @Operation(tags = "Đơn hàng và Thanh toán", summary = "Xem chi tiết đơn hàng",
-        description = "Xem mã và ảnh QR của từng dòng tại items[].qrLoiChuc. "
+        description = "Đối chiếu shipments[].phanBo[].maDongDon với items[].maDongDon. "
+                + "Danh sách trống nghĩa là đơn cũ chưa lưu cách chia. Xem QR từng dòng tại items[].qrLoiChuc. "
                 + "Trường này là null nếu dòng hàng không có mã QR.")
     @ApiResponse(responseCode = "200", description = "Tải chi tiết đơn hàng thành công", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "403", ref = "#/components/responses/Forbidden")

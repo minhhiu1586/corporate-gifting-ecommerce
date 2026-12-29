@@ -4,7 +4,7 @@
 
 | Nội dung | Nguồn chính |
 |---|---|
-| Bảng, cột và quan hệ trong MySQL 8 | [ERD 21 bảng, 25 khóa ngoại](../diagrams/erd.drawio), [SQL bổ sung Premium](../../data/migrations/UC-07-goi-premium.sql) và [21 entity JPA](../../src/backend/src/main/java/vn/quatangviet/backend/model/entity/) |
+| Bảng, cột và quan hệ trong MySQL 8 | [ERD 22 bảng, 27 khóa ngoại](../diagrams/erd.drawio), [SQL bổ sung Premium](../../data/migrations/UC-07-goi-premium.sql), [SQL phân bổ quà](../../data/migrations/UC-08-phan-bo-giao-hang.sql) và [22 entity JPA](../../src/backend/src/main/java/vn/quatangviet/backend/model/entity/) |
 | Lớp thực thể và lớp xử lý nghiệp vụ | [Class Diagram](../diagrams/class-diagram.drawio) |
 | Luồng dữ liệu mức 0, mức 1 và các hệ thống tích hợp | [DFD](../diagrams/dfd.drawio) và [kiến trúc](../diagrams/architecture.drawio) |
 | Đường dẫn, quyền, dữ liệu gửi nhận và trạng thái tích hợp | [Danh sách API](danh-sach-api.xlsx), trang Danh sách API |
@@ -20,7 +20,7 @@ Hồ sơ doanh nghiệp dùng chung bảng `nguoi_dung` với tài khoản cá n
 | Sản phẩm và chiến dịch | `danh_muc`, `hop_qua`, `chiet_khau_so_luong`, `chien_dich_mua` |
 | Thiệp và lời chúc | `mau_thiep`, `thiet_ke_ca_nhan`, `ma_qr_loi_chuc`, `luot_quet_qr` |
 | Thành viên Premium | `giao_dich_premium` liên kết nhiều giao dịch với một `nguoi_dung`. Cờ `yeu_thich` nằm trên thiết kế của chủ tài khoản. |
-| Giỏ hàng và giao dịch | `muc_gio_hang`, `ban_nhap_dat_hang`, `ma_giam_gia`, `don_hang`, `chi_tiet_don`, `diem_giao_hang`, `thanh_toan` |
+| Giỏ hàng và giao dịch | `muc_gio_hang`, `ban_nhap_dat_hang`, `ma_giam_gia`, `don_hang`, `chi_tiet_don`, `diem_giao_hang`, `phan_bo_giao_hang`, `thanh_toan` |
 | Nhắc lịch và đo lường | `su_kien_da_luu`, `nhat_ky_hanh_vi` |
 
 Lọc sản phẩm theo dịp qua danh mục. Hộp quà không có khóa ngoại trực tiếp tới chiến dịch. Khi nâng cấp từ schema cũ, làm theo [hướng dẫn chuyển đổi UC-10](../../data/README.md). Không chạy lại SQL trên schema đã chuyển đổi.
@@ -139,11 +139,15 @@ Xem [ví dụ tích hợp](../ban-giao.md#bản-nháp-đặt-hàng) và [hướn
 - API-16 trả tổng tiền giảm trong `giamTheoSoLuong`. Tính theo [UC-10](02-usecase-srs.md). Khi tạo đơn qua API-22, Backend cần tính lại giá và lưu tỷ lệ của từng dòng vào `chi_tiet_don.phan_tram_giam`, tổng tiền giảm vào `don_hang.giam_theo_so_luong`. Đơn cũ dùng số tiền đã lưu.
 - API-16 và API-24 trả `thanhTien` từng dòng đã trừ chiết khấu và cộng phụ phí thực thu. Khi miễn Premium, `phuPhiPremium` của từng dòng bằng 0. Với cùng mã quà, Backend tính phần giảm mỗi dòng bằng chênh lệch tiền giảm lũy kế đã làm tròn theo thứ tự `maMucGioHang` tăng dần. Giao diện dùng trực tiếp `thanhTien`. Tổng các dòng ở API-16 bằng `tongTamTinhThanhToan` trước voucher và phí giao hàng.
 - API-26 chỉ gửi số tiền nguyên đồng lớn hơn 0 sang PayOS. Đơn có số tiền lẻ dưới một đồng hoặc tổng tiền không dương trả HTTP 400 (`ORDER_NOT_PAYABLE`). Giữ nguyên số tiền đã lưu trên đơn cũ.
-- API-20 tính phí theo điểm giao. Bảng `diem_giao_hang` chỉ lưu tổng số hộp mỗi nơi. Chưa có quan hệ phân bổ tới từng dòng `chi_tiet_don`. Không suy ra người nhận từng mẫu quà hoặc thiệp từ tổng số hộp.
+- API-20 tính phí theo tổng `soHopGiao` từng điểm. API-22 lưu tổng này ở `diem_giao_hang` và số lượng mỗi dòng ở `phan_bo_giao_hang`. Hai khóa ngoại trỏ tới `diem_giao_hang` và `chi_tiet_don`. Cặp khóa phải duy nhất, số lượng phải dương. Backend kiểm tra hai bản ghi thuộc cùng đơn và ghi trong cùng giao dịch.
+- API-22 nhận `{shipments, maVoucher?, xuatHoaDonVat?, tenCongTyVat?, maSoThueVat?, nguonUtm?}`. Mỗi `shipments[].phanBo` là danh sách `{maMucGioHang, soLuong}` dùng số nguyên dương. Khi có nhiều dòng giỏ và nhiều điểm giao, mỗi điểm phải có danh sách. Nếu chỉ có một dòng giỏ hoặc một điểm giao, Backend tự chia khi thiếu danh sách, nhận `null` hoặc `[]`. Danh sách đã nhập luôn được kiểm tra.
+- Sai tổng cả giỏ trả số hộp thiếu hoặc thừa tại `error.message` với HTTP 400 `SHIPMENT_QTY_MISMATCH`. Khi tổng đúng nhưng chia sai, trả HTTP 400 `INVALID_SHIPMENT_ALLOCATION` với vị trí ở `error.fields`. Sai kiểu hoặc số lượng không dương trả `VALIDATION_ERROR`. Kiểm tra trước khi trừ kho hoặc ghi nhận voucher.
+- API-51 nhận cùng cấu trúc tại `duLieu.shipments[].phanBo`. Có thể lưu khi chưa chia đủ. API-50 giữ dữ liệu, trả `kiemTra.canPhanBoLai = true` và `kiemTra.phiGiaoHang = null` nếu cách chia không còn khớp giỏ.
+- API-24 trả `data.shipments[].phanBo` gồm `{maDongDon, soLuong}`. Ghép với `data.items[].maDongDon` để xem quà, thiết kế và QR. Đơn cũ chưa có phân bổ trả `[]` và giữ nguyên tổng mỗi điểm. Xem [ví dụ tích hợp](../ban-giao.md#chia-quà-theo-điểm-giao).
 - API-20 và API-22 nhận `shipments` có ít nhất một điểm giao. Mỗi dòng cần `tinhThanh`, `viDo`, `kinhDo` và `soHopGiao` là số nguyên dương. Gửi số như `3`, tránh chuỗi `"3"` và số thập phân. Các dòng cùng địa chỉ vẫn tính phí riêng.
 - API-22 yêu cầu thêm `tenNguoiNhan`, `sdtNguoiNhan` và `diaChiChiTiet` theo [UC-08](02-usecase-srs.md#uc-08-giao-nhiều-địa-chỉ). Backend bỏ khoảng trắng trong số điện thoại trước khi kiểm tra và lưu.
 - Khi dữ liệu điểm giao sai, hai API trả HTTP 400 (`VALIDATION_ERROR`). Frontend đọc `error.fields` theo chỉ số từ 0. Ví dụ `shipments[1]` là điểm giao thứ hai bị bỏ trống, `shipments[1].sdtNguoiNhan` là lỗi số điện thoại tại điểm đó. Giữ lại các ô khách đã nhập đúng.
-- Chỉ API-22 đối chiếu tổng số hộp với giỏ hàng. Nếu lệch, trả HTTP 400 (`SHIPMENT_QTY_MISMATCH`) kèm số hộp thiếu hoặc thừa trong `error.message` trước khi trừ kho hoặc dùng voucher.
+- API-20 không đối chiếu số hộp với giỏ. Khi đặt hàng, API-22 kiểm tra lại toàn bộ cách chia và tính lại phí.
 - API-21 nhận `{"maCode":"TET"}`. Backend tự đọc giỏ của tài khoản đang đăng nhập và bỏ qua `tamTinh` nếu ứng dụng cũ vẫn gửi. Giỏ trống trả HTTP 400 (`CART_EMPTY`).
 - API-21, bản nháp API-50 và API-22 cùng xét mã theo `tamTinh - giamTheoSoLuong` của giỏ hiện tại, theo [UC-11](02-usecase-srs.md#uc-11-áp-dụng-mã-giảm-giá). API-22 nhận `maVoucher` và kiểm tra lại trước khi ghi nhận lượt dùng. Mã không hợp lệ trả HTTP 400 (`INVALID_VOUCHER`) với lý do tại `error.message` và `error.fields.maCode` (API-21) hoặc `error.fields.maVoucher` (API-22). API-50 vẫn trả bản nháp và lý do tại `kiemTra.voucher.thongBao`.
 - Khi xuất hóa đơn, API-22 trả lỗi tại `tenCongTyVat` và `maSoThueVat`. Mã số thuế dùng quy tắc đăng ký. Dãy 13 chữ số được lưu với dấu gạch nối trước ba số cuối.

@@ -33,10 +33,7 @@ public class DraftReviewer {
         var voucher = code == null || code.isBlank() || items.isEmpty()
                 ? null : vouchers.previewVoucher(code, cart);
         var points = saved.form().shipments();
-        long assigned = points.stream().filter(p -> p.soHopGiao() != null)
-                .mapToLong(p -> p.soHopGiao().longValueExact()).sum();
-        boolean reallocate = points.isEmpty() || points.stream().anyMatch(p -> p.soHopGiao() == null)
-                || assigned != cart.tongSoLuong();
+        boolean reallocate = ShipmentAllocation.needsReview(items, points);
         var quote = reallocate ? null : quoteShipping(points);
         boolean changed = !saved.items().equals(DraftCartItem.snapshot(items));
         return new DraftReview(cart, changed, reallocate, stockWarnings(items), voucher, quote);

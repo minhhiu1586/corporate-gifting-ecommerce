@@ -103,7 +103,7 @@ class CheckoutConcurrencyTest {
         createVoucher(1);
         Long user = customerWithCart(2);
         var point = new DraftShipment("An", "090", null, "79", "26740", "TP.HCM",
-                null, null, new BigDecimal("10.77"), new BigDecimal("106.70"), BigDecimal.valueOf(2));
+                null, null, new BigDecimal("10.77"), new BigDecimal("106.70"), BigDecimal.valueOf(2), null);
         var data = new CheckoutDraftData(List.of(point), code, false, null, null);
         var saved = drafts.save(user, new SaveDraftRequest(null, data));
         var review = drafts.get(user).kiemTra();
@@ -132,9 +132,9 @@ class CheckoutConcurrencyTest {
         createProduct(10);
         Long user = customerWithCart(5);
         var first = new OrderShipmentRequest(" Nguyễn An ", "090 123 4567", " 12 Lê Lợi ", null, null,
-                "TP.HCM", new BigDecimal("10.77"), new BigDecimal("106.70"), 2);
+                "TP.HCM", new BigDecimal("10.77"), new BigDecimal("106.70"), 2, null);
         var second = new OrderShipmentRequest("Trần Bình", "+84 903 456 789", "12 Lê Lợi", null, null,
-                "TP.HCM", first.viDo(), first.kinhDo(), 3);
+                "TP.HCM", first.viDo(), first.kinhDo(), 3, null);
         var request = new OrderCreateRequest(List.of(first, second), null, true, "Công ty An", "0312345678001", null);
 
         var result = checkout.createOrder(user, request);
@@ -142,6 +142,9 @@ class CheckoutConcurrencyTest {
         var deliveries = detail.shipments();
 
         assertThat(deliveries).hasSize(2);
+        assertThat(deliveries.getFirst().phanBo().getFirst().maDongDon()).isEqualTo(detail.items().getFirst().maDongDon());
+        assertThat(deliveries.getFirst().phanBo().getFirst().soLuong()).isEqualTo(2);
+        assertThat(deliveries.getLast().phanBo().getFirst().soLuong()).isEqualTo(3);
         assertThat(detail.maSoThueVat()).isEqualTo("0312345678-001");
         assertThat(deliveries.getFirst().tenNguoiNhan()).isEqualTo("Nguyễn An");
         assertThat(deliveries.getFirst().sdtNguoiNhan()).isEqualTo("0901234567");
@@ -291,7 +294,7 @@ class CheckoutConcurrencyTest {
 
     private OrderCreateRequest request(int quantity, String voucher) {
         var shipment = new OrderShipmentRequest("Anh Nam", "0901234567", "123 Lê Lợi", null, null,
-                "TP.HCM", new BigDecimal("10.77"), new BigDecimal("106.70"), quantity);
+                "TP.HCM", new BigDecimal("10.77"), new BigDecimal("106.70"), quantity, null);
         return new OrderCreateRequest(List.of(shipment), voucher, false, null, null, null);
     }
 
