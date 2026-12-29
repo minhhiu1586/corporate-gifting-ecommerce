@@ -37,6 +37,18 @@ Dùng tiền tố `/api/v1`. Hợp đồng Excel có 56 mã API, trong đó Back
 - API-04 xóa cookie. Frontend xóa Access Token đã lưu. Access Token đã cấp có thể còn hiệu lực đến khi hết hạn.
 - API-42 kiểm tra RBAC trên Swagger. Chưa xác thực trả 401, khách hàng trả 403, quản trị viên nhận `data.status = ADMIN_OK`.
 
+### API-39. Chiết khấu của từng hộp quà
+
+Quản trị viên gửi `chietKhauSoLuong` trong thông tin sản phẩm. Các mốc và cách tính nằm ở [UC-10](02-usecase-srs.md#uc-10-chiết-khấu-theo-số-lượng-và-miễn-premium).
+
+| Giá trị gửi | POST `/api/v1/admin/products` | PATCH `/api/v1/admin/products/{id}` |
+|---|---|---|
+| Bỏ qua trường hoặc gửi `null` | Lưu ba bậc mặc định | Giữ cấu hình hiện tại |
+| `[]` | Tạo sản phẩm không chiết khấu | Xóa các bậc của mã này |
+| `[{"minQty":12,"percent":7.5}]` | Chỉ giảm 7,5% từ 12 hộp | Thay toàn bộ cấu hình bằng bậc này |
+
+Khi tạo, cần gửi `maSku`, `tenHopQua`, `maDanhMuc`, `giaCoBan` và `tonKho`. Mỗi mốc số lượng chỉ xuất hiện một lần. Nếu trùng, API trả 400 với mã `INVALID_DISCOUNT_TIERS` và giữ cấu hình cũ. API-10 trả danh sách các bậc đang bật theo số lượng tăng dần cho sản phẩm đang bán.
+
 ### Dịch vụ bên ngoài
 
 - API-12 trả HTTP 503 với mã `UPLOAD_UNAVAILABLE` khi chưa cấu hình Cloudinary. Ảnh mới chỉ lưu qua Cloudinary.

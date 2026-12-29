@@ -93,6 +93,14 @@ Chỉ gọi POST khi khách chọn lưu. Không lưu tự động từ CSV. Nế
 
 **Kim Cương** tính doanh thu gói theo `SUM(so_tien)` trên `giao_dich_premium` có `thanh_toan_luc` trong kỳ báo cáo. Tách giao dịch đầu và các lần gia hạn theo thứ tự thời điểm thanh toán của mỗi tài khoản. Đếm thành viên còn hạn theo `MAX(het_han_luc)` của từng người. Không cộng số lần mua gói vào số đơn quà, AOV hoặc doanh thu phụ phí từng hộp.
 
+### Cấu hình chiết khấu khi quản lý hộp quà
+
+Phúc dùng [API-39](specs/03-erd-api-spec.md#api-39-chiết-khấu-của-từng-hộp-quà) cho ba lựa chọn khi thêm sản phẩm. Nếu chọn mặc định, bỏ qua `chietKhauSoLuong`. Nếu tắt chiết khấu, gửi `[]`. Nếu tự đặt mức giảm, gửi đủ các bậc muốn giữ. Khi chỉ sửa giá hoặc tồn kho, bỏ qua trường này để tránh xóa cấu hình cũ.
+
+Trang chi tiết dùng danh sách từ API-10. Khi danh sách trống, ẩn bảng giảm giá. Không tự điền mức mặc định cho mã cũ. Hiển thị tổng tiền mới từ giỏ khi khách đổi số lượng. Chẳng hạn, 29 hộp giá 200.000đ có giá sau giảm là 5.510.000đ, còn 30 hộp là 5.400.000đ vì mức 10% áp dụng cho cả 30 hộp.
+
+Kim Cương dùng mức giảm đã lưu trên từng dòng đơn khi tổng hợp giao dịch cũ. Với dữ liệu mẫu nhập thẳng bằng SQL, cần tạo các bậc cho từng mã nếu muốn áp dụng chiết khấu.
+
 ### Áp dụng voucher khi thanh toán
 
 Phúc dùng `tongTamTinhThanhToan` từ API-16, trừ `soTienGiam` của API-21 rồi cộng `tongPhiShip` của API-20. Tiền giỏ đã gồm chiết khấu số lượng và phụ phí Premium thực thu. Sau khi tạo đơn, hiển thị `tongThanhToan` của API-22.

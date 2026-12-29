@@ -74,7 +74,9 @@ Khi lưu, bắt buộc chọn đúng phường, xã hoặc đặc khu thuộc t�
 
 Khách cá nhân và doanh nghiệp hưởng cùng mức giảm. Trong một đơn, cộng số hộp cùng mã kể cả khi khác thiệp, lời chúc hoặc địa chỉ nhận. Mỗi mã hưởng một mức giảm trên toàn bộ tiền hàng của mã đó. Không cộng khác mã hoặc khác đơn.
 
-| Số hộp cùng mã | Mức giảm |
+Khi quản trị viên tạo hộp quà qua API-39 và không chỉ định mức giảm, hệ thống lưu ba bậc mặc định dưới đây cho riêng mã đó. Quản trị viên có thể thay các bậc hoặc tắt chiết khấu theo từng mã. Sản phẩm cũ giữ nguyên cấu hình. Mã không có bậc đang bật được bán theo giá gốc.
+
+| Số hộp cùng mã | Mức giảm mặc định |
 |---|---|
 | 1 đến 9 | 0% |
 | 10 đến 29 | 5% |
@@ -83,7 +85,7 @@ Khách cá nhân và doanh nghiệp hưởng cùng mức giảm. Trong một đ�
 
 Cộng tiền giảm của từng mã để ra chiết khấu toàn đơn. Phí vận chuyển và phụ phí cá nhân hóa không được giảm theo số lượng. Khi khách đổi số lượng, tính lại bậc của mã đó trước khi áp voucher.
 
-Làm tròn đơn giá, phụ phí mỗi hộp, tiền giảm của từng mã quà và tiền giảm voucher đến đồng gần nhất. Từ 0,5 đồng làm tròn lên. Nếu cùng mã quà có nhiều mẫu thiệp, chia tiền giảm cho các dòng sao cho tổng không đổi. Ví dụ, 10 hộp giá 200.001đ được giảm 10% thì tổng giảm là 200.001đ, kể cả khi tách thành hai dòng 5 hộp.
+Làm tròn đơn giá, phụ phí mỗi hộp, tiền giảm của từng mã quà và tiền giảm voucher đến đồng gần nhất. Từ 0,5 đồng làm tròn lên. Nếu cùng mã quà có nhiều mẫu thiệp, chia tiền giảm cho các dòng sao cho tổng không đổi. Ví dụ, với mức riêng 10% từ 10 hộp, 10 hộp giá 200.001đ được giảm tổng cộng 200.001đ, kể cả khi tách thành hai dòng 5 hộp.
 
 Cả hai loại tài khoản được miễn Premium khi gói thành viên còn hạn hoặc tiền sản phẩm sau chiết khấu đạt ít nhất 10.000.000đ. Xét trước voucher và không cộng phí vận chuyển hoặc Premium vào ngưỡng. Nếu không được miễn, tính 20.000đ cho mỗi hộp dùng Premium. Quyền miễn phí không phụ thuộc việc nhập CSV.
 

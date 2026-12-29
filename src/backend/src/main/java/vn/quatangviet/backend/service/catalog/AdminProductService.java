@@ -24,6 +24,7 @@ import vn.quatangviet.backend.repository.catalog.DanhMucRepository;
 import vn.quatangviet.backend.repository.catalog.HopQuaRepository;
 import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
 
+import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -32,6 +33,12 @@ import java.util.Set;
 
 @Service
 public class AdminProductService {
+
+    private static final List<QuantityDiscountDto> DEFAULT_DISCOUNT_TIERS = List.of(
+            new QuantityDiscountDto(10, BigDecimal.valueOf(5)),
+            new QuantityDiscountDto(30, BigDecimal.TEN),
+            new QuantityDiscountDto(100, BigDecimal.valueOf(15))
+    );
 
     private final HopQuaRepository products;
     private final DanhMucRepository categories;
@@ -79,7 +86,8 @@ public class AdminProductService {
             throw AppException.forField(ErrorCode.DUPLICATE_SLUG, "duongDanSlug");
         }
 
-        validateDiscountTiers(request.chietKhauSoLuong());
+        List<QuantityDiscountDto> tiers = Objects.requireNonNullElse(request.chietKhauSoLuong(), DEFAULT_DISCOUNT_TIERS);
+        validateDiscountTiers(tiers);
 
         HopQua product = new HopQua();
         product.setDanhMuc(category);
@@ -100,7 +108,7 @@ public class AdminProductService {
                 : request.trangThai().trim().toUpperCase(Locale.ROOT));
 
         HopQua saved = products.save(product);
-        saveDiscountTiers(saved, request.chietKhauSoLuong());
+        saveDiscountTiers(saved, tiers);
 
         recordAdminAction(
                 adminId,
@@ -182,6 +190,7 @@ public class AdminProductService {
         if (request.chietKhauSoLuong() != null) {
             validateDiscountTiers(request.chietKhauSoLuong());
             discounts.deleteByHopQua_MaHopQua(saved.getMaHopQua());
+            discounts.flush();
             saveDiscountTiers(saved, request.chietKhauSoLuong());
         }
 
@@ -217,9 +226,6 @@ public class AdminProductService {
     }
 
     private void validateDiscountTiers(List<QuantityDiscountDto> tiers) {
-        if (tiers == null || tiers.isEmpty()) {
-            return;
-        }
         Set<Integer> seenQuantities = new HashSet<>();
         for (int i = 0; i < tiers.size(); i++) {
             if (!seenQuantities.add(tiers.get(i).minQty())) {
@@ -230,7 +236,7 @@ public class AdminProductService {
     }
 
     private void saveDiscountTiers(HopQua product, List<QuantityDiscountDto> tiers) {
-        if (tiers == null || tiers.isEmpty()) {
+        if (tiers.isEmpty()) {
             return;
         }
         List<ChietKhauSoLuong> entities = tiers.stream().map(tier -> {

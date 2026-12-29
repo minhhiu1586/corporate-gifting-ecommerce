@@ -53,7 +53,7 @@ Giới hạn mặc định là 20 cho cá nhân (`ADDRESS_PERSONAL_LIMIT`) và 1
 
 ### Dữ liệu chiết khấu UC-10
 
-Tính riêng từng cặp mã đơn và mã hộp quà theo [UC-10](../docs/specs/02-usecase-srs.md). Dùng chung các mốc 10, 30, 100 hộp và mức giảm 5%, 10%, 15% cho cả cá nhân và doanh nghiệp. Không nhân số lượng theo số điểm giao. Khi tổng hợp doanh thu, chỉ trừ tiền giảm của đơn một lần.
+Tính riêng từng cặp mã đơn và mã hộp quà theo [UC-10](../docs/specs/02-usecase-srs.md). Cá nhân và doanh nghiệp dùng chung cấu hình của từng mã. Khi tạo qua API-39, mặc định giảm 5%, 10%, 15% từ 10, 30, 100 hộp. Quản trị viên có thể thay hoặc tắt các bậc. Nhập trực tiếp bằng SQL cần ghi riêng các bậc vào `chiet_khau_so_luong`. Mã chưa có bậc được giảm 0%. Không nhân số lượng theo số điểm giao. Khi tổng hợp doanh thu, chỉ trừ tiền giảm của đơn một lần.
 
 Nếu gói thành viên còn hạn hoặc tiền hàng sau chiết khấu đạt 10.000.000đ thì miễn Premium cho cả hai loại tài khoản. Trường hợp còn lại tính 20.000đ mỗi hộp dùng Premium. Xét ngưỡng trước voucher và phí giao hàng. Với đơn mẫu giao nhiều nơi, dữ liệu hiện có chỉ xác định tổng số hộp từng điểm, chưa phân bổ từng dòng hàng cho từng người.
 
