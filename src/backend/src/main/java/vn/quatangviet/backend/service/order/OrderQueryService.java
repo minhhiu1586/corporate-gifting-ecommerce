@@ -36,7 +36,7 @@ import java.util.Map;
 @Transactional(readOnly = true)
 public class OrderQueryService {
 
-    private final OrderService orderService;
+    private final OrderAccessService orderAccess;
     private final DonHangRepository orders;
     private final ChiTietDonRepository orderItems;
     private final DiemGiaoHangRepository shipments;
@@ -45,14 +45,14 @@ public class OrderQueryService {
     private final GreetingQrService greetingQr;
 
     public OrderQueryService(
-            OrderService orderService,
+            OrderAccessService orderAccess,
             DonHangRepository orders,
             ChiTietDonRepository orderItems,
             DiemGiaoHangRepository shipments,
             PhanBoGiaoHangRepository allocations,
             ThanhToanRepository payments,
             GreetingQrService greetingQr) {
-        this.orderService = orderService;
+        this.orderAccess = orderAccess;
         this.orders = orders;
         this.orderItems = orderItems;
         this.shipments = shipments;
@@ -87,7 +87,7 @@ public class OrderQueryService {
     }
 
     public OrderDetailResponse getOrderDetail(Long userId, String orderCode) {
-        DonHang order = orderService.loadOwnedOrder(userId, orderCode);
+        DonHang order = orderAccess.loadOwnedOrder(userId, orderCode);
         return new OrderDetailResponse(
                 order.getMaDonHang(),
                 order.getSoDonHang(),

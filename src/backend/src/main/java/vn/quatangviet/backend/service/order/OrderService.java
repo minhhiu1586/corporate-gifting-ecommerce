@@ -39,7 +39,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.TreeMap;
 
 @Service
@@ -199,26 +198,6 @@ public class OrderService {
                 savedOrder.getTrangThai().name().toLowerCase(Locale.ROOT),
                 savedOrder.getTongThanhToan()
         );
-    }
-
-    public DonHang lockOwnedOrder(Long userId, String orderCode) {
-        DonHang order = orders.findLockedBySoDonHang(orderCode.trim().toUpperCase(Locale.ROOT))
-                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
-        checkOwner(userId, order);
-        return order;
-    }
-
-    public DonHang loadOwnedOrder(Long userId, String orderCode) {
-        DonHang order = orders.findBySoDonHangIgnoreCase(orderCode.trim())
-                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
-        checkOwner(userId, order);
-        return order;
-    }
-
-    private void checkOwner(Long userId, DonHang order) {
-        if (!Objects.equals(order.getNguoiDung().getMaNguoiDung(), userId)) {
-            throw new AppException(ErrorCode.FORBIDDEN);
-        }
     }
 
     private void reserveStock(Long userId, List<MucGioHang> cart) {

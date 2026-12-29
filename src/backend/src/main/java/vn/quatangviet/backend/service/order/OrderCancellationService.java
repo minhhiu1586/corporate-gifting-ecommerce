@@ -29,7 +29,7 @@ public class OrderCancellationService {
     private static final int CANCEL_ABUSE_THRESHOLD = 3;
     private static final int CANCEL_ABUSE_HIGH_THRESHOLD = 5;
 
-    private final OrderService orderService;
+    private final OrderAccessService orderAccess;
     private final DonHangRepository orders;
     private final ChiTietDonRepository orderItems;
     private final ThanhToanRepository payments;
@@ -40,7 +40,7 @@ public class OrderCancellationService {
     private final RefundService refunds;
 
     public OrderCancellationService(
-            OrderService orderService,
+            OrderAccessService orderAccess,
             DonHangRepository orders,
             ChiTietDonRepository orderItems,
             ThanhToanRepository payments,
@@ -49,7 +49,7 @@ public class OrderCancellationService {
             GreetingQrService greetingQr,
             SecurityAuditService auditService,
             RefundService refunds) {
-        this.orderService = orderService;
+        this.orderAccess = orderAccess;
         this.orders = orders;
         this.orderItems = orderItems;
         this.payments = payments;
@@ -67,7 +67,7 @@ public class OrderCancellationService {
 
     @Transactional
     public OrderCancelResponse cancelOrder(Long userId, String orderCode, OrderCancelRequest request, String clientIp) {
-        DonHang order = orderService.lockOwnedOrder(userId, orderCode);
+        DonHang order = orderAccess.lockOwnedOrder(userId, orderCode);
         if (!order.getTrangThai().choPhepKhachTuHuy()) {
             String message = switch (order.getTrangThai()) {
                 case SHIPPING -> "Đơn đang giao, bạn không thể hủy";

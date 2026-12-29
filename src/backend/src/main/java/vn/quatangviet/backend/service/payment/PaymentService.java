@@ -18,7 +18,7 @@ import vn.quatangviet.backend.repository.design.MaQrLoiChucRepository;
 import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
 import vn.quatangviet.backend.service.auth.SecurityAuditService;
-import vn.quatangviet.backend.service.order.OrderService;
+import vn.quatangviet.backend.service.order.OrderAccessService;
 import vn.quatangviet.backend.service.premium.PremiumPaymentService;
 
 import java.math.BigDecimal;
@@ -38,7 +38,7 @@ public class PaymentService {
     private final DonHangRepository orders;
     private final ThanhToanRepository payments;
     private final MaQrLoiChucRepository qrCodes;
-    private final OrderService orderService;
+    private final OrderAccessService orderAccess;
     private final PaymentGateway paymentGateway;
     private final SecurityAuditService auditService;
     private final ObjectMapper objectMapper;
@@ -50,7 +50,7 @@ public class PaymentService {
             DonHangRepository orders,
             ThanhToanRepository payments,
             MaQrLoiChucRepository qrCodes,
-            OrderService orderService,
+            OrderAccessService orderAccess,
             PaymentGateway paymentGateway,
             SecurityAuditService auditService,
             ObjectMapper objectMapper,
@@ -60,7 +60,7 @@ public class PaymentService {
         this.orders = orders;
         this.payments = payments;
         this.qrCodes = qrCodes;
-        this.orderService = orderService;
+        this.orderAccess = orderAccess;
         this.paymentGateway = paymentGateway;
         this.auditService = auditService;
         this.objectMapper = objectMapper;
@@ -71,7 +71,7 @@ public class PaymentService {
 
     @Transactional
     public PayOsCreateResponse createPayOsPayment(Long userId, String orderCode) {
-        DonHang order = orderService.lockOwnedOrder(userId, orderCode);
+        DonHang order = orderAccess.lockOwnedOrder(userId, orderCode);
         if (order.getTrangThai() == TrangThaiDon.CANCELLED) {
             String message = order.isHuyTuDong()
                     ? "Đơn đã hủy do hết hạn thanh toán"

@@ -43,7 +43,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class OrderCancellationServiceTest {
 
-    @Mock private OrderService orderService;
+    @Mock private OrderAccessService orderAccess;
     @Mock private DonHangRepository orders;
     @Mock private ChiTietDonRepository orderItems;
     @Mock private ThanhToanRepository payments;
@@ -63,7 +63,7 @@ class OrderCancellationServiceTest {
     })
     void cancelOrder_explainsCurrentStatus(TrangThaiDon status, String message) {
         DonHang order = createOrder(1L, "QTV-20261228-1001", status);
-        when(orderService.lockOwnedOrder(1L, "QTV-20261228-1001")).thenReturn(order);
+        when(orderAccess.lockOwnedOrder(1L, "QTV-20261228-1001")).thenReturn(order);
 
         AppException ex = assertThrows(AppException.class,
                 () -> cancellations.cancelOrder(1L, "QTV-20261228-1001", new OrderCancelRequest("Đổi ý")));
@@ -82,7 +82,7 @@ class OrderCancellationServiceTest {
         line.setHopQua(gift);
         line.setSoLuong(4);
 
-        when(orderService.lockOwnedOrder(1L, "QTV-20261228-1002")).thenReturn(order);
+        when(orderAccess.lockOwnedOrder(1L, "QTV-20261228-1002")).thenReturn(order);
         when(orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(100L)).thenReturn(List.of(line));
 
         OrderCancelResponse res = cancellations.cancelOrder(
@@ -102,7 +102,7 @@ class OrderCancellationServiceTest {
         voucher.setMaVoucher(15L);
         order.setMaGiamGia(voucher);
 
-        when(orderService.lockOwnedOrder(1L, "QTV-20261228-1003")).thenReturn(order);
+        when(orderAccess.lockOwnedOrder(1L, "QTV-20261228-1003")).thenReturn(order);
         when(orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(100L)).thenReturn(List.of());
         when(orders.countCustomerCancellations(eq(1L), any(LocalDateTime.class))).thenReturn(count);
 

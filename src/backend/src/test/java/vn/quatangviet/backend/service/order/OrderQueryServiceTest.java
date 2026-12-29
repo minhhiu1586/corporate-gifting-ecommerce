@@ -35,7 +35,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class OrderQueryServiceTest {
 
-    @Mock private OrderService orderService;
+    @Mock private OrderAccessService orderAccess;
     @Mock private DonHangRepository orders;
     @Mock private ChiTietDonRepository orderItems;
     @Mock private DiemGiaoHangRepository shipments;
@@ -82,7 +82,7 @@ class OrderQueryServiceTest {
 
     @Test
     void deniedAccessStopsBeforeLoadingPrivateDetails() {
-        when(orderService.loadOwnedOrder(8L, "QTV-1")).thenThrow(new AppException(ErrorCode.FORBIDDEN));
+        when(orderAccess.loadOwnedOrder(8L, "QTV-1")).thenThrow(new AppException(ErrorCode.FORBIDDEN));
 
         var error = assertThrows(AppException.class, () -> queries.getOrderDetail(8L, "QTV-1"));
 
@@ -93,7 +93,7 @@ class OrderQueryServiceTest {
     @ParameterizedTest
     @CsvSource({"CANCELLED,REFUND_PENDING", "PREPARING,PAID"})
     void prefersRelevantPaymentOverLatestAttempt(TrangThaiDon status, String paymentStatus) {
-        when(orderService.loadOwnedOrder(7L, "QTV-1")).thenReturn(order(status));
+        when(orderAccess.loadOwnedOrder(7L, "QTV-1")).thenReturn(order(status));
         var payment = new ThanhToan();
         payment.setTrangThai(paymentStatus);
         when(payments.findFirstByDonHang_MaDonHangAndTrangThaiOrderByNgayTaoDesc(1L, paymentStatus))
@@ -108,7 +108,7 @@ class OrderQueryServiceTest {
 
     @Test
     void showsLatestAttemptIfNoPaymentSucceeded() {
-        when(orderService.loadOwnedOrder(7L, "QTV-1")).thenReturn(order(TrangThaiDon.PENDING));
+        when(orderAccess.loadOwnedOrder(7L, "QTV-1")).thenReturn(order(TrangThaiDon.PENDING));
         var attempt = new ThanhToan();
         attempt.setTrangThai("FAILED");
         when(payments.findFirstByDonHang_MaDonHangOrderByNgayTaoDesc(1L)).thenReturn(Optional.of(attempt));

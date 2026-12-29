@@ -24,7 +24,7 @@ import vn.quatangviet.backend.repository.design.MaQrLoiChucRepository;
 import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
 import vn.quatangviet.backend.service.auth.SecurityAuditService;
-import vn.quatangviet.backend.service.order.OrderService;
+import vn.quatangviet.backend.service.order.OrderAccessService;
 import vn.quatangviet.backend.service.premium.PremiumPaymentService;
 
 import java.math.BigDecimal;
@@ -50,7 +50,7 @@ class PaymentServiceTest {
     @Mock private DonHangRepository orders;
     @Mock private ThanhToanRepository payments;
     @Mock private MaQrLoiChucRepository qrCodes;
-    @Mock private OrderService orderService;
+    @Mock private OrderAccessService orderAccess;
     @Mock private SecurityAuditService auditService;
     @Mock private ApplicationEventPublisher events;
     @Mock private PremiumPaymentService premium;
@@ -65,7 +65,7 @@ class PaymentServiceTest {
         gateway = new PayOsVietQrGateway(hmac, "test", "test", SECRET,
                 "https://example.com/success", "https://example.com/cancel", RestClient.builder());
         paymentService = new PaymentService(
-                orders, payments, qrCodes, orderService, gateway, auditService, new ObjectMapper(),
+                orders, payments, qrCodes, orderAccess, gateway, auditService, new ObjectMapper(),
                 new RefundService(payments, auditService), events, premium);
     }
 
@@ -80,7 +80,7 @@ class PaymentServiceTest {
         var order = new DonHang();
         order.setTrangThai(status);
         order.setHuyTuDong(expired);
-        when(orderService.lockOwnedOrder(1L, "QTV-01")).thenReturn(order);
+        when(orderAccess.lockOwnedOrder(1L, "QTV-01")).thenReturn(order);
 
         var error = assertThrows(AppException.class, () -> paymentService.createPayOsPayment(1L, "QTV-01"));
 

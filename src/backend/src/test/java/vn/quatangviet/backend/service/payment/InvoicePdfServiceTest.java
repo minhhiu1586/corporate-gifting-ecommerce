@@ -16,7 +16,7 @@ import vn.quatangviet.backend.model.entity.TrangThaiDon;
 import vn.quatangviet.backend.repository.order.ChiTietDonRepository;
 import vn.quatangviet.backend.repository.order.DiemGiaoHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
-import vn.quatangviet.backend.service.order.OrderService;
+import vn.quatangviet.backend.service.order.OrderAccessService;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -32,7 +32,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class InvoicePdfServiceTest {
 
-    @Mock private OrderService orderService;
+    @Mock private OrderAccessService orderAccess;
     @Mock private ChiTietDonRepository orderItems;
     @Mock private DiemGiaoHangRepository shipments;
     @Mock private ThanhToanRepository payments;
@@ -41,7 +41,7 @@ class InvoicePdfServiceTest {
 
     @BeforeEach
     void setUp() {
-        invoicePdfService = new InvoicePdfService(orderService, orderItems, shipments, payments);
+        invoicePdfService = new InvoicePdfService(orderAccess, orderItems, shipments, payments);
     }
 
     @Test
@@ -65,7 +65,7 @@ class InvoicePdfServiceTest {
         ThanhToan payment = new ThanhToan();
         payment.setMaXacThucPdf("INV-VERIFY1234");
 
-        when(orderService.loadOwnedOrder(1L, "QTV-20261228-9999")).thenReturn(order);
+        when(orderAccess.loadOwnedOrder(1L, "QTV-20261228-9999")).thenReturn(order);
         when(orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(1L)).thenReturn(List.of(item));
         when(shipments.findByDonHang_MaDonHangOrderByMaDiemGiaoAsc(1L)).thenReturn(List.of());
         when(payments.findFirstByDonHang_MaDonHangAndTrangThaiOrderByNgayTaoDesc(1L, "PAID")).thenReturn(Optional.of(payment));
@@ -100,7 +100,7 @@ class InvoicePdfServiceTest {
         item.setPhanTramGiam(BigDecimal.ZERO);
         item.setThanhTien(new BigDecimal("1500000"));
 
-        when(orderService.loadOwnedOrder(1L, "QTV-20261228-7777")).thenReturn(order);
+        when(orderAccess.loadOwnedOrder(1L, "QTV-20261228-7777")).thenReturn(order);
         when(orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(2L)).thenReturn(List.of(item));
         when(shipments.findByDonHang_MaDonHangOrderByMaDiemGiaoAsc(2L)).thenReturn(List.of());
         when(payments.findFirstByDonHang_MaDonHangAndTrangThaiOrderByNgayTaoDesc(2L, "PAID")).thenReturn(Optional.empty());
@@ -116,7 +116,7 @@ class InvoicePdfServiceTest {
     void cancelledInvoice_explainsCancellationEvenIfPreviouslyPaid() {
         var order = new DonHang();
         order.setTrangThai(TrangThaiDon.CANCELLED);
-        when(orderService.loadOwnedOrder(1L, "QTV-01")).thenReturn(order);
+        when(orderAccess.loadOwnedOrder(1L, "QTV-01")).thenReturn(order);
 
         var error = assertThrows(AppException.class, () -> invoicePdfService.generateInvoicePdf(1L, "QTV-01"));
 
@@ -130,7 +130,7 @@ class InvoicePdfServiceTest {
         order.setSoDonHang("QTV-20261228-8888");
         order.setTrangThai(TrangThaiDon.PENDING);
 
-        when(orderService.loadOwnedOrder(1L, "QTV-20261228-8888")).thenReturn(order);
+        when(orderAccess.loadOwnedOrder(1L, "QTV-20261228-8888")).thenReturn(order);
 
         AppException ex = assertThrows(AppException.class,
                 () -> invoicePdfService.generateInvoicePdf(1L, "QTV-20261228-8888"));
