@@ -1,6 +1,7 @@
 package vn.quatangviet.backend.service.order;
 
 import jakarta.persistence.criteria.Predicate;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -18,6 +19,7 @@ import vn.quatangviet.backend.model.entity.DonHang;
 import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.model.entity.TrangThaiDon;
 import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
+import vn.quatangviet.backend.repository.order.DiemGiaoHangRepository;
 import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.service.auth.SecurityAuditService;
 
@@ -30,6 +32,7 @@ import java.util.Locale;
 public class AdminOrderService {
 
     private final DonHangRepository orders;
+    private final DiemGiaoHangRepository shipments;
     private final NguoiDungRepository users;
     private final SecurityAuditService auditService;
 
@@ -37,7 +40,17 @@ public class AdminOrderService {
             DonHangRepository orders,
             NguoiDungRepository users,
             SecurityAuditService auditService) {
+        this(orders, null, users, auditService);
+    }
+
+    @Autowired
+    public AdminOrderService(
+            DonHangRepository orders,
+            DiemGiaoHangRepository shipments,
+            NguoiDungRepository users,
+            SecurityAuditService auditService) {
         this.orders = orders;
+        this.shipments = shipments;
         this.users = users;
         this.auditService = auditService;
     }
@@ -110,6 +123,9 @@ public class AdminOrderService {
 
         order.setTrangThai(next);
         orders.save(order);
+        if (shipments != null) {
+            shipments.updateStatusByOrderId(order.getMaDonHang(), next.name());
+        }
 
         NguoiDung admin = adminId != null ? users.findById(adminId).orElse(null) : null;
         auditService.recordEvent(

@@ -21,6 +21,7 @@ import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.model.entity.TrangThaiDon;
 import vn.quatangviet.backend.repository.catalog.HopQuaRepository;
 import vn.quatangviet.backend.repository.order.ChiTietDonRepository;
+import vn.quatangviet.backend.repository.order.DiemGiaoHangRepository;
 import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
 import vn.quatangviet.backend.service.auth.SecurityAuditService;
@@ -48,6 +49,7 @@ class OrderCancellationServiceTest {
     @Mock private OrderAccessService orderAccess;
     @Mock private DonHangRepository orders;
     @Mock private ChiTietDonRepository orderItems;
+    @Mock private DiemGiaoHangRepository shipments;
     @Mock private ThanhToanRepository payments;
     @Mock private HopQuaRepository products;
     @Mock private VoucherService vouchers;
@@ -92,6 +94,7 @@ class OrderCancellationServiceTest {
 
         assertEquals("cancelled", res.trangThai());
         assertNotNull(order.getThoiDiemHuy());
+        verify(shipments).updateStatusByOrderId(100L, "CANCELLED");
         verify(products).incrementStock(1L, 4);
         verifyNoInteractions(refunds, greetingQr);
     }

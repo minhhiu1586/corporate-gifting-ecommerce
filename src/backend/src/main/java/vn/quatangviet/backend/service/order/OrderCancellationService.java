@@ -1,5 +1,6 @@
 package vn.quatangviet.backend.service.order;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.quatangviet.backend.exception.AppException;
@@ -12,6 +13,7 @@ import vn.quatangviet.backend.model.entity.ThanhToan;
 import vn.quatangviet.backend.model.entity.TrangThaiDon;
 import vn.quatangviet.backend.repository.catalog.HopQuaRepository;
 import vn.quatangviet.backend.repository.order.ChiTietDonRepository;
+import vn.quatangviet.backend.repository.order.DiemGiaoHangRepository;
 import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
 import vn.quatangviet.backend.service.auth.SecurityAuditService;
@@ -34,6 +36,7 @@ public class OrderCancellationService {
     private final OrderAccessService orderAccess;
     private final DonHangRepository orders;
     private final ChiTietDonRepository orderItems;
+    private final DiemGiaoHangRepository shipments;
     private final ThanhToanRepository payments;
     private final HopQuaRepository products;
     private final VoucherService vouchers;
@@ -51,9 +54,25 @@ public class OrderCancellationService {
             GreetingQrService greetingQr,
             SecurityAuditService auditService,
             RefundService refunds) {
+        this(orderAccess, orders, orderItems, null, payments, products, vouchers, greetingQr, auditService, refunds);
+    }
+
+    @Autowired
+    public OrderCancellationService(
+            OrderAccessService orderAccess,
+            DonHangRepository orders,
+            ChiTietDonRepository orderItems,
+            DiemGiaoHangRepository shipments,
+            ThanhToanRepository payments,
+            HopQuaRepository products,
+            VoucherService vouchers,
+            GreetingQrService greetingQr,
+            SecurityAuditService auditService,
+            RefundService refunds) {
         this.orderAccess = orderAccess;
         this.orders = orders;
         this.orderItems = orderItems;
+        this.shipments = shipments;
         this.payments = payments;
         this.products = products;
         this.vouchers = vouchers;
@@ -125,6 +144,9 @@ public class OrderCancellationService {
         order.setLyDoHuy(reason);
         order.setThoiDiemHuy(LocalDateTime.now());
         orders.save(order);
+        if (shipments != null) {
+            shipments.updateStatusByOrderId(order.getMaDonHang(), TrangThaiDon.CANCELLED.name());
+        }
 
         List<ChiTietDon> lines = orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(order.getMaDonHang());
         Map<Long, Integer> quantitiesByProduct = new TreeMap<>();
