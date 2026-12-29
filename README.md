@@ -137,7 +137,7 @@ corporate-gifting-ecommerce/
 ├── src/
 │   ├── backend/                  # Spring Boot 3.4.5 theo phân lớp MVC (controller, service, repository, model/entity, model/dto, mapper, security, exception)
 │   └── frontend/                 # Tầng View - Next.js App Router (Storefront, Canvas Studio, Admin BI)
-├── tests/                        # Kế hoạch kiểm thử IEEE 829, checklist F12 và 36 Test Case
+├── tests/                        # Kế hoạch kiểm thử IEEE 829, checklist F12 và 52 ca kiểm thử
 └── results/                      # Minh chứng Lighthouse, kiểm thử bảo mật và kịch bản demo
 ```
 
@@ -198,7 +198,7 @@ Khi triển khai, cấp các biến trong [.env.example](.env.example) qua môi 
 | **Đặc tả yêu cầu** | [danh-sach-yeu-cau.xlsx](docs/specs/danh-sach-yeu-cau.xlsx) | 30 yêu cầu, 8 tác nhân, 20 mã Use Case (UC-15 ngoài phạm vi) và 8 bảng đặc tả Cockburn 12 trường |
 | **Hợp đồng API** | [danh-sach-api.xlsx](docs/specs/danh-sach-api.xlsx) | Hợp đồng 61 mã API (`/api/v1`) đồng bộ giữa Frontend và Backend |
 | **Tài liệu thiết kế** | [01-overview-brd-stories.md](docs/specs/01-overview-brd-stories.md), [02-usecase-srs.md](docs/specs/02-usecase-srs.md), [03-erd-api-spec.md](docs/specs/03-erd-api-spec.md), [04-ui-ux-wireframe.md](docs/specs/04-ui-ux-wireframe.md) | Phân tích nghiệp vụ, SRS, thiết kế cơ sở dữ liệu và khung giao diện |
-| **Kiểm thử phần mềm** | [ke-hoach-kiem-thu.md](tests/ke-hoach-kiem-thu.md), [danh-sach-test-case.xlsx](tests/danh-sach-test-case.xlsx) | Kế hoạch kiểm thử IEEE 829, 36 Test Case và hướng dẫn kiểm thử bằng F12 DevTools |
+| **Kiểm thử phần mềm** | [ke-hoach-kiem-thu.md](tests/ke-hoach-kiem-thu.md), [danh-sach-test-case.xlsx](tests/danh-sach-test-case.xlsx) | Kế hoạch kiểm thử IEEE 829, 52 ca kiểm thử và hướng dẫn kiểm thử bằng F12 DevTools |
 | **Quản lý nhóm** | [phan-cong.md](docs/phan-cong.md), [tien-do.csv](docs/tien-do.csv), [CONTRIBUTING.md](CONTRIBUTING.md) | Phân công theo module, bảng tiến độ và quy ước Git |
 | **Đối chiếu đề bài** | [doi-chieu-yeu-cau.md](docs/doi-chieu-yeu-cau.md) | Bảng rà soát mức độ đáp ứng yêu cầu đồ án môn học |
 

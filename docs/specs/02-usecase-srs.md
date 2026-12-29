@@ -10,7 +10,7 @@ Sơ đồ Use Case chuẩn UML 2.5 (có đủ quan hệ `<<include>>`, `<<extend
 
 Hệ thống gồm 4 Primary Actor (Khách hàng, Khách hàng doanh nghiệp kế thừa Khách hàng, Người nhận quà, Quản trị viên) và 4 Secondary Actor (Cổng thanh toán PayOS, Dịch vụ bản đồ Leaflet/OSM, Dịch vụ lưu trữ Cloudinary, Hệ thống Email Brevo).
 
-8 Use Case ưu tiên đã đặc tả đầy đủ 12 trường trong sheet `Đặc tả Use Case (12 trường)` của file Excel:
+Trang `Đặc tả Use Case` trong Excel có 8 bản đặc tả, mỗi bản gồm 12 trường. UC-02 và UC-05 có trong danh sách Use Case nhưng chưa có bản chi tiết riêng.
 1. `UC-01`: Đăng ký và đăng nhập hệ thống (Access Token qua Bearer, Refresh Token qua cookie HttpOnly, phân quyền theo vai trò).
 2. `UC-04`: Thiết kế hộp quà và thiệp trên Canvas/SVG. Khách có thể nâng cấp Premium (`UC-07`). Chỉ tạo QR (`UC-05`) khi khách nhập lời chúc hoặc liên kết video hợp lệ.
 3. `UC-08`: Tạo đơn hàng 1 hoặc nhiều địa chỉ dành cho mọi Khách hàng (bao gồm `UC-09` tính phí ship qua bản đồ và `UC-10` tính chiết khấu theo số lượng; mở rộng bởi `UC-11` áp Voucher và `UC-12` nhập địa chỉ từ tệp CSV cho doanh nghiệp).
@@ -113,13 +113,29 @@ Nếu không thể mở thiệp, trang chỉ hiện “Thiệp này hiện chưa
 
 Mỗi lần người nhận mở thiệp thành công, trang gửi một lượt quét. Với cùng địa chỉ IP và cùng mã QR, chỉ 10 lượt đầu trong 5 phút được tính vào báo cáo. Từ lượt thứ 11, các lượt được lưu đều có cờ nghi ngờ và cảnh báo an toàn. Nếu đã ghi 30 lượt trong phút vừa qua, tạm ngừng ghi thêm cho cặp IP và mã đó. Người nhận vẫn xem được thiệp.
 
+### UC-18. Nhắc lịch qua Brevo
+
+Lúc 08:00 giờ Việt Nam, Backend chọn các sự kiện đang bật, chưa nhắc trong năm hiện tại và còn từ 0 đến `nhac_truoc_so_ngay` ngày. Backend gửi qua Brevo REST API và chỉ ghi `nam_nhac_gan_nhat` khi gửi thành công. Nếu gửi lỗi, lần chạy sau sẽ xét lại các sự kiện còn đủ điều kiện.
+
+Hiện Backend dùng ngày đã lưu. Việc tính ngày kỷ niệm năm sau và chèn liên kết `utm_source=email_reminder` theo BR-10 còn chờ triển khai. API-60 chạy cả tác vụ nhắc sự kiện lẫn nhắc giỏ hàng bỏ quên.
+
 ## 2. Quy tắc trạng thái đơn hàng
 
-Vòng đời đơn hàng gồm 6 trạng thái: Chờ thanh toán (`pending`), Đã thanh toán (`paid`), Đang chuẩn bị quà (`preparing`), Đang giao (`shipping`), Hoàn tất (`delivered`) và Đã hủy (`cancelled`). Khách hàng chỉ được tự hủy đơn khi đơn còn ở trạng thái `pending` hoặc `paid`; khi đơn đã chuyển sang Đang chuẩn bị quà (`preparing`), hệ thống khóa nút tự hủy để tránh thất thoát hàng in logo riêng.
+Đơn mới ở trạng thái `pending`. Khi PayOS xác nhận thu tiền thành công, giao dịch và đơn hàng lưu `PAID` trong MySQL. API-24 trả `data.trangThai` là `paid` và `data.thanhToan.trangThai` là `PAID`. Quản trị viên dùng API-33 để chuyển lần lượt sang `preparing`, `shipping` rồi `delivered`. Bỏ qua bước chuẩn bị trả HTTP 400 với mã `INVALID_ORDER_STATUS`.
+
+Chủ đơn chỉ được hủy khi đơn còn `pending` hoặc `paid`. Đơn chuyển sang `cancelled`. Từ lúc chuẩn bị quà hoặc khi đơn đã hủy, API-25 trả HTTP 400 với mã `ORDER_CANCEL_LOCKED`. Đơn đã thu tiền cần vô hiệu hóa QR và ghi `REFUND_PENDING` để đối soát. Nếu tiền đến sau khi hủy, đơn vẫn giữ `cancelled`. Trạng thái chờ hoàn tiền chưa xác nhận khách đã nhận lại tiền.
+
+API-33 hiện cập nhật trạng thái chung của đơn. Phần theo dõi tiến độ riêng từng điểm giao theo REQ-016 còn chờ triển khai.
 
 Đơn chờ thanh toán được giữ hàng 15 phút từ lúc tạo. Tạo lại mã QR không gia hạn. Mỗi phút, Backend kiểm tra các đơn quá hạn. Đơn chưa tạo giao dịch có thể hủy ngay trong lượt kiểm tra. Nếu đã có giao dịch, chỉ hủy khi PayOS xác nhận tất cả đã đóng và chưa thu tiền. Nếu chưa rõ kết quả, giữ nguyên đơn để đối soát.
 
 Khi hủy do hết hạn, hoàn kho và lượt voucher một lần, giữ lịch sử đơn và giữ nguyên giỏ hiện tại. Khách có thể chọn đặt lại từ lịch sử. Trước khi đặt lại, cần kiểm tra giá, tồn kho, thiết kế và ưu đãi hiện hành.
+
+### Xác nhận thanh toán và ghi nhận doanh thu
+
+Với đơn quà, API-27 trả HTTP 400 và ghi cảnh báo `INVALID_PAYMENT_SIGNATURE` nếu chữ ký sai. Nếu chữ ký hợp lệ nhưng số tiền khác giao dịch hoặc đơn, mã cảnh báo là `PAYMENT_AMOUNT_MISMATCH`. Cả hai trường hợp đều giữ nguyên trạng thái đơn.
+
+Thông báo thành công lặp lại cho cùng giao dịch chỉ ghi nhận tiền một lần. Phần đo lường theo REQ-019 cần ghi `begin_checkout` khi khách bắt đầu đặt hàng và `purchase` khi đơn lần đầu chuyển sang `paid`. Hai sự kiện còn chờ tích hợp. Xem [quy tắc đối soát](03-erd-api-spec.md) và [kế hoạch kiểm thử](../../tests/ke-hoach-kiem-thu.md).
 
 ## 3. Yêu cầu phi chức năng cốt lõi
 
