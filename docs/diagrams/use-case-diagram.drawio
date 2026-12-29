@@ -54,7 +54,7 @@
         <mxCell id="uc05" value="UC-05: Tạo mã QR&lt;br&gt;lời chúc cá nhân hóa" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
           <mxGeometry x="1120" y="170" width="230" height="66" as="geometry" />
         </mxCell>
-        <mxCell id="uc07" value="UC-07: Đăng ký và gia hạn&lt;br&gt;Premium 30 ngày" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
+        <mxCell id="uc07" value="UC-07: Premium theo hộp&lt;br&gt;hoặc đăng ký, gia hạn&lt;br&gt;gói 30 ngày" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
           <mxGeometry x="1120" y="290" width="230" height="66" as="geometry" />
         </mxCell>
 

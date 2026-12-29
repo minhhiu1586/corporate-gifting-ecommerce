@@ -172,3 +172,18 @@ Ví dụ PUT lần đầu khi khách chưa nhập xong số điện thoại.
 - **API-24** `GET /api/v1/orders/{code}` dùng `soDonHang` từ danh sách làm `code`. Đọc trực tiếp `data.soDonHang`, `data.trangThai`, `data.items`, `data.shipments` và `data.choPhepTuHuy`. Khi `data.thanhToan` là `null`, chưa có thông tin giao dịch để hiển thị.
 
 Khi kiểm tra giao diện, thử lọc theo trạng thái chưa có đơn. Nếu API trả 200 với `data.items` rỗng và `meta.total = 0`, hiện “Chưa có đơn hàng phù hợp” và ẩn phân trang. Nếu API trả 400 với `INVALID_ORDER_STATUS`, hiện `error.fields.status` cạnh bộ lọc và cho khách chọn lại.
+
+## Việc còn lại cần Phúc và Kim Cương tích hợp
+
+Backend hiện đã hoàn tất 57/61 mã API trên 22 bảng MySQL 8.0 (4 mã đã `DONE`, 53 mã `BE_DONE`, còn 4 mã `TODO` thuộc phần BI/Analytics). Hai thành viên có thể triển khai song song theo danh sách sau:
+
+### Đặng Nhật Phúc (SV2 - Frontend và Digital Marketing)
+1. **Storefront, Seasonal Theme và SEO (`M2.2`):** Nối API-06 đến API-10, API-61 để đổi giao diện mùa vụ, lọc sản phẩm đa tiêu chí và hiển thị bảng chiết khấu theo từng hộp quà.
+2. **Canvas Studio, QR và Premium (`M3.2`, `M3.2.1`):** Nối API-11 đến API-15, API-53 đến API-56 và API-58; phân biệt thiết kế có QR và thiết kế trang trí không kèm QR; dùng `data.items[].qrLoiChuc.qrImageBase64` từ API-24 khi in lại đơn cũ.
+3. **Giỏ hàng, sổ địa chỉ, bản nháp và đặt đơn nhiều điểm (`M4.2` đến `M4.2.6`):** Nối API-16 đến API-28 và API-43 đến API-52; gửi `phanBo` theo từng `maMucGioHang` khi chia nhiều mẫu quà cho nhiều nơi nhận; xử lý mã lỗi theo ô từ `error.fields` và trạng thái `REFUND_PENDING`.
+4. **Voucher, lịch sự kiện và tracking UTM (`M5.2`):** Nối API-21, API-29, API-30, API-37 và gửi sự kiện hành vi cho API-31 sau khi Kim Cương mở endpoint.
+
+### Trần Đặng Thị Kim Cương (SV3 - Data và Interactive Dashboard)
+1. **Dữ liệu seed 22 bảng (`M1.3`, `M1.3.1`):** Chạy nâng cấp đủ 22 bảng theo [data/README.md](../data/README.md), sinh dữ liệu cho cả 4 bảng mới (`dia_chi_giao_hang`, `ban_nhap_dat_hang`, `giao_dich_premium`, `phan_bo_giao_hang`) và kiểm tra không cộng lặp doanh thu khi nối điểm giao.
+2. **4 API Analytics và BI Dashboard (`M5.3`, `M6.3`):** Triển khai `API-31`, `API-34`, `API-35`, `API-36` (tương ứng các lớp đánh dấu dự kiến trên Class Diagram).
+3. **Tách số liệu báo cáo (`M6.3.1`, `M6.3.3`):** Tách doanh thu gói Premium (`giao_dich_premium`) khỏi đơn quà; tách đơn tự hủy, hủy quá hạn (`huy_tu_dong`) và giao dịch chờ hoàn (`REFUND_PENDING`); lọc `luot_quet_qr.nghi_ngo_spam = 0` khi tính lượt quét hợp lệ.

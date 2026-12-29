@@ -785,19 +785,19 @@
         <mxCell id="s_ctrl_des" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
           <mxGeometry height="162" width="540" x="740" y="120" as="geometry" />
         </mxCell>
-        <mxCell id="s_ctrl_des_h" parent="s_ctrl_des" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;controller&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;ThietKeQrController&lt;/b&gt;" vertex="1">
+        <mxCell id="s_ctrl_des_h" parent="s_ctrl_des" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;controller&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;DesignController&lt;/b&gt;" vertex="1">
           <mxGeometry height="50" width="540" as="geometry" />
         </mxCell>
-        <mxCell id="s_ctrl_des_p2" parent="s_ctrl_des" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- dichVuThietKeQr : DichVuThietKeQR" vertex="1">
+        <mxCell id="s_ctrl_des_p2" parent="s_ctrl_des" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- designService : DesignService" vertex="1">
           <mxGeometry height="56" width="540" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="s_ctrl_des_p3" parent="s_ctrl_des" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ luuThietKeCanvas(dto : ThietKeDTO) : ResponseEntity&lt;br/&gt;+ xemLoiChucQr(maDuyNhat : String) : ResponseEntity" vertex="1">
+        <mxCell id="s_ctrl_des_p3" parent="s_ctrl_des" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ createDesign(request, authentication) : ApiResponse&amp;lt;DesignCreateResponse&amp;gt;&lt;br/&gt;+ listMyDesigns(authentication) : ApiResponse&amp;lt;List&amp;lt;DesignSummaryResponse&amp;gt;&amp;gt;" vertex="1">
           <mxGeometry height="56" width="540" y="106" as="geometry" />
         </mxCell>
         <mxCell id="s_ctrl_bi" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
           <mxGeometry height="162" width="540" x="1420" y="120" as="geometry" />
         </mxCell>
-        <mxCell id="s_ctrl_bi_h" parent="s_ctrl_bi" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;controller&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;AdminBiController&lt;/b&gt;" vertex="1">
+        <mxCell id="s_ctrl_bi_h" parent="s_ctrl_bi" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;controller&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;AdminBiController (dự kiến)&lt;/b&gt;" vertex="1">
           <mxGeometry height="50" width="540" as="geometry" />
         </mxCell>
         <mxCell id="s_ctrl_bi_p2" parent="s_ctrl_bi" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- dichVuBi : DichVuPhanTichBI" vertex="1">
@@ -819,21 +819,21 @@
           <mxGeometry height="56" width="295" y="114" as="geometry" />
         </mxCell>
         <mxCell id="s_svc_des" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
-          <mxGeometry height="182" width="540" x="740" y="560" as="geometry" />
+          <mxGeometry height="182" width="280" x="1000" y="560" as="geometry" />
         </mxCell>
-        <mxCell id="s_svc_des_h" parent="s_svc_des" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;DichVuThietKeQR&lt;/b&gt;" vertex="1">
-          <mxGeometry height="50" width="540" as="geometry" />
+        <mxCell id="s_svc_des_h" parent="s_svc_des" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;DesignService&lt;/b&gt;" vertex="1">
+          <mxGeometry height="50" width="280" as="geometry" />
         </mxCell>
-        <mxCell id="s_svc_des_p2" parent="s_svc_des" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- khoThietKe : KhoThietKeJPA&lt;br/&gt;- khoQr : KhoMaQrJPA" vertex="1">
-          <mxGeometry height="56" width="540" y="50" as="geometry" />
+        <mxCell id="s_svc_des_p2" parent="s_svc_des" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- greetingQr : GreetingQrService&lt;br/&gt;- premium : PremiumService" vertex="1">
+          <mxGeometry height="56" width="280" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="s_svc_des_p3" parent="s_svc_des" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ luuThietKeVaUploadAnh(dto : ThietKeDTO) : ThietKeCaNhan&lt;br/&gt;+ sinhMaQrDong(maThietKe : Long) : MaQrLoiChuc&lt;br/&gt;+ ghiNhanQuetChongSpam(ma : String, ip : String) : void" vertex="1">
-          <mxGeometry height="76" width="540" y="106" as="geometry" />
+        <mxCell id="s_svc_des_p3" parent="s_svc_des" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ createDesign(request, userId)&lt;br/&gt;+ listUserDesigns(userId)" vertex="1">
+          <mxGeometry height="76" width="280" y="106" as="geometry" />
         </mxCell>
         <mxCell id="s_svc_bi" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
           <mxGeometry height="202" width="540" x="1420" y="560" as="geometry" />
         </mxCell>
-        <mxCell id="s_svc_bi_h" parent="s_svc_bi" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;DichVuPhanTichBI&lt;/b&gt;" vertex="1">
+        <mxCell id="s_svc_bi_h" parent="s_svc_bi" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;DichVuPhanTichBI (dự kiến)&lt;/b&gt;" vertex="1">
           <mxGeometry height="50" width="540" as="geometry" />
         </mxCell>
         <mxCell id="s_svc_bi_p2" parent="s_svc_bi" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- khoDonHang : KhoDonHangJPA&lt;br/&gt;- khoHanhVi : KhoNhatKyHanhViJPA&lt;br/&gt;- khoAnToan : KhoNhatKyAnToanJPA" vertex="1">
@@ -886,7 +886,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="s_e2" edge="1" parent="1" source="s_ctrl_des" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="s_svc_des" value="«gọi»">
+        <mxCell id="s_e2" edge="1" parent="1" source="s_ctrl_des" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitY=1;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;exitX=0.574074;entryX=0.142857;" target="s_svc_des" value="«gọi»">
           <mxGeometry relative="1" y="-12" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
@@ -915,7 +915,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="s_e7" edge="1" parent="1" source="s_svc_ord" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="s_svc_des" value="">
+        <mxCell id="s_e7" edge="1" parent="1" source="s_svc_ord" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="s_qr" value="">
           <mxGeometry relative="1" y="-12" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
@@ -1143,6 +1143,21 @@
               <mxPoint x="875" y="959" />
             </Array>
           </mxGeometry>
+        </mxCell>
+        <mxCell id="s_qr" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="740" y="560" width="210" height="182" as="geometry" />
+        </mxCell>
+        <mxCell id="s_qr_h" parent="s_qr" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;GreetingQrService&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="210" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_qr_p2" parent="s_qr" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- generator : QrCodeGenerator&lt;br/&gt;- greetingUrl : String">
+          <mxGeometry x="0" y="50" width="210" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="s_qr_p3" parent="s_qr" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="+ createForDesign(qr)&lt;br/&gt;+ assignToOrder(order, ids)&lt;br/&gt;+ imagesByDesign(orderId)&lt;br/&gt;+ deactivateForOrder(orderId)">
+          <mxGeometry x="0" y="106" width="210" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="s_des_qr" edge="1" parent="1" source="s_svc_des" target="s_qr" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;dashed=1;endArrow=open;endFill=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
