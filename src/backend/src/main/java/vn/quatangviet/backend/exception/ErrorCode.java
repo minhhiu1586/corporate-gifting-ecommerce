@@ -38,6 +38,8 @@ public enum ErrorCode {
     TEMPLATE_NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy mẫu thiệp"),
     GREETING_NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy mã QR lời chúc"),
     PRODUCT_NOT_CUSTOMIZABLE(HttpStatus.BAD_REQUEST, "Hộp quà này chưa hỗ trợ cá nhân hóa"),
+    ADDRESS_NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy địa chỉ này"),
+    ADDRESS_LIMIT_REACHED(HttpStatus.CONFLICT, "Sổ địa chỉ của bạn đã đầy"),
     INVALID_UPLOAD_FILE(HttpStatus.BAD_REQUEST, "Chỉ hỗ trợ ảnh PNG hoặc JPG tối đa 5MB"),
     INVALID_UPLOAD_FOLDER(HttpStatus.BAD_REQUEST, "Thư mục lưu ảnh không hợp lệ"),
     UPLOAD_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Tạm thời chưa thể tải ảnh lên"),

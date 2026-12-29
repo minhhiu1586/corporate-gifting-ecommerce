@@ -199,6 +199,32 @@
         <mxCell id="c_cart_p3" parent="c_cart" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ capNhatSoLuong(soLuongMoi : int) : void&lt;br/&gt;+ quaHanBoQuen24h() : Boolean" vertex="1">
           <mxGeometry height="56" width="460" y="146" as="geometry" />
         </mxCell>
+        <mxCell id="c_address" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
+          <mxGeometry height="250" width="460" x="170" y="2040" as="geometry" />
+        </mxCell>
+        <mxCell id="c_address_h" parent="c_address" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontFamily=Arial;fontSize=15;fillColor=#F5F5F5;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;/i&gt;&lt;div&gt;&lt;b&gt;DiaChiGiaoHang&lt;/b&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="50" width="460" as="geometry" />
+        </mxCell>
+        <mxCell id="c_address_p2" parent="c_address" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="- maDiaChi : Long&lt;br/&gt;- nguoiDung : NguoiDung&lt;br/&gt;- tenDiaChi : String [0..1]&lt;br/&gt;- tenNguoiNhan, sdtNguoiNhan : String&lt;br/&gt;- diaChiChiTiet : String&lt;br/&gt;- maTinh, maPhuongXa : String&lt;br/&gt;- viDo, kinhDo : BigDecimal&lt;br/&gt;- macDinh : Boolean [0..1]" vertex="1">
+          <mxGeometry height="150" width="460" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c_address_p3" parent="c_address" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="+ markDefault() : void&lt;br/&gt;+ clearDefault() : void" vertex="1">
+          <mxGeometry height="50" width="460" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="d_u_address" edge="1" parent="1" source="c_user" target="c_address" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=none;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.75;entryX=0;entryY=0.5;fontFamily=Arial;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="145" y="350" />
+              <mxPoint x="145" y="2165" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_u_address_sm" connectable="0" parent="d_u_address" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-0.986" y="-12" as="geometry" />
+        </mxCell>
+        <mxCell id="d_u_address_tm" connectable="0" parent="d_u_address" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="0.986" y="-12" as="geometry" />
+        </mxCell>
         <mxCell id="c_camp" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
           <mxGeometry height="282" width="460" x="770" y="1790" as="geometry" />
         </mxCell>

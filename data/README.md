@@ -31,6 +31,14 @@ WHERE trang_thai = 'PENDING' AND ngay_tao <= NOW() - INTERVAL 15 MINUTE;
 - Rà soát các đơn chờ cũ, đặc biệt là đơn mẫu chưa từng trừ kho. Khi khởi động, tác vụ có thể hủy các đơn đủ điều kiện và hoàn kho, lượt voucher. Dùng database thử riêng để kiểm tra.
 - Khi hủy tự động, Backend ghi `huy_tu_dong = 1` và thời điểm hủy. Loại các đơn này khỏi thống kê khách chủ động hủy trong 24 giờ.
 
+### UC-09. Sổ địa chỉ
+
+Trước khi chạy bản mới trên MySQL có dữ liệu, sao lưu và kiểm tra đúng database bằng `SELECT DATABASE();` và `SHOW TABLES LIKE 'dia_chi_giao_hang';`. Nếu đã có `nguoi_dung` và còn thiếu bảng địa chỉ, chạy [SQL tạo sổ địa chỉ](migrations/UC-09-so-dia-chi-giao-hang.sql) một lần. Đối chiếu bằng `SHOW CREATE TABLE dia_chi_giao_hang;`. Không sao chép người nhận từ đơn cũ.
+
+Môi trường dev mặc định có thể tự tạo bảng qua Hibernate. Dùng SQL trước nếu cần đủ ràng buộc CHECK. Môi trường prod chỉ kiểm tra cấu trúc. Nếu quay về Backend cũ, giữ nguyên bảng để bảo toàn địa chỉ đã lưu.
+
+Giới hạn mặc định là 20 cho cá nhân (`ADDRESS_PERSONAL_LIMIT`) và 100 cho doanh nghiệp (`ADDRESS_BUSINESS_LIMIT`). Nếu giảm giới hạn, các địa chỉ cũ vẫn còn. Chỉ cho thêm khi số lượng đã lưu thấp hơn giới hạn.
+
 ### Dữ liệu chiết khấu UC-10
 
 Tính riêng từng cặp mã đơn và mã hộp quà theo [UC-10](../docs/specs/02-usecase-srs.md). Dùng chung các mốc 10, 30, 100 hộp và mức giảm 5%, 10%, 15% cho cả cá nhân và doanh nghiệp. Không nhân số lượng theo số điểm giao. Khi tổng hợp doanh thu, chỉ trừ tiền giảm của đơn một lần.

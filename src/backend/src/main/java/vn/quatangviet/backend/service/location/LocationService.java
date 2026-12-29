@@ -32,6 +32,27 @@ public class LocationService {
         return provinces;
     }
 
+    public void validateAddress(String provinceCode, String wardCode) {
+        if (provinceName(provinceCode) == null) {
+            throw AppException.forField(ErrorCode.VALIDATION_ERROR, "maTinh", "Vui lòng chọn lại tỉnh, thành phố");
+        }
+        if (wardName(provinceCode, wardCode) == null) {
+            throw AppException.forField(ErrorCode.VALIDATION_ERROR, "maPhuongXa",
+                    "Vui lòng chọn lại phường, xã hoặc đặc khu");
+        }
+    }
+
+    public String provinceName(String code) {
+        return provinces.stream().filter(province -> province.maTinh().equals(code))
+                .map(ProvinceResponse::tenTinh).findFirst().orElse(null);
+    }
+
+    public String wardName(String provinceCode, String wardCode) {
+        return wardsByProvince.getOrDefault(provinceCode, List.of()).stream()
+                .filter(ward -> ward.maPhuongXa().equals(wardCode))
+                .map(WardResponse::tenPhuongXa).findFirst().orElse(null);
+    }
+
     public List<WardResponse> getWards(String code) {
         if (!code.matches("[0-9]{2}")) {
             throw AppException.forField(ErrorCode.VALIDATION_ERROR, "code", "Mã tỉnh phải gồm hai chữ số");

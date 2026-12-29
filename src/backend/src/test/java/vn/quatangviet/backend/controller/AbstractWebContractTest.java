@@ -6,6 +6,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import vn.quatangviet.backend.repository.address.DiaChiGiaoHangRepository;
 import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
 import vn.quatangviet.backend.repository.auth.NhatKyAnToanRepository;
 import vn.quatangviet.backend.repository.campaign.ChienDichMuaRepository;
@@ -39,6 +40,9 @@ public abstract class AbstractWebContractTest {
 
     @MockitoBean
     protected NguoiDungRepository users;
+
+    @MockitoBean
+    protected DiaChiGiaoHangRepository addresses;
 
     @MockitoBean
     protected NhatKyAnToanRepository auditLogs;

@@ -37,6 +37,37 @@ Phúc phụ trách phần này. Các API giữ nguyên đường dẫn và tên 
 3. Khách nhập địa chỉ cụ thể và xác nhận ghim trên Leaflet. Chỉ xin vị trí hiện tại khi khách chọn. Sau khi đổi địa chỉ, xác nhận lại ghim và gọi API-20 để tính lại phí.
 4. API-20 và API-22 giữ nguyên dữ liệu đầu vào. Gửi `tenTinh` trong `tinhThanh`, cùng `viDo`, `kinhDo` và `soHopGiao`. API-22 nhận thêm `tenPhuongXa` trong `phuongXa` và thông tin người nhận. Không yêu cầu nhập quận, huyện mới. Vẫn hiển thị `quanHuyen` nếu có trong đơn cũ.
 
+### Sổ địa chỉ
+
+Phúc dùng Bearer của khách cho cả 5 API. Đường dẫn gốc là `/api/v1/addresses`. Không gửi mã người dùng. Xóa dữ liệu sổ đang hiển thị khi đổi tài khoản.
+
+| API | Thao tác | Kết quả |
+|---|---|---|
+| API-45 | GET | Mảng `data`, mặc định đứng đầu, các địa chỉ khác xếp từ mới đến cũ |
+| API-46 | POST | 201 và địa chỉ vừa lưu. Địa chỉ đầu tiên tự làm mặc định |
+| API-47 | PUT `/{id}` | 200 và địa chỉ sau khi sửa, giữ trạng thái mặc định |
+| API-48 | PATCH `/{id}/default` | Không gửi body. Trả địa chỉ được chọn làm mặc định |
+| API-49 | DELETE `/{id}` | 200 và thông báo. Tải lại sổ để thấy mặc định mới |
+
+Dùng `maDiaChi` làm `id`. POST và PUT nhận cùng các trường. Chỉ `tenDiaChi` được bỏ trống, tối đa 40 ký tự.
+
+```json
+{
+  "tenDiaChi": "Nhà riêng",
+  "tenNguoiNhan": "Nguyễn An",
+  "sdtNguoiNhan": "0901234567",
+  "diaChiChiTiet": "12 Lê Lợi",
+  "maTinh": "79",
+  "maPhuongXa": "26740",
+  "viDo": 10.7735,
+  "kinhDo": 106.7025
+}
+```
+
+Mỗi địa chỉ trả thêm `maDiaChi`, `tenTinh`, `tenPhuongXa` và `macDinh`. Nếu danh mục thay đổi và thiếu tên, yêu cầu chọn lại trước khi giao. Giữ số 0 đầu mã. Tọa độ lấy từ ghim khách xác nhận. Backend kiểm tra khoảng giá trị, chưa đối chiếu ghim với số nhà.
+
+Chỉ gọi POST khi khách chọn lưu. Không lưu tự động từ CSV. Nếu gặp 409 (`ADDRESS_LIMIT_REACHED`), giữ nội dung đang nhập và cho phép đặt mà không lưu. Khi dùng lại địa chỉ, điền tên tỉnh và tên cấp xã theo hướng dẫn trên, giữ các điểm giao khác và gọi lại API-20. API-22 vẫn nhận đầy đủ thông tin, không gửi riêng `maDiaChi`.
+
 ### Lịch sử và chi tiết đơn hàng
 
 - **API-23** `GET /api/v1/orders` trả danh sách tại `data.items`. Mỗi đơn có `maDonHang`, `soDonHang`, `tongThanhToan`, `trangThai` và `ngayTao`. Đọc `meta` cùng cấp với `data`. Bổ sung `totalPages: number` vào `ApiPaginationMeta` bên cạnh `page`, `limit` và `total`.

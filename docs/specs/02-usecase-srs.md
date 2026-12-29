@@ -34,13 +34,21 @@ Mỗi điểm giao cần tên người nhận từ 2 đến 100 ký tự, số �
 
 Hai người nhận có thể cùng địa chỉ. Mỗi dòng tính phí riêng. Nếu giỏ có 50 hộp mà khách mới chia 45 hộp, trang đặt hàng báo còn 5 hộp chưa phân bổ và giữ thông tin đã nhập.
 
-**Giới hạn hiện tại.** Dữ liệu mới xác định số hộp mỗi nơi. Nếu một đơn có nhiều loại quà hoặc thiệp, chưa xác định được từng nơi nhận mẫu nào. Đề xuất lưu số lượng theo từng cặp dòng hàng và điểm giao, rồi kiểm tra tổng theo từng dòng. Đây là đề xuất, chưa đổi cấu trúc 18 bảng.
+**Giới hạn hiện tại.** Dữ liệu mới xác định số hộp mỗi nơi. Nếu một đơn có nhiều loại quà hoặc thiệp, chưa xác định được từng nơi nhận mẫu nào. Đề xuất lưu số lượng theo từng cặp dòng hàng và điểm giao, rồi kiểm tra tổng theo từng dòng. Phần phân bổ theo dòng chưa được triển khai.
 
 ### UC-09. Chọn vị trí và tính phí giao hàng
 
 Khách chọn tỉnh hoặc thành phố, sau đó chọn phường, xã hoặc đặc khu trực thuộc. Khách nhập số nhà, tên đường và xác nhận vị trí giao trên bản đồ. Nếu không muốn chia sẻ vị trí hiện tại, khách có thể tự đặt ghim.
 
 Khi đổi tỉnh, bỏ lựa chọn cấp xã cũ. Khi đổi địa chỉ, yêu cầu xác nhận lại ghim trước khi tính lại phí. Danh mục hành chính không cung cấp tọa độ số nhà. Đơn đã đặt giữ nguyên địa chỉ tại thời điểm mua.
+
+#### Sổ địa chỉ
+
+Khách chủ động lưu địa chỉ để dùng lại. Cá nhân lưu tối đa 20 địa chỉ, doanh nghiệp 100. Có thể đặt tên như Nhà riêng hoặc Công ty. Cho phép lưu nhiều người nhận ở cùng một nơi. Giới hạn này chỉ áp dụng cho sổ địa chỉ. Khi nhập CSV, không tự lưu người nhận.
+
+Địa chỉ đầu tiên là mặc định. Khách có thể đổi mặc định bất cứ lúc nào. Nếu xóa địa chỉ mặc định, chọn địa chỉ được thêm gần nhất còn lại. Sửa địa chỉ cũ không làm thay đổi thứ tự thêm. Khi sổ trống, khách nhập mới.
+
+Khi lưu, bắt buộc chọn đúng phường, xã hoặc đặc khu thuộc tỉnh đã chọn và xác nhận ghim. Khi dùng lại, chỉ điền thông tin cho điểm giao đang chọn. Khách nhập số hộp và xem phí mới trước khi đặt. Thay đổi trong sổ không làm đổi đơn đã đặt.
 
 ### UC-10. Chiết khấu theo số lượng và miễn Premium
 

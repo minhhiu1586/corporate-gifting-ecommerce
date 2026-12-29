@@ -4,7 +4,7 @@
 
 | Nội dung | Nguồn chính |
 |---|---|
-| Bảng, cột và quan hệ trong MySQL 8 | [ERD](../diagrams/erd.drawio) và [18 entity JPA](../../src/backend/src/main/java/vn/quatangviet/backend/model/entity/) |
+| Bảng, cột và quan hệ trong MySQL 8 | [ERD](../diagrams/erd.drawio) và [19 entity JPA](../../src/backend/src/main/java/vn/quatangviet/backend/model/entity/) |
 | Lớp thực thể và lớp xử lý nghiệp vụ | [Class Diagram](../diagrams/class-diagram.drawio) |
 | Luồng dữ liệu mức 0, mức 1 và các hệ thống tích hợp | [DFD](../diagrams/dfd.drawio) và [kiến trúc](../diagrams/architecture.drawio) |
 | Đường dẫn, quyền, dữ liệu gửi nhận và trạng thái tích hợp | [Danh sách API](danh-sach-api.xlsx), trang Danh sách API |
@@ -16,7 +16,7 @@ Hồ sơ doanh nghiệp dùng chung bảng `nguoi_dung` với tài khoản cá n
 
 | Nhóm | Bảng |
 |---|---|
-| Tài khoản và an toàn | `nguoi_dung`, `nhat_ky_an_toan` |
+| Tài khoản và an toàn | `nguoi_dung`, `dia_chi_giao_hang`, `nhat_ky_an_toan` |
 | Sản phẩm và chiến dịch | `danh_muc`, `hop_qua`, `chiet_khau_so_luong`, `chien_dich_mua` |
 | Thiệp và lời chúc | `mau_thiep`, `thiet_ke_ca_nhan`, `ma_qr_loi_chuc`, `luot_quet_qr` |
 | Giỏ hàng và giao dịch | `muc_gio_hang`, `ma_giam_gia`, `don_hang`, `chi_tiet_don`, `diem_giao_hang`, `thanh_toan` |
@@ -26,7 +26,7 @@ Lọc sản phẩm theo dịp qua danh mục. Hộp quà không có khóa ngoạ
 
 ## 3. Quy tắc tích hợp
 
-Dùng tiền tố `/api/v1`. Hợp đồng Excel có 44 mã API, trong đó Backend đã cài đặt 40/44 mã thuộc phạm vi `M1.1` đến `M5.1` (còn 4 mã thống kê hành vi và BI Dashboard `API-31`, `API-34`, `API-35`, `API-36` thuộc phần SV3). Swagger UI tại [localhost](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
+Dùng tiền tố `/api/v1`. Hợp đồng Excel có 49 mã API, trong đó Backend đã cài đặt 45/49 mã thuộc phạm vi `M1.1` đến `M5.1` (còn 4 mã thống kê hành vi và BI Dashboard `API-31`, `API-34`, `API-35`, `API-36` thuộc phần SV3). Swagger UI tại [localhost](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
 
 ### Tài khoản và phân quyền
 
@@ -57,6 +57,15 @@ API-44 nhận `code` là `maTinh` từ API-43. Mã không đủ hai chữ số n
 Nguồn là [danh mục của Cục Thống kê](https://danhmuchanhchinh.nso.gov.vn/) ngày 29/12/2026, gồm 34 tỉnh, thành phố và 3.321 đơn vị cấp xã. Backend đọc [provinces.json](../../src/backend/src/main/resources/data/provinces.json) và [wards.json](../../src/backend/src/main/resources/data/wards.json) khi khởi động.
 
 Khi địa giới thay đổi, lấy [DanhMucPhuongXa](https://danhmuchanhchinh.nso.gov.vn/DMDVHC.asmx?op=DanhMucPhuongXa) theo ngày hiệu lực, để trống các bộ lọc địa phương. Lấy danh sách tỉnh theo `MaTinh`, nhóm cấp xã theo mã tỉnh và sắp xếp theo mã. Cập nhật cả hai tệp, đối chiếu số lượng với [bảng thống kê](https://danhmuchanhchinh.nso.gov.vn/Tinh_tk_new.aspx), cập nhật mốc kiểm thử trong `LocationServiceTest` rồi triển khai lại Backend.
+
+### Sổ địa chỉ
+
+API-45 đến API-49 dùng `/api/v1/addresses` và yêu cầu đăng nhập bằng tài khoản cá nhân hoặc doanh nghiệp. Backend lấy chủ sở hữu từ phiên đăng nhập. Địa chỉ không tồn tại hoặc thuộc người khác đều trả 404. Xem [hướng dẫn tích hợp](../ban-giao.md#sổ-địa-chỉ) và [SQL UC-09](../../data/migrations/UC-09-so-dia-chi-giao-hang.sql).
+
+- Mỗi dòng `dia_chi_giao_hang` thuộc một `nguoi_dung`. Lưu mã tỉnh và mã cấp xã dưới dạng chuỗi. Tra tên theo danh mục của API-43 và API-44. Sai tỉnh hoặc cấp xã trả 400 tại `error.fields.maTinh` hoặc `error.fields.maPhuongXa`.
+- Mỗi thao tác ghi khóa dòng tài khoản trong giao dịch trước khi đọc sổ. Khóa duy nhất trên `(ma_nguoi_dung, mac_dinh)` cho phép nhiều dòng NULL và tối đa một dòng có giá trị 1. API luôn trả `macDinh` dạng đúng hoặc sai. Khi xóa mặc định, chọn dòng còn lại có `ma_dia_chi` lớn nhất.
+- Đạt giới hạn trả 409 (`ADDRESS_LIMIT_REACHED`). Khách vẫn có thể sửa địa chỉ, đặt hàng hoặc giao đến nơi khác mà không lưu.
+- `diem_giao_hang` giữ thông tin lúc đặt và không tham chiếu đến sổ địa chỉ. Số hộp, phí và mã vận đơn thuộc đơn hàng.
 
 ### Giỏ hàng, đặt hàng và thanh toán
 
