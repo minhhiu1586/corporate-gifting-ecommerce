@@ -32,6 +32,7 @@ import vn.quatangviet.backend.service.design.GreetingService;
 import vn.quatangviet.backend.service.design.MediaUploadService;
 import vn.quatangviet.backend.service.marketing.BrevoEmailService;
 import vn.quatangviet.backend.service.order.CartService;
+import vn.quatangviet.backend.service.order.OrderQueryService;
 import vn.quatangviet.backend.service.order.OrderService;
 import vn.quatangviet.backend.service.payment.PaymentGateway;
 import vn.quatangviet.backend.service.payment.PaymentService;
@@ -60,6 +61,7 @@ class PremiumIntegrationTest {
     @Autowired private PaymentService payments;
     @Autowired private CartService cart;
     @Autowired private OrderService orders;
+    @Autowired private OrderQueryService queries;
     @Autowired private DonHangRepository orderRecords;
     @Autowired private GreetingQrService qrCodes;
     @Autowired private GreetingService greetings;
@@ -198,7 +200,7 @@ class PremiumIntegrationTest {
         assertThat(designs.existsById(extra)).isTrue();
         cart.addItem(owner, item);
         assertThat(cart.getCart(owner).tongPhuPhiPremium()).isEqualByComparingTo("40000");
-        assertThat(orders.getOrderDetail(owner, order.soDonHang()).tongPhuPhiPremium()).isZero();
+        assertThat(queries.getOrderDetail(owner, order.soDonHang()).tongPhuPhiPremium()).isZero();
         assertThat(greetings.getGreeting(greeting.maQrDuyNhat()).loiChuc()).isEqualTo("Chúc mừng");
         purchases.confirm(checkout(), PremiumPlan.PRICE, true);
         assertThat(premium.status(owner).hetHanLuc()).isAfter(PremiumPlan.now().plusDays(30).minusSeconds(1));

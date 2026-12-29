@@ -49,6 +49,7 @@ class OrderGreetingQrTest {
 
     @Autowired private CartService cart;
     @Autowired private OrderService checkout;
+    @Autowired private OrderQueryService queries;
     @Autowired private DesignService designs;
     @Autowired private GreetingService greetings;
     @Autowired private PaymentService paymentService;
@@ -99,11 +100,11 @@ class OrderGreetingQrTest {
         var point = new OrderShipmentRequest("Nguyễn An", "0901234567", "12 Lê Lợi", null, null,
                 "TP.HCM", BigDecimal.TEN, BigDecimal.ONE, 2, null);
         var created = checkout.createOrder(userId, new OrderCreateRequest(List.of(point), null, false, null, null, null));
-        var order = checkout.getOrderDetail(userId, created.soDonHang());
+        var order = queries.getOrderDetail(userId, created.soDonHang());
         allocations.deleteAll(allocations.findForOrder(order.maDonHang()));
         allocations.flush();
 
-        var legacy = checkout.getOrderDetail(userId, created.soDonHang());
+        var legacy = queries.getOrderDetail(userId, created.soDonHang());
         assertThat(legacy.shipments().getFirst().phanBo()).isEmpty();
         assertThat(legacy.shipments().getFirst().soHopGiao()).isEqualTo(2);
     }
@@ -121,7 +122,7 @@ class OrderGreetingQrTest {
                         "TP.HCM", BigDecimal.TEN, BigDecimal.ONE, 4,
                         List.of(new ShipmentLineRequest(second, 3), new ShipmentLineRequest(first, 1))));
         var created = checkout.createOrder(userId, new OrderCreateRequest(points, null, false, null, null, null));
-        var detail = checkout.getOrderDetail(userId, created.soDonHang());
+        var detail = queries.getOrderDetail(userId, created.soDonHang());
         var lineA = detail.items().stream().filter(l -> l.maThietKe().equals(a.maThietKe())).findFirst().orElseThrow();
         var lineB = detail.items().stream().filter(l -> l.maThietKe().equals(b.maThietKe())).findFirst().orElseThrow();
 
@@ -140,7 +141,7 @@ class OrderGreetingQrTest {
         assertThat(design.qrImageBase64()).isNull();
         add(design.maThietKe(), 1);
         var order = place(1);
-        var line = checkout.getOrderDetail(userId, order.soDonHang()).items().getFirst();
+        var line = queries.getOrderDetail(userId, order.soDonHang()).items().getFirst();
         assertThat(line.maThietKe()).isEqualTo(design.maThietKe());
         assertThat(line.qrLoiChuc()).isNull();
         assertThat(codes.findOriginalsByDesignIds(List.of(design.maThietKe()))).isEmpty();
@@ -249,7 +250,7 @@ class OrderGreetingQrTest {
         add(second.maThietKe(), 2);
         add(null, 1);
         var order = place(4);
-        var items = checkout.getOrderDetail(userId, order.soDonHang()).items();
+        var items = queries.getOrderDetail(userId, order.soDonHang()).items();
 
         assertThat(codes.findByDonHang_MaDonHang(order.maDonHang())).hasSize(2);
         assertThat(items).hasSize(3).allSatisfy(line -> {
@@ -279,7 +280,7 @@ class OrderGreetingQrTest {
     }
 
     private GreetingQrDto image(OrderCreateResponse order) {
-        return checkout.getOrderDetail(userId, order.soDonHang()).items().getFirst().qrLoiChuc();
+        return queries.getOrderDetail(userId, order.soDonHang()).items().getFirst().qrLoiChuc();
     }
 
     private void pay(OrderCreateResponse order) {

@@ -26,6 +26,7 @@ import vn.quatangviet.backend.model.dto.order.OrderDetailResponse;
 import vn.quatangviet.backend.model.dto.order.OrderListResponse;
 import vn.quatangviet.backend.model.dto.order.OrderPageResult;
 import vn.quatangviet.backend.security.ClientIpResolver;
+import vn.quatangviet.backend.service.order.OrderQueryService;
 import vn.quatangviet.backend.service.order.OrderService;
 import vn.quatangviet.backend.service.payment.InvoicePdfService;
 
@@ -39,14 +40,17 @@ import static vn.quatangviet.backend.model.dto.common.ApiResponse.ok;
 public class OrderController {
 
     private final OrderService orderService;
+    private final OrderQueryService orderQueryService;
     private final InvoicePdfService invoicePdfService;
     private final ClientIpResolver clientIpResolver;
 
     public OrderController(
             OrderService orderService,
+            OrderQueryService orderQueryService,
             InvoicePdfService invoicePdfService,
             ClientIpResolver clientIpResolver) {
         this.orderService = orderService;
+        this.orderQueryService = orderQueryService;
         this.invoicePdfService = invoicePdfService;
         this.clientIpResolver = clientIpResolver;
     }
@@ -78,7 +82,7 @@ public class OrderController {
             @RequestParam(required = false, defaultValue = "12") Integer limit,
             Authentication authentication) {
         Long userId = (Long) authentication.getPrincipal();
-        OrderPageResult result = orderService.listUserOrders(userId, status, page, limit);
+        OrderPageResult result = orderQueryService.listUserOrders(userId, status, page, limit);
         return ok(result.data(), result.meta());
     }
 
@@ -94,7 +98,7 @@ public class OrderController {
             @PathVariable String code,
             Authentication authentication) {
         Long userId = (Long) authentication.getPrincipal();
-        return ok(orderService.getOrderDetail(userId, code), "Đã tải chi tiết đơn hàng");
+        return ok(orderQueryService.getOrderDetail(userId, code), "Đã tải chi tiết đơn hàng");
     }
 
     @Operation(tags = "Đơn hàng và Thanh toán", summary = "Hủy đơn hàng",

@@ -48,6 +48,7 @@ class CheckoutConcurrencyTest {
 
     @Autowired private CartService cart;
     @Autowired private OrderService checkout;
+    @Autowired private OrderQueryService queries;
     @Autowired private CheckoutDraftService drafts;
     @Autowired private OrderExpiryScheduler expiry;
     @Autowired private NguoiDungRepository users;
@@ -91,7 +92,7 @@ class CheckoutConcurrencyTest {
         var preview = drafts.get(user).kiemTra().voucher();
         assertThat(preview.soTienGiam()).isEqualByComparingTo("1900000");
         var result = checkout.createOrder(user, request(10, code));
-        var detail = checkout.getOrderDetail(user, result.soDonHang());
+        var detail = queries.getOrderDetail(user, result.soDonHang());
         assertThat(detail.giamVoucher()).isEqualByComparingTo(preview.soTienGiam());
         assertThat(detail.tongThanhToan()).isPositive().isEqualByComparingTo(detail.tongPhiShip());
         assertThat(usedVouchers()).isOne();
@@ -138,7 +139,7 @@ class CheckoutConcurrencyTest {
         var request = new OrderCreateRequest(List.of(first, second), null, true, "Công ty An", "0312345678001", null);
 
         var result = checkout.createOrder(user, request);
-        var detail = checkout.getOrderDetail(user, result.soDonHang());
+        var detail = queries.getOrderDetail(user, result.soDonHang());
         var deliveries = detail.shipments();
 
         assertThat(deliveries).hasSize(2);
