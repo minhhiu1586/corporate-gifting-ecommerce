@@ -31,6 +31,7 @@ public class ShippingController {
     @Operation(tags = "Đơn hàng và Thanh toán", summary = "Tính phí vận chuyển nhiều địa chỉ",
         description = "Tính khoảng cách Haversine từ kho tới từng điểm giao và tổng phí vận chuyển.")
     @ApiResponse(responseCode = "200", description = "Tính phí vận chuyển thành công", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Kiểm tra điểm giao, vị trí và số hộp")
     @PostMapping("/quote")
     public vn.quatangviet.backend.model.dto.common.ApiResponse<ShippingQuoteResponse> quoteShipping(
             @Valid @RequestBody ShippingQuoteRequest request) {

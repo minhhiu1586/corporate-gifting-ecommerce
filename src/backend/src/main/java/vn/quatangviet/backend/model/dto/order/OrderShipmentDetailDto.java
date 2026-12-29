@@ -1,6 +1,7 @@
 package vn.quatangviet.backend.model.dto.order;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public record OrderShipmentDetailDto(
         Long maDiemGiao,
@@ -14,5 +15,6 @@ public record OrderShipmentDetailDto(
         Integer soHopGiao,
         BigDecimal phiVanChuyen,
         String maVanDon,
-        String trangThaiGiao) {
+        String trangThaiGiao,
+        List<ShipmentLineDetail> phanBo) {
 }

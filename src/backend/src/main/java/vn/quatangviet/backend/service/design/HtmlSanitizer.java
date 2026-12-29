@@ -11,7 +11,7 @@ public class HtmlSanitizer {
         }
         String withoutScripts = input.replaceAll("(?is)<script[^>]*>.*?</script>", "");
         String withoutTags = withoutScripts.replaceAll("<[^>]*>", "");
-        String trimmed = withoutTags.trim();
+        String trimmed = withoutTags.strip();
         return trimmed.isEmpty() ? null : trimmed;
     }
 }

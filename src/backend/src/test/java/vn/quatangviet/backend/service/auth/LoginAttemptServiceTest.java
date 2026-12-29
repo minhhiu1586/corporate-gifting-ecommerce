@@ -60,6 +60,7 @@ class LoginAttemptServiceTest {
         assertEquals(HttpStatus.LOCKED, exception.getErrorCode().status());
         assertEquals("ACCOUNT_LOCKED", exception.getErrorCode().code());
         assertEquals(5, user.getSoLanSaiMk());
+        assertEquals("Vui lòng đăng nhập lại sau 15 phút", exception.getMessage());
         assertNotNull(user.getKhoaDenLuc());
         verify(users).save(user);
         verify(audit).recordEvent(eq(user), eq("LOGIN_BRUTE_FORCE"), eq("HIGH"),
@@ -69,7 +70,7 @@ class LoginAttemptServiceTest {
     @Test
     void shouldRejectAlreadyLockedAccount() {
         NguoiDung user = userWithFailures(5);
-        user.setKhoaDenLuc(LocalDateTime.now().plusMinutes(10));
+        user.setKhoaDenLuc(LocalDateTime.now().plusMinutes(9).plusSeconds(30));
 
         AppException exception = assertThrows(
             AppException.class,
@@ -78,6 +79,7 @@ class LoginAttemptServiceTest {
 
         assertEquals(HttpStatus.LOCKED, exception.getErrorCode().status());
         assertEquals("ACCOUNT_LOCKED", exception.getErrorCode().code());
+        assertEquals("Vui lòng đăng nhập lại sau 10 phút", exception.getMessage());
     }
 
     @Test

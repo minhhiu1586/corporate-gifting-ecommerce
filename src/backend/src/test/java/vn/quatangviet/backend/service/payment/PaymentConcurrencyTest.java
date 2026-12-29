@@ -1,0 +1,296 @@
+package vn.quatangviet.backend.service.payment;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import vn.quatangviet.backend.exception.AppException;
+import vn.quatangviet.backend.exception.ErrorCode;
+import vn.quatangviet.backend.model.dto.order.OrderCancelRequest;
+import vn.quatangviet.backend.model.dto.payment.PayOsWebhookRequest;
+import vn.quatangviet.backend.model.entity.DonHang;
+import vn.quatangviet.backend.model.entity.NguoiDung;
+import vn.quatangviet.backend.model.entity.ThanhToan;
+import vn.quatangviet.backend.model.entity.TrangThaiDon;
+import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
+import vn.quatangviet.backend.repository.auth.NhatKyAnToanRepository;
+import vn.quatangviet.backend.repository.order.DonHangRepository;
+import vn.quatangviet.backend.repository.order.ThanhToanRepository;
+import vn.quatangviet.backend.service.design.MediaUploadService;
+import vn.quatangviet.backend.service.marketing.BrevoEmailService;
+import vn.quatangviet.backend.service.marketing.ReminderSchedulerService;
+import vn.quatangviet.backend.service.order.OrderExpiryScheduler;
+import vn.quatangviet.backend.service.order.OrderCancellationService;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+@ActiveProfiles("test")
+@MockitoBean(types = MediaUploadService.class)
+@SpringBootTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY)
+class PaymentConcurrencyTest {
+
+    @Autowired private PaymentService paymentService;
+    @Autowired private OrderExpiryScheduler expiry;
+    @Autowired private OrderCancellationService cancellations;
+    @Autowired private NguoiDungRepository users;
+    @Autowired private DonHangRepository orders;
+    @Autowired private ThanhToanRepository payments;
+    @Autowired private NhatKyAnToanRepository alerts;
+    @MockitoBean private PaymentGateway gateway;
+    @MockitoBean private InvoicePdfService invoices;
+    @MockitoBean private BrevoEmailService email;
+    @MockitoBean private ReminderSchedulerService reminders;
+
+    private final String code = UUID.randomUUID().toString().substring(0, 12).toUpperCase();
+    private final BigDecimal amount = new BigDecimal("900000");
+    private Long customerId;
+    private Long paymentId;
+
+    @BeforeEach
+    void createPendingPayment() {
+        NguoiDung customer = new NguoiDung();
+        customer.setEmail(code + "@example.com");
+        customer.setHoTen("Khách hàng");
+        customer.setMatKhauBam("test");
+        customerId = users.save(customer).getMaNguoiDung();
+
+        DonHang order = new DonHang();
+        order.setNguoiDung(customer);
+        order.setSoDonHang(code);
+        order.setTongThanhToan(amount);
+        orders.save(order);
+
+        paymentId = newPayment(order, "PAY-" + code);
+        when(gateway.verifyWebhookSignature(any())).thenReturn(true);
+    }
+
+    private Long newPayment(DonHang order, String transactionCode) {
+        ThanhToan payment = new ThanhToan();
+        payment.setDonHang(order);
+        payment.setMaGiaoDich(transactionCode);
+        payment.setSoTien(amount);
+        return payments.save(payment).getMaThanhToan();
+    }
+
+    @Test
+    void simultaneousWebhooks_issueOneInvoice() throws Exception {
+        runTogether(this::pay, this::pay);
+
+        assertEquals(TrangThaiDon.PAID, currentOrder().getTrangThai());
+        assertEquals("PAID", currentPayment().getTrangThai());
+        assertNotNull(currentPayment().getMaXacThucPdf());
+        verify(invoices).generateInvoicePdfForOrder(any());
+        verify(email).sendInvoiceEmail(any(), any(), eq(code), any());
+    }
+
+    @Test
+    void cancellationBeforePayment_neverIssuesInvoice() {
+        cancel();
+        pay();
+        pay();
+
+        assertOneRefund();
+        verifyNoInteractions(email, invoices);
+    }
+
+    @Test
+    void cancellationAfterPayment_flagsOriginalTransaction() {
+        pay();
+        cancel();
+        pay();
+
+        assertOneRefund();
+        verify(invoices).generateInvoicePdfForOrder(any());
+    }
+
+    @Test
+    void simultaneousPaymentAndCancellation_requireOneRefund() throws Exception {
+        runTogether(this::cancel, this::pay);
+        pay();
+
+        assertOneRefund();
+    }
+
+    @Test
+    void unknownPaymentAndWrongOrder_doNotChangeExistingPayment() {
+        var unknown = new PayOsWebhookRequest(code, "UNKNOWN", amount, "PAID", "test");
+        var mismatch = new PayOsWebhookRequest("OTHER", "PAY-" + code, amount, "PAID", "test");
+
+        for (var request : List.of(unknown, mismatch)) {
+            var ex = assertThrows(AppException.class, () -> paymentService.handlePayOsWebhook(request, "127.0.0.1"));
+            assertEquals(ErrorCode.ORDER_NOT_FOUND, ex.getErrorCode());
+        }
+        assertEquals(TrangThaiDon.PENDING, currentOrder().getTrangThai());
+        assertEquals("PENDING", currentPayment().getTrangThai());
+        verifyNoInteractions(email, invoices);
+    }
+
+    @Test
+    void failedNotificationAfterCancel_doesNotMarkMoneyReceived() {
+        cancel();
+        var failed = new PayOsWebhookRequest(code, "PAY-" + code, amount, "FAILED", "test");
+        paymentService.handlePayOsWebhook(failed, "127.0.0.1");
+
+        assertEquals("FAILED", currentPayment().getTrangThai());
+        assertEquals(TrangThaiDon.CANCELLED, currentOrder().getTrangThai());
+        verifyNoInteractions(invoices, email);
+    }
+
+    @Test
+    void secondPaymentForPaidOrder_keepsOriginalInvoiceAndFlagsExtraMoney() {
+        Long extraId = newPayment(currentOrder(), "EXTRA-" + code);
+        pay();
+        var extra = new PayOsWebhookRequest(code, "EXTRA-" + code, amount, "PAID", "test");
+
+        paymentService.handlePayOsWebhook(extra, "127.0.0.1");
+        paymentService.handlePayOsWebhook(extra, "127.0.0.1");
+
+        assertEquals(TrangThaiDon.PAID, currentOrder().getTrangThai());
+        assertEquals("PAID", currentPayment().getTrangThai());
+        assertEquals("REFUND_PENDING", payments.findById(extraId).orElseThrow().getTrangThai());
+        assertEquals(1, refundAlertCount("EXTRA-" + code));
+        verify(invoices).generateInvoicePdfForOrder(any());
+    }
+
+    @Test
+    void expiredOrder_cannotRequestAnotherQr() {
+        makeOverdue();
+
+        var error = assertThrows(AppException.class, () -> paymentService.createPayOsPayment(customerId, code));
+
+        assertEquals(ErrorCode.PAYMENT_WINDOW_CLOSED, error.getErrorCode());
+        verifyNoInteractions(gateway);
+    }
+
+    @Test
+    void uncertainPayment_keepsOrderUntilConfirmedClosed() {
+        makeOverdue();
+        when(gateway.isClosedWithoutPayment(any())).thenThrow(new IllegalStateException());
+        expiry.expireOrders();
+        assertEquals(TrangThaiDon.PENDING, currentOrder().getTrangThai());
+
+        org.mockito.Mockito.doReturn(true).when(gateway).isClosedWithoutPayment(any());
+        expiry.expireOrders();
+        assertEquals(TrangThaiDon.CANCELLED, currentOrder().getTrangThai());
+        assertEquals("FAILED", currentPayment().getTrangThai());
+
+        pay();
+        pay();
+        assertOneRefund();
+        verifyNoInteractions(email, invoices);
+    }
+
+    @Test
+    void anotherPaymentStillOpen_preventsAutomaticCancellation() {
+        makeOverdue();
+        newPayment(currentOrder(), "OTHER-" + code);
+        when(gateway.isClosedWithoutPayment(any())).thenAnswer(call ->
+                call.getArgument(0, ThanhToan.class).getMaThanhToan().equals(paymentId));
+
+        expiry.expireOrders();
+
+        assertEquals(TrangThaiDon.PENDING, currentOrder().getTrangThai());
+        assertEquals("PENDING", currentPayment().getTrangThai());
+    }
+
+    @Test
+    void paymentConfirmedDuringLookup_isNotCancelled() {
+        makeOverdue();
+        when(gateway.isClosedWithoutPayment(any())).thenAnswer(call -> {
+            if (call.getArgument(0, ThanhToan.class).getMaThanhToan().equals(paymentId)) {
+                pay();
+            }
+            return true;
+        });
+
+        expiry.expireOrders();
+
+        assertEquals(TrangThaiDon.PAID, currentOrder().getTrangThai());
+        assertEquals("PAID", currentPayment().getTrangThai());
+    }
+
+    @Test
+    void newPaymentWhileChecking_invalidatesPreviousResult() {
+        makeOverdue();
+        var order = currentOrder();
+        newPayment(order, "OTHER-" + code);
+
+        cancellations.expireUnpaidOrder(order.getMaDonHang(), List.of("PAY-" + code));
+
+        assertEquals(TrangThaiDon.PENDING, currentOrder().getTrangThai());
+    }
+
+    private void makeOverdue() {
+        var order = currentOrder();
+        order.setNgayTao(LocalDateTime.now().minusMinutes(16));
+        orders.save(order);
+    }
+
+    private void pay() {
+        var request = new PayOsWebhookRequest(code, "PAY-" + code, amount, "PAID", "test");
+        paymentService.handlePayOsWebhook(request, "127.0.0.1");
+    }
+
+    private void cancel() {
+        cancellations.cancelOrder(customerId, code, new OrderCancelRequest("Đặt nhầm số lượng"));
+    }
+
+    private DonHang currentOrder() {
+        return orders.findBySoDonHangIgnoreCase(code).orElseThrow();
+    }
+
+    private ThanhToan currentPayment() {
+        return payments.findById(paymentId).orElseThrow();
+    }
+
+    private void assertOneRefund() {
+        assertEquals(TrangThaiDon.CANCELLED, currentOrder().getTrangThai());
+        assertEquals("REFUND_PENDING", currentPayment().getTrangThai());
+        assertNotNull(currentPayment().getThoiDiemThanhToan());
+        assertEquals(1, refundAlertCount("PAY-" + code));
+    }
+
+    private long refundAlertCount(String transactionCode) {
+        return alerts.findAll().stream()
+                .filter(alert -> "PAYMENT_REFUND_REQUIRED".equals(alert.getLoaiCanhBao()))
+                .filter(alert -> alert.getChiTiet().contains(transactionCode))
+                .count();
+    }
+
+    private void runTogether(Runnable first, Runnable second) throws Exception {
+        CyclicBarrier start = new CyclicBarrier(2);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var a = pool.submit(() -> {
+                start.await(5, TimeUnit.SECONDS);
+                first.run();
+                return null;
+            });
+            var b = pool.submit(() -> {
+                start.await(5, TimeUnit.SECONDS);
+                second.run();
+                return null;
+            });
+            a.get(15, TimeUnit.SECONDS);
+            b.get(15, TimeUnit.SECONDS);
+        }
+    }
+}

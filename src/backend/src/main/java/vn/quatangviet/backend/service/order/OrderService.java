@@ -1,131 +1,98 @@
 package vn.quatangviet.backend.service.order;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.exception.ErrorCode;
-import vn.quatangviet.backend.model.dto.common.PaginationMeta;
 import vn.quatangviet.backend.model.dto.order.CartItemDto;
 import vn.quatangviet.backend.model.dto.order.CartResponse;
-import vn.quatangviet.backend.model.dto.order.OrderCancelRequest;
-import vn.quatangviet.backend.model.dto.order.OrderCancelResponse;
 import vn.quatangviet.backend.model.dto.order.OrderCreateRequest;
 import vn.quatangviet.backend.model.dto.order.OrderCreateResponse;
-import vn.quatangviet.backend.model.dto.order.OrderDetailResponse;
-import vn.quatangviet.backend.model.dto.order.OrderItemDetailDto;
-import vn.quatangviet.backend.model.dto.order.OrderListResponse;
-import vn.quatangviet.backend.model.dto.order.OrderPageResult;
-import vn.quatangviet.backend.model.dto.order.OrderPaymentSummaryDto;
-import vn.quatangviet.backend.model.dto.order.OrderShipmentDetailDto;
 import vn.quatangviet.backend.model.dto.order.OrderShipmentRequest;
-import vn.quatangviet.backend.model.dto.order.OrderSummaryResponse;
 import vn.quatangviet.backend.model.entity.ChiTietDon;
 import vn.quatangviet.backend.model.entity.DiemGiaoHang;
 import vn.quatangviet.backend.model.entity.DonHang;
-import vn.quatangviet.backend.model.entity.HopQua;
 import vn.quatangviet.backend.model.entity.MaGiamGia;
-import vn.quatangviet.backend.model.entity.MaQrLoiChuc;
 import vn.quatangviet.backend.model.entity.MucGioHang;
 import vn.quatangviet.backend.model.entity.NguoiDung;
-import vn.quatangviet.backend.model.entity.ThanhToan;
+import vn.quatangviet.backend.model.entity.PhanBoGiaoHang;
 import vn.quatangviet.backend.model.entity.TrangThaiDon;
 import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
-import vn.quatangviet.backend.repository.campaign.MaGiamGiaRepository;
 import vn.quatangviet.backend.repository.catalog.HopQuaRepository;
-import vn.quatangviet.backend.repository.design.MaQrLoiChucRepository;
+import vn.quatangviet.backend.repository.order.BanNhapDatHangRepository;
 import vn.quatangviet.backend.repository.order.ChiTietDonRepository;
 import vn.quatangviet.backend.repository.order.DiemGiaoHangRepository;
 import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.repository.order.MucGioHangRepository;
-import vn.quatangviet.backend.repository.order.ThanhToanRepository;
-import vn.quatangviet.backend.service.auth.SecurityAuditService;
+import vn.quatangviet.backend.repository.order.PhanBoGiaoHangRepository;
 import vn.quatangviet.backend.service.common.TaxCodeValidator;
+import vn.quatangviet.backend.service.design.GreetingQrService;
 import vn.quatangviet.backend.service.marketing.VoucherService;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.security.SecureRandom;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
+import java.util.TreeMap;
 
 @Service
 public class OrderService {
 
-    private static final BigDecimal HUNDRED = new BigDecimal("100");
-    private static final int CANCEL_ABUSE_THRESHOLD = 3;
-    private static final int CANCEL_ABUSE_HIGH_THRESHOLD = 5;
     private static final DateTimeFormatter DATE_CODE_FMT = DateTimeFormatter.ofPattern("yyyyMMdd");
+    private static final String ORDER_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    private static final int ORDER_CODE_SUFFIX_LENGTH = 8;
+    private static final int MAX_ORDER_CODE_ATTEMPTS = 10;
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final DonHangRepository orders;
     private final ChiTietDonRepository orderItems;
     private final DiemGiaoHangRepository shipments;
-    private final ThanhToanRepository payments;
+    private final PhanBoGiaoHangRepository allocations;
     private final MucGioHangRepository cartItems;
+    private final BanNhapDatHangRepository drafts;
     private final HopQuaRepository products;
-    private final MaGiamGiaRepository vouchers;
-    private final MaQrLoiChucRepository qrCodes;
+    private final VoucherService vouchers;
+    private final GreetingQrService greetingQr;
     private final NguoiDungRepository users;
     private final PricingCalculator pricing;
     private final ShippingCalculator shipping;
-    private final SecurityAuditService auditService;
 
     public OrderService(
             DonHangRepository orders,
             ChiTietDonRepository orderItems,
             DiemGiaoHangRepository shipments,
-            ThanhToanRepository payments,
+            PhanBoGiaoHangRepository allocations,
             MucGioHangRepository cartItems,
+            BanNhapDatHangRepository drafts,
             HopQuaRepository products,
-            MaGiamGiaRepository vouchers,
-            MaQrLoiChucRepository qrCodes,
+            VoucherService vouchers,
+            GreetingQrService greetingQr,
             NguoiDungRepository users,
             PricingCalculator pricing,
             ShippingCalculator shipping) {
-        this(orders, orderItems, shipments, payments, cartItems, products, vouchers, qrCodes, users, pricing, shipping, null);
-    }
-
-    @Autowired
-    public OrderService(
-            DonHangRepository orders,
-            ChiTietDonRepository orderItems,
-            DiemGiaoHangRepository shipments,
-            ThanhToanRepository payments,
-            MucGioHangRepository cartItems,
-            HopQuaRepository products,
-            MaGiamGiaRepository vouchers,
-            MaQrLoiChucRepository qrCodes,
-            NguoiDungRepository users,
-            PricingCalculator pricing,
-            ShippingCalculator shipping,
-            SecurityAuditService auditService) {
         this.orders = orders;
         this.orderItems = orderItems;
         this.shipments = shipments;
-        this.payments = payments;
+        this.allocations = allocations;
         this.cartItems = cartItems;
+        this.drafts = drafts;
         this.products = products;
         this.vouchers = vouchers;
-        this.qrCodes = qrCodes;
+        this.greetingQr = greetingQr;
         this.users = users;
         this.pricing = pricing;
         this.shipping = shipping;
-        this.auditService = auditService;
     }
 
     @Transactional
     public OrderCreateResponse createOrder(Long userId, OrderCreateRequest request) {
-        NguoiDung user = users.findById(userId)
+        NguoiDung user = users.findLockedByMaNguoiDung(userId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
 
         List<MucGioHang> userCart = cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(userId);
@@ -133,51 +100,18 @@ public class OrderService {
             throw new AppException(ErrorCode.CART_EMPTY);
         }
 
-        if (Boolean.TRUE.equals(request.xuatHoaDonVat())) {
-            if (isBlank(request.tenCongTyVat()) || isBlank(request.maSoThueVat())) {
-                throw new AppException(ErrorCode.VAT_INFO_REQUIRED);
-            }
-            if (!TaxCodeValidator.isValid(request.maSoThueVat())) {
-                throw new AppException(
-                        ErrorCode.VALIDATION_ERROR,
-                        Map.of("maSoThueVat", "Mã số thuế chưa đúng định dạng")
-                );
-            }
-        }
+        validateInvoice(request);
+        var plan = ShipmentAllocation.forOrder(userCart, request.shipments());
+        reserveStock(userId, userCart);
 
-        int totalCartBoxes = userCart.stream().mapToInt(MucGioHang::getSoLuong).sum();
-        int totalShipmentBoxes = request.shipments().stream()
-                .mapToInt(OrderShipmentRequest::soHopGiao)
-                .sum();
-        if (totalShipmentBoxes != totalCartBoxes) {
-            throw new AppException(ErrorCode.SHIPMENT_QTY_MISMATCH);
-        }
-
-        Map<Long, Integer> requiredByProduct = new HashMap<>();
-        for (MucGioHang item : userCart) {
-            requiredByProduct.merge(item.getHopQua().getMaHopQua(), item.getSoLuong(), Integer::sum);
-        }
-        for (Map.Entry<Long, Integer> entry : requiredByProduct.entrySet()) {
-            int updated = products.decrementStockIfAvailable(entry.getKey(), entry.getValue());
-            if (updated == 0) {
-                if (!products.existsById(entry.getKey())) {
-                    throw new AppException(ErrorCode.PRODUCT_NOT_FOUND);
-                }
-                throw new AppException(ErrorCode.OUT_OF_STOCK);
-            }
-        }
-
-        CartResponse priced = pricing.calculateCart(userCart);
+        CartResponse priced = pricing.calculateCart(userId, userCart);
 
         MaGiamGia appliedVoucher = null;
         BigDecimal voucherDiscount = BigDecimal.ZERO;
         if (!isBlank(request.maVoucher())) {
-            appliedVoucher = resolveValidVoucher(request.maVoucher().trim(), priced.tamTinh());
-            voucherDiscount = calculateVoucherDiscount(appliedVoucher, priced.tamTinh());
-            int claimed = vouchers.incrementUsageIfAvailable(appliedVoucher.getMaVoucher());
-            if (claimed == 0) {
-                throw new AppException(ErrorCode.INVALID_VOUCHER);
-            }
+            BigDecimal merchandise = priced.merchandiseTotal();
+            appliedVoucher = vouchers.claimForOrder(request.maVoucher(), merchandise);
+            voucherDiscount = VoucherService.calculateDiscountAmount(appliedVoucher, merchandise);
         }
 
         BigDecimal totalShipping = BigDecimal.ZERO;
@@ -189,12 +123,12 @@ public class OrderService {
             totalShipping = totalShipping.add(fee);
 
             DiemGiaoHang entity = new DiemGiaoHang();
-            entity.setTenNguoiNhan(shipReq.tenNguoiNhan().trim());
-            entity.setSdtNguoiNhan(shipReq.sdtNguoiNhan().trim());
-            entity.setDiaChiChiTiet(shipReq.diaChiChiTiet().trim());
+            entity.setTenNguoiNhan(shipReq.tenNguoiNhan());
+            entity.setSdtNguoiNhan(shipReq.sdtNguoiNhan());
+            entity.setDiaChiChiTiet(shipReq.diaChiChiTiet());
             entity.setPhuongXa(trimToNull(shipReq.phuongXa()));
             entity.setQuanHuyen(trimToNull(shipReq.quanHuyen()));
-            entity.setTinhThanh(shipReq.tinhThanh().trim());
+            entity.setTinhThanh(shipReq.tinhThanh());
             entity.setViDo(shipReq.viDo());
             entity.setKinhDo(shipReq.kinhDo());
             entity.setKhoangCachKm(distance);
@@ -204,17 +138,14 @@ public class OrderService {
             shipmentEntities.add(entity);
         }
 
-        BigDecimal grandTotal = priced.tamTinh()
-                .subtract(priced.giamTheoSoLuong())
+        BigDecimal grandTotal = priced.tongTamTinhThanhToan()
                 .subtract(voucherDiscount)
-                .add(priced.tongPhuPhiPremium())
-                .add(totalShipping)
-                .max(BigDecimal.ZERO);
+                .add(totalShipping);
 
         DonHang order = new DonHang();
         order.setNguoiDung(user);
         order.setMaGiamGia(appliedVoucher);
-        order.setSoDonHang(generateOrderCode());
+        order.setSoDonHang(allocateUniqueOrderCode());
         order.setTamTinh(priced.tamTinh());
         order.setGiamTheoSoLuong(priced.giamTheoSoLuong());
         order.setGiamVoucher(voucherDiscount);
@@ -224,13 +155,14 @@ public class OrderService {
         order.setTongThanhToan(grandTotal);
         order.setXuatHoaDonVat(Boolean.TRUE.equals(request.xuatHoaDonVat()));
         order.setTenCongTyVat(trimToNull(request.tenCongTyVat()));
-        order.setMaSoThueVat(trimToNull(request.maSoThueVat()));
+        order.setMaSoThueVat(TaxCodeValidator.normalize(trimToNull(request.maSoThueVat())));
         order.setNguonUtm(trimToNull(request.nguonUtm()));
         order.setTrangThai(TrangThaiDon.PENDING);
 
         DonHang savedOrder = orders.save(order);
 
-        List<Long> linkedDesignIds = new ArrayList<>();
+        var linkedDesignIds = new HashSet<Long>();
+        var linesByCartId = new HashMap<Long, ChiTietDon>();
         for (int i = 0; i < userCart.size(); i++) {
             MucGioHang cartItem = userCart.get(i);
             CartItemDto dto = priced.items().get(i);
@@ -243,13 +175,9 @@ public class OrderService {
             detail.setSoLuong(cartItem.getSoLuong());
             detail.setDonGia(dto.donGia());
             detail.setPhanTramGiam(dto.phanTramGiam());
-            detail.setPhuPhiPremium(priced.mienPhiPremium() ? BigDecimal.ZERO : dto.phuPhiPremium());
-            BigDecimal lineNet = dto.donGia().multiply(BigDecimal.valueOf(cartItem.getSoLuong()))
-                    .multiply(HUNDRED.subtract(dto.phanTramGiam()))
-                    .divide(HUNDRED, 2, RoundingMode.HALF_UP)
-                    .add(detail.getPhuPhiPremium());
-            detail.setThanhTien(lineNet);
-            orderItems.save(detail);
+            detail.setPhuPhiPremium(dto.phuPhiPremium());
+            detail.setThanhTien(dto.thanhTien());
+            linesByCartId.put(cartItem.getMaMucGioHang(), orderItems.save(detail));
 
             if (cartItem.getThietKeCaNhan() != null) {
                 linkedDesignIds.add(cartItem.getThietKeCaNhan().getMaThietKe());
@@ -260,16 +188,12 @@ public class OrderService {
             shipEntity.setDonHang(savedOrder);
         }
         shipments.saveAll(shipmentEntities);
+        saveAllocations(plan, shipmentEntities, linesByCartId);
 
-        if (!linkedDesignIds.isEmpty()) {
-            List<MaQrLoiChuc> linkedQrs = qrCodes.findByThietKeCaNhan_MaThietKeIn(linkedDesignIds);
-            for (MaQrLoiChuc qr : linkedQrs) {
-                qr.setDonHang(savedOrder);
-            }
-            qrCodes.saveAll(linkedQrs);
-        }
+        greetingQr.assignToOrder(savedOrder, linkedDesignIds);
 
-        cartItems.deleteByNguoiDung_MaNguoiDung(userId);
+        cartItems.deleteAll(userCart);
+        drafts.deleteForUser(userId);
 
         return new OrderCreateResponse(
                 savedOrder.getMaDonHang(),
@@ -279,195 +203,81 @@ public class OrderService {
         );
     }
 
-    @Transactional(readOnly = true)
-    public OrderPageResult listUserOrders(Long userId, String status, Integer page, Integer limit) {
-        int safePage = page == null || page < 1 ? 1 : page;
-        int safeLimit = limit == null || limit < 1 ? 12 : Math.min(limit, 50);
-        PageRequest pageable = PageRequest.of(safePage - 1, safeLimit);
-
-        Page<DonHang> result;
-        if (!isBlank(status)) {
-            TrangThaiDon parsed = parseStatus(status);
-            result = orders.findByNguoiDung_MaNguoiDungAndTrangThaiOrderByNgayTaoDesc(userId, parsed, pageable);
-        } else {
-            result = orders.findByNguoiDung_MaNguoiDungOrderByNgayTaoDesc(userId, pageable);
-        }
-
-        List<OrderSummaryResponse> items = result.getContent().stream()
-                .map(o -> new OrderSummaryResponse(
-                        o.getMaDonHang(),
-                        o.getSoDonHang(),
-                        o.getTongThanhToan(),
-                        o.getTrangThai().name().toLowerCase(Locale.ROOT),
-                        o.getNgayTao()))
-                .toList();
-        PaginationMeta meta = new PaginationMeta(safePage, safeLimit, result.getTotalElements(), result.getTotalPages());
-        return new OrderPageResult(new OrderListResponse(items), meta);
-    }
-
-    @Transactional(readOnly = true)
-    public OrderDetailResponse getOrderDetail(Long userId, String orderCode) {
-        DonHang order = loadOwnedOrder(userId, orderCode);
-        List<OrderItemDetailDto> itemDtos = orderItems
-                .findByDonHang_MaDonHangOrderByMaDongDonAsc(order.getMaDonHang())
-                .stream()
-                .map(d -> new OrderItemDetailDto(
-                        d.getMaDongDon(),
-                        d.getHopQua().getMaHopQua(),
-                        d.getThietKeCaNhan() != null ? d.getThietKeCaNhan().getMaThietKe() : null,
-                        d.getTenHopQuaLucDat(),
-                        d.getSoLuong(),
-                        d.getDonGia(),
-                        d.getPhanTramGiam(),
-                        d.getPhuPhiPremium(),
-                        d.getThanhTien()))
-                .toList();
-        List<OrderShipmentDetailDto> shipmentDtos = shipments
-                .findByDonHang_MaDonHangOrderByMaDiemGiaoAsc(order.getMaDonHang())
-                .stream()
-                .map(s -> new OrderShipmentDetailDto(
-                        s.getMaDiemGiao(),
-                        s.getTenNguoiNhan(),
-                        s.getSdtNguoiNhan(),
-                        s.getDiaChiChiTiet(),
-                        s.getPhuongXa(),
-                        s.getQuanHuyen(),
-                        s.getTinhThanh(),
-                        s.getKhoangCachKm(),
-                        s.getSoHopGiao(),
-                        s.getPhiVanChuyen(),
-                        s.getMaVanDon(),
-                        s.getTrangThaiGiao()))
-                .toList();
-        OrderPaymentSummaryDto paymentDto = payments
-                .findFirstByDonHang_MaDonHangOrderByNgayTaoDesc(order.getMaDonHang())
-                .map(this::toPaymentSummary)
-                .orElse(null);
-
-        return new OrderDetailResponse(
-                order.getMaDonHang(),
-                order.getSoDonHang(),
-                order.getTrangThai().name().toLowerCase(Locale.ROOT),
-                order.getTamTinh(),
-                order.getGiamTheoSoLuong(),
-                order.getGiamVoucher(),
-                order.getTongPhuPhiPremium(),
-                order.getMienPhiPremium(),
-                order.getTongPhiShip(),
-                order.getTongThanhToan(),
-                order.getXuatHoaDonVat(),
-                order.getTenCongTyVat(),
-                order.getMaSoThueVat(),
-                order.getLyDoHuy(),
-                order.getNgayTao(),
-                order.getTrangThai().choPhepKhachTuHuy(),
-                itemDtos,
-                shipmentDtos,
-                paymentDto
-        );
-    }
-
-    @Transactional
-    public OrderCancelResponse cancelOrder(Long userId, String orderCode, OrderCancelRequest request) {
-        return cancelOrder(userId, orderCode, request, null);
-    }
-
-    @Transactional
-    public OrderCancelResponse cancelOrder(Long userId, String orderCode, OrderCancelRequest request, String clientIp) {
-        DonHang order = loadOwnedOrder(userId, orderCode);
-        if (!order.getTrangThai().choPhepKhachTuHuy()) {
-            throw new AppException(ErrorCode.ORDER_CANCEL_LOCKED);
-        }
-
-        boolean wasPaid = order.getTrangThai() == TrangThaiDon.PAID;
-        order.setTrangThai(TrangThaiDon.CANCELLED);
-        order.setLyDoHuy(request.lyDoHuy().trim());
-        orders.save(order);
-
-        List<ChiTietDon> lines = orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(order.getMaDonHang());
-        for (ChiTietDon line : lines) {
-            HopQua product = line.getHopQua();
-            product.setTonKho(product.getTonKho() + line.getSoLuong());
-            products.save(product);
-        }
-
-        if (order.getMaGiamGia() != null && order.getMaGiamGia().getMaVoucher() != null) {
-            vouchers.decrementUsageIfPositive(order.getMaGiamGia().getMaVoucher());
-        }
-
-        if (wasPaid) {
-            List<MaQrLoiChuc> linkedQrs = qrCodes.findByDonHang_MaDonHang(order.getMaDonHang());
-            for (MaQrLoiChuc qr : linkedQrs) {
-                qr.setDaKichHoat(false);
-            }
-            qrCodes.saveAll(linkedQrs);
-        }
-
-        if (auditService != null) {
-            long recentCancels = orders.countByNguoiDung_MaNguoiDungAndTrangThaiAndNgayCapNhatAfter(
-                    userId, TrangThaiDon.CANCELLED, LocalDateTime.now().minusHours(24));
-            if (recentCancels >= CANCEL_ABUSE_THRESHOLD) {
-                String severity = recentCancels >= CANCEL_ABUSE_HIGH_THRESHOLD ? "HIGH" : "MEDIUM";
-                auditService.recordEvent(
-                        order.getNguoiDung(),
-                        "ORDER_CANCEL_ABUSE",
-                        severity,
-                        "/api/v1/orders/" + order.getSoDonHang() + "/cancel",
-                        clientIp,
-                        "Hủy " + recentCancels + " đơn hàng trong 24 giờ gần nhất"
-                );
+    private void reserveStock(Long userId, List<MucGioHang> cart) {
+        Map<Long, Integer> quantities = new TreeMap<>();
+        var customized = new HashSet<Long>();
+        for (var item : cart) {
+            var product = item.getHopQua();
+            var design = item.getThietKeCaNhan();
+            DesignValidator.check(userId, product, design);
+            quantities.merge(product.getMaHopQua(), item.getSoLuong(), Integer::sum);
+            if (design != null) {
+                customized.add(product.getMaHopQua());
             }
         }
-
-        return new OrderCancelResponse(
-                order.getSoDonHang(),
-                order.getTrangThai().name().toLowerCase(Locale.ROOT)
-        );
+        quantities.forEach((id, quantity) -> reserveProduct(id, quantity, customized.contains(id)));
     }
 
-    public DonHang loadOwnedOrder(Long userId, String orderCode) {
-        DonHang order = orders.findBySoDonHangIgnoreCase(orderCode.trim())
-                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
-        if (!Objects.equals(order.getNguoiDung().getMaNguoiDung(), userId)) {
-            throw new AppException(ErrorCode.FORBIDDEN);
+    private void reserveProduct(Long id, int quantity, boolean customized) {
+        if (products.decrementStockIfAvailable(id, quantity, customized) > 0) {
+            return;
         }
-        return order;
-    }
-
-    private MaGiamGia resolveValidVoucher(String code, BigDecimal subtotal) {
-        MaGiamGia voucher = vouchers.findByMaCodeIgnoreCase(code)
-                .orElseThrow(() -> new AppException(ErrorCode.INVALID_VOUCHER));
-        if (!VoucherService.isVoucherApplicable(voucher, subtotal, LocalDateTime.now())) {
-            throw new AppException(ErrorCode.INVALID_VOUCHER);
+        var product = products.findLockedByMaHopQua(id)
+                .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
+        StockValidator.checkAvailable(product);
+        if (customized && !Boolean.TRUE.equals(product.getChoPhepCaNhanHoa())) {
+            throw new AppException(ErrorCode.PRODUCT_NOT_CUSTOMIZABLE);
         }
-        return voucher;
+        throw new AppException(ErrorCode.OUT_OF_STOCK,
+                product.getTenHopQua() + " chỉ còn " + product.getTonKho() + " hộp");
     }
 
-    private BigDecimal calculateVoucherDiscount(MaGiamGia voucher, BigDecimal subtotal) {
-        return VoucherService.calculateDiscountAmount(voucher, subtotal);
-    }
-
-    private TrangThaiDon parseStatus(String raw) {
-        try {
-            return TrangThaiDon.valueOf(raw.trim().toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException ex) {
-            throw new AppException(ErrorCode.INVALID_ORDER_STATUS);
+    private void validateInvoice(OrderCreateRequest request) {
+        if (!Boolean.TRUE.equals(request.xuatHoaDonVat())) {
+            return;
+        }
+        Map<String, String> fields = new TreeMap<>();
+        if (isBlank(request.tenCongTyVat())) {
+            fields.put("tenCongTyVat", "Vui lòng nhập tên công ty");
+        }
+        if (isBlank(request.maSoThueVat())) {
+            fields.put("maSoThueVat", "Vui lòng nhập mã số thuế");
+        } else if (!TaxCodeValidator.isValid(request.maSoThueVat())) {
+            fields.put("maSoThueVat", "Mã số thuế chưa đúng định dạng");
+        }
+        if (!fields.isEmpty()) {
+            boolean missing = isBlank(request.tenCongTyVat()) || isBlank(request.maSoThueVat());
+            throw new AppException(missing ? ErrorCode.VAT_INFO_REQUIRED : ErrorCode.VALIDATION_ERROR, fields);
         }
     }
 
-    private OrderPaymentSummaryDto toPaymentSummary(ThanhToan p) {
-        return new OrderPaymentSummaryDto(
-                p.getCongThanhToan(),
-                p.getMaGiaoDich(),
-                p.getSoTien(),
-                p.getTrangThai(),
-                p.getMaXacThucPdf(),
-                p.getThoiDiemThanhToan()
-        );
+    private void saveAllocations(List<ShipmentAllocation> plan, List<DiemGiaoHang> points,
+                                 Map<Long, ChiTietDon> linesByCartId) {
+        var rows = new ArrayList<PhanBoGiaoHang>();
+        for (int i = 0; i < points.size(); i++) {
+            for (var line : plan.get(i).lines()) {
+                var detail = linesByCartId.get(line.maMucGioHang());
+                rows.add(new PhanBoGiaoHang(points.get(i), detail, line.soLuong()));
+            }
+        }
+        allocations.saveAll(rows);
+    }
+
+    private String allocateUniqueOrderCode() {
+        for (int attempt = 0; attempt < MAX_ORDER_CODE_ATTEMPTS; attempt++) {
+            String candidate = generateOrderCode();
+            if (!orders.existsBySoDonHangIgnoreCase(candidate)) {
+                return candidate;
+            }
+        }
+        throw new AppException(ErrorCode.DATA_CONFLICT);
     }
 
     private String generateOrderCode() {
-        int suffix = 1000 + RANDOM.nextInt(9000);
+        StringBuilder suffix = new StringBuilder(ORDER_CODE_SUFFIX_LENGTH);
+        for (int i = 0; i < ORDER_CODE_SUFFIX_LENGTH; i++) {
+            suffix.append(ORDER_CODE_CHARS.charAt(RANDOM.nextInt(ORDER_CODE_CHARS.length())));
+        }
         return "QTV-" + LocalDate.now().format(DATE_CODE_FMT) + "-" + suffix;
     }
 

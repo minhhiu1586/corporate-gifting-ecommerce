@@ -9,6 +9,7 @@ import vn.quatangviet.backend.model.dto.design.GreetingDetailResponse;
 import vn.quatangviet.backend.model.entity.MaQrLoiChuc;
 import vn.quatangviet.backend.model.entity.MauThiep;
 import vn.quatangviet.backend.model.entity.ThietKeCaNhan;
+import vn.quatangviet.backend.service.premium.PremiumPlan;
 
 @Component
 public class DesignMapper {
@@ -25,7 +26,7 @@ public class DesignMapper {
                 template.getTenMauThiep(),
                 template.getDipLe(),
                 template.getGoiPremium(),
-                template.getPhuPhiPremium(),
+                PremiumPlan.designFee(Boolean.TRUE.equals(template.getGoiPremium())),
                 parseJson(template.getDuLieuCanvasMau()),
                 template.getAnhXemTruocUrl(),
                 template.getFontMacDinh()

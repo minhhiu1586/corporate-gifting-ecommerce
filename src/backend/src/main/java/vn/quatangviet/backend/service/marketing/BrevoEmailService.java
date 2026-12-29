@@ -25,7 +25,7 @@ public class BrevoEmailService {
 
     public BrevoEmailService(
             @Value("${app.brevo.api-key:}") String apiKey,
-            @Value("${app.brevo.sender-email:no-reply@quatangviet.vn}") String senderEmail,
+            @Value("${app.brevo.sender-email:}") String senderEmail,
             @Value("${app.brevo.sender-name:Quà Tặng Việt}") String senderName) {
         this.apiKey = apiKey == null ? "" : apiKey.trim();
         this.senderEmail = senderEmail == null ? "" : senderEmail.trim();
@@ -61,9 +61,9 @@ public class BrevoEmailService {
         if (toEmail == null || toEmail.isBlank()) {
             return false;
         }
-        if (apiKey.isBlank()) {
-            log.info("[Brevo Dev Mode] To={} | Subject={}", toEmail, subject);
-            return true;
+        if (apiKey.isBlank() || senderEmail.isBlank()) {
+            log.warn("Chưa cấu hình đầy đủ dịch vụ Brevo");
+            return false;
         }
 
         Map<String, Object> payload = new LinkedHashMap<>();
@@ -89,7 +89,7 @@ public class BrevoEmailService {
                     .toBodilessEntity();
             return true;
         } catch (Exception ex) {
-            log.warn("Không thể gửi email Brevo tới {}: {}", toEmail, ex.getMessage());
+            log.warn("Không thể gửi email Brevo ({})", ex.getClass().getSimpleName());
             return false;
         }
     }

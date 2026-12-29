@@ -1,7 +1,7 @@
 # Kế hoạch kiểm thử phần mềm (IEEE 829) và hướng dẫn kiểm thử bằng F12
 
 Hệ thống: Quà Tặng Việt (Hệ thống TMĐT Quà tặng doanh nghiệp và Cá nhân hóa thiệp, chữ ký điện tử).
-Tài liệu đi kèm bảng tính thực thi: [danh-sach-test-case.xlsx](danh-sach-test-case.xlsx) (gồm 36 Test Case phủ đủ 8 Use Case ưu tiên và bảng Checklist F12 DevTools).
+Tài liệu đi kèm bảng tính thực thi: [danh-sach-test-case.xlsx](danh-sach-test-case.xlsx) (gồm 52 ca kiểm thử phủ đủ 8 Use Case ưu tiên và bảng Checklist F12 DevTools).
 
 ## 1. Mục tiêu và 4 mức độ kiểm thử
 
@@ -41,19 +41,34 @@ Chạy từng trường hợp cho cả cá nhân và doanh nghiệp với giá A
 | Giảm 30 A còn 29 A | Tính lại 5%, giảm 725.000đ |
 | Hai đơn riêng, mỗi đơn 15 A | Mỗi đơn giảm 5%, tương ứng 375.000đ |
 
-### 2.2. Bảng quyết định (Decision Table) cho miễn phí Premium Add-on và hủy đơn
+### 2.2. Bảng quyết định về phụ phí Premium
 
-| Điều kiện / Hành động | TC-DT-01 | TC-DT-02 | TC-DT-03 | TC-DT-04 |
-| :--- | :---: | :---: | :---: | :---: |
-| Có chọn gói Premium (+20.000đ/hộp)? | Có | Có | Không | Không |
-| Tiền hàng sau chiết khấu đạt 10.000.000đ? | Có | Không | Có | Không |
-| Tự động miễn phí Premium (0đ) | X | | | |
-| Tính phụ phí 20.000đ x số hộp | | X | | |
-| Không cộng phụ phí Premium | | | X | X |
+| Thiết kế | Gói 30 ngày | Tiền hàng sau chiết khấu | Phụ phí |
+|---|---|---|---|
+| Tiêu chuẩn | Bất kỳ | Bất kỳ | 0đ |
+| Premium | Còn hạn | Dưới 10 triệu đồng | 0đ |
+| Premium | Còn hạn | Từ 10 triệu đồng | 0đ, không cộng thêm ngày |
+| Premium | Chưa mua hoặc hết hạn | Dưới 10 triệu đồng | 20.000đ mỗi hộp dùng Premium |
+| Premium | Chưa mua hoặc hết hạn | Từ 10 triệu đồng | 0đ |
 
-Chạy bảng trên cho cả cá nhân và doanh nghiệp. Xét trước voucher và phí giao hàng. Chỉ những hộp dùng Premium mới phát sinh phí. Tách kiểm tra nhập CSV dành riêng cho doanh nghiệp.
+Thử cả cá nhân và doanh nghiệp. Tính ngưỡng trên tiền hàng sau chiết khấu số lượng, trước voucher, phí vận chuyển và phụ phí. Dùng TC-08-10 để kiểm tra hai mức 9.999.999đ và 10.000.000đ. Kiểm tra riêng quyền nhập CSV của doanh nghiệp.
 
-Quy tắc trạng thái hủy đơn: khách hàng chỉ tự hủy được khi trạng thái là `pending` hoặc `paid`; khi đơn đã sang `preparing` (Đang chuẩn bị quà) hoặc `shipping`, nút hủy bị khóa trên giao diện và Backend trả `400 Bad Request` nếu gọi API trực tiếp.
+### 2.3. Các ca bổ sung và cách đối chiếu
+
+| Mã ca | Điều cần kiểm tra |
+|---|---|
+| TC-04-04 | Thiệp trang trí vẫn lưu được khi không có lời chúc hoặc video. |
+| TC-07-01 đến TC-07-03 | Miễn phí theo gói, gia hạn một lần dù PayOS gửi lặp, giữ mẫu khi hết hạn. |
+| TC-08-11 đến TC-08-14 | So khớp từng dòng và điểm giao. Tổng đúng vẫn có thể chia sai mẫu. API-22 dùng `maMucGioHang`, API-24 trả `maDongDon`. |
+| TC-08-15 đến TC-08-17 | Kiểm tra thứ tự chuẩn bị và giao hàng, tự hủy khi quá hạn và khách hủy sau khi đã trả tiền. Đối chiếu kho và lượt voucher trước và sau mỗi lần hủy. |
+| TC-13-04 đến TC-13-06 | Kiểm tra sai số tiền, tiền đến sau khi hủy và hạn 15 phút tính từ lúc tạo đơn. |
+| TC-18-02 và TC-18-03 | Kiểm tra gửi lại khi Brevo báo lỗi và liên kết UTM. Liên kết còn chờ triển khai, kiểm tra riêng với việc nhận được email. |
+
+Dùng cơ sở dữ liệu thử riêng, PayOS giả lập và hộp thư thử nghiệm. API-60 có thể gửi cả email nhắc giỏ hàng. Khi thử sai số tiền, tạo thông báo có chữ ký hợp lệ cho số tiền lệch để kiểm tra đúng nhánh `PAYMENT_AMOUNT_MISMATCH`. Nếu sửa nội dung sau khi ký, kết quả sẽ là `INVALID_PAYMENT_SIGNATURE`.
+
+Chỉ chủ đơn được tự hủy khi đơn còn `pending` hoặc `paid`. Với `preparing`, `shipping`, `delivered` và `cancelled`, kiểm tra nút hủy đã khóa và API-25 trả 400 `ORDER_CANCEL_LOCKED`. Khi đã thu tiền, đối chiếu `REFUND_PENDING` và QR bị vô hiệu hóa.
+
+Giữ `PENDING` khi chưa chạy. Sau khi chạy, ghi kết quả quan sát vào cột J và chọn `PASS` hoặc `FAIL` ở cột K. Tách kết quả kiểm thử giao diện khỏi kết quả JUnit.
 
 ## 3. Hướng dẫn kiểm thử thủ công bằng Chrome DevTools (F12)
 
@@ -65,7 +80,7 @@ Quy tắc trạng thái hủy đơn: khách hàng chỉ tự hủy được khi 
 3. Nhấn biểu tượng xóa (Clear) trước khi thực hiện mỗi Test Case để dễ theo dõi.
 
 ### Bước 2: Các hạng mục cần kiểm tra trong tab Network
-1. **Kiểm tra Endpoint và Method:** xác nhận Frontend gọi đúng đường dẫn (ví dụ `POST /api/v1/orders`, `GET /api/v1/products?occasion=tet`).
+1. **Kiểm tra Endpoint và Method:** xác nhận Frontend gọi đúng đường dẫn (ví dụ `POST /api/v1/orders`, `GET /api/v1/products?dipLe=tet`).
 2. **Kiểm tra HTTP Status Code:**
    - Thành công: `200 OK` (lấy dữ liệu, cập nhật) hoặc `201 Created` (tạo đơn, đăng ký).
    - Lỗi đầu vào / nghiệp vụ: `400 Bad Request` (sai định dạng, sai số hộp phân bổ, hủy đơn đang chuẩn bị quà).

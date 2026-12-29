@@ -2,6 +2,7 @@ package vn.quatangviet.backend.model.dto.order;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.util.List;
@@ -9,7 +10,7 @@ import java.util.List;
 public record OrderCreateRequest(
         @NotEmpty(message = "Vui lòng nhập ít nhất một địa chỉ giao hàng")
         @Valid
-        List<OrderShipmentRequest> shipments,
+        List<@NotNull(message = "Vui lòng bổ sung điểm giao hàng") OrderShipmentRequest> shipments,
 
         @Size(max = 30, message = "Mã giảm giá không vượt quá 30 ký tự")
         String maVoucher,

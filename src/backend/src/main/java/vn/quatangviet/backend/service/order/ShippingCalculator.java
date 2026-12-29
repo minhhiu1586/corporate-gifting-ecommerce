@@ -36,7 +36,7 @@ public class ShippingCalculator {
         for (ShipmentQuoteItemRequest item : shipments) {
             BigDecimal distance = haversineKm(item.viDo().doubleValue(), item.kinhDo().doubleValue());
             BigDecimal fee = calculateFee(distance, item.soHopGiao());
-            details.add(new ShipmentFeeDetail(item.tinhThanh().trim(), item.soHopGiao(), distance, fee));
+            details.add(new ShipmentFeeDetail(item.tinhThanh(), item.soHopGiao(), distance, fee));
             total = total.add(fee);
         }
         return new ShippingQuoteResponse(details, total);

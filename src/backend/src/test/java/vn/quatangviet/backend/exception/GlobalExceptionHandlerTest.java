@@ -18,6 +18,16 @@ class GlobalExceptionHandlerTest {
     private final GlobalExceptionHandler handler = new GlobalExceptionHandler();
 
     @Test
+    void stockConflict_keepsAvailableQuantityInResponse() {
+        String message = "Bạn chỉ có thể thêm 3 hộp nữa";
+        var response = handler.handleAppException(new AppException(ErrorCode.OUT_OF_STOCK, message));
+
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+        assertEquals("OUT_OF_STOCK", response.getBody().error().code());
+        assertEquals(message, response.getBody().error().message());
+    }
+
+    @Test
     void handleUploadErrors_maxSizeExceeded_returnsBadRequestInvalidUploadFile() {
         ResponseEntity<ApiResponse<Void>> response = handler.handleUploadErrors();
 
@@ -39,7 +49,7 @@ class GlobalExceptionHandlerTest {
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         assertNotNull(response.getBody());
         assertEquals("VALIDATION_ERROR", response.getBody().error().code());
-        assertEquals("Giá trị tham số không hợp lệ", response.getBody().error().fields().get("id"));
+        assertEquals("Vui lòng kiểm tra lại giá trị đã nhập", response.getBody().error().fields().get("id"));
     }
 
     @Test
@@ -51,6 +61,6 @@ class GlobalExceptionHandlerTest {
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         assertNotNull(response.getBody());
         assertEquals("VALIDATION_ERROR", response.getBody().error().code());
-        assertEquals("Thiếu tham số bắt buộc", response.getBody().error().fields().get("folder"));
+        assertEquals("Vui lòng bổ sung thông tin còn thiếu", response.getBody().error().fields().get("folder"));
     }
 }

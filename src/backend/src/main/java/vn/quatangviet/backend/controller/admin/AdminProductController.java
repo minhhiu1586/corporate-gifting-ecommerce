@@ -30,6 +30,8 @@ import static vn.quatangviet.backend.model.dto.common.ApiResponse.ok;
 @PreAuthorize("hasRole('ADMIN')")
 @ApiResponse(responseCode = "401", ref = "#/components/responses/Unauthorized")
 @ApiResponse(responseCode = "403", ref = "#/components/responses/Forbidden")
+@ApiResponse(responseCode = "400", description = "Kiểm tra thông tin hộp quà và bậc chiết khấu")
+@ApiResponse(responseCode = "409", description = "Mã sản phẩm hoặc đường dẫn đã tồn tại")
 @ApiResponse(responseCode = "500", ref = "#/components/responses/ServerError")
 public class AdminProductController {
 
@@ -44,7 +46,8 @@ public class AdminProductController {
     }
 
     @Operation(tags = "Quản trị", summary = "Tạo hộp quà mới",
-        description = "Thêm hộp quà mới kèm các bậc chiết khấu theo số lượng và ghi nhật ký quản trị.")
+        description = "Bỏ qua chietKhauSoLuong hoặc gửi null để giảm 5% từ 10 hộp, 10% từ 30 hộp và 15% từ 100 hộp. "
+                + "Gửi [] để tắt chiết khấu hoặc gửi danh sách riêng thay cho các mức mặc định.")
     @ApiResponse(responseCode = "201", description = "Tạo hộp quà thành công", useReturnTypeSchema = true)
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -59,7 +62,8 @@ public class AdminProductController {
     }
 
     @Operation(tags = "Quản trị", summary = "Cập nhật thông tin hộp quà",
-        description = "Cập nhật giá, tồn kho, mô tả hoặc bậc chiết khấu hộp quà và ghi nhật ký quản trị.")
+        description = "Bỏ qua chietKhauSoLuong hoặc gửi null để giữ các mức hiện tại. "
+                + "Gửi [] để tắt chiết khấu hoặc gửi danh sách mới thay toàn bộ các mức cũ.")
     @ApiResponse(responseCode = "200", description = "Cập nhật hộp quà thành công", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "404", ref = "#/components/responses/NotFound")
     @PatchMapping("/{id}")

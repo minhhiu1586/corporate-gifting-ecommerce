@@ -1,6 +1,7 @@
 package vn.quatangviet.backend.service.design;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.exception.ErrorCode;
@@ -12,19 +13,17 @@ import vn.quatangviet.backend.model.entity.LuotQuetQr;
 import vn.quatangviet.backend.model.entity.MaQrLoiChuc;
 import vn.quatangviet.backend.repository.design.LuotQuetQrRepository;
 import vn.quatangviet.backend.repository.design.MaQrLoiChucRepository;
+import vn.quatangviet.backend.security.IpHasher;
 import vn.quatangviet.backend.service.auth.SecurityAuditService;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
-import java.util.HexFormat;
+import java.util.Optional;
 
 @Service
 public class GreetingService {
 
-    private static final int SPAM_THRESHOLD_PER_MINUTE = 5;
-    private static final int BLOCK_THRESHOLD_PER_MINUTE = 10;
+    private static final int NORMAL_SCANS_PER_FIVE_MINUTES = 10;
+    private static final int MAX_SCANS_PER_MINUTE = 30;
 
     private final MaQrLoiChucRepository qrCodes;
     private final LuotQuetQrRepository scans;
@@ -44,40 +43,34 @@ public class GreetingService {
 
     @Transactional(readOnly = true)
     public GreetingDetailResponse getGreeting(String code) {
-        MaQrLoiChuc qr = qrCodes.findByMaDuyNhatIgnoreCase(code.trim())
-                .orElseThrow(() -> new AppException(ErrorCode.GREETING_NOT_FOUND));
-        return mapper.toGreetingDetail(qr);
+        var qr = qrCodes.findByMaDuyNhatIgnoreCase(code.trim());
+        return mapper.toGreetingDetail(requireAvailable(qr, LocalDateTime.now()));
     }
 
-    @Transactional(noRollbackFor = AppException.class)
+    private MaQrLoiChuc requireAvailable(Optional<MaQrLoiChuc> result, LocalDateTime now) {
+        return result.filter(qr -> qr.choPhepXem(now))
+                .orElseThrow(() -> new AppException(ErrorCode.GREETING_NOT_FOUND));
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public QrScanResponse recordScan(
             String code,
             QrScanRequest request,
             String clientIp,
             String headerUserAgent) {
-        MaQrLoiChuc qr = qrCodes.findByMaDuyNhatIgnoreCase(code.trim())
-                .orElseThrow(() -> new AppException(ErrorCode.GREETING_NOT_FOUND));
-
-        String ipHash = hashIp(clientIp);
-        LocalDateTime oneMinuteAgo = LocalDateTime.now().minusMinutes(1);
-        long recentScans = scans.countByMaQrLoiChuc_MaQrAndIpBamAndThoiDiemQuetAfter(
-                qr.getMaQr(), ipHash, oneMinuteAgo);
-
-        if (recentScans >= BLOCK_THRESHOLD_PER_MINUTE) {
-            auditService.recordEvent(
-                    null,
-                    "QR_SCAN_SPAM",
-                    "MEDIUM",
-                    "/api/v1/greetings/" + qr.getMaDuyNhat() + "/scan",
-                    clientIp,
-                    "Vượt ngưỡng quét QR (" + recentScans + " lượt/phút)"
-            );
+        var result = qrCodes.findLockedByMaDuyNhatIgnoreCase(code.trim());
+        var now = LocalDateTime.now();
+        var qr = requireAvailable(result, now);
+        String ipHash = IpHasher.hash(clientIp);
+        long recent = scans.countRecent(qr.getMaQr(), ipHash, now.minusMinutes(5));
+        if (recent >= MAX_SCANS_PER_MINUTE
+                && scans.countRecent(qr.getMaQr(), ipHash, now.minusMinutes(1)) >= MAX_SCANS_PER_MINUTE) {
             throw new AppException(ErrorCode.RATE_LIMIT_EXCEEDED);
         }
 
-        boolean suspectedSpam = recentScans >= SPAM_THRESHOLD_PER_MINUTE;
-
+        boolean suspectedSpam = recent >= NORMAL_SCANS_PER_FIVE_MINUTES;
         LuotQuetQr entry = new LuotQuetQr();
+        entry.setThoiDiemQuet(now);
         entry.setMaQrLoiChuc(qr);
         entry.setIpBam(ipHash);
         entry.setLoaiThietBi(resolveDeviceType(request));
@@ -86,6 +79,11 @@ public class GreetingService {
         entry.setNghiNgoSpam(suspectedSpam);
         scans.save(entry);
 
+        if (suspectedSpam) {
+            auditService.recordEvent(null, "SUSPICIOUS_QR_SCAN", "MEDIUM",
+                    "/api/v1/greetings/{code}/scan", clientIp,
+                    "Mã QR số " + qr.getMaQr() + " có " + (recent + 1) + " lượt quét cùng IP trong 5 phút");
+        }
         return new QrScanResponse(true, suspectedSpam);
     }
 
@@ -112,15 +110,5 @@ public class GreetingService {
             return null;
         }
         return trimmed.length() > maxLength ? trimmed.substring(0, maxLength) : trimmed;
-    }
-
-    private String hashIp(String ip) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] encoded = digest.digest((ip == null ? "unknown" : ip).getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(encoded);
-        } catch (NoSuchAlgorithmException ex) {
-            return "unknown";
-        }
     }
 }

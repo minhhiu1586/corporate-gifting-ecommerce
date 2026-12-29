@@ -19,7 +19,7 @@
 
 ### 2.1. Mô hình kinh doanh TMĐT
 - Định vị giá trị: giúp doanh nghiệp xem trước trực quan hộp quà, thiệp in logo và chữ ký lãnh đạo; đặt số lượng lớn giao nhiều địa chỉ trong một đơn; và đo lường được mức độ tương tác của người nhận qua lượt quét QR.
-- Mô hình doanh thu: kết hợp doanh thu bán hộp quà (Sales Revenue), phụ phí dịch vụ cá nhân hóa nâng cao (Premium Add-on Upsell) và chính sách chiết khấu theo số lượng từng mã hộp quà (Volume Tiered Pricing) nhằm tăng giá trị đơn hàng trung bình (AOV).
+- Doanh thu gồm tiền bán hộp quà sau chiết khấu, phụ phí cá nhân hóa từng hộp và tiền đăng ký hoặc gia hạn thành viên Premium. Theo dõi doanh thu thành viên riêng khi tính giá trị trung bình đơn quà.
 
 ### 2.2. Chuỗi giá trị TMĐT và hành vi khách hàng số
 Hệ thống triển khai đủ 5 khâu của chuỗi giá trị giao dịch:
@@ -32,7 +32,7 @@ Hệ thống triển khai đủ 5 khâu của chuỗi giá trị giao dịch:
 ### 2.3. Khung Tiếp thị số RACE (Reach, Act, Convert, Engage)
 - Reach: tối ưu Technical SEO và On-page SEO (Next.js SSR, Meta/OG, `sitemap.xml`, `robots.txt`, JSON-LD) cùng Landing Page chiến dịch sự kiện gắn UTM.
 - Act: theo dõi hành vi xem sản phẩm và mở trình thiết kế thiệp (`product_view`, `open_editor`).
-- Convert: thúc đẩy chốt đơn bằng Voucher, chiết khấu theo số lượng từng mã hộp quà (10, 30, 100 hộp) và tự động miễn phụ phí Premium khi tiền hàng sau chiết khấu đạt 10.000.000đ.
+- Convert: thúc đẩy chốt đơn bằng Voucher, chiết khấu theo số lượng từng mã hộp quà (mặc định từ 10, 30 và 100 hộp, có thể thay đổi hoặc tắt theo mã) và tự động miễn phụ phí Premium khi tiền hàng sau chiết khấu đạt 10.000.000đ.
 - Engage: ghi nhận lượt quét QR lời chúc của người nhận và gửi email tự động nhắc sự kiện khách đã lưu (`su_kien_da_luu`).
 
 ### 2.4. 6 yếu tố xây dựng niềm tin và bảo mật trong TMĐT
@@ -60,7 +60,7 @@ Hệ thống triển khai đủ 5 khâu của chuỗi giá trị giao dịch:
 
 ### Nhóm 2: Nghiệp vụ đặc thù (Cá nhân hóa, QR và Giao nhiều địa chỉ)
 - `BR-04` Trình thiết kế hộp quà và thiệp (Canvas/SVG): chọn mẫu thiệp theo dịp, sửa lời chúc, đổi font tiếng Việt và màu chữ, tải logo công ty, chèn sticker/icon và ký chữ ký điện tử trực tiếp trên thiệp.
-- `BR-05` Gói cá nhân hóa Tiêu chuẩn và Premium Add-on: gói Tiêu chuẩn miễn phí; gói Premium Add-on (mẫu Luxury, font thư pháp, chữ ký nhũ vàng, QR dẫn tới video HD) tính 20.000đ mỗi hộp dùng Premium. Cá nhân và doanh nghiệp đều được miễn khi tiền hàng sau chiết khấu đạt ít nhất 10.000.000đ, trước voucher và phí giao hàng.
+- `BR-05` Thiệp tiêu chuẩn miễn phí. Khách cá nhân và doanh nghiệp có thể mua Premium 20.000đ/hộp hoặc đăng ký 99.000đ/30 ngày. Thành viên còn hạn được miễn phụ phí thiết kế số không giới hạn số hộp. Đơn có tiền hàng sau chiết khấu đạt 10.000.000đ cũng được miễn, xét trước voucher và phí giao hàng. Xem [UC-07](02-usecase-srs.md#uc-07-cá-nhân-hóa-và-thành-viên-premium).
 - `BR-06` Mã QR lời chúc cá nhân hóa: sinh mã QR động gắn lên thiệp; người nhận quét QR mở trang `/greeting/:code` không cần đăng nhập để xem lời chúc/video; hệ thống ghi nhận lượt quét và tự đánh dấu lượt quét bất thường (spam/click ảo).
 - `BR-07` Đặt hàng giao nhiều địa chỉ và bản đồ tính ship: cho phép giao 1 địa chỉ hoặc nhiều địa chỉ trong cùng 1 đơn (cả hai loại tài khoản nhập tay, doanh nghiệp có thể tải danh sách từ tệp CSV), xác định vị trí trên bản đồ Leaflet và tính phí vận chuyển theo từng điểm giao.
 - `BR-08` Thanh toán Sandbox và hóa đơn PDF: tích hợp PayOS (VietQR động) có xác thực chữ ký HMAC; tự xuất hóa đơn/chứng từ PDF có mã xác thực sau khi thanh toán thành công.

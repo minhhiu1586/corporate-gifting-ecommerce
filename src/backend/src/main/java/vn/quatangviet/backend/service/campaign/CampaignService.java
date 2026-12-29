@@ -15,6 +15,7 @@ import vn.quatangviet.backend.repository.campaign.ChienDichMuaRepository;
 import vn.quatangviet.backend.repository.catalog.HopQuaRepository;
 import vn.quatangviet.backend.repository.campaign.MaGiamGiaRepository;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -42,9 +43,15 @@ public class CampaignService {
 
     @Transactional(readOnly = true)
     public ActiveCampaignResponse getActiveCampaign() {
+        LocalDate today = LocalDate.now();
         return campaigns.findFirstByDangKichHoatTrueOrderByMaChienDichDesc()
+                .filter(campaign -> !isExpired(campaign, today))
                 .map(campaignMapper::toActiveCampaign)
                 .orElseGet(campaignMapper::defaultActiveCampaign);
+    }
+
+    private boolean isExpired(ChienDichMua campaign, LocalDate today) {
+        return campaign.getNgayKetThuc() != null && today.isAfter(campaign.getNgayKetThuc());
     }
 
     @Transactional(readOnly = true)
@@ -59,8 +66,7 @@ public class CampaignService {
                 .toList();
 
         List<CampaignVoucherSummary> campaignVouchers = vouchers
-                .findByChienDichMua_MaChienDichAndTrangThaiTrueAndNgayHetHanAfterOrderByNgayHetHanAsc(
-                        campaign.getMaChienDich(), LocalDateTime.now())
+                .findAvailableForCampaign(campaign.getMaChienDich(), LocalDateTime.now())
                 .stream()
                 .map(campaignMapper::toVoucherSummary)
                 .toList();

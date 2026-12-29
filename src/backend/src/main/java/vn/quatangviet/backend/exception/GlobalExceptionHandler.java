@@ -3,6 +3,7 @@ package vn.quatangviet.backend.exception;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -19,8 +20,6 @@ import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import vn.quatangviet.backend.model.dto.common.ApiResponse;
 
-import java.util.Map;
-
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -29,7 +28,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AppException.class)
     public ResponseEntity<ApiResponse<Void>> handleAppException(AppException ex) {
         ErrorCode error = ex.getErrorCode();
-        return ResponseEntity.status(error.status()).body(ApiResponse.fail(error, ex.getFields()));
+        return ResponseEntity.status(error.status()).contentType(MediaType.APPLICATION_JSON)
+                .body(ApiResponse.fail(error, ex.getMessage(), ex.getFields()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -50,15 +50,20 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiResponse<Void>> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
         String param = ex.getName() == null ? "thamSo" : ex.getName();
-        return ResponseEntity.status(ErrorCode.VALIDATION_ERROR.status())
-                .body(ApiResponse.fail(ErrorCode.VALIDATION_ERROR, Map.of(param, "Giá trị tham số không hợp lệ")));
+        String message = switch (param) {
+            case "from", "to" -> "Vui lòng chọn lại ngày cần lọc";
+            case "page", "limit" -> "Vui lòng nhập số nguyên dương";
+            case "minPrice", "maxPrice" -> "Vui lòng nhập giá bằng số";
+            default -> "Vui lòng kiểm tra lại giá trị đã nhập";
+        };
+        return handleAppException(AppException.forField(ErrorCode.VALIDATION_ERROR, param, message));
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResponseEntity<ApiResponse<Void>> handleMissingParam(MissingServletRequestParameterException ex) {
         String param = ex.getParameterName();
-        return ResponseEntity.status(ErrorCode.VALIDATION_ERROR.status())
-                .body(ApiResponse.fail(ErrorCode.VALIDATION_ERROR, Map.of(param, "Thiếu tham số bắt buộc")));
+        return handleAppException(AppException.forField(ErrorCode.VALIDATION_ERROR, param,
+                "Vui lòng bổ sung thông tin còn thiếu"));
     }
 
     @ExceptionHandler(AccessDeniedException.class)
@@ -95,6 +100,6 @@ public class GlobalExceptionHandler {
     }
 
     private ResponseEntity<ApiResponse<Void>> failure(ErrorCode error) {
-        return ResponseEntity.status(error.status()).body(ApiResponse.fail(error));
+        return ResponseEntity.status(error.status()).contentType(MediaType.APPLICATION_JSON).body(ApiResponse.fail(error));
     }
 }

@@ -41,6 +41,9 @@ public class AdminVoucherController {
     @Operation(tags = "Quản trị", summary = "Tạo mã giảm giá mới",
         description = "Tạo voucher theo phần trăm hoặc số tiền cố định và ghi nhật ký quản trị.")
     @ApiResponse(responseCode = "201", description = "Tạo mã giảm giá thành công", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Kiểm tra mức giảm và thời hạn áp dụng")
+    @ApiResponse(responseCode = "404", ref = "#/components/responses/NotFound")
+    @ApiResponse(responseCode = "409", description = "Mã giảm giá này đã tồn tại")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public vn.quatangviet.backend.model.dto.common.ApiResponse<AdminVoucherResponse> createVoucher(

@@ -4,10 +4,18 @@ import com.fasterxml.jackson.databind.JsonNode;
 import vn.quatangviet.backend.model.dto.payment.PayOsCreateResponse;
 import vn.quatangviet.backend.model.dto.payment.PayOsWebhookRequest;
 import vn.quatangviet.backend.model.entity.DonHang;
+import vn.quatangviet.backend.model.entity.ThanhToan;
+
+import java.math.BigDecimal;
+import java.time.ZonedDateTime;
 
 public interface PaymentGateway {
 
-    PayOsCreateResponse createPayment(DonHang order, String transactionCode);
+    PayOsCreateResponse createPayment(DonHang order);
+
+    PayOsCreateResponse createPayment(long orderCode, BigDecimal amount, String description, ZonedDateTime expiresAt);
+
+    boolean isClosedWithoutPayment(ThanhToan payment);
 
     boolean verifyWebhookSignature(PayOsWebhookRequest webhook);
 

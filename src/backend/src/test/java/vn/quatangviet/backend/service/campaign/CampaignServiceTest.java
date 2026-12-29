@@ -84,6 +84,20 @@ class CampaignServiceTest {
     }
 
     @Test
+    void getActiveCampaign_whenActiveCampaignExpired_fallsBackToDefaultTheme() {
+        ChienDichMua expired = createCampaign(2L, "Trung Thu Cũ", "trung-thu-cu", "TRUNG_THU", "midautumn", "lantern");
+        expired.setNgayBatDau(LocalDate.now().minusDays(30));
+        expired.setNgayKetThuc(LocalDate.now().minusDays(1));
+        when(campaigns.findFirstByDangKichHoatTrueOrderByMaChienDichDesc())
+                .thenReturn(Optional.of(expired));
+
+        ActiveCampaignResponse response = campaignService.getActiveCampaign();
+
+        assertEquals("default", response.khoaGiaoDien());
+        assertEquals("none", response.hieuUngDong());
+    }
+
+    @Test
     void getCampaignBySlug_found_returnsProductsAndActiveVouchers() {
         ChienDichMua tet = createCampaign(1L, "Tết Đoàn Viên 2027", "tet-2027", "TET", "tet", "blossom");
         DanhMuc category = new DanhMuc();
@@ -113,8 +127,7 @@ class CampaignServiceTest {
         when(campaigns.findByDuongDanSlugIgnoreCase("tet-2027")).thenReturn(Optional.of(tet));
         when(products.findByTrangThaiAndDanhMuc_DipLeIgnoreCaseOrderByNgayTaoDesc("ACTIVE", "TET"))
                 .thenReturn(List.of(gift));
-        when(vouchers.findByChienDichMua_MaChienDichAndTrangThaiTrueAndNgayHetHanAfterOrderByNgayHetHanAsc(
-                eq(1L), any(LocalDateTime.class)))
+        when(vouchers.findAvailableForCampaign(eq(1L), any(LocalDateTime.class)))
                 .thenReturn(List.of(voucher));
 
         CampaignDetailResponse detail = campaignService.getCampaignBySlug("tet-2027");

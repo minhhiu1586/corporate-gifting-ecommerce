@@ -24,6 +24,7 @@ import vn.quatangviet.backend.repository.catalog.DanhMucRepository;
 import vn.quatangviet.backend.repository.catalog.HopQuaRepository;
 import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
 
+import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -32,6 +33,12 @@ import java.util.Set;
 
 @Service
 public class AdminProductService {
+
+    private static final List<QuantityDiscountDto> DEFAULT_DISCOUNT_TIERS = List.of(
+            new QuantityDiscountDto(10, BigDecimal.valueOf(5)),
+            new QuantityDiscountDto(30, BigDecimal.TEN),
+            new QuantityDiscountDto(100, BigDecimal.valueOf(15))
+    );
 
     private final HopQuaRepository products;
     private final DanhMucRepository categories;
@@ -71,15 +78,16 @@ public class AdminProductService {
 
         String sku = request.maSku().trim().toUpperCase(Locale.ROOT);
         if (products.existsByMaSkuIgnoreCase(sku)) {
-            throw new AppException(ErrorCode.DUPLICATE_SKU);
+            throw AppException.forField(ErrorCode.DUPLICATE_SKU, "maSku");
         }
 
         String slug = resolveSlug(request.duongDanSlug(), request.tenHopQua());
         if (products.existsByDuongDanSlugIgnoreCase(slug)) {
-            throw new AppException(ErrorCode.DUPLICATE_SLUG);
+            throw AppException.forField(ErrorCode.DUPLICATE_SLUG, "duongDanSlug");
         }
 
-        validateDiscountTiers(request.chietKhauSoLuong());
+        List<QuantityDiscountDto> tiers = Objects.requireNonNullElse(request.chietKhauSoLuong(), DEFAULT_DISCOUNT_TIERS);
+        validateDiscountTiers(tiers);
 
         HopQua product = new HopQua();
         product.setDanhMuc(category);
@@ -100,7 +108,7 @@ public class AdminProductService {
                 : request.trangThai().trim().toUpperCase(Locale.ROOT));
 
         HopQua saved = products.save(product);
-        saveDiscountTiers(saved, request.chietKhauSoLuong());
+        saveDiscountTiers(saved, tiers);
 
         recordAdminAction(
                 adminId,
@@ -118,7 +126,7 @@ public class AdminProductService {
             AdminProductUpdateRequest request,
             Long adminId,
             String clientIp) {
-        HopQua product = products.findById(productId)
+        HopQua product = products.findForUpdateByMaHopQua(productId)
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
 
         boolean priceChanged = false;
@@ -131,7 +139,7 @@ public class AdminProductService {
         if (request.maSku() != null && !request.maSku().isBlank()) {
             String sku = request.maSku().trim().toUpperCase(Locale.ROOT);
             if (products.existsByMaSkuIgnoreCaseAndMaHopQuaNot(sku, productId)) {
-                throw new AppException(ErrorCode.DUPLICATE_SKU);
+                throw AppException.forField(ErrorCode.DUPLICATE_SKU, "maSku");
             }
             product.setMaSku(sku);
         }
@@ -139,9 +147,9 @@ public class AdminProductService {
             product.setTenHopQua(request.tenHopQua().trim());
         }
         if (request.duongDanSlug() != null && !request.duongDanSlug().isBlank()) {
-            String slug = slugGenerator.toSlug(request.duongDanSlug());
+            String slug = resolveSlug(request.duongDanSlug(), product.getTenHopQua());
             if (products.existsByDuongDanSlugIgnoreCaseAndMaHopQuaNot(slug, productId)) {
-                throw new AppException(ErrorCode.DUPLICATE_SLUG);
+                throw AppException.forField(ErrorCode.DUPLICATE_SLUG, "duongDanSlug");
             }
             product.setDuongDanSlug(slug);
         }
@@ -182,6 +190,7 @@ public class AdminProductService {
         if (request.chietKhauSoLuong() != null) {
             validateDiscountTiers(request.chietKhauSoLuong());
             discounts.deleteByHopQua_MaHopQua(saved.getMaHopQua());
+            discounts.flush();
             saveDiscountTiers(saved, request.chietKhauSoLuong());
         }
 
@@ -199,7 +208,8 @@ public class AdminProductService {
         String raw = (requestedSlug != null && !requestedSlug.isBlank()) ? requestedSlug : fallbackName;
         String slug = slugGenerator.toSlug(raw);
         if (slug.isBlank()) {
-            throw new AppException(ErrorCode.VALIDATION_ERROR);
+            throw AppException.forField(ErrorCode.VALIDATION_ERROR, "duongDanSlug",
+                    "Đường dẫn cần có chữ hoặc số");
         }
         return slug;
     }
@@ -216,19 +226,17 @@ public class AdminProductService {
     }
 
     private void validateDiscountTiers(List<QuantityDiscountDto> tiers) {
-        if (tiers == null || tiers.isEmpty()) {
-            return;
-        }
         Set<Integer> seenQuantities = new HashSet<>();
-        for (QuantityDiscountDto tier : tiers) {
-            if (!seenQuantities.add(tier.minQty())) {
-                throw new AppException(ErrorCode.INVALID_DISCOUNT_TIERS);
+        for (int i = 0; i < tiers.size(); i++) {
+            if (!seenQuantities.add(tiers.get(i).minQty())) {
+                throw AppException.forField(ErrorCode.INVALID_DISCOUNT_TIERS,
+                        "chietKhauSoLuong[" + i + "].minQty", "Số lượng này đã có mức giảm");
             }
         }
     }
 
     private void saveDiscountTiers(HopQua product, List<QuantityDiscountDto> tiers) {
-        if (tiers == null || tiers.isEmpty()) {
+        if (tiers.isEmpty()) {
             return;
         }
         List<ChietKhauSoLuong> entities = tiers.stream().map(tier -> {

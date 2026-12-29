@@ -46,7 +46,8 @@ public class ProductService {
     public ProductSearchResult searchProducts(ProductFilterCriteria criteria) {
         if (criteria.minPrice() != null && criteria.maxPrice() != null
                 && criteria.minPrice().compareTo(criteria.maxPrice()) > 0) {
-            throw new AppException(ErrorCode.INVALID_PRICE_RANGE);
+            throw AppException.forField(ErrorCode.INVALID_PRICE_RANGE, "maxPrice",
+                    "Giá tối đa không được thấp hơn giá tối thiểu");
         }
 
         int page = criteria.page() == null || criteria.page() < 1 ? DEFAULT_PAGE : criteria.page();

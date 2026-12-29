@@ -53,11 +53,53 @@ Hệ thống lưu dữ liệu trong MySQL 8.0 với quy mô đủ lớn để ph
 - `assets/`: file `manifest.csv` ghi nguồn ảnh hộp quà, sticker SVG, font Google Fonts và thông tin bản quyền.
 - `exports/`: bảng thống kê mô tả dữ liệu (số lượng bản ghi, khoảng thời gian, phân bố trạng thái và danh mục) dùng cho Chương 3 báo cáo.
 
+### UC-07. Thành viên Premium
+
+Trên MySQL có sẵn dữ liệu, sao lưu và kiểm tra đúng cơ sở dữ liệu trước khi nâng cấp. Dừng Backend, kiểm tra bảng `nguoi_dung`, `thiet_ke_ca_nhan` đã có. Nếu chưa có bảng `giao_dich_premium` và cột `thiet_ke_ca_nhan.yeu_thich`, chạy [SQL UC-07](migrations/UC-07-goi-premium.sql) một lần trước khi khởi động. Nếu Hibernate đã tạo một phần, đối chiếu `SHOW CREATE TABLE` rồi chỉ bổ sung phần thiếu. Thiết kế cũ mặc định chưa được đánh dấu yêu thích.
+
+Mỗi lần mua hoặc gia hạn có một dòng. `thanh_toan_luc` trống nghĩa là chưa ghi nhận tiền. Sau `han_thanh_toan` khách có thể lấy mã mới. Hạn thành viên là `MAX(het_han_luc)` của tài khoản. Không xóa các dòng cũ vì cần đối chiếu giao dịch và nhận biết thông báo lặp.
+
+### UC-08. Hủy đơn quá hạn
+
+Với MySQL đã có dữ liệu, dừng Backend, sao lưu và kiểm tra đúng database trước khi chạy phiên bản mới.
+
+```sql
+SELECT DATABASE();
+SHOW COLUMNS FROM don_hang WHERE Field IN ('thoi_diem_huy', 'huy_tu_dong');
+SELECT so_don_hang, ngay_tao FROM don_hang
+WHERE trang_thai = 'PENDING' AND ngay_tao <= NOW() - INTERVAL 15 MINUTE;
+```
+
+- Chỉ chạy [SQL thời điểm hủy](migrations/UC-08-thoi-diem-huy-don.sql) nếu còn thiếu `thoi_diem_huy`. Chỉ chạy [SQL hủy tự động](migrations/UC-08-huy-tu-dong.sql) nếu còn thiếu `huy_tu_dong`. Kiểm tra lại hai cột trước khi khởi động. Cột mới mặc định bằng 0 cho dữ liệu cũ.
+- Với database dev mới, Hibernate có thể tạo bảng theo entity. Trên prod, chuẩn bị schema trước vì Hibernate chỉ kiểm tra.
+- Rà soát các đơn chờ cũ, đặc biệt là đơn mẫu chưa từng trừ kho. Khi khởi động, tác vụ có thể hủy các đơn đủ điều kiện và hoàn kho, lượt voucher. Dùng database thử riêng để kiểm tra.
+- Khi hủy tự động, Backend ghi `huy_tu_dong = 1` và thời điểm hủy. Loại các đơn này khỏi thống kê khách chủ động hủy trong 24 giờ.
+
+### UC-08. Bản nháp đặt hàng
+
+Trên MySQL đang có dữ liệu, sao lưu trước khi nâng cấp. Kiểm tra `SELECT DATABASE();` và `SHOW TABLES LIKE 'ban_nhap_dat_hang';`. Nếu có bảng `nguoi_dung` và chưa có bảng nháp, chạy [SQL tạo bảng](migrations/UC-08-ban-nhap-dat-hang.sql) trước khi bật Backend mới. Kiểm tra bằng `SHOW CREATE TABLE ban_nhap_dat_hang;`. API-22 cần bảng này ngay cả khi khách chưa lưu nháp.
+
+Bản nháp hết hạn sau 12 giờ. API ngừng trả dữ liệu ngay khi hết hạn. Tác vụ dọn dữ liệu chạy mỗi 15 phút khi Backend hoạt động ngoài môi trường test. Không dùng thông tin cá nhân trong bản nháp để làm dữ liệu mẫu hoặc báo cáo.
+
+### UC-08. Phân bổ quà theo điểm giao
+
+Dừng Backend và sao lưu trước khi nâng cấp. Kiểm tra `SELECT DATABASE();`, hai bảng `diem_giao_hang`, `chi_tiet_don` và `SHOW TABLES LIKE 'phan_bo_giao_hang';`. Nếu đã có hai bảng cha và thiếu bảng phân bổ, chạy [SQL UC-08](migrations/UC-08-phan-bo-giao-hang.sql) một lần trước khi bật Backend mới. Kiểm tra `SHOW CREATE TABLE phan_bo_giao_hang;` có hai khóa ngoại, cặp điểm và dòng duy nhất, số lượng dương. Dùng MySQL 8.0.16 trở lên để thực thi CHECK. Rà soát đơn chờ thanh toán trước khi khởi động lại.
+
+Script chỉ tạo bảng, không tự chia đơn cũ. Nếu cần quay lại Backend cũ, giữ bảng cùng dữ liệu đã ghi. Đơn tạo bằng phiên bản cũ sẽ thiếu phân bổ chi tiết.
+
+### UC-09. Sổ địa chỉ
+
+Trước khi chạy bản mới trên MySQL có dữ liệu, sao lưu và kiểm tra đúng database bằng `SELECT DATABASE();` và `SHOW TABLES LIKE 'dia_chi_giao_hang';`. Nếu đã có `nguoi_dung` và còn thiếu bảng địa chỉ, chạy [SQL tạo sổ địa chỉ](migrations/UC-09-so-dia-chi-giao-hang.sql) một lần. Đối chiếu bằng `SHOW CREATE TABLE dia_chi_giao_hang;`. Không sao chép người nhận từ đơn cũ.
+
+Môi trường dev mặc định có thể tự tạo bảng qua Hibernate. Dùng SQL trước nếu cần đủ ràng buộc CHECK. Môi trường prod chỉ kiểm tra cấu trúc. Nếu quay về Backend cũ, giữ nguyên bảng để bảo toàn địa chỉ đã lưu.
+
+Giới hạn mặc định là 20 cho cá nhân (`ADDRESS_PERSONAL_LIMIT`) và 100 cho doanh nghiệp (`ADDRESS_BUSINESS_LIMIT`). Nếu giảm giới hạn, các địa chỉ cũ vẫn còn. Chỉ cho thêm khi số lượng đã lưu thấp hơn giới hạn.
+
 ### Dữ liệu chiết khấu UC-10
 
-Tính riêng từng cặp mã đơn và mã hộp quà theo [UC-10](../docs/specs/02-usecase-srs.md). Dùng chung các mốc 10, 30, 100 hộp và mức giảm 5%, 10%, 15% cho cả cá nhân và doanh nghiệp. Không nhân số lượng theo số điểm giao. Khi tổng hợp doanh thu, chỉ trừ tiền giảm của đơn một lần.
+Tính riêng từng cặp mã đơn và mã hộp quà theo [UC-10](../docs/specs/02-usecase-srs.md). Cá nhân và doanh nghiệp dùng chung cấu hình của từng mã. Khi tạo qua API-39, mặc định giảm 5%, 10%, 15% từ 10, 30, 100 hộp. Quản trị viên có thể thay hoặc tắt các bậc. Nhập trực tiếp bằng SQL cần ghi riêng các bậc vào `chiet_khau_so_luong`. Mã chưa có bậc được giảm 0%. Không nhân số lượng theo số điểm giao. Khi tổng hợp doanh thu, chỉ trừ tiền giảm của đơn một lần.
 
-Sau khi trừ chiết khấu theo từng mã, nếu tiền hàng đạt 10.000.000đ thì miễn Premium cho cả hai loại tài khoản. Nếu chưa đạt, tính 20.000đ mỗi hộp dùng Premium. Xét ngưỡng trước voucher và phí giao hàng. Với đơn mẫu giao nhiều nơi, dữ liệu hiện có chỉ xác định tổng số hộp từng điểm, chưa phân bổ từng dòng hàng cho từng người.
+Nếu gói thành viên còn hạn hoặc tiền hàng sau chiết khấu đạt 10.000.000đ thì miễn Premium cho cả hai loại tài khoản. Trường hợp còn lại tính 20.000đ mỗi hộp dùng Premium. Xét ngưỡng trước voucher và phí giao hàng. Khi tạo đơn mẫu mới, ghi `phan_bo_giao_hang` sau dòng đơn và điểm giao. Hai mã phải thuộc cùng đơn. Kiểm tra tổng `so_luong` theo từng dòng đơn và theo từng điểm giao, kể cả đơn chỉ có một người nhận.
 
 ### Chuyển dữ liệu UC-10 trên MySQL 8
 

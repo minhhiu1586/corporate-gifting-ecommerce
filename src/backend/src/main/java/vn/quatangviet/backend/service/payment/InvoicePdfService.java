@@ -24,7 +24,7 @@ import vn.quatangviet.backend.model.entity.TrangThaiDon;
 import vn.quatangviet.backend.repository.order.ChiTietDonRepository;
 import vn.quatangviet.backend.repository.order.DiemGiaoHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
-import vn.quatangviet.backend.service.order.OrderService;
+import vn.quatangviet.backend.service.order.OrderAccessService;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -42,17 +42,17 @@ public class InvoicePdfService {
     private static final String REGULAR_FONT_PATH = "fonts/BeVietnamPro-Regular.ttf";
     private static final String BOLD_FONT_PATH = "fonts/BeVietnamPro-Bold.ttf";
 
-    private final OrderService orderService;
+    private final OrderAccessService orderAccess;
     private final ChiTietDonRepository orderItems;
     private final DiemGiaoHangRepository shipments;
     private final ThanhToanRepository payments;
 
     public InvoicePdfService(
-            OrderService orderService,
+            OrderAccessService orderAccess,
             ChiTietDonRepository orderItems,
             DiemGiaoHangRepository shipments,
             ThanhToanRepository payments) {
-        this.orderService = orderService;
+        this.orderAccess = orderAccess;
         this.orderItems = orderItems;
         this.shipments = shipments;
         this.payments = payments;
@@ -60,8 +60,11 @@ public class InvoicePdfService {
 
     @Transactional(readOnly = true)
     public byte[] generateInvoicePdf(Long userId, String orderCode) {
-        DonHang order = orderService.loadOwnedOrder(userId, orderCode);
-        if (order.getTrangThai() == TrangThaiDon.PENDING || order.getTrangThai() == TrangThaiDon.CANCELLED) {
+        DonHang order = orderAccess.loadOwnedOrder(userId, orderCode);
+        if (order.getTrangThai() == TrangThaiDon.CANCELLED) {
+            throw new AppException(ErrorCode.INVOICE_NOT_AVAILABLE, "Không thể xuất hóa đơn cho đơn đã hủy");
+        }
+        if (order.getTrangThai() == TrangThaiDon.PENDING) {
             throw new AppException(ErrorCode.INVOICE_NOT_AVAILABLE);
         }
         return generateInvoicePdfForOrder(order);
@@ -71,7 +74,7 @@ public class InvoicePdfService {
     public byte[] generateInvoicePdfForOrder(DonHang order) {
         List<ChiTietDon> items = orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(order.getMaDonHang());
         List<DiemGiaoHang> shipList = shipments.findByDonHang_MaDonHangOrderByMaDiemGiaoAsc(order.getMaDonHang());
-        ThanhToan payment = payments.findFirstByDonHang_MaDonHangOrderByNgayTaoDesc(order.getMaDonHang())
+        ThanhToan payment = payments.findFirstByDonHang_MaDonHangAndTrangThaiOrderByNgayTaoDesc(order.getMaDonHang(), "PAID")
                 .orElse(null);
 
         return renderPdf(order, items, shipList, payment);

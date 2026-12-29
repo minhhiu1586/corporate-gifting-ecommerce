@@ -4,11 +4,7 @@ import org.springframework.stereotype.Service;
 import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.model.entity.NhatKyAnToan;
 import vn.quatangviet.backend.repository.auth.NhatKyAnToanRepository;
-
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
+import vn.quatangviet.backend.security.IpHasher;
 
 @Service
 public class SecurityAuditService {
@@ -31,18 +27,8 @@ public class SecurityAuditService {
         entry.setLoaiCanhBao(alertType);
         entry.setMucDo(severity);
         entry.setEndpoint(endpoint);
-        entry.setIpBam(hashIp(clientIp));
+        entry.setIpBam(IpHasher.hash(clientIp));
         entry.setChiTiet(details);
         auditLogs.save(entry);
-    }
-
-    private String hashIp(String ip) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] encoded = digest.digest((ip == null ? "unknown" : ip).getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(encoded);
-        } catch (NoSuchAlgorithmException ex) {
-            return "unknown";
-        }
     }
 }

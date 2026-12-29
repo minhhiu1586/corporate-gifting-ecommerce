@@ -21,7 +21,7 @@ public record AdminVoucherCreateRequest(
         String moTa,
 
         @NotBlank(message = "Vui lòng chọn loại giảm giá")
-        @Pattern(regexp = "^(PERCENT|FIXED)$", message = "Loại giảm giá chỉ nhận PERCENT hoặc FIXED")
+        @Pattern(regexp = "^(PERCENT|FIXED)$", message = "Chọn giảm theo phần trăm hoặc số tiền")
         String loaiGiam,
 
         @NotNull(message = "Vui lòng nhập giá trị giảm")

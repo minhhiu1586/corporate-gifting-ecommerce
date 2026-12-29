@@ -3,7 +3,6 @@ package vn.quatangviet.backend.service.design;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.quatangviet.backend.exception.AppException;
@@ -18,45 +17,42 @@ import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.model.entity.ThietKeCaNhan;
 import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
 import vn.quatangviet.backend.repository.catalog.HopQuaRepository;
-import vn.quatangviet.backend.repository.design.MaQrLoiChucRepository;
 import vn.quatangviet.backend.repository.design.MauThiepRepository;
 import vn.quatangviet.backend.repository.design.ThietKeCaNhanRepository;
+import vn.quatangviet.backend.service.premium.PremiumPlan;
+import vn.quatangviet.backend.service.premium.PremiumService;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 @Service
 public class DesignService {
 
     private final ThietKeCaNhanRepository designs;
-    private final MaQrLoiChucRepository qrCodes;
+    private final GreetingQrService greetingQr;
     private final HopQuaRepository products;
     private final MauThiepRepository templates;
     private final NguoiDungRepository users;
-    private final QrCodeGenerator qrGenerator;
     private final HtmlSanitizer sanitizer;
     private final ObjectMapper objectMapper;
-    private final String frontendBaseUrl;
+    private final PremiumService premium;
 
     public DesignService(
             ThietKeCaNhanRepository designs,
-            MaQrLoiChucRepository qrCodes,
+            GreetingQrService greetingQr,
             HopQuaRepository products,
             MauThiepRepository templates,
             NguoiDungRepository users,
-            QrCodeGenerator qrGenerator,
             HtmlSanitizer sanitizer,
             ObjectMapper objectMapper,
-            @Value("${app.frontend.base-url:http://localhost:3000}") String frontendBaseUrl) {
+            PremiumService premium) {
         this.designs = designs;
-        this.qrCodes = qrCodes;
+        this.greetingQr = greetingQr;
         this.products = products;
         this.templates = templates;
         this.users = users;
-        this.qrGenerator = qrGenerator;
         this.sanitizer = sanitizer;
         this.objectMapper = objectMapper;
-        this.frontendBaseUrl = frontendBaseUrl.replaceAll("/+$", "");
+        this.premium = premium;
     }
 
     @Transactional
@@ -75,11 +71,39 @@ public class DesignService {
                 .filter(t -> Boolean.TRUE.equals(t.getTrangThai()))
                 .orElseThrow(() -> new AppException(ErrorCode.TEMPLATE_NOT_FOUND));
 
-        boolean usePremium = Boolean.TRUE.equals(request.dungGoiPremium())
-                || Boolean.TRUE.equals(template.getGoiPremium());
-        BigDecimal premiumFee = usePremium && template.getPhuPhiPremium() != null
-                ? template.getPhuPhiPremium()
-                : BigDecimal.ZERO;
+        String message = sanitizer.clean(request.loiChuc());
+        String video = trimToNull(request.duongDanVideo());
+        if (video != null && !VideoLink.isValid(video)) {
+            throw AppException.forField(ErrorCode.VALIDATION_ERROR, "duongDanVideo",
+                    "Vui lòng nhập liên kết video HTTPS hợp lệ");
+        }
+        String music = trimToNull(request.nhacNenUrl());
+        if (music != null && message == null && video == null) {
+            throw AppException.forField(ErrorCode.VALIDATION_ERROR, "nhacNenUrl", "Hãy thêm lời chúc hoặc video trước");
+        }
+        if (music != null && !VideoLink.isValid(music)) {
+            throw AppException.forField(ErrorCode.VALIDATION_ERROR, "nhacNenUrl", "Vui lòng kiểm tra liên kết nhạc nền");
+        }
+        var design = saveDesign(request, user, product, template);
+        var fee = PremiumPlan.designFee(design.usesPremium() && !premium.isActive(userId));
+        if (message == null && video == null) {
+            return new DesignCreateResponse(design.getMaThietKe(), fee, null, null, null);
+        }
+
+        var qr = new MaQrLoiChuc();
+        qr.setThietKeCaNhan(design);
+        qr.setTenNguoiGui(sanitizer.clean(request.tenNguoiGui()));
+        qr.setTenNguoiNhan(sanitizer.clean(request.tenNguoiNhan()));
+        qr.setLoiChuc(message);
+        qr.setDuongDanVideo(video);
+        qr.setNhacNenUrl(music);
+        var image = greetingQr.createForDesign(qr);
+        return new DesignCreateResponse(design.getMaThietKe(), fee,
+                image.maQrDuyNhat(), image.urlQr(), image.qrImageBase64());
+    }
+
+    private ThietKeCaNhan saveDesign(DesignCreateRequest request, NguoiDung user, HopQua product, MauThiep template) {
+        boolean usePremium = PremiumDesign.matches(request, template);
 
         ThietKeCaNhan design = new ThietKeCaNhan();
         design.setNguoiDung(user);
@@ -91,36 +115,14 @@ public class DesignService {
         design.setUrlChuKy(trimToNull(request.urlChuKy()));
         design.setAnhXemTruocUrl(trimToNull(request.anhXemTruocUrl()));
         design.setDungGoiPremium(usePremium);
-        design.setPhuPhiPremium(premiumFee);
+        design.setPhuPhiPremium(PremiumPlan.designFee(usePremium));
 
-        ThietKeCaNhan savedDesign = designs.save(design);
-
-        String uniqueCode = allocateUniqueCode();
-        MaQrLoiChuc qr = new MaQrLoiChuc();
-        qr.setThietKeCaNhan(savedDesign);
-        qr.setMaDuyNhat(uniqueCode);
-        qr.setTenNguoiGui(sanitizer.clean(request.tenNguoiGui()));
-        qr.setTenNguoiNhan(sanitizer.clean(request.tenNguoiNhan()));
-        qr.setLoiChuc(sanitizer.clean(request.loiChuc()));
-        qr.setDuongDanVideo(trimToNull(request.duongDanVideo()));
-        qr.setNhacNenUrl(trimToNull(request.nhacNenUrl()));
-        qr.setDaKichHoat(false);
-        qrCodes.save(qr);
-
-        String qrUrl = frontendBaseUrl + "/greeting/" + uniqueCode;
-        String qrImageBase64 = qrGenerator.toBase64PngDataUri(qrUrl);
-
-        return new DesignCreateResponse(
-                savedDesign.getMaThietKe(),
-                premiumFee,
-                uniqueCode,
-                qrUrl,
-                qrImageBase64
-        );
+        return designs.save(design);
     }
 
     @Transactional(readOnly = true)
     public List<DesignSummaryResponse> listUserDesigns(Long userId) {
+        boolean member = premium.isActive(userId);
         return designs.findByNguoiDung_MaNguoiDungOrderByNgayCapNhatDesc(userId)
                 .stream()
                 .map(d -> new DesignSummaryResponse(
@@ -130,20 +132,10 @@ public class DesignService {
                         d.getMauThiep().getMaMauThiep(),
                         d.getTenThietKe(),
                         d.getAnhXemTruocUrl(),
-                        d.getDungGoiPremium(),
-                        d.getPhuPhiPremium(),
+                        d.usesPremium(),
+                        PremiumPlan.designFee(d.usesPremium() && !member),
                         d.getNgayCapNhat()))
                 .toList();
-    }
-
-    private String allocateUniqueCode() {
-        for (int attempt = 0; attempt < 5; attempt++) {
-            String candidate = qrGenerator.generateUniqueCode();
-            if (!qrCodes.existsByMaDuyNhatIgnoreCase(candidate)) {
-                return candidate;
-            }
-        }
-        return qrGenerator.generateUniqueCode();
     }
 
     private String serializeCanvas(JsonNode canvasNode) {
@@ -161,7 +153,7 @@ public class DesignService {
         if (value == null) {
             return null;
         }
-        String trimmed = value.trim();
+        String trimmed = value.strip();
         return trimmed.isEmpty() ? null : trimmed;
     }
 }

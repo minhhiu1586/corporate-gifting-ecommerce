@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
@@ -49,5 +50,5 @@ public record AdminProductUpdateRequest(
         String trangThai,
 
         @Valid
-        List<QuantityDiscountDto> chietKhauSoLuong) {
+        List<@NotNull(message = "Vui lòng nhập bậc chiết khấu") QuantityDiscountDto> chietKhauSoLuong) {
 }

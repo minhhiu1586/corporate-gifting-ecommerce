@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net" agent="Antigravity" pages="2">
   <diagram id="cls-domain" name="Lớp thực thể">
-    <mxGraphModel dx="4809" dy="921" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3210" pageHeight="2440" math="0" shadow="0">
+    <mxGraphModel dx="4809" dy="921" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3210" pageHeight="2510" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -73,10 +73,10 @@
         <mxCell id="c_ord_h" parent="c_ord" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;DonHang&lt;/b&gt;" vertex="1">
           <mxGeometry height="50" width="460" as="geometry" />
         </mxCell>
-        <mxCell id="c_ord_p2" parent="c_ord" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- maDonHang : Long&lt;br/&gt;- soDonHang : String&lt;br/&gt;- tamTinh : BigDecimal = 0&lt;br/&gt;- giamTheoSoLuong : BigDecimal = 0&lt;br/&gt;- giamVoucher : BigDecimal = 0&lt;br/&gt;- tongPhuPhiPremium : BigDecimal = 0&lt;br/&gt;- tongPhiShip : BigDecimal = 0&lt;br/&gt;- tongThanhToan : BigDecimal = 0&lt;br/&gt;- trangThai : TrangThaiDon&lt;br/&gt;- hoaDonPdfUrl : String [0..1]&lt;br/&gt;- nguonUtm : String [0..1]" vertex="1">
+        <mxCell id="c_ord_p2" parent="c_ord" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- maDonHang : Long&lt;br/&gt;- soDonHang : String&lt;br/&gt;- tamTinh : BigDecimal = 0&lt;br/&gt;- giamTheoSoLuong : BigDecimal = 0&lt;br/&gt;- giamVoucher : BigDecimal = 0&lt;br/&gt;- tongPhuPhiPremium : BigDecimal = 0&lt;br/&gt;- tongPhiShip : BigDecimal = 0&lt;br/&gt;- tongThanhToan : BigDecimal = 0&lt;br/&gt;- trangThai : TrangThaiDon&lt;br/&gt;- thoiDiemHuy : LocalDateTime [0..1]&lt;br/&gt;- huyTuDong : boolean = false&lt;br/&gt;- hoaDonPdfUrl : String [0..1]&lt;br/&gt;- nguonUtm : String [0..1]" vertex="1">
           <mxGeometry height="236" width="460" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="c_ord_p3" parent="c_ord" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ tinhTongThanhToan() : BigDecimal&lt;br/&gt;+ kiemTraChoPhepTuHuy() : Boolean&lt;br/&gt;+ chuyenTrangThai(moi : TrangThaiDon) : void" vertex="1">
+        <mxCell id="c_ord_p3" parent="c_ord" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ tinhTongThanhToan() : BigDecimal&lt;br/&gt;+ hanThanhToan() : LocalDateTime&lt;br/&gt;+ kiemTraChoPhepTuHuy() : Boolean&lt;br/&gt;+ chuyenTrangThai(moi : TrangThaiDon) : void" vertex="1">
           <mxGeometry height="76" width="460" y="286" as="geometry" />
         </mxCell>
         <mxCell id="c_oi" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
@@ -104,16 +104,16 @@
           <mxGeometry height="56" width="460" y="266" as="geometry" />
         </mxCell>
         <mxCell id="c_des" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
-          <mxGeometry height="282" width="460" x="1970" y="670" as="geometry" />
+          <mxGeometry height="302" width="460" x="1970" y="670" as="geometry" />
         </mxCell>
         <mxCell id="c_des_h" parent="c_des" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;ThietKeCaNhan&lt;/b&gt;" vertex="1">
           <mxGeometry height="50" width="460" as="geometry" />
         </mxCell>
-        <mxCell id="c_des_p2" parent="c_des" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- maThietKe : Long&lt;br/&gt;- tenThietKe : String&lt;br/&gt;- duLieuCanvas : JSON&lt;br/&gt;- urlLogo : String [0..1]&lt;br/&gt;- urlChuKy : String [0..1]&lt;br/&gt;- anhXemTruocUrl : String&lt;br/&gt;- dungGoiPremium : Boolean = false&lt;br/&gt;- phuPhiPremium : BigDecimal = 0" vertex="1">
-          <mxGeometry height="176" width="460" y="50" as="geometry" />
+        <mxCell id="c_des_p2" parent="c_des" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- maThietKe : Long&lt;br/&gt;- tenThietKe : String&lt;br/&gt;- duLieuCanvas : JSON&lt;br/&gt;- urlLogo : String [0..1]&lt;br/&gt;- urlChuKy : String [0..1]&lt;br/&gt;- anhXemTruocUrl : String&lt;br/&gt;- dungGoiPremium : Boolean = false&lt;br/&gt;- phuPhiPremium : BigDecimal = 0&lt;br/&gt;- yeuThich : boolean = false" vertex="1">
+          <mxGeometry height="196" width="460" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="c_des_p3" parent="c_des" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ tinhPhuPhiPremium(soHop : int) : BigDecimal&lt;br/&gt;+ xuatAnhXemTruoc() : String" vertex="1">
-          <mxGeometry height="56" width="460" y="226" as="geometry" />
+        <mxCell id="c_des_p3" parent="c_des" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ usesPremium() : boolean&lt;br/&gt;+ getPhuPhiPremium() : BigDecimal" vertex="1">
+          <mxGeometry height="56" width="460" y="246" as="geometry" />
         </mxCell>
         <mxCell id="c_tpl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
           <mxGeometry height="262" width="460" x="2570" y="670" as="geometry" />
@@ -198,6 +198,32 @@
         </mxCell>
         <mxCell id="c_cart_p3" parent="c_cart" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ capNhatSoLuong(soLuongMoi : int) : void&lt;br/&gt;+ quaHanBoQuen24h() : Boolean" vertex="1">
           <mxGeometry height="56" width="460" y="146" as="geometry" />
+        </mxCell>
+        <mxCell id="c_address" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
+          <mxGeometry height="250" width="460" x="170" y="2040" as="geometry" />
+        </mxCell>
+        <mxCell id="c_address_h" parent="c_address" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontFamily=Arial;fontSize=15;fillColor=#F5F5F5;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;/i&gt;&lt;div&gt;&lt;b&gt;DiaChiGiaoHang&lt;/b&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="50" width="460" as="geometry" />
+        </mxCell>
+        <mxCell id="c_address_p2" parent="c_address" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="- maDiaChi : Long&lt;br/&gt;- nguoiDung : NguoiDung&lt;br/&gt;- tenDiaChi : String [0..1]&lt;br/&gt;- tenNguoiNhan, sdtNguoiNhan : String&lt;br/&gt;- diaChiChiTiet : String&lt;br/&gt;- maTinh, maPhuongXa : String&lt;br/&gt;- viDo, kinhDo : BigDecimal&lt;br/&gt;- macDinh : Boolean [0..1]" vertex="1">
+          <mxGeometry height="150" width="460" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c_address_p3" parent="c_address" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="+ markDefault() : void&lt;br/&gt;+ clearDefault() : void" vertex="1">
+          <mxGeometry height="50" width="460" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="d_u_address" edge="1" parent="1" source="c_user" target="c_address" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;endArrow=none;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.75;entryX=0;entryY=0.5;fontFamily=Arial;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="145" y="350" />
+              <mxPoint x="145" y="2165" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_u_address_sm" connectable="0" parent="d_u_address" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-0.986" y="-12" as="geometry" />
+        </mxCell>
+        <mxCell id="d_u_address_tm" connectable="0" parent="d_u_address" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="0.986" y="-12" as="geometry" />
         </mxCell>
         <mxCell id="c_camp" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
           <mxGeometry height="282" width="460" x="770" y="1790" as="geometry" />
@@ -506,23 +532,24 @@
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="d_u_ev" edge="1" parent="1" source="c_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;endArrow=none;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.2;entryX=0.5;entryY=1;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="c_ev" value="lưu lịch">
-          <mxGeometry relative="1" y="-12" as="geometry" x="0.55">
+        <mxCell id="d_u_ev" edge="1" parent="1" source="c_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;endArrow=none;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.2;jumpStyle=arc;jumpSize=8;fontFamily=Arial;entryX=0;entryY=0.5;" target="c_ev" value="lưu lịch">
+          <mxGeometry relative="1" y="-12" as="geometry" x="0.39">
             <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="24" y="190" />
-              <mxPoint x="24" y="2320" />
-              <mxPoint x="1600" y="2320" />
+              <mxPoint x="24" y="175" />
+              <mxPoint x="24" y="2375" />
+              <mxPoint x="1300" y="2375" />
+              <mxPoint x="1300" y="1911" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="d_u_ev_sm" connectable="0" parent="d_u_ev" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;labelBackgroundColor=#ffffff;" value="1" vertex="1">
-          <mxGeometry relative="1" x="-0.82" y="-12" as="geometry">
+          <mxGeometry relative="1" x="-0.955" y="-12" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="d_u_ev_tm" connectable="0" parent="d_u_ev" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;labelBackgroundColor=#ffffff;" value="0..*" vertex="1">
-          <mxGeometry relative="1" x="0.82" y="-12" as="geometry">
+          <mxGeometry relative="1" x="0.978" y="-12" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
@@ -530,9 +557,9 @@
           <mxGeometry relative="1" y="-12" as="geometry" x="0.55">
             <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="92" y="145" />
-              <mxPoint x="92" y="2360" />
-              <mxPoint x="2200" y="2360" />
+              <mxPoint x="92" y="142" />
+              <mxPoint x="92" y="2440" />
+              <mxPoint x="2200" y="2440" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -550,9 +577,9 @@
           <mxGeometry relative="1" y="-12" as="geometry" x="0.55">
             <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="126" y="125" />
-              <mxPoint x="126" y="2400" />
-              <mxPoint x="2800" y="2400" />
+              <mxPoint x="126" y="126" />
+              <mxPoint x="126" y="2480" />
+              <mxPoint x="2800" y="2480" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -644,11 +671,99 @@
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
+        <mxCell id="c_draft" parent="1" style="rounded=0;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="" vertex="1">
+          <mxGeometry height="190" width="460" x="770" y="2115" as="geometry" />
+        </mxCell>
+        <mxCell id="c_draft_h" parent="c_draft" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fontFamily=Arial;fillColor=#F5F5F5;strokeColor=#000000;strokeWidth=1.4;" value="&lt;i&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;/i&gt;&lt;div&gt;&lt;b&gt;BanNhapDatHang&lt;/b&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="50" width="460" y="0" as="geometry" />
+        </mxCell>
+        <mxCell id="c_draft_p2" parent="c_draft" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="- maNguoiDung : Long&lt;br/&gt;- duLieu : DraftSnapshot&lt;br/&gt;- phienBan : String&lt;br/&gt;- ngayCapNhat, hetHanLuc : LocalDateTime" vertex="1">
+          <mxGeometry height="90" width="460" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c_draft_p3" parent="c_draft" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="+ update(snapshot : DraftSnapshot, now : LocalDateTime) : void&lt;br/&gt;+ isExpired(now : LocalDateTime) : boolean" vertex="1">
+          <mxGeometry height="50" width="460" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="d_u_draft" edge="1" parent="1" source="c_user" target="c_draft" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;startArrow=none;endArrow=none;exitX=0;exitY=0.38;entryX=0.5;entryY=1;jumpStyle=arc;jumpSize=8;" value="lưu nháp">
+          <mxGeometry relative="1" x="0.55" y="-12" as="geometry">
+            <Array as="points">
+              <mxPoint x="75" y="232" />
+              <mxPoint x="75" y="2340" />
+              <mxPoint x="1000" y="2340" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_u_draft_sm" connectable="0" parent="d_u_draft" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-0.972" y="-12" as="geometry" />
+        </mxCell>
+        <mxCell id="d_u_draft_tm" connectable="0" parent="d_u_draft" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="0..1" vertex="1">
+          <mxGeometry relative="1" x="0.985" y="-12" as="geometry" />
+        </mxCell>
+        <mxCell id="c_premium" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="1370" y="2090" width="460" height="250" as="geometry" />
+        </mxCell>
+        <mxCell id="c_premium_h" parent="c_premium" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;GiaoDichPremium&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="460" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c_premium_p2" parent="c_premium" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- id : Long&lt;br/&gt;- soTien : BigDecimal&lt;br/&gt;- ngayTao, hanThanhToan : LocalDateTime&lt;br/&gt;- checkoutUrl, maVietQr : String&lt;br/&gt;- thanhToanLuc, batDauLuc, hetHanLuc : LocalDateTime&lt;br/&gt;- daNhac : boolean = false">
+          <mxGeometry x="0" y="50" width="460" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="c_premium_p3" parent="c_premium" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="+ attachLink(url : String, qrCode : String) : void&lt;br/&gt;+ activate(now : LocalDateTime, previousEnd : LocalDateTime,&lt;br/&gt;  days : int) : void&lt;br/&gt;+ markReminded() : void">
+          <mxGeometry x="0" y="165" width="460" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="d_u_premium" edge="1" parent="1" source="c_user" target="c_premium" value="đăng ký" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;endArrow=none;exitX=0;exitY=0.29;entryX=0.5;entryY=1;">
+          <mxGeometry relative="1" x="0.64" y="-10" as="geometry">
+            <Array as="points">
+              <mxPoint x="40" y="205" />
+              <mxPoint x="40" y="2405" />
+              <mxPoint x="1600" y="2405" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_u_premium_sm" vertex="1" connectable="0" parent="d_u_premium" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="1">
+          <mxGeometry relative="1" x="-0.96" y="-10" as="geometry" />
+        </mxCell>
+        <mxCell id="d_u_premium_tm" vertex="1" connectable="0" parent="d_u_premium" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="0..*">
+          <mxGeometry relative="1" x="0.983" y="-14" as="geometry" />
+        </mxCell>
+        <mxCell id="c_alloc" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="770" y="352" width="460" height="154" as="geometry" />
+        </mxCell>
+        <mxCell id="c_alloc_h" parent="c_alloc" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;PhanBoGiaoHang&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="460" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c_alloc_p2" parent="c_alloc" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- maPhanBo : Long&lt;br/&gt;- soLuong : int">
+          <mxGeometry x="0" y="50" width="460" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="c_alloc_p3" parent="c_alloc" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="+ getDiemGiao() : DiemGiaoHang&lt;br/&gt;+ getDongDon() : ChiTietDon">
+          <mxGeometry x="0" y="102" width="460" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="d_oi_alloc" edge="1" parent="1" source="c_oi" target="c_alloc" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;endArrow=none;exitX=0.25;exitY=0;entryX=0.25;entryY=1;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry" />
+        </mxCell>
+        <mxCell id="d_oi_alloc_sm" vertex="1" connectable="0" parent="d_oi_alloc" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="1">
+          <mxGeometry relative="1" x="-0.83" y="-12" as="geometry" />
+        </mxCell>
+        <mxCell id="d_oi_alloc_tm" vertex="1" connectable="0" parent="d_oi_alloc" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="0..*">
+          <mxGeometry relative="1" x="0.8" y="-12" as="geometry" />
+        </mxCell>
+        <mxCell id="d_ship_alloc" edge="1" parent="1" source="c_ship" target="c_alloc" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;endArrow=none;exitX=0.2;exitY=0;entryX=1;entryY=0.5;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry">
+            <Array as="points">
+              <mxPoint x="1462" y="429" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_ship_alloc_sm" vertex="1" connectable="0" parent="d_ship_alloc" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="1">
+          <mxGeometry relative="1" x="-0.83" y="-12" as="geometry" />
+        </mxCell>
+        <mxCell id="d_ship_alloc_tm" vertex="1" connectable="0" parent="d_ship_alloc" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="0..*">
+          <mxGeometry relative="1" x="0.8" y="-12" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram id="cls-service" name="Lớp xử lý nghiệp vụ">
-    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="2760" pageHeight="1360" math="0" shadow="0">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="2760" pageHeight="1700" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -656,33 +771,33 @@
           <mxGeometry height="56" width="2580" x="60" y="20" as="geometry" />
         </mxCell>
         <mxCell id="s_ctrl_ord" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
-          <mxGeometry height="182" width="540" x="60" y="120" as="geometry" />
+          <mxGeometry height="214" width="540" x="60" y="120" as="geometry" />
         </mxCell>
-        <mxCell id="s_ctrl_ord_h" parent="s_ctrl_ord" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;controller&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;DonHangController&lt;/b&gt;" vertex="1">
+        <mxCell id="s_ctrl_ord_h" parent="s_ctrl_ord" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;controller&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;OrderController&lt;/b&gt;" vertex="1">
           <mxGeometry height="50" width="540" as="geometry" />
         </mxCell>
-        <mxCell id="s_ctrl_ord_p2" parent="s_ctrl_ord" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- dichVuDonHang : DichVuDonHang" vertex="1">
-          <mxGeometry height="56" width="540" y="50" as="geometry" />
+        <mxCell id="s_ctrl_ord_p2" parent="s_ctrl_ord" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- orderService : OrderService&lt;br/&gt;- orderQueryService : OrderQueryService&lt;br/&gt;- cancellations : OrderCancellationService" vertex="1">
+          <mxGeometry height="66" width="540" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="s_ctrl_ord_p3" parent="s_ctrl_ord" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ taoDonHang(yeuCau : TaoDonDTO) : ResponseEntity&lt;br/&gt;+ huyDonHang(maDon : Long) : ResponseEntity&lt;br/&gt;+ taiHoaDonPdf(maDon : Long) : ResponseEntity" vertex="1">
-          <mxGeometry height="76" width="540" y="106" as="geometry" />
+        <mxCell id="s_ctrl_ord_p3" parent="s_ctrl_ord" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ createOrder(request, authentication) : ApiResponse&amp;lt;OrderCreateResponse&amp;gt;&lt;br/&gt;+ listOrders(status, page, limit, authentication) : ApiResponse&amp;lt;OrderListResponse&amp;gt;&lt;br/&gt;+ getOrderDetail(code, authentication) : ApiResponse&amp;lt;OrderDetailResponse&amp;gt;&lt;br/&gt;+ cancelOrder(code, request, authentication, httpRequest) : ApiResponse&lt;br/&gt;+ downloadInvoice(code, authentication) : ResponseEntity&amp;lt;byte[]&amp;gt;" vertex="1">
+          <mxGeometry height="98" width="540" y="116" as="geometry" />
         </mxCell>
         <mxCell id="s_ctrl_des" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
           <mxGeometry height="162" width="540" x="740" y="120" as="geometry" />
         </mxCell>
-        <mxCell id="s_ctrl_des_h" parent="s_ctrl_des" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;controller&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;ThietKeQrController&lt;/b&gt;" vertex="1">
+        <mxCell id="s_ctrl_des_h" parent="s_ctrl_des" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;controller&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;DesignController&lt;/b&gt;" vertex="1">
           <mxGeometry height="50" width="540" as="geometry" />
         </mxCell>
-        <mxCell id="s_ctrl_des_p2" parent="s_ctrl_des" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- dichVuThietKeQr : DichVuThietKeQR" vertex="1">
+        <mxCell id="s_ctrl_des_p2" parent="s_ctrl_des" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- designService : DesignService" vertex="1">
           <mxGeometry height="56" width="540" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="s_ctrl_des_p3" parent="s_ctrl_des" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ luuThietKeCanvas(dto : ThietKeDTO) : ResponseEntity&lt;br/&gt;+ xemLoiChucQr(maDuyNhat : String) : ResponseEntity" vertex="1">
+        <mxCell id="s_ctrl_des_p3" parent="s_ctrl_des" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ createDesign(request, authentication) : ApiResponse&amp;lt;DesignCreateResponse&amp;gt;&lt;br/&gt;+ listMyDesigns(authentication) : ApiResponse&amp;lt;List&amp;lt;DesignSummaryResponse&amp;gt;&amp;gt;" vertex="1">
           <mxGeometry height="56" width="540" y="106" as="geometry" />
         </mxCell>
         <mxCell id="s_ctrl_bi" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
           <mxGeometry height="162" width="540" x="1420" y="120" as="geometry" />
         </mxCell>
-        <mxCell id="s_ctrl_bi_h" parent="s_ctrl_bi" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;controller&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;AdminBiController&lt;/b&gt;" vertex="1">
+        <mxCell id="s_ctrl_bi_h" parent="s_ctrl_bi" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;controller&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;AdminBiController (dự kiến)&lt;/b&gt;" vertex="1">
           <mxGeometry height="50" width="540" as="geometry" />
         </mxCell>
         <mxCell id="s_ctrl_bi_p2" parent="s_ctrl_bi" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- dichVuBi : DichVuPhanTichBI" vertex="1">
@@ -692,33 +807,33 @@
           <mxGeometry height="56" width="540" y="106" as="geometry" />
         </mxCell>
         <mxCell id="s_svc_ord" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
-          <mxGeometry height="222" width="540" x="60" y="560" as="geometry" />
+          <mxGeometry height="170" width="295" x="385" y="560" as="geometry" />
         </mxCell>
-        <mxCell id="s_svc_ord_h" parent="s_svc_ord" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;DichVuDonHang&lt;/b&gt;" vertex="1">
-          <mxGeometry height="50" width="540" as="geometry" />
+        <mxCell id="s_svc_ord_h" parent="s_svc_ord" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;OrderService&lt;/b&gt;" vertex="1">
+          <mxGeometry height="50" width="295" as="geometry" />
         </mxCell>
-        <mxCell id="s_svc_ord_p2" parent="s_svc_ord" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- khoDonHang : KhoDonHangJPA&lt;br/&gt;- congThanhToan : ICongThanhToan&lt;br/&gt;- dichVuEmail : DichVuEmailBrevo" vertex="1">
-          <mxGeometry height="76" width="540" y="50" as="geometry" />
+        <mxCell id="s_svc_ord_p2" parent="s_svc_ord" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- orders : DonHangRepository&lt;br/&gt;- shipments : DiemGiaoHangRepository&lt;br/&gt;- allocations : PhanBoGiaoHangRepository" vertex="1">
+          <mxGeometry height="64" width="295" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="s_svc_ord_p3" parent="s_svc_ord" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ taoDonDaDiaChi(yeuCau : TaoDonDTO) : DonHang&lt;br/&gt;- kiemTraTonKhoVaPhanBo(yeuCau : TaoDonDTO) : void&lt;br/&gt;+ xuLyWebhookThanhToan(payload : String, hmac : String) : void&lt;br/&gt;+ xuatHoaDonPDF(maDon : Long) : byte[]" vertex="1">
-          <mxGeometry height="96" width="540" y="126" as="geometry" />
+        <mxCell id="s_svc_ord_p3" parent="s_svc_ord" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ createOrder(userId, request)&lt;br/&gt;- saveAllocations(plan, points, linesByCartId)" vertex="1">
+          <mxGeometry height="56" width="295" y="114" as="geometry" />
         </mxCell>
         <mxCell id="s_svc_des" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
-          <mxGeometry height="182" width="540" x="740" y="560" as="geometry" />
+          <mxGeometry height="182" width="280" x="1000" y="560" as="geometry" />
         </mxCell>
-        <mxCell id="s_svc_des_h" parent="s_svc_des" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;DichVuThietKeQR&lt;/b&gt;" vertex="1">
-          <mxGeometry height="50" width="540" as="geometry" />
+        <mxCell id="s_svc_des_h" parent="s_svc_des" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;DesignService&lt;/b&gt;" vertex="1">
+          <mxGeometry height="50" width="280" as="geometry" />
         </mxCell>
-        <mxCell id="s_svc_des_p2" parent="s_svc_des" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- khoThietKe : KhoThietKeJPA&lt;br/&gt;- khoQr : KhoMaQrJPA" vertex="1">
-          <mxGeometry height="56" width="540" y="50" as="geometry" />
+        <mxCell id="s_svc_des_p2" parent="s_svc_des" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- greetingQr : GreetingQrService&lt;br/&gt;- premium : PremiumService" vertex="1">
+          <mxGeometry height="56" width="280" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="s_svc_des_p3" parent="s_svc_des" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ luuThietKeVaUploadAnh(dto : ThietKeDTO) : ThietKeCaNhan&lt;br/&gt;+ sinhMaQrDong(maThietKe : Long) : MaQrLoiChuc&lt;br/&gt;+ ghiNhanQuetChongSpam(ma : String, ip : String) : void" vertex="1">
-          <mxGeometry height="76" width="540" y="106" as="geometry" />
+        <mxCell id="s_svc_des_p3" parent="s_svc_des" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ createDesign(request, userId)&lt;br/&gt;+ listUserDesigns(userId)" vertex="1">
+          <mxGeometry height="76" width="280" y="106" as="geometry" />
         </mxCell>
         <mxCell id="s_svc_bi" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
           <mxGeometry height="202" width="540" x="1420" y="560" as="geometry" />
         </mxCell>
-        <mxCell id="s_svc_bi_h" parent="s_svc_bi" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;DichVuPhanTichBI&lt;/b&gt;" vertex="1">
+        <mxCell id="s_svc_bi_h" parent="s_svc_bi" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;DichVuPhanTichBI (dự kiến)&lt;/b&gt;" vertex="1">
           <mxGeometry height="50" width="540" as="geometry" />
         </mxCell>
         <mxCell id="s_svc_bi_p2" parent="s_svc_bi" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- khoDonHang : KhoDonHangJPA&lt;br/&gt;- khoHanhVi : KhoNhatKyHanhViJPA&lt;br/&gt;- khoAnToan : KhoNhatKyAnToanJPA" vertex="1">
@@ -728,47 +843,50 @@
           <mxGeometry height="76" width="540" y="126" as="geometry" />
         </mxCell>
         <mxCell id="s_ipay" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
-          <mxGeometry height="162" width="540" x="60" y="980" as="geometry" />
+          <mxGeometry height="211" width="540" x="60" y="980" as="geometry" />
         </mxCell>
-        <mxCell id="s_ipay_h" parent="s_ipay" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;ICongThanhToan&lt;/b&gt;" vertex="1">
+        <mxCell id="s_ipay_h" parent="s_ipay" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;PaymentGateway&lt;/b&gt;" vertex="1">
           <mxGeometry height="50" width="540" as="geometry" />
         </mxCell>
-        <mxCell id="s_ipay_p2" parent="s_ipay" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="(Hop dong thanh toan - Strategy Pattern)" vertex="1">
+        <mxCell id="s_ipay_p2" parent="s_ipay" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="Giao diện thanh toán đơn hàng và gói Premium" vertex="1">
           <mxGeometry height="56" width="540" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="s_ipay_p3" parent="s_ipay" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ taoLienKetVietQR(donHang : DonHang) : String&lt;br/&gt;+ xacThucChuKyHMAC(payload : String, chuKy : String) : Boolean" vertex="1">
-          <mxGeometry height="56" width="540" y="106" as="geometry" />
+        <mxCell id="s_ipay_p3" parent="s_ipay" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ createPayment(order : DonHang) : PayOsCreateResponse&lt;br/&gt;+ createPayment(orderCode : long, amount : BigDecimal,&lt;br/&gt;  description : String, expiresAt : ZonedDateTime) : PayOsCreateResponse&lt;br/&gt;+ isClosedWithoutPayment(payment : ThanhToan) : boolean&lt;br/&gt;+ verifyWebhookSignature(webhook : PayOsWebhookRequest) : boolean" vertex="1">
+          <mxGeometry height="105" width="540" y="106" as="geometry" />
         </mxCell>
         <mxCell id="s_payos" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
-          <mxGeometry height="182" width="540" x="740" y="980" as="geometry" />
+          <mxGeometry height="231" width="540" x="740" y="980" as="geometry" />
         </mxCell>
-        <mxCell id="s_payos_h" parent="s_payos" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;CongPayOSVietQR&lt;/b&gt;" vertex="1">
+        <mxCell id="s_payos_h" parent="s_payos" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;PayOsVietQrGateway&lt;/b&gt;" vertex="1">
           <mxGeometry height="50" width="540" as="geometry" />
         </mxCell>
         <mxCell id="s_payos_p2" parent="s_payos" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- clientId : String&lt;br/&gt;- apiKey : String&lt;br/&gt;- checksumKey : String" vertex="1">
           <mxGeometry height="76" width="540" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="s_payos_p3" parent="s_payos" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ taoLienKetVietQR(donHang : DonHang) : String&lt;br/&gt;+ xacThucChuKyHMAC(payload : String, chuKy : String) : Boolean" vertex="1">
-          <mxGeometry height="56" width="540" y="126" as="geometry" />
+        <mxCell id="s_payos_p3" parent="s_payos" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ createPayment(order : DonHang) : PayOsCreateResponse&lt;br/&gt;+ createPayment(orderCode : long, amount : BigDecimal,&lt;br/&gt;  description : String, expiresAt : ZonedDateTime) : PayOsCreateResponse&lt;br/&gt;+ isClosedWithoutPayment(payment : ThanhToan) : boolean&lt;br/&gt;+ verifyWebhookSignature(webhook : PayOsWebhookRequest) : boolean" vertex="1">
+          <mxGeometry height="105" width="540" y="126" as="geometry" />
         </mxCell>
         <mxCell id="s_mail" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
           <mxGeometry height="202" width="540" x="1420" y="980" as="geometry" />
         </mxCell>
-        <mxCell id="s_mail_h" parent="s_mail" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;DichVuEmailBrevo&lt;/b&gt;" vertex="1">
+        <mxCell id="s_mail_h" parent="s_mail" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;BrevoEmailService&lt;/b&gt;" vertex="1">
           <mxGeometry height="50" width="540" as="geometry" />
         </mxCell>
-        <mxCell id="s_mail_p2" parent="s_mail" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- brevoApiKey : String&lt;br/&gt;- khoSuKien : KhoSuKienJPA&lt;br/&gt;- khoGioHang : KhoMucGioHangJPA" vertex="1">
+        <mxCell id="s_mail_p2" parent="s_mail" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- apiKey, senderEmail, senderName : String&lt;br/&gt;- restClient : RestClient" vertex="1">
           <mxGeometry height="76" width="540" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="s_mail_p3" parent="s_mail" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ guiHoaDonPDF(email : String, pdf : byte[]) : void&lt;br/&gt;+ chayLichNhacSuKienHangNgay() : void&lt;br/&gt;+ chayLichNhacGioHangBoQuen24h() : void" vertex="1">
+        <mxCell id="s_mail_p3" parent="s_mail" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="+ sendHtmlEmail(toEmail : String, toName : String, subject : String,&lt;br/&gt;  htmlContent : String) : boolean&lt;br/&gt;+ sendInvoiceEmail(toEmail : String, toName : String,&lt;br/&gt;  orderCode : String, pdfBytes : byte[]) : boolean" vertex="1">
           <mxGeometry height="76" width="540" y="126" as="geometry" />
         </mxCell>
-        <mxCell id="s_e1" edge="1" parent="1" source="s_ctrl_ord" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="s_svc_ord" value="«gọi»">
+        <mxCell id="s_e1" edge="1" parent="1" source="s_ctrl_ord" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitY=1;jumpStyle=arc;jumpSize=8;fontFamily=Arial;exitX=0.537037;entryX=0;entryY=0.5;" target="s_svc_ord" value="">
           <mxGeometry relative="1" y="-12" as="geometry">
             <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="350" y="645" />
+            </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="s_e2" edge="1" parent="1" source="s_ctrl_des" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="s_svc_des" value="«gọi»">
+        <mxCell id="s_e2" edge="1" parent="1" source="s_ctrl_des" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitY=1;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;exitX=0.574074;entryX=0.142857;" target="s_svc_des" value="«gọi»">
           <mxGeometry relative="1" y="-12" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
@@ -778,7 +896,7 @@
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="s_e4" edge="1" parent="1" source="s_svc_ord" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="s_ipay" value="«sử dụng»">
+        <mxCell id="s_e4" edge="1" parent="1" source="s_charge" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;entryX=0.25463;" target="s_ipay" value="">
           <mxGeometry relative="1" y="-12" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
@@ -788,21 +906,260 @@
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="s_e6" edge="1" parent="1" source="s_svc_ord" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.8;exitY=1;entryX=0.2;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="s_mail" value="«gửi hóa đơn»">
+        <mxCell id="s_e6" edge="1" parent="1" source="s_order_mail" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.8;exitY=1;entryX=0.2;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="s_mail" value="«gửi hóa đơn»">
           <mxGeometry relative="1" y="-12" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="492" y="920" />
-              <mxPoint x="1528" y="920" />
+              <mxPoint x="1172" y="959" />
+              <mxPoint x="1528" y="959" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="s_e7" edge="1" parent="1" source="s_svc_ord" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="s_svc_des" value="«kích hoạt QR»">
+        <mxCell id="s_e7" edge="1" parent="1" source="s_svc_ord" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="s_qr" value="">
           <mxGeometry relative="1" y="-12" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-      <mxCell id="s_ctrl_auth" parent="1" vertex="1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;"><mxGeometry x="2100" y="120" width="540" height="202" as="geometry" /></mxCell><mxCell id="s_ctrl_auth_h" parent="s_ctrl_auth" vertex="1" value="&lt;i&gt;&amp;lt;&amp;lt;controller&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;AuthController&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;"><mxGeometry width="540" height="50" as="geometry" /></mxCell><mxCell id="s_ctrl_auth_p2" parent="s_ctrl_auth" vertex="1" value="- authService : AuthService&lt;br/&gt;- authCookieService : AuthCookieService" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;"><mxGeometry y="50" width="540" height="56" as="geometry" /></mxCell><mxCell id="s_ctrl_auth_p3" parent="s_ctrl_auth" vertex="1" value="+ register(req : RegisterRequest) : ApiResponse&lt;br/&gt;+ login(req : LoginRequest) : ApiResponse&lt;br/&gt;+ refresh(req) / logout(res) / me(auth) : ApiResponse" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;"><mxGeometry y="106" width="540" height="96" as="geometry" /></mxCell><mxCell id="s_svc_auth" parent="1" vertex="1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;"><mxGeometry x="2100" y="480" width="540" height="222" as="geometry" /></mxCell><mxCell id="s_svc_auth_h" parent="s_svc_auth" vertex="1" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;AuthService&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;"><mxGeometry width="540" height="50" as="geometry" /></mxCell><mxCell id="s_svc_auth_p2" parent="s_svc_auth" vertex="1" value="- nguoiDungRepo : NguoiDungRepository&lt;br/&gt;- jwtService : JwtService&lt;br/&gt;- loginAttemptService : LoginAttemptService" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;"><mxGeometry y="50" width="540" height="76" as="geometry" /></mxCell><mxCell id="s_svc_auth_p3" parent="s_svc_auth" vertex="1" value="+ register(req : RegisterRequest) : UserInfoResponse&lt;br/&gt;+ login(req : LoginRequest, ip : String) : AuthTokens&lt;br/&gt;+ refreshAccessToken(token : String) : String" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;"><mxGeometry y="126" width="540" height="96" as="geometry" /></mxCell><mxCell id="s_e8" edge="1" parent="1" source="s_ctrl_auth" target="s_svc_auth" value="«gọi»" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;"><mxGeometry relative="1" y="-12" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell><mxCell id="s_svc_jwt" parent="1" vertex="1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;"><mxGeometry x="2100" y="980" width="255" height="202" as="geometry" /></mxCell><mxCell id="s_svc_jwt_h" parent="s_svc_jwt" vertex="1" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;JwtService&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=14;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;"><mxGeometry width="255" height="50" as="geometry" /></mxCell><mxCell id="s_svc_jwt_p2" parent="s_svc_jwt" vertex="1" value="- secretKey : SecretKey&lt;br/&gt;- accessExpirationMs : long" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=6;fontSize=12;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;"><mxGeometry y="50" width="255" height="64" as="geometry" /></mxCell><mxCell id="s_svc_jwt_p3" parent="s_svc_jwt" vertex="1" value="+ generateAccessToken(u) : String&lt;br/&gt;+ generateRefreshToken(u) : String&lt;br/&gt;+ parseAndValidate(tk) : Claims" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=6;fontSize=12;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;"><mxGeometry y="114" width="255" height="88" as="geometry" /></mxCell><mxCell id="s_svc_lock" parent="1" vertex="1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;"><mxGeometry x="2385" y="980" width="255" height="202" as="geometry" /></mxCell><mxCell id="s_svc_lock_h" parent="s_svc_lock" vertex="1" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;LoginAttemptService&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=14;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;"><mxGeometry width="255" height="50" as="geometry" /></mxCell><mxCell id="s_svc_lock_p2" parent="s_svc_lock" vertex="1" value="- nguoiDungRepo : NguoiDungRepo&lt;br/&gt;- auditService : SecurityAuditService" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=6;fontSize=12;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;"><mxGeometry y="50" width="255" height="64" as="geometry" /></mxCell><mxCell id="s_svc_lock_p3" parent="s_svc_lock" vertex="1" value="+ assertAccountNotLocked(u) : void&lt;br/&gt;+ handleFailedPassword(u, ip) : void&lt;br/&gt;+ resetFailures(u) : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=6;fontSize=12;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;"><mxGeometry y="114" width="255" height="88" as="geometry" /></mxCell><mxCell id="s_e9" edge="1" parent="1" source="s_svc_auth" target="s_svc_jwt" value="«sử dụng»" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.24;exitY=1;entryX=0.5;entryY=0;"><mxGeometry relative="1" y="-12" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell><mxCell id="s_e10" edge="1" parent="1" source="s_svc_auth" target="s_svc_lock" value="«sử dụng»" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.76;exitY=1;entryX=0.5;entryY=0;"><mxGeometry relative="1" y="-12" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell></root>
+      <mxCell id="s_ctrl_auth" parent="1" vertex="1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;"><mxGeometry x="2100" y="120" width="540" height="202" as="geometry" /></mxCell><mxCell id="s_ctrl_auth_h" parent="s_ctrl_auth" vertex="1" value="&lt;i&gt;&amp;lt;&amp;lt;controller&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;AuthController&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;"><mxGeometry width="540" height="50" as="geometry" /></mxCell><mxCell id="s_ctrl_auth_p2" parent="s_ctrl_auth" vertex="1" value="- authService : AuthService&lt;br/&gt;- authCookieService : AuthCookieService" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;"><mxGeometry y="50" width="540" height="56" as="geometry" /></mxCell><mxCell id="s_ctrl_auth_p3" parent="s_ctrl_auth" vertex="1" value="+ register(req : RegisterRequest) : ApiResponse&lt;br/&gt;+ login(req : LoginRequest) : ApiResponse&lt;br/&gt;+ refresh(req) / logout(res) / me(auth) : ApiResponse" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;"><mxGeometry y="106" width="540" height="96" as="geometry" /></mxCell><mxCell id="s_svc_auth" parent="1" vertex="1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;"><mxGeometry x="2100" y="480" width="540" height="222" as="geometry" /></mxCell><mxCell id="s_svc_auth_h" parent="s_svc_auth" vertex="1" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;AuthService&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;"><mxGeometry width="540" height="50" as="geometry" /></mxCell><mxCell id="s_svc_auth_p2" parent="s_svc_auth" vertex="1" value="- nguoiDungRepo : NguoiDungRepository&lt;br/&gt;- jwtService : JwtService&lt;br/&gt;- loginAttemptService : LoginAttemptService" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;"><mxGeometry y="50" width="540" height="76" as="geometry" /></mxCell><mxCell id="s_svc_auth_p3" parent="s_svc_auth" vertex="1" value="+ register(req : RegisterRequest) : UserInfoResponse&lt;br/&gt;+ login(req : LoginRequest, ip : String) : AuthTokens&lt;br/&gt;+ refreshAccessToken(token : String) : String" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;"><mxGeometry y="126" width="540" height="96" as="geometry" /></mxCell><mxCell id="s_e8" edge="1" parent="1" source="s_ctrl_auth" target="s_svc_auth" value="«gọi»" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;"><mxGeometry relative="1" y="-12" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell><mxCell id="s_svc_jwt" parent="1" vertex="1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;"><mxGeometry x="2100" y="980" width="255" height="202" as="geometry" /></mxCell><mxCell id="s_svc_jwt_h" parent="s_svc_jwt" vertex="1" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;JwtService&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=14;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;"><mxGeometry width="255" height="50" as="geometry" /></mxCell><mxCell id="s_svc_jwt_p2" parent="s_svc_jwt" vertex="1" value="- secretKey : SecretKey&lt;br/&gt;- accessExpirationMs : long" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=6;fontSize=12;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;"><mxGeometry y="50" width="255" height="64" as="geometry" /></mxCell><mxCell id="s_svc_jwt_p3" parent="s_svc_jwt" vertex="1" value="+ generateAccessToken(u) : String&lt;br/&gt;+ generateRefreshToken(u) : String&lt;br/&gt;+ parseAndValidate(tk) : Claims" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=6;fontSize=12;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;"><mxGeometry y="114" width="255" height="88" as="geometry" /></mxCell><mxCell id="s_svc_lock" parent="1" vertex="1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;"><mxGeometry x="2385" y="980" width="255" height="202" as="geometry" /></mxCell><mxCell id="s_svc_lock_h" parent="s_svc_lock" vertex="1" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;LoginAttemptService&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=14;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;"><mxGeometry width="255" height="50" as="geometry" /></mxCell><mxCell id="s_svc_lock_p2" parent="s_svc_lock" vertex="1" value="- nguoiDungRepo : NguoiDungRepo&lt;br/&gt;- auditService : SecurityAuditService" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=6;fontSize=12;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;"><mxGeometry y="50" width="255" height="64" as="geometry" /></mxCell><mxCell id="s_svc_lock_p3" parent="s_svc_lock" vertex="1" value="+ assertAccountNotLocked(u) : void&lt;br/&gt;+ handleFailedPassword(u, ip) : void&lt;br/&gt;+ resetFailures(u) : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=6;fontSize=12;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;"><mxGeometry y="114" width="255" height="88" as="geometry" /></mxCell><mxCell id="s_e9" edge="1" parent="1" source="s_svc_auth" target="s_svc_jwt" value="«sử dụng»" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.24;exitY=1;entryX=0.5;entryY=0;"><mxGeometry relative="1" y="-12" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell><mxCell id="s_e10" edge="1" parent="1" source="s_svc_auth" target="s_svc_lock" value="«sử dụng»" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.76;exitY=1;entryX=0.5;entryY=0;"><mxGeometry relative="1" y="-12" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>  <mxCell id="s_buy" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="60" y="1350" width="540" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="s_buy_h" parent="s_buy" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;PremiumPaymentService&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="540" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_buy_p2" parent="s_buy" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- purchases : GiaoDichPremiumRepository&lt;br/&gt;- premium : PremiumService&lt;br/&gt;- gateway : PaymentGateway">
+          <mxGeometry x="0" y="50" width="540" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="s_buy_p3" parent="s_buy" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="+ reserve(userId : Long) : Long&lt;br/&gt;+ checkout(userId : Long, id : Long) : PremiumCheckout&lt;br/&gt;+ confirm(code : String, amount : BigDecimal, success : boolean)&lt;br/&gt;  : PayOsWebhookResponse">
+          <mxGeometry x="0" y="125" width="540" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="s_ctrl_premium" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="740" y="1350" width="540" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="s_ctrl_premium_h" parent="s_ctrl_premium" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;controller&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;PremiumController&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="540" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_ctrl_premium_p2" parent="s_ctrl_premium" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- premium : PremiumService&lt;br/&gt;- payments : PremiumPaymentService">
+          <mxGeometry x="0" y="50" width="540" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="s_ctrl_premium_p3" parent="s_ctrl_premium" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="+ status(userId : Long) : ApiResponse&amp;lt;PremiumStatus&amp;gt;&lt;br/&gt;+ checkout(userId : Long) : ApiResponse&amp;lt;PremiumCheckout&amp;gt;&lt;br/&gt;+ add(userId : Long, id : Long) : ApiResponse&amp;lt;PremiumStatus&amp;gt;&lt;br/&gt;+ remove(userId : Long, id : Long) : ApiResponse&amp;lt;PremiumStatus&amp;gt;">
+          <mxGeometry x="0" y="115" width="540" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="s_premium" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="1420" y="1350" width="540" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="s_premium_h" parent="s_premium" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;PremiumService&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="540" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_premium_p2" parent="s_premium" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- users : NguoiDungRepository&lt;br/&gt;- designs : ThietKeCaNhanRepository&lt;br/&gt;- purchases : GiaoDichPremiumRepository">
+          <mxGeometry x="0" y="50" width="540" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="s_premium_p3" parent="s_premium" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="+ isActive(userId : Long) : boolean&lt;br/&gt;+ status(userId : Long) : PremiumStatus&lt;br/&gt;+ favorite(userId : Long, designId : Long, selected : boolean) : PremiumStatus">
+          <mxGeometry x="0" y="125" width="540" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="s_remind" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="2100" y="1350" width="540" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="s_remind_h" parent="s_remind" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;PremiumReminderSender&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="540" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_remind_p2" parent="s_remind" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- purchases : GiaoDichPremiumRepository&lt;br/&gt;- mail : BrevoEmailService">
+          <mxGeometry x="0" y="50" width="540" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="s_remind_p3" parent="s_remind" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="+ send(id : Long) : void">
+          <mxGeometry x="0" y="115" width="540" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_e11" edge="1" parent="1" source="s_ctrl_premium" target="s_buy" value="thanh toán" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;dashed=1;endArrow=open;endFill=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry" />
+        </mxCell>
+        <mxCell id="s_e12" edge="1" parent="1" source="s_ctrl_premium" target="s_premium" value="gói và yêu thích" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;dashed=1;endArrow=open;endFill=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry" />
+        </mxCell>
+        <mxCell id="s_e13" edge="1" parent="1" source="s_buy" target="s_ipay" value="tạo liên kết" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;dashed=1;endArrow=open;endFill=0;exitX=0.5;exitY=0;entryX=0.5;entryY=1;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry" />
+        </mxCell>
+        <mxCell id="s_e14" edge="1" parent="1" source="s_buy" target="s_premium" value="kiểm tra hạn gói" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;dashed=1;endArrow=open;endFill=0;exitX=0.5;exitY=1;entryX=0.5;entryY=1;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry">
+            <Array as="points">
+              <mxPoint x="330" y="1640" />
+              <mxPoint x="1690" y="1640" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s_e15" edge="1" parent="1" source="s_remind" target="s_mail" value="nhắc trước 3 ngày" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;dashed=1;endArrow=open;endFill=0;exitX=0.5;exitY=0;entryX=0.5;entryY=1;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry">
+            <Array as="points">
+              <mxPoint x="2370" y="1270" />
+              <mxPoint x="1690" y="1270" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s_allocation" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="710" y="367" width="260" height="158" as="geometry" />
+        </mxCell>
+        <mxCell id="s_allocation_h" parent="s_allocation" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;record&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;ShipmentAllocation&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="260" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_allocation_p2" parent="s_allocation" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- boxes : int&lt;br/&gt;- lines : List&amp;lt;ShipmentLineRequest&amp;gt;">
+          <mxGeometry x="0" y="50" width="260" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="s_allocation_p3" parent="s_allocation" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="~ forOrder(cart, shipments)&lt;br/&gt;~ needsReview(cart, shipments) : boolean">
+          <mxGeometry x="0" y="102" width="260" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="s_plan" edge="1" parent="1" source="s_svc_ord" target="s_allocation" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;dashed=1;endArrow=open;endFill=0;exitY=0;entryY=1;entryX=0.5;exitX=0.8;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry">
+            <Array as="points">
+              <mxPoint x="621" y="542" />
+              <mxPoint x="840" y="542" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s_query" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="60" y="367" width="275" height="158" as="geometry" />
+        </mxCell>
+        <mxCell id="s_query_h" parent="s_query" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;OrderQueryService&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="275" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_query_p2" parent="s_query" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- orderAccess : OrderAccessService&lt;br/&gt;- orders : DonHangRepository">
+          <mxGeometry x="0" y="50" width="275" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="s_query_p3" parent="s_query" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="+ listUserOrders(userId, status, page, limit)&lt;br/&gt;+ getOrderDetail(userId, orderCode)">
+          <mxGeometry x="0" y="102" width="275" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="s_get" edge="1" parent="1" source="s_ctrl_ord" target="s_query" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;dashed=1;endArrow=open;endFill=0;exitY=1;entryX=0.5;entryY=0;exitX=0.25463;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry" />
+        </mxCell>
+        <mxCell id="s_own" edge="1" parent="1" source="s_query" target="s_access" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;dashed=1;endArrow=open;endFill=0;exitX=0.5;exitY=1;entryY=0;entryX=0.5;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry" />
+        </mxCell>
+        <mxCell id="s_cancel" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="385" y="367" width="295" height="158" as="geometry" />
+        </mxCell>
+        <mxCell id="s_cancel_h" parent="s_cancel" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;OrderCancellationService&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="295" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_cancel_p2" parent="s_cancel" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- orderAccess : OrderAccessService&lt;br/&gt;- refunds : RefundService">
+          <mxGeometry x="0" y="50" width="295" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="s_cancel_p3" parent="s_cancel" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="+ cancelOrder(userId, code, request, clientIp)&lt;br/&gt;+ expireUnpaidOrder(orderId, closedCodes)">
+          <mxGeometry x="0" y="102" width="295" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="s_expiry" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="1090" y="367" width="350" height="158" as="geometry" />
+        </mxCell>
+        <mxCell id="s_expiry_h" parent="s_expiry" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;OrderExpiryScheduler&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="350" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_expiry_p2" parent="s_expiry" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- cancellations : OrderCancellationService&lt;br/&gt;- gateway : PaymentGateway">
+          <mxGeometry x="0" y="50" width="350" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="s_expiry_p3" parent="s_expiry" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="+ expireOrders() : void&lt;br/&gt;- checkPaymentAndExpire(orderId) : void">
+          <mxGeometry x="0" y="102" width="350" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="s_cancel_in" edge="1" parent="1" source="s_ctrl_ord" target="s_cancel" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;dashed=1;endArrow=open;endFill=0;exitX=0.8;exitY=1;entryX=0.36271;entryY=0;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry" />
+        </mxCell>
+        <mxCell id="s_cancel_owner" edge="1" parent="1" source="s_cancel" target="s_access" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;dashed=1;endArrow=open;endFill=0;exitX=0.36271;exitY=1;entryY=0;entryX=0.82;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry">
+            <Array as="points">
+              <mxPoint x="492" y="542" />
+              <mxPoint x="285.5" y="542" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s_cancel_expire" edge="1" parent="1" source="s_expiry" target="s_cancel" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;dashed=1;endArrow=open;endFill=0;exitX=0.5;exitY=0;entryX=0.81356;entryY=0;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry">
+            <Array as="points">
+              <mxPoint x="1265" y="343" />
+              <mxPoint x="625" y="343" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s_access" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="60" y="560" width="275" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="s_access_h" parent="s_access" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;OrderAccessService&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="275" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_access_p2" parent="s_access" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- orders : DonHangRepository">
+          <mxGeometry x="0" y="50" width="275" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="s_access_p3" parent="s_access" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="+ loadOwnedOrder(userId, orderCode)&lt;br/&gt;+ lockOwnedOrder(userId, orderCode)&lt;br/&gt;- requireOwner(userId, result)">
+          <mxGeometry x="0" y="98" width="275" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="s_charge" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="60" y="780" width="275" height="158" as="geometry" />
+        </mxCell>
+        <mxCell id="s_charge_h" parent="s_charge" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;PaymentService&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="275" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_charge_p2" parent="s_charge" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- orderAccess : OrderAccessService&lt;br/&gt;- paymentGateway : PaymentGateway">
+          <mxGeometry x="0" y="50" width="275" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="s_charge_p3" parent="s_charge" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="+ createPayOsPayment(userId, orderCode)&lt;br/&gt;+ handlePayOsWebhookPayload(payload, ip)">
+          <mxGeometry x="0" y="102" width="275" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="s_invoice" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="385" y="780" width="295" height="158" as="geometry" />
+        </mxCell>
+        <mxCell id="s_invoice_h" parent="s_invoice" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;InvoicePdfService&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="295" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_invoice_p2" parent="s_invoice" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- orderAccess : OrderAccessService&lt;br/&gt;- payments : ThanhToanRepository">
+          <mxGeometry x="0" y="50" width="295" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="s_invoice_p3" parent="s_invoice" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="+ generateInvoicePdf(userId, orderCode)&lt;br/&gt;+ generateInvoicePdfForOrder(order)">
+          <mxGeometry x="0" y="102" width="295" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="s_order_mail" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="740" y="780" width="540" height="158" as="geometry" />
+        </mxCell>
+        <mxCell id="s_order_mail_h" parent="s_order_mail" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;InvoiceEmailListener&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="540" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_order_mail_p2" parent="s_order_mail" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- invoices : InvoicePdfService&lt;br/&gt;- email : BrevoEmailService">
+          <mxGeometry x="0" y="50" width="540" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="s_order_mail_p3" parent="s_order_mail" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="+ sendInvoice(event : OrderPaid) : void">
+          <mxGeometry x="0" y="102" width="540" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="s_pay_lock" edge="1" parent="1" source="s_charge" target="s_access" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;dashed=1;endArrow=open;endFill=0;exitX=0.5;exitY=0;entryX=0.5;entryY=1;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry" />
+        </mxCell>
+        <mxCell id="s_invoice_read" edge="1" parent="1" source="s_invoice" target="s_access" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;dashed=1;endArrow=open;endFill=0;exitX=0.5;exitY=0;entryX=0.82;entryY=1;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry">
+            <Array as="points">
+              <mxPoint x="532.5" y="755" />
+              <mxPoint x="285.5" y="755" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s_invoice_mail" edge="1" parent="1" source="s_order_mail" target="s_invoice" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;dashed=1;endArrow=open;endFill=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry" />
+        </mxCell>
+        <mxCell id="s_order_paid" edge="1" parent="1" source="s_charge" target="s_order_mail" value="OrderPaid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;dashed=1;endArrow=open;endFill=0;exitX=0.8;exitY=1;entryX=0.25;entryY=1;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry">
+            <Array as="points">
+              <mxPoint x="280" y="959" />
+              <mxPoint x="875" y="959" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s_qr" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="740" y="560" width="210" height="182" as="geometry" />
+        </mxCell>
+        <mxCell id="s_qr_h" parent="s_qr" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;GreetingQrService&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="210" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_qr_p2" parent="s_qr" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- generator : QrCodeGenerator&lt;br/&gt;- greetingUrl : String">
+          <mxGeometry x="0" y="50" width="210" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="s_qr_p3" parent="s_qr" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="+ createForDesign(qr)&lt;br/&gt;+ assignToOrder(order, ids)&lt;br/&gt;+ imagesByDesign(orderId)&lt;br/&gt;+ deactivateForOrder(orderId)">
+          <mxGeometry x="0" y="106" width="210" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="s_des_qr" edge="1" parent="1" source="s_svc_des" target="s_qr" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;dashed=1;endArrow=open;endFill=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry" />
+        </mxCell>
+      </root>
     </mxGraphModel>
   </diagram>
 </mxfile>

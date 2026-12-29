@@ -1,6 +1,7 @@
 package vn.quatangviet.backend.service.order;
 
 import jakarta.persistence.criteria.Predicate;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -18,6 +19,7 @@ import vn.quatangviet.backend.model.entity.DonHang;
 import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.model.entity.TrangThaiDon;
 import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
+import vn.quatangviet.backend.repository.order.DiemGiaoHangRepository;
 import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.service.auth.SecurityAuditService;
 
@@ -30,6 +32,7 @@ import java.util.Locale;
 public class AdminOrderService {
 
     private final DonHangRepository orders;
+    private final DiemGiaoHangRepository shipments;
     private final NguoiDungRepository users;
     private final SecurityAuditService auditService;
 
@@ -37,7 +40,17 @@ public class AdminOrderService {
             DonHangRepository orders,
             NguoiDungRepository users,
             SecurityAuditService auditService) {
+        this(orders, null, users, auditService);
+    }
+
+    @Autowired
+    public AdminOrderService(
+            DonHangRepository orders,
+            DiemGiaoHangRepository shipments,
+            NguoiDungRepository users,
+            SecurityAuditService auditService) {
         this.orders = orders;
+        this.shipments = shipments;
         this.users = users;
         this.auditService = auditService;
     }
@@ -52,11 +65,15 @@ public class AdminOrderService {
             Integer limit) {
         int safePage = page == null || page < 1 ? 1 : page;
         int safeLimit = limit == null || limit < 1 ? 12 : Math.min(limit, 50);
+        if (from != null && to != null && from.isAfter(to)) {
+            throw AppException.forField(ErrorCode.INVALID_DATE_RANGE, "to", "Ngày kết thúc không được trước ngày bắt đầu");
+        }
+        TrangThaiDon filter = status == null || status.isBlank() ? null : parseStatus(status, "status");
 
         Specification<DonHang> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
-            if (status != null && !status.isBlank()) {
-                predicates.add(cb.equal(root.get("trangThai"), parseStatus(status)));
+            if (filter != null) {
+                predicates.add(cb.equal(root.get("trangThai"), filter));
             }
             if (q != null && !q.isBlank()) {
                 String pattern = "%" + q.trim().toLowerCase(Locale.ROOT) + "%";
@@ -98,16 +115,17 @@ public class AdminOrderService {
             AdminOrderStatusRequest request,
             Long adminId,
             String clientIp) {
-        DonHang order = orders.findBySoDonHangIgnoreCase(orderCode.trim())
+        DonHang order = orders.findLockedBySoDonHang(orderCode.trim().toUpperCase(Locale.ROOT))
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
-        TrangThaiDon next = parseStatus(request.trangThai());
+        TrangThaiDon next = parseStatus(request.trangThai(), "trangThai");
 
-        if (!isValidTransition(order.getTrangThai(), next)) {
-            throw new AppException(ErrorCode.INVALID_ORDER_STATUS);
-        }
+        validateTransition(order.getTrangThai(), next);
 
         order.setTrangThai(next);
         orders.save(order);
+        if (shipments != null) {
+            shipments.updateStatusByOrderId(order.getMaDonHang(), next.name());
+        }
 
         NguoiDung admin = adminId != null ? users.findById(adminId).orElse(null) : null;
         auditService.recordEvent(
@@ -125,20 +143,25 @@ public class AdminOrderService {
         );
     }
 
-    private boolean isValidTransition(TrangThaiDon current, TrangThaiDon next) {
-        return switch (current) {
-            case PAID -> next == TrangThaiDon.PREPARING;
-            case PREPARING -> next == TrangThaiDon.SHIPPING;
-            case SHIPPING -> next == TrangThaiDon.DELIVERED;
-            default -> false;
+    private void validateTransition(TrangThaiDon current, TrangThaiDon next) {
+        String message = switch (current) {
+            case PENDING -> "Vui lòng chờ xác nhận thanh toán";
+            case PAID -> next == TrangThaiDon.PREPARING ? null : "Hãy chuyển đơn sang bước chuẩn bị quà";
+            case PREPARING -> next == TrangThaiDon.SHIPPING ? null : "Hãy chuyển đơn sang trạng thái đang giao";
+            case SHIPPING -> next == TrangThaiDon.DELIVERED ? null : "Chỉ có thể xác nhận đã giao hàng";
+            case DELIVERED -> "Đơn hàng này đã giao thành công";
+            case CANCELLED -> "Không thể cập nhật đơn đã hủy";
         };
+        if (message != null) {
+            throw AppException.forField(ErrorCode.INVALID_ORDER_STATUS, "trangThai", message);
+        }
     }
 
-    private TrangThaiDon parseStatus(String raw) {
+    private TrangThaiDon parseStatus(String raw, String field) {
         try {
             return TrangThaiDon.valueOf(raw.trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException ex) {
-            throw new AppException(ErrorCode.INVALID_ORDER_STATUS);
+            throw AppException.forField(ErrorCode.INVALID_ORDER_STATUS, field, "Vui lòng chọn lại trạng thái đơn hàng");
         }
     }
 }

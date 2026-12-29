@@ -21,7 +21,6 @@ import vn.quatangviet.backend.repository.order.MucGioHangRepository;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
 @Service
 public class CartService {
@@ -48,79 +47,91 @@ public class CartService {
     @Transactional(readOnly = true)
     public CartResponse getCart(Long userId) {
         List<MucGioHang> items = cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(userId);
-        return pricing.calculateCart(items);
+        return pricing.calculateCart(userId, items);
     }
 
     @Transactional
     public CartItemMutationResponse addItem(Long userId, CartItemAddRequest request) {
-        NguoiDung user = users.findById(userId)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+        NguoiDung user = lockCartOwner(userId);
         HopQua product = products.findById(request.maHopQua())
-                .filter(p -> "ACTIVE".equalsIgnoreCase(p.getTrangThai()))
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
 
-        ThietKeCaNhan design = null;
-        if (request.maThietKe() != null) {
-            design = designs.findById(request.maThietKe())
-                    .filter(d -> Objects.equals(d.getNguoiDung().getMaNguoiDung(), userId))
-                    .orElseThrow(() -> new AppException(ErrorCode.DESIGN_NOT_FOUND));
-        }
+        ThietKeCaNhan design = findDesign(request.maThietKe());
+        DesignValidator.check(userId, product, design);
+        List<MucGioHang> items = cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(userId);
+        long inCart = quantityOf(items, product);
+        StockValidator.checkAddition(product, inCart, request.soLuong());
 
-        Optional<MucGioHang> existing = design != null
-                ? cartItems.findByNguoiDung_MaNguoiDungAndHopQua_MaHopQuaAndThietKeCaNhan_MaThietKe(
-                        userId, product.getMaHopQua(), design.getMaThietKe())
-                : cartItems.findByNguoiDung_MaNguoiDungAndHopQua_MaHopQuaAndThietKeCaNhanIsNull(
-                        userId, product.getMaHopQua());
-
-        MucGioHang item = existing.orElseGet(() -> {
-            MucGioHang fresh = new MucGioHang();
-            fresh.setNguoiDung(user);
-            fresh.setHopQua(product);
-            return fresh;
-        });
-        if (design != null) {
-            item.setThietKeCaNhan(design);
-        }
-
-        int newQty = existing.isPresent() ? item.getSoLuong() + request.soLuong() : request.soLuong();
-        if (newQty > product.getTonKho()) {
-            throw new AppException(ErrorCode.OUT_OF_STOCK);
-        }
-        item.setSoLuong(newQty);
+        int totalCartQty = items.stream().mapToInt(MucGioHang::getSoLuong).sum() + request.soLuong();
+        MucGioHang item = items.stream()
+                .filter(row -> request.maHopQua().equals(row.getHopQua().getMaHopQua()))
+                .filter(row -> Objects.equals(request.maThietKe(), designId(row)))
+                .findFirst()
+                .orElseGet(() -> newItem(user, product, design));
+        item.setSoLuong(item.getSoLuong() + request.soLuong());
         MucGioHang saved = cartItems.save(item);
-
-        int totalCartQty = cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(userId)
-                .stream()
-                .mapToInt(MucGioHang::getSoLuong)
-                .sum();
         return new CartItemMutationResponse(saved.getMaMucGioHang(), totalCartQty);
     }
 
     @Transactional
     public CartItemUpdateResponse updateItem(Long userId, Long itemId, CartItemUpdateRequest request) {
-        MucGioHang item = cartItems.findById(itemId)
-                .orElseThrow(() -> new AppException(ErrorCode.CART_ITEM_NOT_FOUND));
-        if (!Objects.equals(item.getNguoiDung().getMaNguoiDung(), userId)) {
-            throw new AppException(ErrorCode.FORBIDDEN);
-        }
-        if (request.soLuong() > item.getHopQua().getTonKho()) {
-            throw new AppException(ErrorCode.OUT_OF_STOCK);
-        }
+        MucGioHang item = findItemForUpdate(userId, itemId);
+        List<MucGioHang> items = cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(userId);
+        long otherLines = quantityOf(items, item.getHopQua()) - item.getSoLuong();
+        StockValidator.checkUpdate(item.getHopQua(), otherLines, request.soLuong());
         item.setSoLuong(request.soLuong());
         cartItems.save(item);
 
-        CartResponse updated = getCart(userId);
+        CartResponse updated = pricing.calculateCart(userId, items);
         return new CartItemUpdateResponse(true, updated.tongTamTinhThanhToan());
     }
 
     @Transactional
     public DeleteResponse deleteItem(Long userId, Long itemId) {
+        cartItems.delete(findItemForUpdate(userId, itemId));
+        return new DeleteResponse(true);
+    }
+
+    private long quantityOf(List<MucGioHang> items, HopQua product) {
+        return items.stream()
+                .filter(item -> product.getMaHopQua().equals(item.getHopQua().getMaHopQua()))
+                .mapToLong(MucGioHang::getSoLuong)
+                .sum();
+    }
+
+    private ThietKeCaNhan findDesign(Long designId) {
+        if (designId == null) {
+            return null;
+        }
+        return designs.findById(designId)
+                .orElseThrow(() -> new AppException(ErrorCode.DESIGN_NOT_FOUND));
+    }
+
+    private Long designId(MucGioHang item) {
+        return item.getThietKeCaNhan() == null ? null : item.getThietKeCaNhan().getMaThietKe();
+    }
+
+    private MucGioHang newItem(NguoiDung user, HopQua product, ThietKeCaNhan design) {
+        MucGioHang item = new MucGioHang();
+        item.setNguoiDung(user);
+        item.setHopQua(product);
+        item.setThietKeCaNhan(design);
+        item.setSoLuong(0);
+        return item;
+    }
+
+    private NguoiDung lockCartOwner(Long userId) {
+        return users.findLockedByMaNguoiDung(userId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+    }
+
+    private MucGioHang findItemForUpdate(Long userId, Long itemId) {
+        lockCartOwner(userId);
         MucGioHang item = cartItems.findById(itemId)
                 .orElseThrow(() -> new AppException(ErrorCode.CART_ITEM_NOT_FOUND));
         if (!Objects.equals(item.getNguoiDung().getMaNguoiDung(), userId)) {
             throw new AppException(ErrorCode.FORBIDDEN);
         }
-        cartItems.delete(item);
-        return new DeleteResponse(true);
+        return item;
     }
 }

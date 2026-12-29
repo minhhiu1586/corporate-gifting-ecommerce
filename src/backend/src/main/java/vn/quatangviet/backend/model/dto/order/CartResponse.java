@@ -11,4 +11,8 @@ public record CartResponse(
         BigDecimal tongPhuPhiPremium,
         boolean mienPhiPremium,
         BigDecimal tongTamTinhThanhToan) {
+
+    public BigDecimal merchandiseTotal() {
+        return tamTinh.subtract(giamTheoSoLuong);
+    }
 }

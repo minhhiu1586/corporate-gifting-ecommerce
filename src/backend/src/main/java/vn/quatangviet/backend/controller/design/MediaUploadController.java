@@ -36,6 +36,7 @@ public class MediaUploadController {
     @SecurityRequirement(name = "BearerAuth")
     @ApiResponse(responseCode = "201", description = "Tải ảnh thành công", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "401", ref = "#/components/responses/Unauthorized")
+    @ApiResponse(responseCode = "503", description = "Tạm thời chưa thể tải ảnh lên")
     @PostMapping(
             value = "/media",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
@@ -48,7 +49,7 @@ public class MediaUploadController {
     }
 
     @Operation(tags = "Canvas Studio và Mã QR", summary = "Xem ảnh lưu cục bộ khi chạy dev",
-        description = "Phục vụ ảnh đã lưu cục bộ khi máy chưa cấu hình khóa Cloudinary.")
+        description = "Chỉ đọc ảnh cũ đã lưu trên máy phát triển.")
     @GetMapping("/files/{folder}/{filename}")
     public ResponseEntity<byte[]> getLocalFile(
             @PathVariable String folder,
