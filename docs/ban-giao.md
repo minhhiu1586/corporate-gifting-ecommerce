@@ -32,6 +32,10 @@ Phúc phụ trách phần này. Các API giữ nguyên đường dẫn và tên 
 
 ### Mở thiệp bằng mã QR
 
+Khi khách đặt lại, Phúc gửi `maThietKe` như cũ. Để lấy ảnh in, gọi API-24 bằng `soDonHang` của đơn cần in. Đặt `data.items[].qrLoiChuc.qrImageBase64` vào lớp QR riêng trên Canvas, thay ảnh xem trước của API-13. Nếu `qrLoiChuc` là `null`, bỏ lớp QR. Không lưu ảnh chỉ theo `maThietKe` vì hai đơn dùng cùng thiết kế có mã khác nhau.
+
+Kim Cương đối chiếu lượt quét theo `ma_qr` và `ma_don_hang`. Nếu chỉ nối theo `ma_thiet_ke`, một lượt quét có thể bị tính cho nhiều đơn.
+
 Phúc gọi API-14 khi người nhận mở trang. Chỉ gọi API-15 một lần sau khi tải thiệp thành công. Nếu một trong hai API trả 404, xóa nội dung thiệp đang hiển thị và báo “Thiệp này hiện chưa khả dụng”. Không yêu cầu đăng nhập. Khi người mua xem trước trong Canvas, dùng dữ liệu đang thiết kế và không ghi lượt quét.
 
 Kim Cương chỉ tính lượt quét đã ghi nhận, bỏ các lượt bị đánh dấu nghi ngờ. Phản hồi 404 không tạo bản ghi lượt quét.

@@ -3,7 +3,6 @@ package vn.quatangviet.backend.service.design;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.quatangviet.backend.exception.AppException;
@@ -18,7 +17,6 @@ import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.model.entity.ThietKeCaNhan;
 import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
 import vn.quatangviet.backend.repository.catalog.HopQuaRepository;
-import vn.quatangviet.backend.repository.design.MaQrLoiChucRepository;
 import vn.quatangviet.backend.repository.design.MauThiepRepository;
 import vn.quatangviet.backend.repository.design.ThietKeCaNhanRepository;
 
@@ -29,34 +27,28 @@ import java.util.List;
 public class DesignService {
 
     private final ThietKeCaNhanRepository designs;
-    private final MaQrLoiChucRepository qrCodes;
+    private final GreetingQrService greetingQr;
     private final HopQuaRepository products;
     private final MauThiepRepository templates;
     private final NguoiDungRepository users;
-    private final QrCodeGenerator qrGenerator;
     private final HtmlSanitizer sanitizer;
     private final ObjectMapper objectMapper;
-    private final String frontendBaseUrl;
 
     public DesignService(
             ThietKeCaNhanRepository designs,
-            MaQrLoiChucRepository qrCodes,
+            GreetingQrService greetingQr,
             HopQuaRepository products,
             MauThiepRepository templates,
             NguoiDungRepository users,
-            QrCodeGenerator qrGenerator,
             HtmlSanitizer sanitizer,
-            ObjectMapper objectMapper,
-            @Value("${app.frontend.base-url:http://localhost:3000}") String frontendBaseUrl) {
+            ObjectMapper objectMapper) {
         this.designs = designs;
-        this.qrCodes = qrCodes;
+        this.greetingQr = greetingQr;
         this.products = products;
         this.templates = templates;
         this.users = users;
-        this.qrGenerator = qrGenerator;
         this.sanitizer = sanitizer;
         this.objectMapper = objectMapper;
-        this.frontendBaseUrl = frontendBaseUrl.replaceAll("/+$", "");
     }
 
     @Transactional
@@ -95,27 +87,21 @@ public class DesignService {
 
         ThietKeCaNhan savedDesign = designs.save(design);
 
-        String uniqueCode = allocateUniqueCode();
         MaQrLoiChuc qr = new MaQrLoiChuc();
         qr.setThietKeCaNhan(savedDesign);
-        qr.setMaDuyNhat(uniqueCode);
         qr.setTenNguoiGui(sanitizer.clean(request.tenNguoiGui()));
         qr.setTenNguoiNhan(sanitizer.clean(request.tenNguoiNhan()));
         qr.setLoiChuc(sanitizer.clean(request.loiChuc()));
         qr.setDuongDanVideo(trimToNull(request.duongDanVideo()));
         qr.setNhacNenUrl(trimToNull(request.nhacNenUrl()));
-        qr.setDaKichHoat(false);
-        qrCodes.save(qr);
-
-        String qrUrl = frontendBaseUrl + "/greeting/" + uniqueCode;
-        String qrImageBase64 = qrGenerator.toBase64PngDataUri(qrUrl);
+        var image = greetingQr.createForDesign(qr);
 
         return new DesignCreateResponse(
                 savedDesign.getMaThietKe(),
                 premiumFee,
-                uniqueCode,
-                qrUrl,
-                qrImageBase64
+                image.maQrDuyNhat(),
+                image.urlQr(),
+                image.qrImageBase64()
         );
     }
 
@@ -134,16 +120,6 @@ public class DesignService {
                         d.getPhuPhiPremium(),
                         d.getNgayCapNhat()))
                 .toList();
-    }
-
-    private String allocateUniqueCode() {
-        for (int attempt = 0; attempt < 5; attempt++) {
-            String candidate = qrGenerator.generateUniqueCode();
-            if (!qrCodes.existsByMaDuyNhatIgnoreCase(candidate)) {
-                return candidate;
-            }
-        }
-        return qrGenerator.generateUniqueCode();
     }
 
     private String serializeCanvas(JsonNode canvasNode) {

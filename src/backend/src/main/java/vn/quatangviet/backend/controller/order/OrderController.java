@@ -81,7 +81,8 @@ public class OrderController {
     }
 
     @Operation(tags = "Đơn hàng và Thanh toán", summary = "Xem chi tiết đơn hàng",
-        description = "Trả chi tiết dòng sản phẩm, điểm giao hàng, thanh toán và quyền tự hủy đơn.")
+        description = "Mỗi dòng có thiệp kèm mã và ảnh QR của đơn này tại items[].qrLoiChuc. "
+                + "Trường này là null nếu dòng hàng không có mã QR.")
     @ApiResponse(responseCode = "200", description = "Tải chi tiết đơn hàng thành công", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "403", ref = "#/components/responses/Forbidden")
     @ApiResponse(responseCode = "404", ref = "#/components/responses/NotFound")

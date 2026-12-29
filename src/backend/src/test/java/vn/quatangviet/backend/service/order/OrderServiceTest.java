@@ -34,6 +34,8 @@ import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.repository.order.MucGioHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
 import vn.quatangviet.backend.service.auth.SecurityAuditService;
+import vn.quatangviet.backend.service.design.GreetingQrService;
+import vn.quatangviet.backend.service.design.QrCodeGenerator;
 import vn.quatangviet.backend.service.marketing.VoucherService;
 import vn.quatangviet.backend.service.payment.RefundService;
 
@@ -78,7 +80,8 @@ class OrderServiceTest {
     void setUp() {
         orderService = new OrderService(
                 orders, orderItems, shipments, payments, cartItems, drafts, products,
-                new VoucherService(vouchers, campaigns, users, auditService), qrCodes, users,
+                new VoucherService(vouchers, campaigns, users, auditService),
+                new GreetingQrService(qrCodes, new QrCodeGenerator(), "http://localhost:3000"), users,
                 new PricingCalculator(discounts),
                 new ShippingCalculator(10.850632, 106.771913),
                 auditService, refunds

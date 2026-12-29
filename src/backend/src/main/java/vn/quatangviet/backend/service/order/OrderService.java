@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.exception.ErrorCode;
 import vn.quatangviet.backend.model.dto.common.PaginationMeta;
+import vn.quatangviet.backend.model.dto.design.GreetingQrDto;
 import vn.quatangviet.backend.model.dto.order.CartItemDto;
 import vn.quatangviet.backend.model.dto.order.CartResponse;
 import vn.quatangviet.backend.model.dto.order.OrderCancelRequest;
@@ -25,14 +26,12 @@ import vn.quatangviet.backend.model.entity.ChiTietDon;
 import vn.quatangviet.backend.model.entity.DiemGiaoHang;
 import vn.quatangviet.backend.model.entity.DonHang;
 import vn.quatangviet.backend.model.entity.MaGiamGia;
-import vn.quatangviet.backend.model.entity.MaQrLoiChuc;
 import vn.quatangviet.backend.model.entity.MucGioHang;
 import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.model.entity.ThanhToan;
 import vn.quatangviet.backend.model.entity.TrangThaiDon;
 import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
 import vn.quatangviet.backend.repository.catalog.HopQuaRepository;
-import vn.quatangviet.backend.repository.design.MaQrLoiChucRepository;
 import vn.quatangviet.backend.repository.order.BanNhapDatHangRepository;
 import vn.quatangviet.backend.repository.order.ChiTietDonRepository;
 import vn.quatangviet.backend.repository.order.DiemGiaoHangRepository;
@@ -41,6 +40,7 @@ import vn.quatangviet.backend.repository.order.MucGioHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
 import vn.quatangviet.backend.service.auth.SecurityAuditService;
 import vn.quatangviet.backend.service.common.TaxCodeValidator;
+import vn.quatangviet.backend.service.design.GreetingQrService;
 import vn.quatangviet.backend.service.marketing.VoucherService;
 import vn.quatangviet.backend.service.payment.RefundService;
 
@@ -51,6 +51,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -74,7 +75,7 @@ public class OrderService {
     private final BanNhapDatHangRepository drafts;
     private final HopQuaRepository products;
     private final VoucherService vouchers;
-    private final MaQrLoiChucRepository qrCodes;
+    private final GreetingQrService greetingQr;
     private final NguoiDungRepository users;
     private final PricingCalculator pricing;
     private final ShippingCalculator shipping;
@@ -90,7 +91,7 @@ public class OrderService {
             BanNhapDatHangRepository drafts,
             HopQuaRepository products,
             VoucherService vouchers,
-            MaQrLoiChucRepository qrCodes,
+            GreetingQrService greetingQr,
             NguoiDungRepository users,
             PricingCalculator pricing,
             ShippingCalculator shipping,
@@ -104,7 +105,7 @@ public class OrderService {
         this.drafts = drafts;
         this.products = products;
         this.vouchers = vouchers;
-        this.qrCodes = qrCodes;
+        this.greetingQr = greetingQr;
         this.users = users;
         this.pricing = pricing;
         this.shipping = shipping;
@@ -199,7 +200,7 @@ public class OrderService {
 
         DonHang savedOrder = orders.save(order);
 
-        List<Long> linkedDesignIds = new ArrayList<>();
+        var linkedDesignIds = new HashSet<Long>();
         for (int i = 0; i < userCart.size(); i++) {
             MucGioHang cartItem = userCart.get(i);
             CartItemDto dto = priced.items().get(i);
@@ -230,13 +231,7 @@ public class OrderService {
         }
         shipments.saveAll(shipmentEntities);
 
-        if (!linkedDesignIds.isEmpty()) {
-            List<MaQrLoiChuc> linkedQrs = qrCodes.findByThietKeCaNhan_MaThietKeIn(linkedDesignIds);
-            for (MaQrLoiChuc qr : linkedQrs) {
-                qr.setDonHang(savedOrder);
-            }
-            qrCodes.saveAll(linkedQrs);
-        }
+        greetingQr.assignToOrder(savedOrder, linkedDesignIds);
 
         cartItems.deleteAll(userCart);
         drafts.deleteForUser(userId);
@@ -278,20 +273,10 @@ public class OrderService {
     @Transactional(readOnly = true)
     public OrderDetailResponse getOrderDetail(Long userId, String orderCode) {
         DonHang order = loadOwnedOrder(userId, orderCode);
-        List<OrderItemDetailDto> itemDtos = orderItems
-                .findByDonHang_MaDonHangOrderByMaDongDonAsc(order.getMaDonHang())
-                .stream()
-                .map(d -> new OrderItemDetailDto(
-                        d.getMaDongDon(),
-                        d.getHopQua().getMaHopQua(),
-                        d.getThietKeCaNhan() != null ? d.getThietKeCaNhan().getMaThietKe() : null,
-                        d.getTenHopQuaLucDat(),
-                        d.getSoLuong(),
-                        d.getDonGia(),
-                        d.getPhanTramGiam(),
-                        d.getPhuPhiPremium(),
-                        d.getThanhTien()))
-                .toList();
+        var lines = orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(order.getMaDonHang());
+        Map<Long, GreetingQrDto> images = lines.stream().anyMatch(line -> line.getThietKeCaNhan() != null)
+                ? greetingQr.imagesByDesign(order.getMaDonHang()) : Map.of();
+        var itemDtos = lines.stream().map(line -> OrderItemDetailDto.from(line, images)).toList();
         List<OrderShipmentDetailDto> shipmentDtos = shipments
                 .findByDonHang_MaDonHangOrderByMaDiemGiaoAsc(order.getMaDonHang())
                 .stream()
@@ -362,11 +347,7 @@ public class OrderService {
 
         if (wasPaid) {
             refunds.requestForCancelledOrder(order, clientIp);
-            List<MaQrLoiChuc> linkedQrs = qrCodes.findByDonHang_MaDonHang(order.getMaDonHang());
-            for (MaQrLoiChuc qr : linkedQrs) {
-                qr.setDaKichHoat(false);
-            }
-            qrCodes.saveAll(linkedQrs);
+            greetingQr.deactivateForOrder(order.getMaDonHang());
         }
 
         recordFrequentCancellations(order, userId, clientIp);

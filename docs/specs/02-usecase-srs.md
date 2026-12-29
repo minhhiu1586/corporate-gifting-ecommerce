@@ -83,6 +83,8 @@ Kiểm tra mã chưa giữ lượt. Khi khách đặt đơn, Backend kiểm tra 
 
 ### UC-17. Xem lời chúc qua mã QR
 
+Mỗi thiết kế có QR dùng một mã cho mỗi đơn hàng. Ví dụ, 100 hộp dùng cùng thiết kế và lời chúc trong một đơn sẽ in cùng một mã. Nếu khách đặt lại thiết kế này, đơn mới có mã riêng. Hủy một đơn không làm mất lời chúc trên các thiệp thuộc đơn khác.
+
 Người nhận có thể mở thiệp mà không cần đăng nhập sau khi đơn được thanh toán và mã được kích hoạt. Thiệp vẫn mở được sau khi giao quà, không có thời hạn mặc định. Khi đơn bị hủy, người nhận không còn xem được thiệp.
 
 Nếu không thể mở thiệp, trang chỉ hiện “Thiệp này hiện chưa khả dụng”. Không hiển thị thông tin người gửi, người nhận hay nội dung thiệp và không tính lượt quét.

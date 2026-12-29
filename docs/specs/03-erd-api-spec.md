@@ -45,6 +45,10 @@ Dùng tiền tố `/api/v1`. Hợp đồng Excel có 52 mã API, trong đó Back
 
 ### QR lời chúc
 
+API-13 tạo mã gốc khi lưu thiết kế. API-22 gắn mã đó vào đơn đầu tiên. Khi đặt lại, Backend tạo một dòng mới trong `ma_qr_loi_chuc` cho mỗi thiết kế có mã. Chỉ sao chép tên người gửi, người nhận, lời chúc, đường dẫn video và nhạc nền. Mã mới chưa kích hoạt và chưa có lượt quét. Nếu tạo đơn thất bại, giao dịch cũng hoàn tác việc cấp mã.
+
+API-24 trả `data.items[].qrLoiChuc` theo đúng đơn và thiết kế. Trường này chứa `maQrDuyNhat`, `urlQr` và `qrImageBase64` (ảnh PNG dạng data URL), hoặc `null` nếu dòng hàng không có mã. Đây là QR lời chúc, tách biệt với VietQR thanh toán của API-26.
+
 API-14 và API-15 dùng chung điều kiện. Mã phải có `da_kich_hoat = true` và thuộc đơn `paid`, `preparing`, `shipping` hoặc `delivered`. Không tự đặt hạn khi thanh toán. Nếu mã đã có `ngay_het_han`, chỉ cho mở trước thời điểm đó.
 
 Mã không tồn tại hoặc không đủ điều kiện đều trả HTTP 404 với `NOT_FOUND` và “Thiệp này hiện chưa khả dụng”. API-14 không trả nội dung thiệp. API-15 không ghi lượt quét.

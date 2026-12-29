@@ -61,14 +61,12 @@ class DesignServiceTest {
         objectMapper = new ObjectMapper();
         designService = new DesignService(
                 designs,
-                qrCodes,
+                new GreetingQrService(qrCodes, new QrCodeGenerator(), "http://localhost:3000"),
                 products,
                 templates,
                 users,
-                new QrCodeGenerator(),
                 new HtmlSanitizer(),
-                objectMapper,
-                "http://localhost:3000"
+                objectMapper
         );
     }
 
