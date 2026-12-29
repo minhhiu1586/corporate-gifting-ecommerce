@@ -1,0 +1,5 @@
+# Keep fixture hashes stable when cloning on Windows or Unix.
+.gitattributes text eol=lf
+seeds/** text eol=lf
+exports/m1-3-2026/** text eol=lf
+exports/m1-3-2026/*.csv text eol=crlf

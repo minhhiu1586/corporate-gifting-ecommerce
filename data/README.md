@@ -1,5 +1,43 @@
 # Quản lý dữ liệu nghiệp vụ và dữ liệu hành vi (`data/`)
 
+## Kết quả M1.3 — dữ liệu giả lập năm 2026
+
+**Đang thực hiện, chưa nghiệm thu toàn bộ.** Xem [bảng rà soát](seeds/REVIEW.md).
+
+Đã có [script và hướng dẫn chạy](seeds/README.md), [cấu hình](seeds/config.json) và
+[bộ dữ liệu/thống kê xuất sẵn](exports/m1-3-2026/README.md).
+
+| Dữ liệu | Số lượng |
+| --- | ---: |
+| Hộp quà/combo (Tết 20, năm nhóm còn lại mỗi nhóm 10) | 70 |
+| Bản ghi thiệp và JSON bản nháp | 35 |
+| Khách mẫu: 100 cá nhân, 50 doanh nghiệp | 150 |
+| Đơn năm 2026 | 450 |
+| Đơn đã thanh toán / sự kiện purchase | 415 |
+| Nhật ký hành vi UTM/phễu | 6.000 |
+| Lượt quét QR (950 bình thường, 50 nghi spam) | 1.000 |
+| Nhật ký an toàn | 100 |
+
+450 đơn gồm 405 đã giao, 4 đang giao, 3 chuẩn bị, 3 đã trả tiền chưa chuẩn bị,
+5 chờ thanh toán và 30 hủy trước thanh toán. Chốt trạng thái **31/12/2026 23:59:59**,
+giờ Việt Nam. **Tất cả là dữ liệu mô phỏng; ngày 29–31/12 được giả lập theo yêu cầu.**
+Đơn đặt trong năm không bắt buộc giao hết trong năm; các đơn cuối năm còn xử lý có lịch nhận đầu 2027.
+
+Đã kiểm tra bằng Python và nạp/đọc lại mọi trường trên MySQL 8.0.45 trong instance
+tạm riêng, không sửa database đang dùng. Xem [bằng chứng MySQL](exports/m1-3-2026/mysql_verification.json).
+Đã tạo/validate schema bằng Hibernate thật và đối chiếu bộ tính giá, ship, voucher, BCrypt
+của backend; xem [bằng chứng Java/Hibernate](exports/m1-3-2026/backend_verification.json).
+Không đồng nghĩa đã kiểm thử khởi động toàn bộ Spring Boot, HTTP hoặc E2E.
+
+Ảnh sản phẩm/thumbnail chưa được bàn giao nên để NULL và liệt kê trong
+[asset_dependencies.csv](exports/m1-3-2026/asset_dependencies.csv).
+35 JSON thiệp còn là bản nháp chữ/hình khối; chưa đối chiếu bộ mẫu/định dạng Studio được bàn giao.
+Tài khoản dùng mật khẩu demo công khai lưu BCrypt, không dùng thông tin đăng nhập thật.
+Thanh toán và địa chỉ đều giả lập, không gọi dịch vụ ngoài. Cờ chữ ký của giao dịch thành công
+là kết quả kịch bản mô phỏng, không phải bằng chứng PayOS thật.
+Dữ liệu và báo cáo giữ mã `vai_tro` hiện hành
+`KHACH_HANG`/`DOANH_NGHIEP`; tên diễn giải giúp phân biệt cá nhân và doanh nghiệp.
+
 ## 1. Quy mô dữ liệu theo yêu cầu Mục I.2
 
 Hệ thống lưu dữ liệu trong MySQL 8.0 với quy mô đủ lớn để phục vụ cả Website TMĐT và Admin BI Dashboard:
