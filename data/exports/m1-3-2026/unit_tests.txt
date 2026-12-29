@@ -1,0 +1,17 @@
+test_broken_foreign_key_is_rejected (test_seed.DatasetTests.test_broken_foreign_key_is_rejected) ... ok
+test_changed_year_requires_calendar_update (test_seed.DatasetTests.test_changed_year_requires_calendar_update) ... ok
+test_scan_before_delivery_is_rejected (test_seed.DatasetTests.test_scan_before_delivery_is_rejected) ... ok
+test_stale_reports_and_evidence_are_rejected (test_seed.DatasetTests.test_stale_reports_and_evidence_are_rejected) ... ok
+test_template_drafts_are_distinct_json (test_seed.DatasetTests.test_template_drafts_are_distinct_json) ... ok
+test_valid_and_reproducible (test_seed.DatasetTests.test_valid_and_reproducible) ... ok
+test_weekend_operations_are_rejected (test_seed.DatasetTests.test_weekend_operations_are_rejected) ... ok
+test_wrong_money_is_rejected (test_seed.DatasetTests.test_wrong_money_is_rejected) ... ok
+test_all_quantity_boundaries (test_seed.PricingTests.test_all_quantity_boundaries) ... ok
+test_different_products_do_not_combine (test_seed.PricingTests.test_different_products_do_not_combine) ... ok
+test_premium_uses_net_merchandise (test_seed.PricingTests.test_premium_uses_net_merchandise) ... ok
+test_shipping_cap_and_extra_boxes (test_seed.PricingTests.test_shipping_cap_and_extra_boxes) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 2.469s
+
+OK
