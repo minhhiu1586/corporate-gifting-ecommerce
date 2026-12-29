@@ -89,6 +89,8 @@ Người nhận có thể mở thiệp mà không cần đăng nhập sau khi đ
 
 Nếu không thể mở thiệp, trang chỉ hiện “Thiệp này hiện chưa khả dụng”. Không hiển thị thông tin người gửi, người nhận hay nội dung thiệp và không tính lượt quét.
 
+Mỗi lần người nhận mở thiệp thành công, trang gửi một lượt quét. Với cùng địa chỉ IP và cùng mã QR, chỉ 10 lượt đầu trong 5 phút được tính vào báo cáo. Từ lượt thứ 11, các lượt được lưu đều có cờ nghi ngờ và cảnh báo an toàn. Nếu đã ghi 30 lượt trong phút vừa qua, tạm ngừng ghi thêm cho cặp IP và mã đó. Người nhận vẫn xem được thiệp.
+
 ## 2. Quy tắc trạng thái đơn hàng
 
 Vòng đời đơn hàng gồm 6 trạng thái: Chờ thanh toán (`pending`), Đã thanh toán (`paid`), Đang chuẩn bị quà (`preparing`), Đang giao (`shipping`), Hoàn tất (`delivered`) và Đã hủy (`cancelled`). Khách hàng chỉ được tự hủy đơn khi đơn còn ở trạng thái `pending` hoặc `paid`; khi đơn đã chuyển sang Đang chuẩn bị quà (`preparing`), hệ thống khóa nút tự hủy để tránh thất thoát hàng in logo riêng.

@@ -38,11 +38,11 @@ Chỉ cho chọn thiết kế của đúng hộp quà. Nếu API-17 hoặc API-2
 
 Khi khách đặt lại, Phúc gửi `maThietKe` như cũ. Để lấy ảnh in, gọi API-24 bằng `soDonHang` của đơn cần in. Đặt `data.items[].qrLoiChuc.qrImageBase64` vào lớp QR riêng trên Canvas, thay ảnh xem trước của API-13. Nếu `qrLoiChuc` là `null`, bỏ lớp QR. Không lưu ảnh chỉ theo `maThietKe` vì hai đơn dùng cùng thiết kế có mã khác nhau.
 
-Kim Cương đối chiếu lượt quét theo `ma_qr` và `ma_don_hang`. Nếu chỉ nối theo `ma_thiet_ke`, một lượt quét có thể bị tính cho nhiều đơn.
+Phúc gọi API-14 khi người nhận mở trang. Hiển thị thiệp ngay khi tải thành công, sau đó gọi API-15 đúng một lần. Giữ thiệp trên màn hình nếu API-15 trả 201 với `nghiNgoSpam: true` hoặc 429. Không tự gửi lại và không yêu cầu đăng nhập. Nếu một trong hai API trả 404, ẩn nội dung và báo “Thiệp này hiện chưa khả dụng”. Không ghi lượt quét khi xem trước trong Canvas.
 
-Phúc gọi API-14 khi người nhận mở trang. Chỉ gọi API-15 một lần sau khi tải thiệp thành công. Nếu một trong hai API trả 404, xóa nội dung thiệp đang hiển thị và báo “Thiệp này hiện chưa khả dụng”. Không yêu cầu đăng nhập. Khi người mua xem trước trong Canvas, dùng dữ liệu đang thiết kế và không ghi lượt quét.
+Kim Cương lọc `luot_quet_qr.nghi_ngo_spam = 0` khi tính lượt hợp lệ cho API-34 và API-35. Nối với `ma_qr_loi_chuc` theo `ma_qr`, rồi lấy `ma_don_hang` để tránh đếm trùng khi khách đặt lại thiết kế. API-36 dùng cảnh báo `SUSPICIOUS_QR_SCAN`. Một IP có thể đại diện cho nhiều người cùng dùng Wi-Fi.
 
-Kim Cương chỉ tính lượt quét đã ghi nhận, bỏ các lượt bị đánh dấu nghi ngờ. Phản hồi 404 không tạo bản ghi lượt quét.
+Khi thử 11 lượt cùng IP và mã trong 5 phút, cần thấy 11 dòng quét, 10 lượt hợp lệ và 1 cảnh báo. Phản hồi 404 và 429 không tạo dòng quét.
 
 ### Chọn địa chỉ giao hàng
 

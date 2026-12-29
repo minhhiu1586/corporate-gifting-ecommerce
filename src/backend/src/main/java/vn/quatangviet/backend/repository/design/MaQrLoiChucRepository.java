@@ -1,7 +1,9 @@
 package vn.quatangviet.backend.repository.design;
 
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import vn.quatangviet.backend.model.entity.MaQrLoiChuc;
 
@@ -13,6 +15,9 @@ public interface MaQrLoiChucRepository extends JpaRepository<MaQrLoiChuc, Long> 
 
     @EntityGraph(attributePaths = "donHang")
     Optional<MaQrLoiChuc> findByMaDuyNhatIgnoreCase(String maDuyNhat);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<MaQrLoiChuc> findLockedByMaDuyNhatIgnoreCase(String maDuyNhat);
 
     boolean existsByMaDuyNhatIgnoreCase(String maDuyNhat);
 

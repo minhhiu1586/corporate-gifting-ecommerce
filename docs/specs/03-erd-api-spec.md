@@ -55,6 +55,16 @@ API-14 và API-15 dùng chung điều kiện. Mã phải có `da_kich_hoat = tru
 
 Mã không tồn tại hoặc không đủ điều kiện đều trả HTTP 404 với `NOT_FOUND` và “Thiệp này hiện chưa khả dụng”. API-14 không trả nội dung thiệp. API-15 không ghi lượt quét.
 
+API-14 chỉ tải thiệp. API-15 đếm riêng từng cặp `ma_qr` và `ip_bam`. Mỗi lần gọi, Backend tính từ thời điểm hiện tại trở về trước, gồm cả lượt nghi ngờ. Lượt đã đủ 1 hoặc 5 phút nằm ngoài khoảng tương ứng.
+
+| Lượt đã lưu trước yêu cầu mới | Phản hồi API-15 | Xử lý |
+|---|---|---|
+| Đủ 30 lượt trong 1 phút | 429, `RATE_LIMIT_EXCEEDED` | Không lưu thêm lượt quét hay cảnh báo. API-14 vẫn hoạt động. |
+| Dưới 30 lượt trong 1 phút và có ít nhất 10 lượt trong 5 phút | 201, `recorded: true`, `nghiNgoSpam: true` | Lưu lượt quét và cảnh báo `SUSPICIOUS_QR_SCAN` trong cùng giao dịch. |
+| Dưới 10 lượt trong 5 phút | 201, `recorded: true`, `nghiNgoSpam: false` | Lưu và tính vào lượt hợp lệ. |
+
+API-15 dùng địa chỉ từ `getRemoteAddr()`. Khi triển khai sau proxy, cấu hình máy chủ chỉ nhận IP chuyển tiếp từ proxy tin cậy và kiểm tra hai máy khách có IP khác nhau. Tránh để mọi lượt quét dùng chung IP của proxy.
+
 ### Tra cứu đơn vị hành chính
 
 Hai API công khai trả danh sách trong `data`, sắp xếp theo mã. Giữ mã ở dạng chuỗi để không mất số 0 đầu.

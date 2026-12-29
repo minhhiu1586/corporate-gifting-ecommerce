@@ -8,12 +8,14 @@ import vn.quatangviet.backend.controller.AbstractWebContractTest;
 import vn.quatangviet.backend.model.entity.DonHang;
 import vn.quatangviet.backend.model.entity.MaQrLoiChuc;
 import vn.quatangviet.backend.model.entity.TrangThaiDon;
+import vn.quatangviet.backend.security.IpHasher;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -51,6 +53,29 @@ class GreetingControllerTest extends AbstractWebContractTest {
     }
 
     @Test
+    void eleventhScanReturnsCreatedAndWarnsWithoutHidingTheCard() throws Exception {
+        card(TrangThaiDon.PAID, true);
+        when(qrScans.countRecent(eq(1L), eq(IpHasher.hash("127.0.0.1")), any())).thenReturn(10L);
+        mvc.perform(post(PATH + "/scan").header("X-Forwarded-For", "192.0.2.1"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.recorded").value(true))
+                .andExpect(jsonPath("$.data.nghiNgoSpam").value(true));
+        verify(auditLogs).save(any());
+    }
+
+    @Test
+    void limitingScansDoesNotPreventOpeningTheGreeting() throws Exception {
+        card(TrangThaiDon.PAID, true);
+        when(qrScans.countRecent(eq(1L), any(), any())).thenReturn(30L);
+        mvc.perform(post(PATH + "/scan"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.error.code").value("RATE_LIMIT_EXCEEDED"));
+        mvc.perform(get(PATH))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.loiChuc").value("Chúc mừng sinh nhật!"));
+    }
+
+    @Test
     void unknownCodeReturnsSameResponse() throws Exception {
         assertUnavailable();
     }
@@ -84,6 +109,7 @@ class GreetingControllerTest extends AbstractWebContractTest {
             qr.setDonHang(order);
         }
         when(qrCodes.findByMaDuyNhatIgnoreCase("THIEP01")).thenReturn(Optional.of(qr));
+        when(qrCodes.findLockedByMaDuyNhatIgnoreCase("THIEP01")).thenReturn(Optional.of(qr));
         return qr;
     }
 }
