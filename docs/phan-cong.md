@@ -32,6 +32,7 @@ SV1 cần hoàn thành sớm ERD/API Spec ở Module 0 và Schema MySQL/Auth ở
 | `M4.1.4` | Module 4 | Thống nhất cách làm tròn tiền và miễn phí Premium | Giỏ hàng, đơn hàng, thanh toán và hóa đơn |
 | `M4.1.5` | Module 4 | Kiểm tra và lưu số hộp từng dòng theo điểm giao, kể cả khi khôi phục bản nháp | API-22, API-24, API-50, API-51 và `phan_bo_giao_hang` |
 | `M4.1.6` | Module 4 | Tách phần tra cứu đơn của khách hàng và kiểm tra quyền xem đơn, phân trang, bộ lọc | `OrderQueryService`, API-23 và API-24 |
+| `M4.1.7` | Module 4 | Tách nghiệp vụ hủy đơn và kiểm tra hoàn kho, trả lượt voucher khi khách tự hủy cùng lúc với tác vụ hết hạn | `OrderCancellationService`, `OrderExpiryScheduler`, API-25 |
 | `M5.1` | Module 5 | API mã giảm giá Voucher, lịch sự kiện khách lưu và `@Scheduled` gửi email tự động qua Brevo REST API (nhắc sự kiện và nhắc giỏ hàng bỏ quên) | `src/backend/src/main/java/.../voucher/`, `reminder/` |
 | `M7.1` | Module 7 | Deploy Backend và MySQL (Render/Railway và Aiven/TiDB Cloud), kiểm thử bảo mật Backend, đo độ trễ API và viết phần Kiến trúc, CSDL, Dịch vụ TMĐT và Bảo mật trong báo cáo Word | `tests/api/`, `results/benchmarks/` |
 

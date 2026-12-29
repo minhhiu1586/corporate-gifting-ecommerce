@@ -26,6 +26,7 @@ import vn.quatangviet.backend.model.dto.order.OrderDetailResponse;
 import vn.quatangviet.backend.model.dto.order.OrderListResponse;
 import vn.quatangviet.backend.model.dto.order.OrderPageResult;
 import vn.quatangviet.backend.security.ClientIpResolver;
+import vn.quatangviet.backend.service.order.OrderCancellationService;
 import vn.quatangviet.backend.service.order.OrderQueryService;
 import vn.quatangviet.backend.service.order.OrderService;
 import vn.quatangviet.backend.service.payment.InvoicePdfService;
@@ -41,16 +42,19 @@ public class OrderController {
 
     private final OrderService orderService;
     private final OrderQueryService orderQueryService;
+    private final OrderCancellationService cancellations;
     private final InvoicePdfService invoicePdfService;
     private final ClientIpResolver clientIpResolver;
 
     public OrderController(
             OrderService orderService,
             OrderQueryService orderQueryService,
+            OrderCancellationService cancellations,
             InvoicePdfService invoicePdfService,
             ClientIpResolver clientIpResolver) {
         this.orderService = orderService;
         this.orderQueryService = orderQueryService;
+        this.cancellations = cancellations;
         this.invoicePdfService = invoicePdfService;
         this.clientIpResolver = clientIpResolver;
     }
@@ -115,7 +119,7 @@ public class OrderController {
             HttpServletRequest httpRequest) {
         Long userId = (Long) authentication.getPrincipal();
         String clientIp = clientIpResolver.resolve(httpRequest);
-        return ok(orderService.cancelOrder(userId, code, request, clientIp), "Đã hủy đơn hàng");
+        return ok(cancellations.cancelOrder(userId, code, request, clientIp), "Đã hủy đơn hàng");
     }
 
     @Operation(tags = "Đơn hàng và Thanh toán", summary = "Tải hóa đơn PDF",

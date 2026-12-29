@@ -23,7 +23,7 @@ import vn.quatangviet.backend.service.design.MediaUploadService;
 import vn.quatangviet.backend.service.marketing.BrevoEmailService;
 import vn.quatangviet.backend.service.marketing.ReminderSchedulerService;
 import vn.quatangviet.backend.service.order.OrderExpiryScheduler;
-import vn.quatangviet.backend.service.order.OrderService;
+import vn.quatangviet.backend.service.order.OrderCancellationService;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -50,7 +50,7 @@ class PaymentConcurrencyTest {
 
     @Autowired private PaymentService paymentService;
     @Autowired private OrderExpiryScheduler expiry;
-    @Autowired private OrderService orderService;
+    @Autowired private OrderCancellationService cancellations;
     @Autowired private NguoiDungRepository users;
     @Autowired private DonHangRepository orders;
     @Autowired private ThanhToanRepository payments;
@@ -234,7 +234,7 @@ class PaymentConcurrencyTest {
         var order = currentOrder();
         newPayment(order, "OTHER-" + code);
 
-        orderService.expireUnpaidOrder(order.getMaDonHang(), List.of("PAY-" + code));
+        cancellations.expireUnpaidOrder(order.getMaDonHang(), List.of("PAY-" + code));
 
         assertEquals(TrangThaiDon.PENDING, currentOrder().getTrangThai());
     }
@@ -251,7 +251,7 @@ class PaymentConcurrencyTest {
     }
 
     private void cancel() {
-        orderService.cancelOrder(customerId, code, new OrderCancelRequest("Đặt nhầm số lượng"));
+        cancellations.cancelOrder(customerId, code, new OrderCancelRequest("Đặt nhầm số lượng"));
     }
 
     private DonHang currentOrder() {

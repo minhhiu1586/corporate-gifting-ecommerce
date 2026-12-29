@@ -49,6 +49,7 @@ class OrderGreetingQrTest {
 
     @Autowired private CartService cart;
     @Autowired private OrderService checkout;
+    @Autowired private OrderCancellationService cancellations;
     @Autowired private OrderQueryService queries;
     @Autowired private DesignService designs;
     @Autowired private GreetingService greetings;
@@ -215,7 +216,7 @@ class OrderGreetingQrTest {
         pay(second);
         var cancelled = cancelFirst ? first : second;
         var remaining = cancelFirst ? copy : original;
-        checkout.cancelOrder(userId, cancelled.soDonHang(), new OrderCancelRequest("Đặt nhầm số lượng"));
+        cancellations.cancelOrder(userId, cancelled.soDonHang(), new OrderCancelRequest("Đặt nhầm số lượng"));
         var greeting = greetings.getGreeting(remaining.maQrDuyNhat());
         assertThat(greeting.loiChuc()).isEqualTo("Chúc mừng sinh nhật!");
         assertThat(greeting.tenNguoiNhan()).isEqualTo("Bình");
@@ -228,7 +229,7 @@ class OrderGreetingQrTest {
         var design = design("Chúc mừng sinh nhật!");
         add(design.maThietKe(), 1);
         var first = place(1);
-        checkout.cancelOrder(userId, first.soDonHang(), new OrderCancelRequest("Đặt lại sau"));
+        cancellations.cancelOrder(userId, first.soDonHang(), new OrderCancelRequest("Đặt lại sau"));
         add(design.maThietKe(), 1);
         var second = place(1);
         add(design.maThietKe(), 1);

@@ -6,8 +6,6 @@ import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.exception.ErrorCode;
 import vn.quatangviet.backend.model.dto.order.CartItemDto;
 import vn.quatangviet.backend.model.dto.order.CartResponse;
-import vn.quatangviet.backend.model.dto.order.OrderCancelRequest;
-import vn.quatangviet.backend.model.dto.order.OrderCancelResponse;
 import vn.quatangviet.backend.model.dto.order.OrderCreateRequest;
 import vn.quatangviet.backend.model.dto.order.OrderCreateResponse;
 import vn.quatangviet.backend.model.dto.order.OrderShipmentRequest;
@@ -18,7 +16,6 @@ import vn.quatangviet.backend.model.entity.MaGiamGia;
 import vn.quatangviet.backend.model.entity.MucGioHang;
 import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.model.entity.PhanBoGiaoHang;
-import vn.quatangviet.backend.model.entity.ThanhToan;
 import vn.quatangviet.backend.model.entity.TrangThaiDon;
 import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
 import vn.quatangviet.backend.repository.catalog.HopQuaRepository;
@@ -28,17 +25,13 @@ import vn.quatangviet.backend.repository.order.DiemGiaoHangRepository;
 import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.repository.order.MucGioHangRepository;
 import vn.quatangviet.backend.repository.order.PhanBoGiaoHangRepository;
-import vn.quatangviet.backend.repository.order.ThanhToanRepository;
-import vn.quatangviet.backend.service.auth.SecurityAuditService;
 import vn.quatangviet.backend.service.common.TaxCodeValidator;
 import vn.quatangviet.backend.service.design.GreetingQrService;
 import vn.quatangviet.backend.service.marketing.VoucherService;
-import vn.quatangviet.backend.service.payment.RefundService;
 
 import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -52,8 +45,6 @@ import java.util.TreeMap;
 @Service
 public class OrderService {
 
-    private static final int CANCEL_ABUSE_THRESHOLD = 3;
-    private static final int CANCEL_ABUSE_HIGH_THRESHOLD = 5;
     private static final DateTimeFormatter DATE_CODE_FMT = DateTimeFormatter.ofPattern("yyyyMMdd");
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -61,7 +52,6 @@ public class OrderService {
     private final ChiTietDonRepository orderItems;
     private final DiemGiaoHangRepository shipments;
     private final PhanBoGiaoHangRepository allocations;
-    private final ThanhToanRepository payments;
     private final MucGioHangRepository cartItems;
     private final BanNhapDatHangRepository drafts;
     private final HopQuaRepository products;
@@ -70,15 +60,12 @@ public class OrderService {
     private final NguoiDungRepository users;
     private final PricingCalculator pricing;
     private final ShippingCalculator shipping;
-    private final SecurityAuditService auditService;
-    private final RefundService refunds;
 
     public OrderService(
             DonHangRepository orders,
             ChiTietDonRepository orderItems,
             DiemGiaoHangRepository shipments,
             PhanBoGiaoHangRepository allocations,
-            ThanhToanRepository payments,
             MucGioHangRepository cartItems,
             BanNhapDatHangRepository drafts,
             HopQuaRepository products,
@@ -86,14 +73,11 @@ public class OrderService {
             GreetingQrService greetingQr,
             NguoiDungRepository users,
             PricingCalculator pricing,
-            ShippingCalculator shipping,
-            SecurityAuditService auditService,
-            RefundService refunds) {
+            ShippingCalculator shipping) {
         this.orders = orders;
         this.orderItems = orderItems;
         this.shipments = shipments;
         this.allocations = allocations;
-        this.payments = payments;
         this.cartItems = cartItems;
         this.drafts = drafts;
         this.products = products;
@@ -102,8 +86,6 @@ public class OrderService {
         this.users = users;
         this.pricing = pricing;
         this.shipping = shipping;
-        this.auditService = auditService;
-        this.refunds = refunds;
     }
 
     @Transactional
@@ -217,89 +199,6 @@ public class OrderService {
                 savedOrder.getTrangThai().name().toLowerCase(Locale.ROOT),
                 savedOrder.getTongThanhToan()
         );
-    }
-
-    @Transactional
-    public OrderCancelResponse cancelOrder(Long userId, String orderCode, OrderCancelRequest request) {
-        return cancelOrder(userId, orderCode, request, null);
-    }
-
-    @Transactional
-    public OrderCancelResponse cancelOrder(Long userId, String orderCode, OrderCancelRequest request, String clientIp) {
-        DonHang order = lockOwnedOrder(userId, orderCode);
-        if (!order.getTrangThai().choPhepKhachTuHuy()) {
-            String message = switch (order.getTrangThai()) {
-                case SHIPPING -> "Đơn đang giao, bạn không thể hủy";
-                case DELIVERED -> "Đơn đã giao, bạn không thể hủy";
-                case CANCELLED -> "Đơn hàng này đã được hủy";
-                default -> "Đơn đang chuẩn bị quà, không thể tự hủy";
-            };
-            throw new AppException(ErrorCode.ORDER_CANCEL_LOCKED, message);
-        }
-
-        boolean wasPaid = order.getTrangThai() == TrangThaiDon.PAID;
-        cancelAndRestoreStock(order, request.lyDoHuy().trim());
-
-        if (wasPaid) {
-            refunds.requestForCancelledOrder(order, clientIp);
-            greetingQr.deactivateForOrder(order.getMaDonHang());
-        }
-
-        recordFrequentCancellations(order, userId, clientIp);
-
-        return new OrderCancelResponse(
-                order.getSoDonHang(),
-                order.getTrangThai().name().toLowerCase(Locale.ROOT)
-        );
-    }
-
-    @Transactional
-    public void expireUnpaidOrder(Long orderId, List<String> closedCodes) {
-        DonHang order = orders.findLockedByMaDonHang(orderId).orElse(null);
-        if (order == null || order.getTrangThai() != TrangThaiDon.PENDING
-                || LocalDateTime.now().isBefore(order.hanThanhToan())) {
-            return;
-        }
-
-        List<ThanhToan> attempts = payments.findByDonHang_MaDonHangOrderByMaThanhToanAsc(orderId);
-        if (!closedCodes.equals(attempts.stream().map(ThanhToan::getMaGiaoDich).toList())) {
-            return;
-        }
-        for (ThanhToan payment : attempts) {
-            if (!List.of("PENDING", "FAILED").contains(payment.getTrangThai())
-                    || payment.getThoiDiemThanhToan() != null
-                    || payment.getSoTien().compareTo(order.getTongThanhToan()) != 0) {
-                return;
-            }
-        }
-        attempts.forEach(payment -> payment.setTrangThai("FAILED"));
-        order.setHuyTuDong(true);
-        cancelAndRestoreStock(order, "Đã hết thời hạn thanh toán");
-    }
-
-    private void cancelAndRestoreStock(DonHang order, String reason) {
-        order.setTrangThai(TrangThaiDon.CANCELLED);
-        order.setLyDoHuy(reason);
-        order.setThoiDiemHuy(LocalDateTime.now());
-        orders.save(order);
-
-        List<ChiTietDon> lines = orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(order.getMaDonHang());
-        for (ChiTietDon line : lines) {
-            products.incrementStock(line.getHopQua().getMaHopQua(), line.getSoLuong());
-        }
-        if (order.getMaGiamGia() != null && order.getMaGiamGia().getMaVoucher() != null) {
-            vouchers.returnUsage(order.getMaGiamGia().getMaVoucher());
-        }
-    }
-
-    private void recordFrequentCancellations(DonHang order, Long userId, String clientIp) {
-        long count = orders.countCustomerCancellations(userId, order.getThoiDiemHuy().minusHours(24));
-        if (count >= CANCEL_ABUSE_THRESHOLD) {
-            String severity = count >= CANCEL_ABUSE_HIGH_THRESHOLD ? "HIGH" : "MEDIUM";
-            auditService.recordEvent(order.getNguoiDung(), "ORDER_CANCEL_ABUSE", severity,
-                    "/api/v1/orders/" + order.getSoDonHang() + "/cancel", clientIp,
-                    "Hủy " + count + " đơn hàng trong 24 giờ gần nhất");
-        }
     }
 
     public DonHang lockOwnedOrder(Long userId, String orderCode) {

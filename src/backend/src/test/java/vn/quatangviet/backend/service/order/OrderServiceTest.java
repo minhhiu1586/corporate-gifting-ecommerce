@@ -10,19 +10,13 @@ import vn.quatangviet.backend.service.premium.PremiumService;
 import org.mockito.junit.jupiter.MockitoExtension;
 import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.exception.ErrorCode;
-import vn.quatangviet.backend.model.dto.order.OrderCancelRequest;
-import vn.quatangviet.backend.model.dto.order.OrderCancelResponse;
 import vn.quatangviet.backend.model.dto.order.OrderCreateRequest;
 import vn.quatangviet.backend.model.dto.order.OrderShipmentRequest;
-import vn.quatangviet.backend.model.entity.ChiTietDon;
-import vn.quatangviet.backend.model.entity.DonHang;
 import vn.quatangviet.backend.model.entity.HopQua;
 import vn.quatangviet.backend.model.entity.MaGiamGia;
-import vn.quatangviet.backend.model.entity.MaQrLoiChuc;
 import vn.quatangviet.backend.model.entity.MucGioHang;
 import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.model.entity.ThietKeCaNhan;
-import vn.quatangviet.backend.model.entity.TrangThaiDon;
 import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
 import vn.quatangviet.backend.repository.campaign.ChienDichMuaRepository;
 import vn.quatangviet.backend.repository.campaign.MaGiamGiaRepository;
@@ -35,12 +29,10 @@ import vn.quatangviet.backend.repository.order.DiemGiaoHangRepository;
 import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.repository.order.MucGioHangRepository;
 import vn.quatangviet.backend.repository.order.PhanBoGiaoHangRepository;
-import vn.quatangviet.backend.repository.order.ThanhToanRepository;
 import vn.quatangviet.backend.service.auth.SecurityAuditService;
 import vn.quatangviet.backend.service.design.GreetingQrService;
 import vn.quatangviet.backend.service.design.QrCodeGenerator;
 import vn.quatangviet.backend.service.marketing.VoucherService;
-import vn.quatangviet.backend.service.payment.RefundService;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -48,14 +40,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.contains;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -68,7 +53,6 @@ class OrderServiceTest {
     @Mock private ChiTietDonRepository orderItems;
     @Mock private DiemGiaoHangRepository shipments;
     @Mock private PhanBoGiaoHangRepository allocations;
-    @Mock private ThanhToanRepository payments;
     @Mock private MucGioHangRepository cartItems;
     @Mock private BanNhapDatHangRepository drafts;
     @Mock private HopQuaRepository products;
@@ -78,19 +62,17 @@ class OrderServiceTest {
     @Mock private NguoiDungRepository users;
     @Mock private ChietKhauSoLuongRepository discounts;
     @Mock private SecurityAuditService auditService;
-    @Mock private RefundService refunds;
 
     private OrderService orderService;
 
     @BeforeEach
     void setUp() {
         orderService = new OrderService(
-                orders, orderItems, shipments, allocations, payments, cartItems, drafts, products,
+                orders, orderItems, shipments, allocations, cartItems, drafts, products,
                 new VoucherService(vouchers, campaigns, users, auditService),
                 new GreetingQrService(qrCodes, new QrCodeGenerator(), "http://localhost:3000"), users,
                 new PricingCalculator(discounts, premium),
-                new ShippingCalculator(10.850632, 106.771913),
-                auditService, refunds
+                new ShippingCalculator(10.850632, 106.771913)
         );
     }
 
@@ -241,80 +223,6 @@ class OrderServiceTest {
         assertEquals("Mã số thuế chưa đúng định dạng", ex.getFields().get("maSoThueVat"));
     }
 
-    @ParameterizedTest
-    @CsvSource({
-            "PREPARING, 'Đơn đang chuẩn bị quà, không thể tự hủy'",
-            "SHIPPING, 'Đơn đang giao, bạn không thể hủy'",
-            "DELIVERED, 'Đơn đã giao, bạn không thể hủy'",
-            "CANCELLED, Đơn hàng này đã được hủy"
-    })
-    void cancelOrder_explainsCurrentStatus(TrangThaiDon status, String message) {
-        DonHang order = createOrder(1L, "QTV-20261228-1001", status);
-        when(orders.findLockedBySoDonHang("QTV-20261228-1001")).thenReturn(Optional.of(order));
-
-        AppException ex = assertThrows(AppException.class,
-                () -> orderService.cancelOrder(1L, "QTV-20261228-1001", new OrderCancelRequest("Đổi ý")));
-        assertEquals(ErrorCode.ORDER_CANCEL_LOCKED, ex.getErrorCode());
-        assertEquals(message, ex.getMessage());
-        verifyNoInteractions(products, vouchers, refunds);
-        assertNull(order.getThoiDiemHuy());
-    }
-
-    @Test
-    void cancelOrder_whenPending_cancelsAndRestoresStock() {
-        DonHang order = createOrder(1L, "QTV-20261228-1002", TrangThaiDon.PENDING);
-        HopQua gift = createProduct(1L, 10);
-        ChiTietDon line = new ChiTietDon();
-        line.setHopQua(gift);
-        line.setSoLuong(4);
-
-        when(orders.findLockedBySoDonHang("QTV-20261228-1002")).thenReturn(Optional.of(order));
-        when(orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(100L)).thenReturn(List.of(line));
-
-        OrderCancelResponse res = orderService.cancelOrder(
-                1L, "QTV-20261228-1002", new OrderCancelRequest("Đặt nhầm số lượng"));
-
-        assertEquals("cancelled", res.trangThai());
-        assertNotNull(order.getThoiDiemHuy());
-        verify(products).incrementStock(1L, 4);
-    }
-
-    @ParameterizedTest
-    @CsvSource({"3, MEDIUM", "5, HIGH"})
-    void cancelOrder_whenPaid_restoresVoucherDeactivatesQrAndLogsAbuse(long count, String severity) {
-        DonHang order = createOrder(1L, "QTV-20261228-1003", TrangThaiDon.PAID);
-        MaGiamGia voucher = new MaGiamGia();
-        voucher.setMaVoucher(15L);
-        order.setMaGiamGia(voucher);
-
-        MaQrLoiChuc qr = new MaQrLoiChuc();
-        qr.setMaQr(99L);
-        qr.setDaKichHoat(true);
-
-        when(orders.findLockedBySoDonHang("QTV-20261228-1003")).thenReturn(Optional.of(order));
-        when(orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(100L)).thenReturn(List.of());
-        when(qrCodes.findByDonHang_MaDonHang(100L)).thenReturn(List.of(qr));
-        when(orders.countCustomerCancellations(eq(1L), any(LocalDateTime.class))).thenReturn(count);
-
-        OrderCancelResponse res = orderService.cancelOrder(
-                1L, "QTV-20261228-1003", new OrderCancelRequest("Hủy đơn đã thanh toán"), "10.0.0.1");
-
-        assertEquals("cancelled", res.trangThai());
-        assertFalse(qr.getDaKichHoat());
-        assertNotNull(order.getThoiDiemHuy());
-        verify(orders).countCustomerCancellations(1L, order.getThoiDiemHuy().minusHours(24));
-        verify(refunds).requestForCancelledOrder(order, "10.0.0.1");
-        verify(vouchers).decrementUsageIfPositive(15L);
-        verify(qrCodes).saveAll(List.of(qr));
-        verify(auditService).recordEvent(
-                eq(order.getNguoiDung()),
-                eq("ORDER_CANCEL_ABUSE"),
-                eq(severity),
-                eq("/api/v1/orders/QTV-20261228-1003/cancel"),
-                eq("10.0.0.1"),
-                contains(count + " đơn hàng"));
-    }
-
     private NguoiDung createUser(Long id) {
         NguoiDung u = new NguoiDung();
         u.setMaNguoiDung(id);
@@ -328,14 +236,5 @@ class OrderServiceTest {
         hq.setGiaCoBan(new BigDecimal("500000"));
         hq.setTonKho(stock);
         return hq;
-    }
-
-    private DonHang createOrder(Long userId, String code, TrangThaiDon status) {
-        DonHang o = new DonHang();
-        o.setMaDonHang(100L);
-        o.setNguoiDung(createUser(userId));
-        o.setSoDonHang(code);
-        o.setTrangThai(status);
-        return o;
     }
 }

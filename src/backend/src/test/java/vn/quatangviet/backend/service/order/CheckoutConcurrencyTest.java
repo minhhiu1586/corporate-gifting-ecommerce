@@ -12,6 +12,7 @@ import vn.quatangviet.backend.model.dto.checkout.CheckoutDraftData;
 import vn.quatangviet.backend.model.dto.checkout.DraftShipment;
 import vn.quatangviet.backend.model.dto.checkout.SaveDraftRequest;
 import vn.quatangviet.backend.model.dto.order.CartItemAddRequest;
+import vn.quatangviet.backend.model.dto.order.OrderCancelRequest;
 import vn.quatangviet.backend.model.dto.order.OrderCreateRequest;
 import vn.quatangviet.backend.model.dto.order.OrderShipmentRequest;
 import vn.quatangviet.backend.model.entity.ChietKhauSoLuong;
@@ -48,6 +49,7 @@ class CheckoutConcurrencyTest {
 
     @Autowired private CartService cart;
     @Autowired private OrderService checkout;
+    @Autowired private OrderCancellationService cancellations;
     @Autowired private OrderQueryService queries;
     @Autowired private CheckoutDraftService drafts;
     @Autowired private OrderExpiryScheduler expiry;
@@ -197,6 +199,63 @@ class CheckoutConcurrencyTest {
         assertThat(stock()).isEqualTo(10);
         assertThat(usedVouchers()).isZero();
         assertThat(cart.getCart(user).tongSoLuong()).isEqualTo(3);
+    }
+
+    @Test
+    void expiryRacingCustomerCancellationRestoresOnlyOneReservation() throws Exception {
+        createProduct(10);
+        createVoucher(2);
+        Long user = customerWithCart(2);
+        var result = checkout.createOrder(user, request(2, code));
+        checkout.createOrder(customerWithCart(3), request(3, code));
+        var order = orders.findById(result.maDonHang()).orElseThrow();
+        order.setNgayTao(LocalDateTime.now().minusMinutes(16));
+        orders.save(order);
+        assertThat(stock()).isEqualTo(5);
+        assertThat(usedVouchers()).isEqualTo(2);
+
+        var start = new CyclicBarrier(2);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var automatic = pool.submit(() -> {
+                start.await(5, TimeUnit.SECONDS);
+                cancellations.expireUnpaidOrder(result.maDonHang(), List.of());
+                return null;
+            });
+            var customer = pool.submit(() -> {
+                start.await(5, TimeUnit.SECONDS);
+                try {
+                    cancellations.cancelOrder(user, result.soDonHang(), new OrderCancelRequest("Đặt nhầm số lượng"));
+                    return true;
+                } catch (AppException ex) {
+                    assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.ORDER_CANCEL_LOCKED);
+                    return false;
+                }
+            });
+            automatic.get(10, TimeUnit.SECONDS);
+            boolean customerCancelled = customer.get(10, TimeUnit.SECONDS);
+            var cancelled = orders.findById(result.maDonHang()).orElseThrow();
+            assertThat(cancelled.getTrangThai()).isEqualTo(TrangThaiDon.CANCELLED);
+            assertThat(cancelled.isHuyTuDong()).isEqualTo(!customerCancelled);
+        }
+        assertThat(stock()).isEqualTo(7);
+        assertThat(usedVouchers()).isOne();
+    }
+
+    @Test
+    void cancellationRollsBackStockAndVoucherTogetherWithOrder() {
+        createProduct(10);
+        createVoucher(1);
+        Long user = customerWithCart(2);
+        var result = checkout.createOrder(user, request(2, code));
+
+        transactions.executeWithoutResult(transaction -> {
+            cancellations.cancelOrder(user, result.soDonHang(), new OrderCancelRequest("Đặt nhầm số lượng"));
+            transaction.setRollbackOnly();
+        });
+
+        assertThat(orders.findById(result.maDonHang()).orElseThrow().getTrangThai()).isEqualTo(TrangThaiDon.PENDING);
+        assertThat(stock()).isEqualTo(8);
+        assertThat(usedVouchers()).isOne();
     }
 
     @Test

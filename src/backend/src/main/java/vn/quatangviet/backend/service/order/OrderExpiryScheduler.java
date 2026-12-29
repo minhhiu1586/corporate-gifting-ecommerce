@@ -23,14 +23,14 @@ public class OrderExpiryScheduler {
     private final DonHangRepository orders;
     private final ThanhToanRepository payments;
     private final PaymentGateway gateway;
-    private final OrderService orderService;
+    private final OrderCancellationService cancellations;
 
     public OrderExpiryScheduler(DonHangRepository orders, ThanhToanRepository payments,
-                                PaymentGateway gateway, OrderService orderService) {
+                                PaymentGateway gateway, OrderCancellationService cancellations) {
         this.orders = orders;
         this.payments = payments;
         this.gateway = gateway;
-        this.orderService = orderService;
+        this.cancellations = cancellations;
     }
 
     @Scheduled(cron = "0 * * * * *")
@@ -60,6 +60,6 @@ public class OrderExpiryScheduler {
                 return;
             }
         }
-        orderService.expireUnpaidOrder(orderId, attempts.stream().map(ThanhToan::getMaGiaoDich).toList());
+        cancellations.expireUnpaidOrder(orderId, attempts.stream().map(ThanhToan::getMaGiaoDich).toList());
     }
 }
