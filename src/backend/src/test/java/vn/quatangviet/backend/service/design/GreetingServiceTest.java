@@ -12,9 +12,11 @@ import vn.quatangviet.backend.mapper.DesignMapper;
 import vn.quatangviet.backend.model.dto.design.GreetingDetailResponse;
 import vn.quatangviet.backend.model.dto.design.QrScanRequest;
 import vn.quatangviet.backend.model.dto.design.QrScanResponse;
+import vn.quatangviet.backend.model.entity.DonHang;
 import vn.quatangviet.backend.model.entity.LuotQuetQr;
 import vn.quatangviet.backend.model.entity.MaQrLoiChuc;
 import vn.quatangviet.backend.model.entity.ThietKeCaNhan;
+import vn.quatangviet.backend.model.entity.TrangThaiDon;
 import vn.quatangviet.backend.repository.design.LuotQuetQrRepository;
 import vn.quatangviet.backend.repository.design.MaQrLoiChucRepository;
 import vn.quatangviet.backend.service.auth.SecurityAuditService;
@@ -125,7 +127,10 @@ class GreetingServiceTest {
         ThietKeCaNhan design = new ThietKeCaNhan();
         design.setAnhXemTruocUrl("https://cdn.example.com/card.png");
 
+        DonHang order = new DonHang();
+        order.setTrangThai(TrangThaiDon.PAID);
         MaQrLoiChuc qr = new MaQrLoiChuc();
+        qr.setDonHang(order);
         qr.setMaQr(id);
         qr.setThietKeCaNhan(design);
         qr.setMaDuyNhat(code);

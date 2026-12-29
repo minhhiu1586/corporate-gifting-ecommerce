@@ -81,6 +81,12 @@ Mã dùng được từ thời điểm bắt đầu đến trước thời đi�
 
 Kiểm tra mã chưa giữ lượt. Khi khách đặt đơn, Backend kiểm tra lại trên tiền tạm tính của giỏ. Nếu khách khác đã dùng lượt cuối, đơn không được tạo, giỏ hàng giữ nguyên và kho không bị trừ. Khách có thể đổi mã hoặc bỏ mã để tiếp tục.
 
+### UC-17. Xem lời chúc qua mã QR
+
+Người nhận có thể mở thiệp mà không cần đăng nhập sau khi đơn được thanh toán và mã được kích hoạt. Thiệp vẫn mở được sau khi giao quà, không có thời hạn mặc định. Khi đơn bị hủy, người nhận không còn xem được thiệp.
+
+Nếu không thể mở thiệp, trang chỉ hiện “Thiệp này hiện chưa khả dụng”. Không hiển thị thông tin người gửi, người nhận hay nội dung thiệp và không tính lượt quét.
+
 ## 2. Quy tắc trạng thái đơn hàng
 
 Vòng đời đơn hàng gồm 6 trạng thái: Chờ thanh toán (`pending`), Đã thanh toán (`paid`), Đang chuẩn bị quà (`preparing`), Đang giao (`shipping`), Hoàn tất (`delivered`) và Đã hủy (`cancelled`). Khách hàng chỉ được tự hủy đơn khi đơn còn ở trạng thái `pending` hoặc `paid`; khi đơn đã chuyển sang Đang chuẩn bị quà (`preparing`), hệ thống khóa nút tự hủy để tránh thất thoát hàng in logo riêng.

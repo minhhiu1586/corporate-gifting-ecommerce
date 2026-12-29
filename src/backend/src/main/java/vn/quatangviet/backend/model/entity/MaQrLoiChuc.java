@@ -49,6 +49,19 @@ public class MaQrLoiChuc {
     @Column(name = "ngay_het_han")
     private LocalDateTime ngayHetHan;
 
+    public boolean choPhepXem(LocalDateTime thoiDiem) {
+        if (!Boolean.TRUE.equals(daKichHoat) || donHang == null) {
+            return false;
+        }
+        if (ngayHetHan != null && !thoiDiem.isBefore(ngayHetHan)) {
+            return false;
+        }
+        return switch (donHang.getTrangThai()) {
+            case PAID, PREPARING, SHIPPING, DELIVERED -> true;
+            case null, default -> false;
+        };
+    }
+
     public Long getMaQr() { return maQr; }
     public void setMaQr(Long maQr) { this.maQr = maQr; }
     public ThietKeCaNhan getThietKeCaNhan() { return thietKeCaNhan; }

@@ -32,6 +32,7 @@ public class OpenApiConfig {
             .addResponses("Unauthorized", error(ErrorCode.UNAUTHORIZED))
             .addResponses("Forbidden", error(ErrorCode.FORBIDDEN))
             .addResponses("NotFound", error(ErrorCode.NOT_FOUND))
+            .addResponses("GreetingUnavailable", error(ErrorCode.GREETING_NOT_FOUND))
             .addResponses("MethodNotAllowed", error(ErrorCode.METHOD_NOT_ALLOWED))
             .addResponses("UnsupportedMedia", error(ErrorCode.UNSUPPORTED_MEDIA_TYPE))
             .addResponses("ServerError", error(ErrorCode.INTERNAL_SERVER_ERROR));

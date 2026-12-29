@@ -6,7 +6,7 @@
 | BG-02: Schema MySQL và Auth | SV1 sang SV2, SV3 | Chạy `docker compose up -d mysql` và khởi chạy Spring Boot JPA không lỗi; các API đăng ký, đăng nhập, phân quyền RBAC trả đúng cấu trúc JSON. |
 | BG-03: Bộ dữ liệu Seed | SV3 sang SV1, SV2 | Lệnh seed tạo đủ 60 đến 80 sản phẩm, 35 mẫu thiệp, trên 400 đơn hàng (12 tháng có đỉnh mùa vụ), trên 4.000 `nhat_ky_hanh_vi` và `luot_quet_qr`; có bảng thống kê mô tả tại `data/README.md`. |
 | BG-04: Storefront, Seasonal Theme và SEO | SV2, SV1 sang cả nhóm | Chuyển được ít nhất 3 dịp lễ từ trang Admin; kiểm tra `sitemap.xml`, `robots.txt`, JSON-LD, điểm Lighthouse SEO >= 90 và giao diện mobile hiển thị bình thường. |
-| BG-05: Canvas Studio và QR lời chúc | SV2, SV1 sang cả nhóm | Tạo được thiệp có chữ, logo, sticker, chữ ký điện tử và mã QR; quét QR trên điện thoại mở đúng `/greeting/[code]` và tăng lượt quét trong MySQL. |
+| BG-05: Canvas Studio và QR lời chúc | SV2, SV1 sang cả nhóm | Tạo được thiệp có chữ, logo, sticker, chữ ký điện tử và mã QR. Sau thanh toán, quét mã trên điện thoại mở đúng `/greeting/[code]`. Thiệp chưa kích hoạt hoặc đã hủy không hiện nội dung và không ghi lượt quét. |
 | BG-06: Đặt nhiều địa chỉ, Sandbox và PDF | SV1, SV2 sang cả nhóm | Đặt một dòng hàng giao từ hai địa chỉ trở lên, kiểm tra chiết khấu theo mã và ngưỡng miễn Premium trước voucher, hiển thị bản đồ tính ship, thanh toán PayOS Sandbox xác thực chữ ký thành công và tải được hóa đơn PDF có mã xác thực. |
 | BG-07: Tiếp thị số và BI Dashboard | SV2, SV3 sang cả nhóm | Truy cập link có UTM, đặt hàng và kiểm tra log cập nhật trên Dashboard; Dashboard có từ 5 biểu đồ trở lên hỗ trợ lọc động, lọc chéo hoặc xem chi tiết, hiển thị KPI TMĐT và khu vực giám sát an toàn vận hành. |
 | BG-08: Deploy, minh chứng và báo cáo | Cả nhóm | Deploy HTTPS chạy ổn định; lưu đủ minh chứng trong `results/` (Lighthouse, bảo mật, độ trễ, video demo HD); hoàn thành báo cáo Word 8 chương (tối thiểu 40 trang) khớp bảng `docs/doi-chieu-yeu-cau.md`. |
@@ -29,6 +29,12 @@ Phúc phụ trách phần này. Các API giữ nguyên đường dẫn và tên 
 | Hủy và thanh toán | Khi bị từ chối, gọi API-24 để cập nhật trạng thái. Dùng `choPhepTuHuy` để bật nút hủy. Nếu đã hết giờ mà đơn vẫn chờ, báo đang xác minh. Chỉ tạo lại QR cho đơn cũ còn hạn. |
 | Tải hóa đơn | Kiểm tra trạng thái HTTP và loại nội dung trước khi lưu PDF. Đọc JSON nếu có lỗi. |
 | Quản trị | Hiện lỗi tại đúng ô như `duongDanSlug`, `maSku`, `chietKhauSoLuong[1].minQty`, `ngayHetHan` hoặc `trangThai`. Chỉ cho chuyển từng bước sau khi đã thanh toán. |
+
+### Mở thiệp bằng mã QR
+
+Phúc gọi API-14 khi người nhận mở trang. Chỉ gọi API-15 một lần sau khi tải thiệp thành công. Nếu một trong hai API trả 404, xóa nội dung thiệp đang hiển thị và báo “Thiệp này hiện chưa khả dụng”. Không yêu cầu đăng nhập. Khi người mua xem trước trong Canvas, dùng dữ liệu đang thiết kế và không ghi lượt quét.
+
+Kim Cương chỉ tính lượt quét đã ghi nhận, bỏ các lượt bị đánh dấu nghi ngờ. Phản hồi 404 không tạo bản ghi lượt quét.
 
 ### Chọn địa chỉ giao hàng
 

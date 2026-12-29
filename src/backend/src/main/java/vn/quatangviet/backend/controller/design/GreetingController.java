@@ -24,6 +24,7 @@ import static vn.quatangviet.backend.model.dto.common.ApiResponse.ok;
 
 @RestController
 @RequestMapping(value = "/api/v1/greetings", produces = MediaType.APPLICATION_JSON_VALUE)
+@ApiResponse(responseCode = "404", ref = "#/components/responses/GreetingUnavailable")
 @ApiResponse(responseCode = "500", ref = "#/components/responses/ServerError")
 public class GreetingController {
 
@@ -38,9 +39,8 @@ public class GreetingController {
     }
 
     @Operation(tags = "Canvas Studio và Mã QR", summary = "Xem lời chúc cá nhân hóa qua mã QR",
-        description = "Trả về nội dung lời chúc, video, ảnh thiệp và trạng thái kích hoạt của mã QR.")
+        description = "Chỉ hiển thị thiệp đã kích hoạt cho đơn đã thanh toán và chưa hủy.")
     @ApiResponse(responseCode = "200", description = "Tải lời chúc thành công", useReturnTypeSchema = true)
-    @ApiResponse(responseCode = "404", ref = "#/components/responses/NotFound")
     @GetMapping("/{code}")
     public vn.quatangviet.backend.model.dto.common.ApiResponse<GreetingDetailResponse> getGreeting(
             @PathVariable String code) {
@@ -48,9 +48,9 @@ public class GreetingController {
     }
 
     @Operation(tags = "Canvas Studio và Mã QR", summary = "Ghi nhận lượt quét mã QR chống spam",
-        description = "Lưu lượt quét QR kèm IP băm SHA-256, gắn cờ nghi ngờ spam hoặc chặn 429 khi vượt ngưỡng.")
+        description = "Chỉ ghi lượt quét khi thiệp có thể mở. Trả 429 khi vượt giới hạn.")
     @ApiResponse(responseCode = "201", description = "Ghi nhận lượt quét thành công", useReturnTypeSchema = true)
-    @ApiResponse(responseCode = "404", ref = "#/components/responses/NotFound")
+    @ApiResponse(responseCode = "429", description = "Vượt giới hạn lượt quét")
     @PostMapping("/{code}/scan")
     @ResponseStatus(HttpStatus.CREATED)
     public vn.quatangviet.backend.model.dto.common.ApiResponse<QrScanResponse> recordScan(

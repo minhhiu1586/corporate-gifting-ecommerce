@@ -44,9 +44,13 @@ public class GreetingService {
 
     @Transactional(readOnly = true)
     public GreetingDetailResponse getGreeting(String code) {
-        MaQrLoiChuc qr = qrCodes.findByMaDuyNhatIgnoreCase(code.trim())
+        return mapper.toGreetingDetail(findAvailableQr(code));
+    }
+
+    private MaQrLoiChuc findAvailableQr(String code) {
+        return qrCodes.findByMaDuyNhatIgnoreCase(code.trim())
+                .filter(qr -> qr.choPhepXem(LocalDateTime.now()))
                 .orElseThrow(() -> new AppException(ErrorCode.GREETING_NOT_FOUND));
-        return mapper.toGreetingDetail(qr);
     }
 
     @Transactional(noRollbackFor = AppException.class)
@@ -55,8 +59,7 @@ public class GreetingService {
             QrScanRequest request,
             String clientIp,
             String headerUserAgent) {
-        MaQrLoiChuc qr = qrCodes.findByMaDuyNhatIgnoreCase(code.trim())
-                .orElseThrow(() -> new AppException(ErrorCode.GREETING_NOT_FOUND));
+        MaQrLoiChuc qr = findAvailableQr(code);
 
         String ipHash = hashIp(clientIp);
         LocalDateTime oneMinuteAgo = LocalDateTime.now().minusMinutes(1);

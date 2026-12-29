@@ -43,6 +43,12 @@ Dùng tiền tố `/api/v1`. Hợp đồng Excel có 52 mã API, trong đó Back
 - API-27 trên `prod` chỉ nhận thông báo PayOS v2 có đối tượng `data`. Dữ liệu sai định dạng trả HTTP 400. Khi thiếu cấu hình PayOS ở `dev`, không xử lý giao dịch và trả HTTP 503.
 - Khi Brevo chưa được cấu hình, tác vụ nhắc lịch giữ nguyên trạng thái chưa gửi.
 
+### QR lời chúc
+
+API-14 và API-15 dùng chung điều kiện. Mã phải có `da_kich_hoat = true` và thuộc đơn `paid`, `preparing`, `shipping` hoặc `delivered`. Không tự đặt hạn khi thanh toán. Nếu mã đã có `ngay_het_han`, chỉ cho mở trước thời điểm đó.
+
+Mã không tồn tại hoặc không đủ điều kiện đều trả HTTP 404 với `NOT_FOUND` và “Thiệp này hiện chưa khả dụng”. API-14 không trả nội dung thiệp. API-15 không ghi lượt quét.
+
 ### Tra cứu đơn vị hành chính
 
 Hai API công khai trả danh sách trong `data`, sắp xếp theo mã. Giữ mã ở dạng chuỗi để không mất số 0 đầu.

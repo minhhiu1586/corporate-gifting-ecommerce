@@ -36,7 +36,7 @@ public enum ErrorCode {
     INVALID_COMBO_JSON(HttpStatus.BAD_REQUEST, "Thành phần hộp quà chưa đúng định dạng"),
 
     TEMPLATE_NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy mẫu thiệp"),
-    GREETING_NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy mã QR lời chúc"),
+    GREETING_NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "Thiệp này hiện chưa khả dụng"),
     PRODUCT_NOT_CUSTOMIZABLE(HttpStatus.BAD_REQUEST, "Hộp quà này chưa hỗ trợ cá nhân hóa"),
     ADDRESS_NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy địa chỉ này"),
     ADDRESS_LIMIT_REACHED(HttpStatus.CONFLICT, "Sổ địa chỉ của bạn đã đầy"),
