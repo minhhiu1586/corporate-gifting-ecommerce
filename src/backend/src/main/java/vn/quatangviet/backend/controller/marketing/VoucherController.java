@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import vn.quatangviet.backend.model.dto.marketing.VoucherValidateRequest;
 import vn.quatangviet.backend.model.dto.marketing.VoucherValidateResponse;
 import vn.quatangviet.backend.service.marketing.VoucherService;
+import vn.quatangviet.backend.service.order.CartService;
 
 import static vn.quatangviet.backend.model.dto.common.ApiResponse.ok;
 
@@ -23,18 +25,21 @@ import static vn.quatangviet.backend.model.dto.common.ApiResponse.ok;
 public class VoucherController {
 
     private final VoucherService voucherService;
+    private final CartService cartService;
 
-    public VoucherController(VoucherService voucherService) {
+    public VoucherController(VoucherService voucherService, CartService cartService) {
         this.voucherService = voucherService;
+        this.cartService = cartService;
     }
 
     @Operation(tags = "Tiếp thị và Nhắc lịch", summary = "Kiểm tra mã giảm giá",
-        description = "Kiểm tra mã theo tiền tạm tính. Chỉ giữ lượt dùng khi tạo đơn thành công.")
+        description = "Xét tiền hàng trong giỏ sau chiết khấu số lượng, chưa tính Premium và phí giao hàng. Chưa giữ lượt dùng.")
     @ApiResponse(responseCode = "200", description = "Mã giảm giá hợp lệ", useReturnTypeSchema = true)
-    @ApiResponse(responseCode = "400", description = "Xem lý do tại error.fields.maCode hoặc error.fields.tamTinh")
+    @ApiResponse(responseCode = "400", description = "Giỏ trống (CART_EMPTY) hoặc mã chưa hợp lệ (error.fields.maCode)")
     @PostMapping("/validate")
     public vn.quatangviet.backend.model.dto.common.ApiResponse<VoucherValidateResponse> validateVoucher(
-            @Valid @RequestBody VoucherValidateRequest request) {
-        return ok(voucherService.validateVoucher(request), "Mã giảm giá hợp lệ");
+            @Valid @RequestBody VoucherValidateRequest request, Authentication authentication) {
+        var cart = cartService.getCart((Long) authentication.getPrincipal());
+        return ok(voucherService.validateVoucher(request.maCode(), cart), "Mã giảm giá hợp lệ");
     }
 }

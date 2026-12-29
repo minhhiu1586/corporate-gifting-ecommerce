@@ -81,7 +81,11 @@ Ví dụ, 30 hộp cùng mã giá 400.000đ mỗi hộp được giảm 10%, cò
 
 Mã dùng được từ thời điểm bắt đầu đến trước thời điểm hết hạn, khi còn bật, còn lượt và đơn đạt mức tối thiểu. Đơn vừa đủ mức tối thiểu vẫn được giảm. Trang chiến dịch chỉ liệt kê mã đang trong thời gian sử dụng và còn lượt.
 
-Kiểm tra mã chưa giữ lượt. Khi khách đặt đơn, Backend kiểm tra lại trên tiền tạm tính của giỏ. Nếu khách khác đã dùng lượt cuối, đơn không được tạo, giỏ hàng giữ nguyên và kho không bị trừ. Khách có thể đổi mã hoặc bỏ mã để tiếp tục.
+Xét mức tối thiểu và tính phần trăm giảm trên tiền hàng sau chiết khấu số lượng. Áp dụng trần giảm của mã phần trăm nếu có. Với cả mã phần trăm và mã giảm số tiền cố định, chỉ giảm tối đa bằng tiền hàng còn lại. Premium và phí giao hàng không tính vào ngưỡng và không được giảm.
+
+Ví dụ, 10 hộp giá 200.000đ được chiết khấu 5% còn 1.900.000đ. Mã 10% giảm 190.000đ. Mã yêu cầu đơn từ 2.000.000đ không áp dụng được, kể cả khi cộng phí giao hàng và Premium thì tổng vượt mức này.
+
+Kiểm tra mã và xem bản nháp chưa giữ lượt. Khi đặt đơn, Backend kiểm tra lại giỏ và mã. Nếu mã không còn hợp lệ hoặc khách khác đã dùng lượt cuối, giữ nguyên giỏ, bản nháp và tồn kho. Khách có thể đổi hoặc bỏ mã rồi xác nhận lại.
 
 ### UC-17. Xem lời chúc qua mã QR
 

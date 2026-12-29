@@ -6,8 +6,8 @@ import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.exception.ErrorCode;
 import vn.quatangviet.backend.model.dto.marketing.AdminVoucherCreateRequest;
 import vn.quatangviet.backend.model.dto.marketing.AdminVoucherResponse;
-import vn.quatangviet.backend.model.dto.marketing.VoucherValidateRequest;
 import vn.quatangviet.backend.model.dto.marketing.VoucherValidateResponse;
+import vn.quatangviet.backend.model.dto.order.CartResponse;
 import vn.quatangviet.backend.model.entity.ChienDichMua;
 import vn.quatangviet.backend.model.entity.MaGiamGia;
 import vn.quatangviet.backend.model.entity.NguoiDung;
@@ -46,17 +46,21 @@ public class VoucherService {
     }
 
     @Transactional(readOnly = true)
-    public VoucherValidateResponse validateVoucher(VoucherValidateRequest request) {
-        var match = vouchers.findByMaCodeIgnoreCase(request.maCode().strip());
-        MaGiamGia voucher = requireVoucher(match, request.tamTinh(), "maCode");
-        BigDecimal discountAmount = calculateDiscountAmount(voucher, request.tamTinh());
+    public VoucherValidateResponse validateVoucher(String code, CartResponse cart) {
+        if (cart.items().isEmpty()) {
+            throw new AppException(ErrorCode.CART_EMPTY);
+        }
+        BigDecimal merchandise = cart.merchandiseTotal();
+        var match = vouchers.findByMaCodeIgnoreCase(code.strip());
+        MaGiamGia voucher = requireVoucher(match, merchandise, "maCode");
+        BigDecimal discountAmount = calculateDiscountAmount(voucher, merchandise);
         return new VoucherValidateResponse(true, discountAmount, "Áp dụng mã giảm giá thành công");
     }
 
     @Transactional(readOnly = true)
-    public VoucherValidateResponse previewVoucher(String code, BigDecimal subtotal) {
+    public VoucherValidateResponse previewVoucher(String code, CartResponse cart) {
         try {
-            return validateVoucher(new VoucherValidateRequest(code, subtotal));
+            return validateVoucher(code, cart);
         } catch (AppException ex) {
             if (ex.getErrorCode() != ErrorCode.INVALID_VOUCHER) {
                 throw ex;
@@ -66,9 +70,9 @@ public class VoucherService {
     }
 
     @Transactional
-    public MaGiamGia claimForOrder(String code, BigDecimal subtotal) {
+    public MaGiamGia claimForOrder(String code, BigDecimal merchandise) {
         var match = vouchers.findLockedByMaCodeIgnoreCase(code.strip());
-        MaGiamGia voucher = requireVoucher(match, subtotal, "maVoucher");
+        MaGiamGia voucher = requireVoucher(match, merchandise, "maVoucher");
         if (vouchers.incrementUsageIfAvailable(voucher.getMaVoucher()) == 0) {
             throw AppException.forField(ErrorCode.INVALID_VOUCHER, "maVoucher", NO_USES_LEFT);
         }
@@ -80,7 +84,7 @@ public class VoucherService {
         vouchers.decrementUsageIfPositive(voucherId);
     }
 
-    private MaGiamGia requireVoucher(Optional<MaGiamGia> match, BigDecimal subtotal, String field) {
+    private MaGiamGia requireVoucher(Optional<MaGiamGia> match, BigDecimal merchandise, String field) {
         MaGiamGia voucher = match.orElseThrow(() ->
                 AppException.forField(ErrorCode.INVALID_VOUCHER, field, "Mã giảm giá không tồn tại"));
         LocalDateTime now = LocalDateTime.now();
@@ -96,7 +100,7 @@ public class VoucherService {
         if (voucher.getSoLuotDaDung() >= voucher.getSoLuotToiDa()) {
             throw AppException.forField(ErrorCode.INVALID_VOUCHER, field, NO_USES_LEFT);
         }
-        if (subtotal.compareTo(voucher.getDonToiThieu()) < 0) {
+        if (merchandise.compareTo(voucher.getDonToiThieu()) < 0) {
             String minimum = NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN"))
                     .format(voucher.getDonToiThieu());
             throw AppException.forField(ErrorCode.INVALID_VOUCHER, field, "Mã áp dụng cho đơn từ " + minimum + "đ");
@@ -104,12 +108,15 @@ public class VoucherService {
         return voucher;
     }
 
-    public static BigDecimal calculateDiscountAmount(MaGiamGia voucher, BigDecimal subtotal) {
+    public static BigDecimal calculateDiscountAmount(MaGiamGia voucher, BigDecimal merchandise) {
+        BigDecimal discount = voucher.getGiaTriGiam();
         if ("PERCENT".equalsIgnoreCase(voucher.getLoaiGiam())) {
-            BigDecimal computed = subtotal.multiply(voucher.getGiaTriGiam()).movePointLeft(2);
-            return Vnd.round(voucher.getGiamToiDa() != null ? computed.min(voucher.getGiamToiDa()) : computed);
+            discount = merchandise.multiply(discount).movePointLeft(2);
+            if (voucher.getGiamToiDa() != null) {
+                discount = discount.min(voucher.getGiamToiDa());
+            }
         }
-        return Vnd.round(voucher.getGiaTriGiam().min(subtotal));
+        return Vnd.round(discount).min(merchandise);
     }
 
     @Transactional

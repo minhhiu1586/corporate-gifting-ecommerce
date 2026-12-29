@@ -130,8 +130,9 @@ public class OrderService {
         MaGiamGia appliedVoucher = null;
         BigDecimal voucherDiscount = BigDecimal.ZERO;
         if (!isBlank(request.maVoucher())) {
-            appliedVoucher = vouchers.claimForOrder(request.maVoucher(), priced.tamTinh());
-            voucherDiscount = VoucherService.calculateDiscountAmount(appliedVoucher, priced.tamTinh());
+            BigDecimal merchandise = priced.merchandiseTotal();
+            appliedVoucher = vouchers.claimForOrder(request.maVoucher(), merchandise);
+            voucherDiscount = VoucherService.calculateDiscountAmount(appliedVoucher, merchandise);
         }
 
         BigDecimal totalShipping = BigDecimal.ZERO;
@@ -160,8 +161,7 @@ public class OrderService {
 
         BigDecimal grandTotal = priced.tongTamTinhThanhToan()
                 .subtract(voucherDiscount)
-                .add(totalShipping)
-                .max(BigDecimal.ZERO);
+                .add(totalShipping);
 
         DonHang order = new DonHang();
         order.setNguoiDung(user);

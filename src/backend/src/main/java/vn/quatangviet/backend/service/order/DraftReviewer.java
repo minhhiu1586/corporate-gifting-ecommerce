@@ -31,7 +31,7 @@ public class DraftReviewer {
         var cart = pricing.calculateCart(items);
         var code = saved.form().maVoucher();
         var voucher = code == null || code.isBlank() || items.isEmpty()
-                ? null : vouchers.previewVoucher(code, cart.tamTinh());
+                ? null : vouchers.previewVoucher(code, cart);
         var points = saved.form().shipments();
         long assigned = points.stream().filter(p -> p.soHopGiao() != null)
                 .mapToLong(p -> p.soHopGiao().longValueExact()).sum();

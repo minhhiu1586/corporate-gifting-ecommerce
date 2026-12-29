@@ -25,7 +25,7 @@ Phúc phụ trách phần này. Các API giữ nguyên đường dẫn và tên 
 | Đăng nhập | Hiển thị số phút còn khóa khi nhận 423. Không tự gửi lại mật khẩu hoặc gọi làm mới phiên khi sai mật khẩu. Không lưu mật khẩu vào bộ nhớ trình duyệt. |
 | Giỏ hàng | Khi gặp `OUT_OF_STOCK` hoặc `PRODUCT_UNAVAILABLE`, tải lại giỏ, giữ thông tin giao hàng. Cho sửa số lượng hoặc xóa sản phẩm. |
 | Giao hàng | Gửi `soHopGiao` dạng số nguyên, kể cả khi nhập CSV. `shipments[1].sdtNguoiNhan` là ô điện thoại của người thứ hai. Hiện lỗi phân bổ cạnh tổng số hộp. |
-| Mã giảm giá | API-21 trả lỗi tại `maCode`, API-22 tại `maVoucher`. Nếu đặt đơn bị từ chối, cho khách sửa hoặc bỏ mã, tính lại tổng tiền rồi xác nhận. Không tự đặt lại. |
+| Mã giảm giá | API-21 chỉ gửi `{"maCode":"TET"}`. Khi giỏ thay đổi, kiểm tra lại mã và dùng `soTienGiam` Backend trả về. Nếu gặp `CART_EMPTY`, tải lại giỏ và bỏ mức giảm cũ. Lỗi mã nằm ở `maCode` trên API-21 hoặc `maVoucher` trên API-22. Cho khách sửa hoặc bỏ mã rồi xác nhận lại. |
 | Hủy và thanh toán | Khi bị từ chối, gọi API-24 để cập nhật trạng thái. Dùng `choPhepTuHuy` để bật nút hủy. Nếu đã hết giờ mà đơn vẫn chờ, báo đang xác minh. Chỉ tạo lại QR cho đơn cũ còn hạn. |
 | Tải hóa đơn | Kiểm tra trạng thái HTTP và loại nội dung trước khi lưu PDF. Đọc JSON nếu có lỗi. |
 | Quản trị | Hiện lỗi tại đúng ô như `duongDanSlug`, `maSku`, `chietKhauSoLuong[1].minQty`, `ngayHetHan` hoặc `trangThai`. Chỉ cho chuyển từng bước sau khi đã thanh toán. |
@@ -81,6 +81,10 @@ Dùng `maDiaChi` làm `id`. POST và PUT nhận cùng các trường. Chỉ `ten
 Mỗi địa chỉ trả thêm `maDiaChi`, `tenTinh`, `tenPhuongXa` và `macDinh`. Nếu danh mục thay đổi và thiếu tên, yêu cầu chọn lại trước khi giao. Giữ số 0 đầu mã. Tọa độ lấy từ ghim khách xác nhận. Backend kiểm tra khoảng giá trị, chưa đối chiếu ghim với số nhà.
 
 Chỉ gọi POST khi khách chọn lưu. Không lưu tự động từ CSV. Nếu gặp 409 (`ADDRESS_LIMIT_REACHED`), giữ nội dung đang nhập và cho phép đặt mà không lưu. Khi dùng lại địa chỉ, điền tên tỉnh và tên cấp xã theo hướng dẫn trên, giữ các điểm giao khác và gọi lại API-20. API-22 vẫn nhận đầy đủ thông tin, không gửi riêng `maDiaChi`.
+
+### Áp dụng voucher khi thanh toán
+
+Phúc dùng `tongTamTinhThanhToan` từ API-16, trừ `soTienGiam` của API-21 rồi cộng `tongPhiShip` của API-20. Tiền giỏ đã gồm chiết khấu số lượng và phụ phí Premium thực thu. Sau khi tạo đơn, hiển thị `tongThanhToan` của API-22.
 
 ### Bản nháp đặt hàng
 

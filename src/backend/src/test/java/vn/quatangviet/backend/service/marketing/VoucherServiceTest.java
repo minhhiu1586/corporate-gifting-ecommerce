@@ -11,8 +11,9 @@ import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.exception.ErrorCode;
 import vn.quatangviet.backend.model.dto.marketing.AdminVoucherCreateRequest;
 import vn.quatangviet.backend.model.dto.marketing.AdminVoucherResponse;
-import vn.quatangviet.backend.model.dto.marketing.VoucherValidateRequest;
 import vn.quatangviet.backend.model.dto.marketing.VoucherValidateResponse;
+import vn.quatangviet.backend.model.dto.order.CartItemDto;
+import vn.quatangviet.backend.model.dto.order.CartResponse;
 import vn.quatangviet.backend.model.entity.MaGiamGia;
 import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
 import vn.quatangviet.backend.repository.campaign.ChienDichMuaRepository;
@@ -21,6 +22,7 @@ import vn.quatangviet.backend.service.auth.SecurityAuditService;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -53,7 +55,9 @@ class VoucherServiceTest {
             "PERCENT, 10,       200001,      20000",
             "PERCENT, 10,       200005,      20001",
             "PERCENT, 0.01,     1004999,     100",
-            "FIXED,   10000.50, 200001,      10001"
+            "FIXED,   10000.50, 200001,      10001",
+            "FIXED,   2000000,  1900000,     1900000",
+            "PERCENT, 100,      1900000,     1900000"
     })
     void discountRoundsOnceToWholeDong(String type, BigDecimal value, BigDecimal subtotal, BigDecimal expected) {
         var voucher = new MaGiamGia();
@@ -79,8 +83,7 @@ class VoucherServiceTest {
 
         when(vouchers.findByMaCodeIgnoreCase("TET2027")).thenReturn(Optional.of(voucher));
 
-        VoucherValidateResponse res = voucherService.validateVoucher(
-                new VoucherValidateRequest("TET2027", new BigDecimal("5000000")));
+        VoucherValidateResponse res = voucherService.validateVoucher("TET2027", cart("5000000"));
 
         assertTrue(res.hopLe());
         assertEquals(0, new BigDecimal("300000").compareTo(res.soTienGiam()));
@@ -103,7 +106,7 @@ class VoucherServiceTest {
         when(vouchers.findByMaCodeIgnoreCase("OLD")).thenReturn(Optional.of(voucher));
 
         AppException ex = assertThrows(AppException.class,
-                () -> voucherService.validateVoucher(new VoucherValidateRequest("OLD", new BigDecimal("500000"))));
+                () -> voucherService.validateVoucher("OLD", cart("500000")));
         assertEquals(ErrorCode.INVALID_VOUCHER, ex.getErrorCode());
         assertEquals("Mã giảm giá đã hết hạn", ex.getFields().get("maCode"));
     }
@@ -133,17 +136,24 @@ class VoucherServiceTest {
         Optional<MaGiamGia> match = "missing".equals(condition) ? Optional.empty() : Optional.of(voucher);
         when(vouchers.findByMaCodeIgnoreCase("TET")).thenReturn(match);
         when(vouchers.findLockedByMaCodeIgnoreCase("TET")).thenReturn(match);
-        var request = new VoucherValidateRequest(" TET ", new BigDecimal("499999"));
+        var cart = cart("499999");
 
-        var preview = assertThrows(AppException.class, () -> voucherService.validateVoucher(request));
+        var preview = assertThrows(AppException.class, () -> voucherService.validateVoucher(" TET ", cart));
         var checkout = assertThrows(AppException.class,
-                () -> voucherService.claimForOrder(request.maCode(), request.tamTinh()));
+                () -> voucherService.claimForOrder(" TET ", cart.merchandiseTotal()));
 
         assertEquals(ErrorCode.INVALID_VOUCHER, preview.getErrorCode());
         assertEquals(preview.getErrorCode(), checkout.getErrorCode());
         assertEquals(message, preview.getFields().get("maCode"));
         assertEquals(message, checkout.getFields().get("maVoucher"));
         verify(vouchers, never()).incrementUsageIfAvailable(any());
+    }
+
+    private CartResponse cart(String amount) {
+        BigDecimal price = new BigDecimal(amount);
+        var item = new CartItemDto(1L, 1L, "Hộp quà", "hop-qua", null, null, null, 1, 10,
+                price, BigDecimal.ZERO, BigDecimal.ZERO, price);
+        return new CartResponse(List.of(item), 1, price, BigDecimal.ZERO, BigDecimal.ZERO, false, price);
     }
 
     @Test

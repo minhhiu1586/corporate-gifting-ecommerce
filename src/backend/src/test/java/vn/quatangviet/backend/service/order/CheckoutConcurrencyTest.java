@@ -14,6 +14,7 @@ import vn.quatangviet.backend.model.dto.checkout.SaveDraftRequest;
 import vn.quatangviet.backend.model.dto.order.CartItemAddRequest;
 import vn.quatangviet.backend.model.dto.order.OrderCreateRequest;
 import vn.quatangviet.backend.model.dto.order.OrderShipmentRequest;
+import vn.quatangviet.backend.model.entity.ChietKhauSoLuong;
 import vn.quatangviet.backend.model.entity.DanhMuc;
 import vn.quatangviet.backend.model.entity.HopQua;
 import vn.quatangviet.backend.model.entity.MaGiamGia;
@@ -21,6 +22,7 @@ import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.model.entity.TrangThaiDon;
 import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
 import vn.quatangviet.backend.repository.campaign.MaGiamGiaRepository;
+import vn.quatangviet.backend.repository.catalog.ChietKhauSoLuongRepository;
 import vn.quatangviet.backend.repository.catalog.DanhMucRepository;
 import vn.quatangviet.backend.repository.catalog.HopQuaRepository;
 import vn.quatangviet.backend.repository.order.DonHangRepository;
@@ -51,12 +53,49 @@ class CheckoutConcurrencyTest {
     @Autowired private NguoiDungRepository users;
     @Autowired private DanhMucRepository categories;
     @Autowired private HopQuaRepository products;
+    @Autowired private ChietKhauSoLuongRepository discounts;
     @Autowired private MaGiamGiaRepository vouchers;
     @Autowired private DonHangRepository orders;
     @Autowired private TransactionTemplate transactions;
 
     private final String code = UUID.randomUUID().toString().substring(0, 12);
     private Long productId;
+
+    @Test
+    void voucherThresholdAndDiscountUseMerchandiseAfterQuantityDiscount() {
+        createProduct(20);
+        var tier = new ChietKhauSoLuong();
+        tier.setHopQua(products.findById(productId).orElseThrow());
+        tier.setSoLuongToiThieu(10);
+        tier.setPhanTramGiam(new BigDecimal("5"));
+        discounts.save(tier);
+        createVoucher(1);
+        var voucher = vouchers.findByMaCodeIgnoreCase(code).orElseThrow();
+        voucher.setLoaiGiam("PERCENT");
+        voucher.setGiaTriGiam(new BigDecimal("100"));
+        voucher.setDonToiThieu(new BigDecimal("1900001"));
+        vouchers.save(voucher);
+        Long user = customerWithCart(10);
+        var data = new CheckoutDraftData(List.of(), code, false, null, null);
+        drafts.save(user, new SaveDraftRequest(null, data));
+
+        assertThat(drafts.get(user).kiemTra().voucher().hopLe()).isFalse();
+        var error = assertThrows(AppException.class, () -> checkout.createOrder(user, request(10, code)));
+        assertThat(error.getErrorCode()).isEqualTo(ErrorCode.INVALID_VOUCHER);
+        assertThat(stock()).isEqualTo(20);
+        assertThat(usedVouchers()).isZero();
+        assertThat(cart.getCart(user).tongSoLuong()).isEqualTo(10);
+
+        voucher.setDonToiThieu(new BigDecimal("1900000"));
+        vouchers.save(voucher);
+        var preview = drafts.get(user).kiemTra().voucher();
+        assertThat(preview.soTienGiam()).isEqualByComparingTo("1900000");
+        var result = checkout.createOrder(user, request(10, code));
+        var detail = checkout.getOrderDetail(user, result.soDonHang());
+        assertThat(detail.giamVoucher()).isEqualByComparingTo(preview.soTienGiam());
+        assertThat(detail.tongThanhToan()).isPositive().isEqualByComparingTo(detail.tongPhiShip());
+        assertThat(usedVouchers()).isOne();
+    }
 
     @Test
     void draftOnlyDisappearsAfterCheckoutCommits() {
