@@ -20,13 +20,14 @@ SV1 cần hoàn thành sớm ERD/API Spec ở Module 0 và Schema MySQL/Auth ở
 
 | Mã | Module | Công việc | Sản phẩm |
 | :---: | :---: | --- | --- |
-| `M0.1` | Module 0 | Thiết kế sơ đồ ERD MySQL 8.0, Class Diagram và hợp đồng 49 mã API | `docs/specs/03-erd-api-spec.md`, `docs/diagrams/` |
+| `M0.1` | Module 0 | Thiết kế sơ đồ ERD MySQL 8.0, Class Diagram và hợp đồng 52 mã API | `docs/specs/03-erd-api-spec.md`, `docs/diagrams/` |
 | `M1.1` | Module 1 | Cài đặt Spring Boot 3, JPA Entity MySQL, Spring Security (BCrypt, JWT Bearer và cookie HttpOnly cho Refresh Token), phân quyền RBAC, chống SQLi/XSS/CSRF, rate-limit và ghi `nhat_ky_an_toan` | `src/backend/src/main/java/.../model/entity/`, `security/` |
 | `M2.1` | Module 2 | API sản phẩm, danh mục, tìm kiếm lọc đa tiêu chí và quản lý chiến dịch mùa vụ (`chien_dich_mua`) | `src/backend/src/main/java/.../product/`, `campaign/` |
 | `M3.1` | Module 3 | API lưu thiết kế Canvas (JSON và upload logo/preview lên Cloudinary), sinh mã QR động và API ghi nhận `luot_quet_qr` có chống spam | `src/backend/src/main/java/.../design/`, `greeting/` |
 | `M4.1` | Module 4 | API giỏ hàng, đặt hàng nhiều địa chỉ, tính chiết khấu theo số lượng, tính phí ship theo Haversine và khu vực, thanh toán PayOS (VietQR động, HMAC-SHA256) và xuất hóa đơn PDF (OpenPDF + ZXing) | `src/backend/src/main/java/.../order/`, `payment/`, `invoice/` |
 | `M4.1.1` | Module 4 | Cung cấp danh sách tỉnh, thành phố và các phường, xã, đặc khu trực thuộc để Phúc tích hợp biểu mẫu giao hàng | API-43, API-44, `src/backend/src/main/resources/data/` |
 | `M4.1.2` | Module 4 | Quản lý sổ địa chỉ riêng cho từng tài khoản, kiểm tra địa giới và chọn địa chỉ mặc định | API-45 đến API-49, `dia_chi_giao_hang` |
+| `M4.1.3` | Module 4 | Lưu một bản nháp đặt hàng mỗi tài khoản trong 12 giờ. Kiểm tra lại giỏ khi khôi phục và xóa nháp khi tạo đơn thành công | API-50 đến API-52, `ban_nhap_dat_hang` |
 | `M5.1` | Module 5 | API mã giảm giá Voucher, lịch sự kiện khách lưu và `@Scheduled` gửi email tự động qua Brevo REST API (nhắc sự kiện và nhắc giỏ hàng bỏ quên) | `src/backend/src/main/java/.../voucher/`, `reminder/` |
 | `M7.1` | Module 7 | Deploy Backend và MySQL (Render/Railway và Aiven/TiDB Cloud), kiểm thử bảo mật Backend, đo độ trễ API và viết phần Kiến trúc, CSDL, Dịch vụ TMĐT và Bảo mật trong báo cáo Word | `tests/api/`, `results/benchmarks/` |
 
@@ -38,6 +39,7 @@ SV1 cần hoàn thành sớm ERD/API Spec ở Module 0 và Schema MySQL/Auth ở
 | `M2.2` | Module 2 | Xây dựng Storefront Next.js (trang chủ, danh mục, lọc đa tiêu chí, chi tiết sản phẩm), Seasonal Theme Engine (đổi màu và hiệu ứng động tải chậm) và tối ưu Technical/On-page SEO (Meta/OG, `robots.txt`, `sitemap.xml`, JSON-LD) | `src/frontend/src/app/(store)/`, `sitemap.ts`, `robots.ts` |
 | `M3.2` | Module 3 | Xây dựng trình thiết kế hộp quà và thiệp Canvas Studio (chữ, font, logo, sticker, chữ ký điện tử, gói Premium Add-on, QR động) và trang người nhận `/greeting/[code]` | `src/frontend/src/components/studio/`, `src/frontend/src/app/greeting/` |
 | `M4.2` | Module 4 | Xây dựng giao diện giỏ hàng, sổ địa chỉ, form nhập hoặc tải CSV nhiều địa chỉ, bản đồ Leaflet chọn điểm giao, trang thanh toán Sandbox và theo dõi đơn hàng | `src/frontend/src/app/cart/`, `src/frontend/src/app/checkout/` |
+| `M4.2.5` | Module 4 | Tự lưu biểu mẫu đặt hàng, hỏi khách trước khi khôi phục, hiển thị thay đổi trong giỏ và xử lý khi mất mạng | Trang đặt hàng, API-50 đến API-52 |
 | `M5.2` | Module 5 | Xây dựng Landing Page chiến dịch sự kiện gắn UTM, giao diện áp Voucher, quản lý lịch sự kiện khách lưu và Event Tracking SDK phía client (`page_view`, `product_view`, `open_editor`, `add_to_cart`, `begin_checkout`, `purchase`, `utm_*`, `device_type`) | `src/frontend/src/app/campaigns/`, `src/frontend/src/lib/tracker.ts` |
 | `M7.2` | Module 7 | Deploy Frontend lên Vercel, tối ưu Google Lighthouse (SEO >= 90, Performance >= 85), viết Chương 4 (Giao diện/Canvas) và Chương 5 (Tiếp thị số/SEO) trong báo cáo Word, phối hợp quay video demo | `results/lighthouse/`, `results/demo/` |
 

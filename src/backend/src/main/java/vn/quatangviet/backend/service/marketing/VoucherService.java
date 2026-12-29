@@ -53,6 +53,18 @@ public class VoucherService {
         return new VoucherValidateResponse(true, discountAmount, "Áp dụng mã giảm giá thành công");
     }
 
+    @Transactional(readOnly = true)
+    public VoucherValidateResponse previewVoucher(String code, BigDecimal subtotal) {
+        try {
+            return validateVoucher(new VoucherValidateRequest(code, subtotal));
+        } catch (AppException ex) {
+            if (ex.getErrorCode() != ErrorCode.INVALID_VOUCHER) {
+                throw ex;
+            }
+            return new VoucherValidateResponse(false, BigDecimal.ZERO, ex.getMessage());
+        }
+    }
+
     @Transactional
     public MaGiamGia claimForOrder(String code, BigDecimal subtotal) {
         var match = vouchers.findLockedByMaCodeIgnoreCase(code.strip());

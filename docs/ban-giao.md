@@ -68,6 +68,39 @@ Mỗi địa chỉ trả thêm `maDiaChi`, `tenTinh`, `tenPhuongXa` và `macDinh
 
 Chỉ gọi POST khi khách chọn lưu. Không lưu tự động từ CSV. Nếu gặp 409 (`ADDRESS_LIMIT_REACHED`), giữ nội dung đang nhập và cho phép đặt mà không lưu. Khi dùng lại địa chỉ, điền tên tỉnh và tên cấp xã theo hướng dẫn trên, giữ các điểm giao khác và gọi lại API-20. API-22 vẫn nhận đầy đủ thông tin, không gửi riêng `maDiaChi`.
 
+### Bản nháp đặt hàng
+
+Phúc dùng Bearer của khách và đường dẫn `/api/v1/checkout/draft`. Khi vào trang, gọi GET trước khi bật tự lưu. Nếu `data.coBanNhap` là true, hiển thị thời điểm lưu và hai lựa chọn **Tiếp tục** hoặc **Bắt đầu lại**. Không gửi biểu mẫu rỗng khi đang chờ khách chọn.
+
+Ví dụ PUT lần đầu khi khách chưa nhập xong số điện thoại.
+
+```json
+{
+  "duLieu": {
+    "shipments": [{
+      "tenNguoiNhan": "Nguyễn An",
+      "sdtNguoiNhan": "090",
+      "diaChiChiTiet": "12 Lê Lợi",
+      "maTinh": "79",
+      "maPhuongXa": "26740",
+      "tinhThanh": "Thành phố Hồ Chí Minh",
+      "phuongXa": "Phường Sài Gòn",
+      "viDo": 10.7735,
+      "kinhDo": 106.7025,
+      "soHopGiao": 1
+    }],
+    "maVoucher": "NHAP10",
+    "xuatHoaDonVat": false
+  }
+}
+```
+
+- Gửi cả biểu mẫu sau khoảng hai giây ngừng nhập. Mỗi lần chỉ gửi một PUT. Khi sửa, gửi thêm `phienBan` cùng cấp với `duLieu`, lấy từ phản hồi gần nhất. Ghi nhận lần sửa trong lúc chờ và gửi tiếp với phiên bản mới. Chỉ báo “Đã lưu” khi Backend xác nhận.
+- Mỗi dòng nhập tay hoặc từ CSV dùng cùng cấu trúc. Có thể bỏ các ô chưa nhập, kể cả ghim và số hộp. Nếu gửi số hộp, dùng số nguyên dương. Giữ mã địa giới dạng chuỗi. Có thể gửi `quanHuyen`, `tenCongTyVat` và `maSoThueVat` ở đúng cấp như API-22. Tối đa 1.000 điểm giao. Chỉ mở nhập CSV cho doanh nghiệp. Không gửi tệp gốc, thông tin thanh toán hay dữ liệu đăng nhập.
+- GET trả `data.kiemTra.gioHang` đã tính lại. Nếu `gioHangThayDoi` là true, báo khách kiểm tra lại số lượng và giá. Hiển thị `loiTonKho` và kiểm tra `canPhanBoLai`. Khi `phiGiaoHang` trống, yêu cầu hoàn thiện điểm giao rồi gọi API-20. Nếu `voucher.hopLe` là false, hiển thị `thongBao` và bỏ mã khi gửi đơn. Voucher chưa kiểm tra có thể là null.
+- Bắt đầu lại gọi DELETE với `?phienBan=...`. Chỉ xóa biểu mẫu sau khi thành công. Gặp 409, giữ nội dung đang nhập, tải lại GET và hỏi khách trước khi thay thế. Khi mất mạng, giữ nội dung trên trang và thử lại khi có mạng. Nếu đóng trang trước khi lưu thành công, các thay đổi cuối có thể mất.
+- Khi đăng xuất, hủy lịch lưu, bỏ qua phản hồi cũ và xóa dữ liệu trên giao diện. Không gọi DELETE. Khi đặt hàng, chờ lần lưu đang gửi hoàn tất, dừng tự lưu rồi gọi API-22 như cũ. Nếu tạo đơn thất bại, giữ nội dung. Nếu mất phản hồi tạo đơn, kiểm tra lịch sử trước khi gửi lại.
+
 ### Lịch sử và chi tiết đơn hàng
 
 - **API-23** `GET /api/v1/orders` trả danh sách tại `data.items`. Mỗi đơn có `maDonHang`, `soDonHang`, `tongThanhToan`, `trangThai` và `ngayTao`. Đọc `meta` cùng cấp với `data`. Bổ sung `totalPages: number` vào `ApiPaginationMeta` bên cạnh `page`, `limit` và `total`.

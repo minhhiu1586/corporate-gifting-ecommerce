@@ -27,6 +27,7 @@ import vn.quatangviet.backend.repository.campaign.MaGiamGiaRepository;
 import vn.quatangviet.backend.repository.catalog.ChietKhauSoLuongRepository;
 import vn.quatangviet.backend.repository.catalog.HopQuaRepository;
 import vn.quatangviet.backend.repository.design.MaQrLoiChucRepository;
+import vn.quatangviet.backend.repository.order.BanNhapDatHangRepository;
 import vn.quatangviet.backend.repository.order.ChiTietDonRepository;
 import vn.quatangviet.backend.repository.order.DiemGiaoHangRepository;
 import vn.quatangviet.backend.repository.order.DonHangRepository;
@@ -61,6 +62,7 @@ class OrderServiceTest {
     @Mock private DiemGiaoHangRepository shipments;
     @Mock private ThanhToanRepository payments;
     @Mock private MucGioHangRepository cartItems;
+    @Mock private BanNhapDatHangRepository drafts;
     @Mock private HopQuaRepository products;
     @Mock private MaGiamGiaRepository vouchers;
     @Mock private ChienDichMuaRepository campaigns;
@@ -75,7 +77,7 @@ class OrderServiceTest {
     @BeforeEach
     void setUp() {
         orderService = new OrderService(
-                orders, orderItems, shipments, payments, cartItems, products,
+                orders, orderItems, shipments, payments, cartItems, drafts, products,
                 new VoucherService(vouchers, campaigns, users, auditService), qrCodes, users,
                 new PricingCalculator(discounts),
                 new ShippingCalculator(10.850632, 106.771913),

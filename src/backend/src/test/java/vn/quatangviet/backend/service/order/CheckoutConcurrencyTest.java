@@ -8,6 +8,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.exception.ErrorCode;
+import vn.quatangviet.backend.model.dto.checkout.CheckoutDraftData;
+import vn.quatangviet.backend.model.dto.checkout.DraftShipment;
+import vn.quatangviet.backend.model.dto.checkout.SaveDraftRequest;
 import vn.quatangviet.backend.model.dto.order.CartItemAddRequest;
 import vn.quatangviet.backend.model.dto.order.OrderCreateRequest;
 import vn.quatangviet.backend.model.dto.order.OrderShipmentRequest;
@@ -43,6 +46,7 @@ class CheckoutConcurrencyTest {
 
     @Autowired private CartService cart;
     @Autowired private OrderService checkout;
+    @Autowired private CheckoutDraftService drafts;
     @Autowired private OrderExpiryScheduler expiry;
     @Autowired private NguoiDungRepository users;
     @Autowired private DanhMucRepository categories;
@@ -53,6 +57,36 @@ class CheckoutConcurrencyTest {
 
     private final String code = UUID.randomUUID().toString().substring(0, 12);
     private Long productId;
+
+    @Test
+    void draftOnlyDisappearsAfterCheckoutCommits() {
+        createProduct(10);
+        createVoucher(1);
+        Long user = customerWithCart(2);
+        var point = new DraftShipment("An", "090", null, "79", "26740", "TP.HCM",
+                null, null, new BigDecimal("10.77"), new BigDecimal("106.70"), BigDecimal.valueOf(2));
+        var data = new CheckoutDraftData(List.of(point), code, false, null, null);
+        var saved = drafts.save(user, new SaveDraftRequest(null, data));
+        var review = drafts.get(user).kiemTra();
+        assertThat(review.voucher().soTienGiam()).isEqualByComparingTo("10000");
+        assertThat(review.phiGiaoHang().tongPhiShip()).isPositive();
+        assertThat(review.canPhanBoLai()).isFalse();
+        assertThat(usedVouchers()).isZero();
+        assertThat(stock()).isEqualTo(10);
+
+        transactions.executeWithoutResult(status -> {
+            checkout.createOrder(user, request(2, code));
+            status.setRollbackOnly();
+        });
+        assertThat(drafts.get(user).phienBan()).isEqualTo(saved.phienBan());
+        assertThat(usedVouchers()).isZero();
+        assertThat(stock()).isEqualTo(10);
+
+        checkout.createOrder(user, request(2, code));
+        assertThat(drafts.get(user).coBanNhap()).isFalse();
+        assertThat(usedVouchers()).isOne();
+        assertThat(stock()).isEqualTo(8);
+    }
 
     @Test
     void sameAddress_keepsBothRecipientsAndChargesEachDelivery() {

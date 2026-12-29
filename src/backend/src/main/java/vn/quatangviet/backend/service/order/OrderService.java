@@ -33,6 +33,7 @@ import vn.quatangviet.backend.model.entity.TrangThaiDon;
 import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
 import vn.quatangviet.backend.repository.catalog.HopQuaRepository;
 import vn.quatangviet.backend.repository.design.MaQrLoiChucRepository;
+import vn.quatangviet.backend.repository.order.BanNhapDatHangRepository;
 import vn.quatangviet.backend.repository.order.ChiTietDonRepository;
 import vn.quatangviet.backend.repository.order.DiemGiaoHangRepository;
 import vn.quatangviet.backend.repository.order.DonHangRepository;
@@ -70,6 +71,7 @@ public class OrderService {
     private final DiemGiaoHangRepository shipments;
     private final ThanhToanRepository payments;
     private final MucGioHangRepository cartItems;
+    private final BanNhapDatHangRepository drafts;
     private final HopQuaRepository products;
     private final VoucherService vouchers;
     private final MaQrLoiChucRepository qrCodes;
@@ -85,6 +87,7 @@ public class OrderService {
             DiemGiaoHangRepository shipments,
             ThanhToanRepository payments,
             MucGioHangRepository cartItems,
+            BanNhapDatHangRepository drafts,
             HopQuaRepository products,
             VoucherService vouchers,
             MaQrLoiChucRepository qrCodes,
@@ -98,6 +101,7 @@ public class OrderService {
         this.shipments = shipments;
         this.payments = payments;
         this.cartItems = cartItems;
+        this.drafts = drafts;
         this.products = products;
         this.vouchers = vouchers;
         this.qrCodes = qrCodes;
@@ -235,6 +239,7 @@ public class OrderService {
         }
 
         cartItems.deleteAll(userCart);
+        drafts.deleteForUser(userId);
 
         return new OrderCreateResponse(
                 savedOrder.getMaDonHang(),

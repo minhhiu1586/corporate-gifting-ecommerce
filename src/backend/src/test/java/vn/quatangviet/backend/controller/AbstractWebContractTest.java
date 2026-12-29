@@ -19,6 +19,7 @@ import vn.quatangviet.backend.repository.design.MaQrLoiChucRepository;
 import vn.quatangviet.backend.repository.design.MauThiepRepository;
 import vn.quatangviet.backend.repository.design.ThietKeCaNhanRepository;
 import vn.quatangviet.backend.repository.marketing.SuKienDaLuuRepository;
+import vn.quatangviet.backend.repository.order.BanNhapDatHangRepository;
 import vn.quatangviet.backend.repository.order.ChiTietDonRepository;
 import vn.quatangviet.backend.repository.order.DiemGiaoHangRepository;
 import vn.quatangviet.backend.repository.order.DonHangRepository;
@@ -76,6 +77,9 @@ public abstract class AbstractWebContractTest {
 
     @MockitoBean
     protected MucGioHangRepository cartItems;
+
+    @MockitoBean
+    protected BanNhapDatHangRepository drafts;
 
     @MockitoBean
     protected DonHangRepository orders;

@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net" agent="Antigravity" pages="2">
   <diagram id="cls-domain" name="Lớp thực thể">
-    <mxGraphModel dx="4809" dy="921" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3210" pageHeight="2440" math="0" shadow="0">
+    <mxGraphModel dx="4809" dy="921" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3210" pageHeight="2510" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -537,8 +537,8 @@
             <mxPoint as="offset" />
             <Array as="points">
               <mxPoint x="24" y="190" />
-              <mxPoint x="24" y="2320" />
-              <mxPoint x="1600" y="2320" />
+              <mxPoint x="24" y="2375" />
+              <mxPoint x="1600" y="2375" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -557,8 +557,8 @@
             <mxPoint as="offset" />
             <Array as="points">
               <mxPoint x="92" y="145" />
-              <mxPoint x="92" y="2360" />
-              <mxPoint x="2200" y="2360" />
+              <mxPoint x="92" y="2410" />
+              <mxPoint x="2200" y="2410" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -577,8 +577,8 @@
             <mxPoint as="offset" />
             <Array as="points">
               <mxPoint x="126" y="125" />
-              <mxPoint x="126" y="2400" />
-              <mxPoint x="2800" y="2400" />
+              <mxPoint x="126" y="2450" />
+              <mxPoint x="2800" y="2450" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -669,6 +669,33 @@
           <mxGeometry relative="1" x="0.82" y="-12" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
+        </mxCell>
+        <mxCell id="c_draft" parent="1" style="rounded=0;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="" vertex="1">
+          <mxGeometry height="190" width="460" x="770" y="2115" as="geometry" />
+        </mxCell>
+        <mxCell id="c_draft_h" parent="c_draft" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fontFamily=Arial;fillColor=#F5F5F5;strokeColor=#000000;strokeWidth=1.4;" value="&lt;i&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;/i&gt;&lt;div&gt;&lt;b&gt;BanNhapDatHang&lt;/b&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="50" width="460" y="0" as="geometry" />
+        </mxCell>
+        <mxCell id="c_draft_p2" parent="c_draft" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="- maNguoiDung : Long&lt;br/&gt;- duLieu : DraftSnapshot&lt;br/&gt;- phienBan : String&lt;br/&gt;- ngayCapNhat, hetHanLuc : LocalDateTime" vertex="1">
+          <mxGeometry height="90" width="460" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c_draft_p3" parent="c_draft" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="+ update(snapshot : DraftSnapshot, now : LocalDateTime) : void&lt;br/&gt;+ isExpired(now : LocalDateTime) : boolean" vertex="1">
+          <mxGeometry height="50" width="460" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="d_u_draft" edge="1" parent="1" source="c_user" target="c_draft" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;startArrow=none;endArrow=none;exitX=0;exitY=0.38;entryX=0.5;entryY=1;jumpStyle=arc;jumpSize=8;" value="lưu nháp">
+          <mxGeometry relative="1" x="0.55" y="-12" as="geometry">
+            <Array as="points">
+              <mxPoint x="75" y="232" />
+              <mxPoint x="75" y="2340" />
+              <mxPoint x="1000" y="2340" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_u_draft_sm" connectable="0" parent="d_u_draft" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-0.972" y="-12" as="geometry" />
+        </mxCell>
+        <mxCell id="d_u_draft_tm" connectable="0" parent="d_u_draft" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="0..1" vertex="1">
+          <mxGeometry relative="1" x="0.985" y="-12" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

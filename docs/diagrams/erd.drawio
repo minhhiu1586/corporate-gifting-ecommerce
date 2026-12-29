@@ -1,5 +1,5 @@
 <mxfile host="app.diagrams.net" agent="Antigravity">
-  <diagram id="erd-1" name="ERD 19 bảng (MySQL 8.0)">
+  <diagram id="erd-1" name="ERD 20 bảng (MySQL 8.0)">
     <mxGraphModel dx="1907" dy="1041" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2500" pageHeight="2800" math="0" shadow="0">
       <root>
         <mxCell id="0" />
@@ -244,8 +244,8 @@
           <mxGeometry relative="1" y="-12" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="35" y="310" />
-              <mxPoint x="35" y="1400" />
+              <mxPoint x="60" y="310" />
+              <mxPoint x="60" y="1400" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -414,8 +414,29 @@
         <mxCell id="e22" edge="1" parent="1" source="t_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.23;entryX=0;entryY=0.5;fontFamily=Arial;" target="t_address" value="sở hữu">
           <mxGeometry relative="1" x="0.6" as="geometry">
             <Array as="points">
-              <mxPoint x="5" y="195" />
-              <mxPoint x="5" y="2480" />
+              <mxPoint x="30" y="195" />
+              <mxPoint x="30" y="2480" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t_draft" parent="1" style="rounded=0;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="" vertex="1">
+          <mxGeometry height="190" width="430" x="1860" y="2340" as="geometry" />
+        </mxCell>
+        <mxCell id="t_draft_h" parent="t_draft" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fontFamily=Arial;fillColor=#F5F5F5;strokeColor=#000000;strokeWidth=1.4;" value="BAN_NHAP_DAT_HANG" vertex="1">
+          <mxGeometry height="38" width="430" y="0" as="geometry" />
+        </mxCell>
+        <mxCell id="t_draft_p2" parent="t_draft" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="- maNguoiDung : BIGINT &amp;lt;&amp;lt;PK, FK&amp;gt;&amp;gt;" vertex="1">
+          <mxGeometry height="42" width="430" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="t_draft_p3" parent="t_draft" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="duLieu : JSON&lt;br/&gt;phienBan : VARCHAR(36)&lt;br/&gt;ngayCapNhat : DATETIME(6)&lt;br/&gt;hetHanLuc : DATETIME(6)&lt;br/&gt;INDEX (hetHanLuc)" vertex="1">
+          <mxGeometry height="110" width="430" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="e23" edge="1" parent="1" source="t_user" target="t_draft" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.4;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;startArrow=ERmandOne;endArrow=ERzeroToOne;startFill=0;endFill=0;exitX=0;exitY=0.1;entryX=0.5;entryY=1;" value="lưu nháp">
+          <mxGeometry relative="1" x="0.55" y="-12" as="geometry">
+            <Array as="points">
+              <mxPoint x="5" y="147" />
+              <mxPoint x="5" y="2670" />
+              <mxPoint x="2075" y="2670" />
             </Array>
           </mxGeometry>
         </mxCell>

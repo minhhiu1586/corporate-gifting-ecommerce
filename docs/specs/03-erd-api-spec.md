@@ -4,7 +4,7 @@
 
 | Nội dung | Nguồn chính |
 |---|---|
-| Bảng, cột và quan hệ trong MySQL 8 | [ERD](../diagrams/erd.drawio) và [19 entity JPA](../../src/backend/src/main/java/vn/quatangviet/backend/model/entity/) |
+| Bảng, cột và quan hệ trong MySQL 8 | [ERD](../diagrams/erd.drawio) và [20 entity JPA](../../src/backend/src/main/java/vn/quatangviet/backend/model/entity/) |
 | Lớp thực thể và lớp xử lý nghiệp vụ | [Class Diagram](../diagrams/class-diagram.drawio) |
 | Luồng dữ liệu mức 0, mức 1 và các hệ thống tích hợp | [DFD](../diagrams/dfd.drawio) và [kiến trúc](../diagrams/architecture.drawio) |
 | Đường dẫn, quyền, dữ liệu gửi nhận và trạng thái tích hợp | [Danh sách API](danh-sach-api.xlsx), trang Danh sách API |
@@ -19,14 +19,14 @@ Hồ sơ doanh nghiệp dùng chung bảng `nguoi_dung` với tài khoản cá n
 | Tài khoản và an toàn | `nguoi_dung`, `dia_chi_giao_hang`, `nhat_ky_an_toan` |
 | Sản phẩm và chiến dịch | `danh_muc`, `hop_qua`, `chiet_khau_so_luong`, `chien_dich_mua` |
 | Thiệp và lời chúc | `mau_thiep`, `thiet_ke_ca_nhan`, `ma_qr_loi_chuc`, `luot_quet_qr` |
-| Giỏ hàng và giao dịch | `muc_gio_hang`, `ma_giam_gia`, `don_hang`, `chi_tiet_don`, `diem_giao_hang`, `thanh_toan` |
+| Giỏ hàng và giao dịch | `muc_gio_hang`, `ban_nhap_dat_hang`, `ma_giam_gia`, `don_hang`, `chi_tiet_don`, `diem_giao_hang`, `thanh_toan` |
 | Nhắc lịch và đo lường | `su_kien_da_luu`, `nhat_ky_hanh_vi` |
 
 Lọc sản phẩm theo dịp qua danh mục. Hộp quà không có khóa ngoại trực tiếp tới chiến dịch. Khi nâng cấp từ schema cũ, làm theo [hướng dẫn chuyển đổi UC-10](../../data/README.md). Không chạy lại SQL trên schema đã chuyển đổi.
 
 ## 3. Quy tắc tích hợp
 
-Dùng tiền tố `/api/v1`. Hợp đồng Excel có 49 mã API, trong đó Backend đã cài đặt 45/49 mã thuộc phạm vi `M1.1` đến `M5.1` (còn 4 mã thống kê hành vi và BI Dashboard `API-31`, `API-34`, `API-35`, `API-36` thuộc phần SV3). Swagger UI tại [localhost](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
+Dùng tiền tố `/api/v1`. Hợp đồng Excel có 52 mã API, trong đó Backend đã cài đặt 48/52 mã thuộc phạm vi `M1.1` đến `M5.1` (còn 4 mã thống kê hành vi và BI Dashboard `API-31`, `API-34`, `API-35`, `API-36` thuộc phần SV3). Swagger UI tại [localhost](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
 
 ### Tài khoản và phân quyền
 
@@ -66,6 +66,22 @@ API-45 đến API-49 dùng `/api/v1/addresses` và yêu cầu đăng nhập bằ
 - Mỗi thao tác ghi khóa dòng tài khoản trong giao dịch trước khi đọc sổ. Khóa duy nhất trên `(ma_nguoi_dung, mac_dinh)` cho phép nhiều dòng NULL và tối đa một dòng có giá trị 1. API luôn trả `macDinh` dạng đúng hoặc sai. Khi xóa mặc định, chọn dòng còn lại có `ma_dia_chi` lớn nhất.
 - Đạt giới hạn trả 409 (`ADDRESS_LIMIT_REACHED`). Khách vẫn có thể sửa địa chỉ, đặt hàng hoặc giao đến nơi khác mà không lưu.
 - `diem_giao_hang` giữ thông tin lúc đặt và không tham chiếu đến sổ địa chỉ. Số hộp, phí và mã vận đơn thuộc đơn hàng.
+
+### Bản nháp đặt hàng
+
+API-50 đến API-52 dùng `/api/v1/checkout/draft`. Chỉ tài khoản cá nhân và doanh nghiệp được truy cập. Backend xác định chủ sở hữu từ thông tin đăng nhập. Không nhận mã người dùng trong yêu cầu.
+
+| API | Yêu cầu | Kết quả |
+|---|---|---|
+| API-50 | GET | 200. `data.coBanNhap` là false khi chưa lưu hoặc đã hết hạn. Nếu còn hạn, trả thêm nội dung, thời điểm, phiên bản và `kiemTra` |
+| API-51 | PUT với `duLieu` và `phienBan` khi sửa | 200. Trả bản nháp đã lưu cùng `phienBan`, `ngayCapNhat`, `hetHanLuc`. Tạo lần đầu cần giỏ có hàng |
+| API-52 | DELETE với tham số `phienBan` | 200. Xóa bản nháp của tài khoản hiện tại, giữ giỏ. Nếu không còn bản nháp, vẫn trả 200 |
+
+Mỗi dòng `ban_nhap_dat_hang` lấy `ma_nguoi_dung` làm khóa chính và khóa ngoại. Cột JSON chứa các trường biểu mẫu và thông tin giỏ do Backend ghi khi lưu (mã dòng, số lượng, đơn giá). Dùng giá hiện tại khi tính tiền. Giới hạn kỹ thuật là 1.000 điểm giao mỗi bản nháp, tách biệt với giới hạn sổ địa chỉ.
+
+Khi ghi, khóa tài khoản theo cùng thứ tự với API-22, sau đó kiểm tra phiên bản. Mỗi lần thay đổi sinh mã mới. Trả 409 (`DRAFT_CONFLICT`) nếu ghi đè sai phiên bản, kể cả gửi bản cũ sau khi hết hạn hoặc tạo đơn. Khi đặt hàng, API-22 vẫn kiểm tra toàn bộ yêu cầu và xóa nháp trong cùng giao dịch. Không dùng bản nháp để tự tạo đơn.
+
+Xem [ví dụ tích hợp](../ban-giao.md#bản-nháp-đặt-hàng) và [hướng dẫn MySQL](../../data/README.md#uc-08-bản-nháp-đặt-hàng).
 
 ### Giỏ hàng, đặt hàng và thanh toán
 

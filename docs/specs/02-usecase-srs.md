@@ -36,6 +36,14 @@ Hai người nhận có thể cùng địa chỉ. Mỗi dòng tính phí riêng.
 
 **Giới hạn hiện tại.** Dữ liệu mới xác định số hộp mỗi nơi. Nếu một đơn có nhiều loại quà hoặc thiệp, chưa xác định được từng nơi nhận mẫu nào. Đề xuất lưu số lượng theo từng cặp dòng hàng và điểm giao, rồi kiểm tra tổng theo từng dòng. Phần phân bổ theo dòng chưa được triển khai.
 
+#### Lưu thông tin đặt hàng đang nhập
+
+Mỗi tài khoản có một bản nháp dùng chung giữa các thiết bị. Khi khách tạm dừng nhập khoảng hai giây, giao diện lưu các điểm giao, số hộp, ghim bản đồ, mã giảm giá và thông tin hóa đơn. Cho phép lưu khi còn thiếu thông tin. Với doanh nghiệp, chỉ lưu các dòng người nhận đã đọc từ CSV. Không lưu tệp gốc hay tự thêm người nhận vào sổ địa chỉ.
+
+Khi quay lại, khách chọn **Tiếp tục** hoặc **Bắt đầu lại**. Bắt đầu lại xóa nháp và giữ giỏ. Đăng xuất chỉ xóa dữ liệu trên giao diện. Bản nháp hết hạn sau 12 giờ kể từ lần lưu thay đổi gần nhất. Xem lại hoặc gửi lại nội dung cũ không gia hạn.
+
+Bản nháp không tạo đơn, giữ hàng hay trừ lượt voucher. Khi tiếp tục, giữ thông tin người nhận và kiểm tra lại giỏ, giá, tồn kho, phân bổ số hộp, voucher và phí giao hàng. Nếu tạo đơn thất bại, giữ nháp. Nếu đã tạo đơn, xóa nháp ngay cả khi đơn còn chờ thanh toán. Khách theo dõi đơn đó trong lịch sử.
+
 ### UC-09. Chọn vị trí và tính phí giao hàng
 
 Khách chọn tỉnh hoặc thành phố, sau đó chọn phường, xã hoặc đặc khu trực thuộc. Khách nhập số nhà, tên đường và xác nhận vị trí giao trên bản đồ. Nếu không muốn chia sẻ vị trí hiện tại, khách có thể tự đặt ghim.

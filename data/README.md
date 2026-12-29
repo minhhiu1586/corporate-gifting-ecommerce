@@ -31,6 +31,12 @@ WHERE trang_thai = 'PENDING' AND ngay_tao <= NOW() - INTERVAL 15 MINUTE;
 - Rà soát các đơn chờ cũ, đặc biệt là đơn mẫu chưa từng trừ kho. Khi khởi động, tác vụ có thể hủy các đơn đủ điều kiện và hoàn kho, lượt voucher. Dùng database thử riêng để kiểm tra.
 - Khi hủy tự động, Backend ghi `huy_tu_dong = 1` và thời điểm hủy. Loại các đơn này khỏi thống kê khách chủ động hủy trong 24 giờ.
 
+### UC-08. Bản nháp đặt hàng
+
+Trên MySQL đang có dữ liệu, sao lưu trước khi nâng cấp. Kiểm tra `SELECT DATABASE();` và `SHOW TABLES LIKE 'ban_nhap_dat_hang';`. Nếu có bảng `nguoi_dung` và chưa có bảng nháp, chạy [SQL tạo bảng](migrations/UC-08-ban-nhap-dat-hang.sql) trước khi bật Backend mới. Kiểm tra bằng `SHOW CREATE TABLE ban_nhap_dat_hang;`. API-22 cần bảng này ngay cả khi khách chưa lưu nháp.
+
+Bản nháp hết hạn sau 12 giờ. API ngừng trả dữ liệu ngay khi hết hạn. Tác vụ dọn dữ liệu chạy mỗi 15 phút khi Backend hoạt động ngoài môi trường test. Không dùng thông tin cá nhân trong bản nháp để làm dữ liệu mẫu hoặc báo cáo.
+
 ### UC-09. Sổ địa chỉ
 
 Trước khi chạy bản mới trên MySQL có dữ liệu, sao lưu và kiểm tra đúng database bằng `SELECT DATABASE();` và `SHOW TABLES LIKE 'dia_chi_giao_hang';`. Nếu đã có `nguoi_dung` và còn thiếu bảng địa chỉ, chạy [SQL tạo sổ địa chỉ](migrations/UC-09-so-dia-chi-giao-hang.sql) một lần. Đối chiếu bằng `SHOW CREATE TABLE dia_chi_giao_hang;`. Không sao chép người nhận từ đơn cũ.
