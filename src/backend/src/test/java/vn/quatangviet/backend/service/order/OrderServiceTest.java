@@ -12,6 +12,7 @@ import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.exception.ErrorCode;
 import vn.quatangviet.backend.model.dto.order.OrderCreateRequest;
 import vn.quatangviet.backend.model.dto.order.OrderShipmentRequest;
+import vn.quatangviet.backend.model.entity.DonHang;
 import vn.quatangviet.backend.model.entity.HopQua;
 import vn.quatangviet.backend.model.entity.MaGiamGia;
 import vn.quatangviet.backend.model.entity.MucGioHang;
@@ -41,6 +42,11 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -221,6 +227,62 @@ class OrderServiceTest {
         AppException ex = assertThrows(AppException.class, () -> orderService.createOrder(1L, req));
         assertEquals(ErrorCode.VALIDATION_ERROR, ex.getErrorCode());
         assertEquals("Mã số thuế chưa đúng định dạng", ex.getFields().get("maSoThueVat"));
+    }
+
+    @Test
+    void createOrder_retriesWhenGeneratedOrderCodeAlreadyExists() {
+        NguoiDung user = createUser(1L);
+        HopQua gift = createProduct(1L, 50);
+        MucGioHang item = new MucGioHang();
+        item.setMaMucGioHang(10L);
+        item.setHopQua(gift);
+        item.setSoLuong(2);
+
+        when(users.findLockedByMaNguoiDung(1L)).thenReturn(Optional.of(user));
+        when(cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(1L)).thenReturn(List.of(item));
+        when(products.decrementStockIfAvailable(1L, 2, false)).thenReturn(1);
+        when(orders.existsBySoDonHangIgnoreCase(anyString())).thenReturn(true, false);
+        when(orders.save(any(DonHang.class))).thenAnswer(inv -> {
+            DonHang saved = inv.getArgument(0);
+            saved.setMaDonHang(99L);
+            return saved;
+        });
+        when(orderItems.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        OrderCreateRequest req = new OrderCreateRequest(
+                List.of(new OrderShipmentRequest(
+                        "Anh Nam", "0901234567", "123 Lê Lợi", null, null, "TP.HCM",
+                        new BigDecimal("10.77"), new BigDecimal("106.70"), 2, null)),
+                null, false, null, null, null);
+
+        var response = orderService.createOrder(1L, req);
+
+        assertTrue(response.soDonHang().matches("QTV-\\d{8}-[A-Z0-9]{8}"));
+        verify(orders, times(2)).existsBySoDonHangIgnoreCase(anyString());
+    }
+
+    @Test
+    void createOrder_whenOrderCodeRetriesExhausted_throwsConflict() {
+        NguoiDung user = createUser(1L);
+        HopQua gift = createProduct(1L, 50);
+        MucGioHang item = new MucGioHang();
+        item.setMaMucGioHang(10L);
+        item.setHopQua(gift);
+        item.setSoLuong(1);
+
+        when(users.findLockedByMaNguoiDung(1L)).thenReturn(Optional.of(user));
+        when(cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(1L)).thenReturn(List.of(item));
+        when(products.decrementStockIfAvailable(1L, 1, false)).thenReturn(1);
+        when(orders.existsBySoDonHangIgnoreCase(anyString())).thenReturn(true);
+
+        OrderCreateRequest req = new OrderCreateRequest(
+                List.of(new OrderShipmentRequest(
+                        "Anh Nam", "0901234567", "123 Lê Lợi", null, null, "TP.HCM",
+                        new BigDecimal("10.77"), new BigDecimal("106.70"), 1, null)),
+                null, false, null, null, null);
+
+        AppException ex = assertThrows(AppException.class, () -> orderService.createOrder(1L, req));
+        assertEquals(ErrorCode.DATA_CONFLICT, ex.getErrorCode());
     }
 
     private NguoiDung createUser(Long id) {

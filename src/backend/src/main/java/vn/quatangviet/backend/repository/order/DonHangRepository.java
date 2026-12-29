@@ -20,6 +20,8 @@ public interface DonHangRepository extends JpaRepository<DonHang, Long>, JpaSpec
 
     Optional<DonHang> findBySoDonHangIgnoreCase(String soDonHang);
 
+    boolean existsBySoDonHangIgnoreCase(String soDonHang);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<DonHang> findLockedBySoDonHang(String soDonHang);
 

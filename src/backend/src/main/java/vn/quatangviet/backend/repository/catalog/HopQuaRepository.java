@@ -29,7 +29,10 @@ public interface HopQuaRepository extends JpaRepository<HopQua, Long>, JpaSpecif
     @Lock(LockModeType.PESSIMISTIC_READ)
     Optional<HopQua> findLockedByMaHopQua(Long maHopQua);
 
-    @Modifying
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<HopQua> findForUpdateByMaHopQua(Long maHopQua);
+
+    @Modifying(flushAutomatically = true)
     @Query("""
             UPDATE HopQua h SET h.tonKho = h.tonKho - :quantity
             WHERE h.maHopQua = :id AND h.trangThai = 'ACTIVE' AND h.tonKho >= :quantity
@@ -38,7 +41,7 @@ public interface HopQuaRepository extends JpaRepository<HopQua, Long>, JpaSpecif
     int decrementStockIfAvailable(@Param("id") Long id, @Param("quantity") int quantity,
                                   @Param("customized") boolean customized);
 
-    @Modifying
+    @Modifying(flushAutomatically = true)
     @Query("UPDATE HopQua h SET h.tonKho = h.tonKho + :quantity WHERE h.maHopQua = :id")
     int incrementStock(@Param("id") Long id, @Param("quantity") int quantity);
 }

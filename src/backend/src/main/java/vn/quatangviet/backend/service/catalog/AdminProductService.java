@@ -126,7 +126,7 @@ public class AdminProductService {
             AdminProductUpdateRequest request,
             Long adminId,
             String clientIp) {
-        HopQua product = products.findById(productId)
+        HopQua product = products.findForUpdateByMaHopQua(productId)
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
 
         boolean priceChanged = false;

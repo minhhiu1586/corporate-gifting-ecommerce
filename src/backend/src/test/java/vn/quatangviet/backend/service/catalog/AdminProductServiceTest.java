@@ -156,7 +156,7 @@ class AdminProductServiceTest {
         existing.setGiaCoBan(new BigDecimal("500000"));
         existing.setTrangThai("ACTIVE");
 
-        when(products.findById(20L)).thenReturn(Optional.of(existing));
+        when(products.findForUpdateByMaHopQua(20L)).thenReturn(Optional.of(existing));
         when(products.save(any(HopQua.class))).thenAnswer(inv -> inv.getArgument(0));
         when(users.findById(99L)).thenReturn(Optional.empty());
 

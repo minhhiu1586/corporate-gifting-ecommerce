@@ -22,6 +22,8 @@ import vn.quatangviet.backend.service.payment.RefundService;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
 
 @Service
 public class OrderCancellationService {
@@ -125,9 +127,11 @@ public class OrderCancellationService {
         orders.save(order);
 
         List<ChiTietDon> lines = orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(order.getMaDonHang());
+        Map<Long, Integer> quantitiesByProduct = new TreeMap<>();
         for (ChiTietDon line : lines) {
-            products.incrementStock(line.getHopQua().getMaHopQua(), line.getSoLuong());
+            quantitiesByProduct.merge(line.getHopQua().getMaHopQua(), line.getSoLuong(), Integer::sum);
         }
+        quantitiesByProduct.forEach(products::incrementStock);
         if (order.getMaGiamGia() != null && order.getMaGiamGia().getMaVoucher() != null) {
             vouchers.returnUsage(order.getMaGiamGia().getMaVoucher());
         }

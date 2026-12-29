@@ -45,6 +45,9 @@ import java.util.TreeMap;
 public class OrderService {
 
     private static final DateTimeFormatter DATE_CODE_FMT = DateTimeFormatter.ofPattern("yyyyMMdd");
+    private static final String ORDER_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    private static final int ORDER_CODE_SUFFIX_LENGTH = 8;
+    private static final int MAX_ORDER_CODE_ATTEMPTS = 10;
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final DonHangRepository orders;
@@ -142,7 +145,7 @@ public class OrderService {
         DonHang order = new DonHang();
         order.setNguoiDung(user);
         order.setMaGiamGia(appliedVoucher);
-        order.setSoDonHang(generateOrderCode());
+        order.setSoDonHang(allocateUniqueOrderCode());
         order.setTamTinh(priced.tamTinh());
         order.setGiamTheoSoLuong(priced.giamTheoSoLuong());
         order.setGiamVoucher(voucherDiscount);
@@ -260,8 +263,21 @@ public class OrderService {
         allocations.saveAll(rows);
     }
 
+    private String allocateUniqueOrderCode() {
+        for (int attempt = 0; attempt < MAX_ORDER_CODE_ATTEMPTS; attempt++) {
+            String candidate = generateOrderCode();
+            if (!orders.existsBySoDonHangIgnoreCase(candidate)) {
+                return candidate;
+            }
+        }
+        throw new AppException(ErrorCode.DATA_CONFLICT);
+    }
+
     private String generateOrderCode() {
-        int suffix = 1000 + RANDOM.nextInt(9000);
+        StringBuilder suffix = new StringBuilder(ORDER_CODE_SUFFIX_LENGTH);
+        for (int i = 0; i < ORDER_CODE_SUFFIX_LENGTH; i++) {
+            suffix.append(ORDER_CODE_CHARS.charAt(RANDOM.nextInt(ORDER_CODE_CHARS.length())));
+        }
         return "QTV-" + LocalDate.now().format(DATE_CODE_FMT) + "-" + suffix;
     }
 

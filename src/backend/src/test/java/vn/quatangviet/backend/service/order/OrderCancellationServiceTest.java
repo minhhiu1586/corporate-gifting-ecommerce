@@ -4,8 +4,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.exception.ErrorCode;
@@ -92,6 +94,34 @@ class OrderCancellationServiceTest {
         assertNotNull(order.getThoiDiemHuy());
         verify(products).incrementStock(1L, 4);
         verifyNoInteractions(refunds, greetingQr);
+    }
+
+    @Test
+    void cancelOrder_aggregatesSameProductAndRestoresInAscendingIdOrder() {
+        DonHang order = createOrder(1L, "QTV-20261228-1009", TrangThaiDon.PENDING);
+        HopQua gift5 = new HopQua();
+        gift5.setMaHopQua(5L);
+        HopQua gift2 = new HopQua();
+        gift2.setMaHopQua(2L);
+
+        ChiTietDon line1 = new ChiTietDon();
+        line1.setHopQua(gift5);
+        line1.setSoLuong(2);
+        ChiTietDon line2 = new ChiTietDon();
+        line2.setHopQua(gift2);
+        line2.setSoLuong(4);
+        ChiTietDon line3 = new ChiTietDon();
+        line3.setHopQua(gift5);
+        line3.setSoLuong(3);
+
+        when(orderAccess.lockOwnedOrder(1L, "QTV-20261228-1009")).thenReturn(order);
+        when(orderItems.findByDonHang_MaDonHangOrderByMaDongDonAsc(100L)).thenReturn(List.of(line1, line2, line3));
+
+        cancellations.cancelOrder(1L, "QTV-20261228-1009", new OrderCancelRequest("Hủy nhiều dòng"));
+
+        InOrder inOrder = Mockito.inOrder(products);
+        inOrder.verify(products).incrementStock(2L, 4);
+        inOrder.verify(products).incrementStock(5L, 5);
     }
 
     @ParameterizedTest
