@@ -1,10 +1,10 @@
 <mxfile host="app.diagrams.net" agent="Antigravity">
-  <diagram id="erd-1" name="ERD 20 bảng (MySQL 8.0)">
+  <diagram id="erd-1" name="ERD 21 bảng (MySQL 8.0)">
     <mxGraphModel dx="1907" dy="1041" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2500" pageHeight="2800" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fontSize=16;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.8;" value="ERD DIAGRAM" vertex="1">
+        <mxCell id="title" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fontSize=16;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.8;" value="SƠ ĐỒ THỰC THỂ VÀ QUAN HỆ (ERD)" vertex="1">
           <mxGeometry height="56" width="2240" x="90" y="20" as="geometry" />
         </mxCell>
         <mxCell id="t_user" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
@@ -56,7 +56,7 @@
           <mxGeometry height="256" width="430" y="74" as="geometry" />
         </mxCell>
         <mxCell id="t_event" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
-          <mxGeometry height="270" width="430" x="90" y="660" as="geometry" />
+          <mxGeometry height="245" width="430" x="90" y="605" as="geometry" />
         </mxCell>
         <mxCell id="t_event_h" parent="t_event" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="SU_KIEN_DA_LUU" vertex="1">
           <mxGeometry height="38" width="430" as="geometry" />
@@ -65,7 +65,7 @@
           <mxGeometry height="56" width="430" y="38" as="geometry" />
         </mxCell>
         <mxCell id="t_event_p3" parent="t_event" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="tenSuKien : VARCHAR(150)&lt;br/&gt;loaiSuKien : VARCHAR(50)&lt;br/&gt;ngayDienRa : DATE&lt;br/&gt;nhacTruocSoNgay : INT = 14&lt;br/&gt;ghiChu : VARCHAR(300) [0..1]&lt;br/&gt;namNhacGanNhat : INT [0..1]&lt;br/&gt;trangThai : TINYINT(1) = 1&lt;br/&gt;ngayTao : DATETIME" vertex="1">
-          <mxGeometry height="176" width="430" y="94" as="geometry" />
+          <mxGeometry height="151" width="430" y="94" as="geometry" />
         </mxCell>
         <mxCell id="t_tier" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
           <mxGeometry height="210" width="430" x="680" y="660" as="geometry" />
@@ -92,7 +92,7 @@
           <mxGeometry height="196" width="430" y="74" as="geometry" />
         </mxCell>
         <mxCell id="t_design" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
-          <mxGeometry height="332" width="430" x="1860" y="660" as="geometry" />
+          <mxGeometry height="352" width="430" x="1860" y="660" as="geometry" />
         </mxCell>
         <mxCell id="t_design_h" parent="t_design" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;" value="THIET_KE_CA_NHAN" vertex="1">
           <mxGeometry height="38" width="430" as="geometry" />
@@ -100,8 +100,8 @@
         <mxCell id="t_design_p2" parent="t_design" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="- maThietKe : BIGINT &amp;lt;&amp;lt;PK&amp;gt;&amp;gt;&lt;br/&gt;- maNguoiDung : BIGINT &amp;lt;&amp;lt;FK&amp;gt;&amp;gt;&lt;br/&gt;- maHopQua : BIGINT &amp;lt;&amp;lt;FK&amp;gt;&amp;gt;&lt;br/&gt;- maMauThiep : BIGINT &amp;lt;&amp;lt;FK&amp;gt;&amp;gt;" vertex="1">
           <mxGeometry height="98" width="430" y="38" as="geometry" />
         </mxCell>
-        <mxCell id="t_design_p3" parent="t_design" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="tenThietKe : VARCHAR(150)&lt;br/&gt;duLieuCanvas : JSON&lt;br/&gt;urlLogo : VARCHAR(255) [0..1]&lt;br/&gt;urlChuKy : VARCHAR(255) [0..1]&lt;br/&gt;anhXemTruocUrl : VARCHAR(255)&lt;br/&gt;dungGoiPremium : TINYINT(1) = 0&lt;br/&gt;phuPhiPremium : DECIMAL(12,2) = 0&lt;br/&gt;ngayTao : DATETIME&lt;br/&gt;ngayCapNhat : DATETIME" vertex="1">
-          <mxGeometry height="196" width="430" y="136" as="geometry" />
+        <mxCell id="t_design_p3" parent="t_design" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;" value="tenThietKe : VARCHAR(150)&lt;br/&gt;duLieuCanvas : JSON&lt;br/&gt;urlLogo : VARCHAR(255) [0..1]&lt;br/&gt;urlChuKy : VARCHAR(255) [0..1]&lt;br/&gt;anhXemTruocUrl : VARCHAR(255)&lt;br/&gt;dungGoiPremium : TINYINT(1) = 0&lt;br/&gt;phuPhiPremium : DECIMAL(12,2) = 0&lt;br/&gt;ngayTao : DATETIME&lt;br/&gt;ngayCapNhat : DATETIME&lt;br/&gt;yeuThich : BIT(1) = 0" vertex="1">
+          <mxGeometry height="216" width="430" y="136" as="geometry" />
         </mxCell>
         <mxCell id="t_order" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;" value="" vertex="1">
           <mxGeometry height="451" width="430" x="90" y="1210" as="geometry" />
@@ -318,13 +318,13 @@
           <mxGeometry relative="1" y="-12" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="434" y="1155" />
-              <mxPoint x="1485" y="1155" />
+              <mxPoint x="434" y="1185" />
+              <mxPoint x="1485" y="1185" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="e12" edge="1" parent="1" source="t_order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.7;exitY=1;entryX=0.2;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_pay" value="thanh toán">
-          <mxGeometry relative="1" y="-12" as="geometry" x="-0.15">
+          <mxGeometry relative="1" y="-12" as="geometry" x="-0.45">
             <mxPoint as="offset" />
             <Array as="points">
               <mxPoint x="391" y="1705" />
@@ -361,32 +361,32 @@
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e17" edge="1" parent="1" source="t_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.82;entryX=0.3;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_elog" value="phát sinh">
-          <mxGeometry relative="1" y="-12" as="geometry" x="0.25">
+        <mxCell id="e17" edge="1" parent="1" source="t_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;entryX=0.3;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;exitY=0.635;" target="t_elog" value="phát sinh">
+          <mxGeometry relative="1" y="-12" as="geometry" x="0.55">
             <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="580" y="440" />
-              <mxPoint x="580" y="1745" />
+              <mxPoint x="615" y="345" />
+              <mxPoint x="615" y="1745" />
               <mxPoint x="1399" y="1745" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e18" edge="1" parent="1" source="t_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.92;entryX=0.2;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_slog" value="kiểm toán">
-          <mxGeometry relative="1" y="-12" as="geometry" x="0.6">
+        <mxCell id="e18" edge="1" parent="1" source="t_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;entryX=0.2;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;exitY=0.5;" target="t_slog" value="kiểm toán">
+          <mxGeometry relative="1" y="11" as="geometry" x="0.78">
             <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="625" y="480" />
-              <mxPoint x="625" y="2325" />
+              <mxPoint x="645" y="295" />
+              <mxPoint x="645" y="2325" />
               <mxPoint x="1356" y="2325" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e19" edge="1" parent="1" source="t_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.72;entryX=0.2;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;" target="t_cart" value="thêm giỏ">
-          <mxGeometry relative="1" y="-12" as="geometry" x="0.55">
+        <mxCell id="e19" edge="1" parent="1" source="t_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;entryX=0.2;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;exitY=0.77;" target="t_cart" value="thêm giỏ">
+          <mxGeometry relative="1" y="11" as="geometry" x="0.864">
             <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="535" y="400" />
-              <mxPoint x="535" y="2260" />
+              <mxPoint x="585" y="395" />
+              <mxPoint x="585" y="2260" />
               <mxPoint x="766" y="2260" />
             </Array>
           </mxGeometry>
@@ -437,6 +437,27 @@
               <mxPoint x="5" y="147" />
               <mxPoint x="5" y="2670" />
               <mxPoint x="2075" y="2670" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t_premium" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="90" y="895" width="430" height="270" as="geometry" />
+        </mxCell>
+        <mxCell id="t_premium_h" parent="t_premium" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="GIAO_DICH_PREMIUM">
+          <mxGeometry x="0" y="0" width="430" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="t_premium_p2" parent="t_premium" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- maDangKy : BIGINT &amp;lt;&amp;lt;PK&amp;gt;&amp;gt;&lt;br/&gt;- maNguoiDung : BIGINT &amp;lt;&amp;lt;FK&amp;gt;&amp;gt;">
+          <mxGeometry x="0" y="38" width="430" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="t_premium_p3" parent="t_premium" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="soTien : DECIMAL(12,2)&lt;br/&gt;ngayTao : DATETIME(6)&lt;br/&gt;hanThanhToan : DATETIME(6)&lt;br/&gt;checkoutUrl : VARCHAR(1024) [0..1]&lt;br/&gt;maVietQr : TEXT [0..1]&lt;br/&gt;thanhToanLuc : DATETIME(6) [0..1]&lt;br/&gt;batDauLuc : DATETIME(6) [0..1]&lt;br/&gt;hetHanLuc : DATETIME(6) [0..1]&lt;br/&gt;daNhac : BIT(1) = 0">
+          <mxGeometry x="0" y="94" width="430" height="176" as="geometry" />
+        </mxCell>
+        <mxCell id="e24" edge="1" parent="1" source="t_user" target="t_premium" value="đăng ký" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;exitX=1;exitY=0.905;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" x="0.556" y="0" as="geometry">
+            <Array as="points">
+              <mxPoint x="555" y="445" />
+              <mxPoint x="555" y="870" />
+              <mxPoint x="305" y="870" />
             </Array>
           </mxGeometry>
         </mxCell>

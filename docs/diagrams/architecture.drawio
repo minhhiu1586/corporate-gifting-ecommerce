@@ -19,7 +19,7 @@
         <mxCell id="t1_store" value="&lt;b&gt;Cửa hàng &amp;amp; SEO&lt;/b&gt;&lt;br&gt;Next.js SSR, Theme mùa vụ" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
           <mxGeometry x="80" y="250" width="290" height="70" as="geometry" />
         </mxCell>
-        <mxCell id="t1_studio" value="&lt;b&gt;Thiết kế &amp;amp; Đặt hàng&lt;/b&gt;&lt;br&gt;Fabric.js, Chữ ký số, Leaflet" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
+        <mxCell id="t1_studio" value="&lt;b&gt;Thiết kế, Premium và đặt hàng&lt;/b&gt;&lt;br&gt;Fabric.js, chữ ký trang trí, Leaflet" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
           <mxGeometry x="405" y="250" width="290" height="70" as="geometry" />
         </mxCell>
         <mxCell id="t1_admin" value="&lt;b&gt;Quản trị &amp;amp; BI Dashboard&lt;/b&gt;&lt;br&gt;Apache ECharts, Giám sát an toàn" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
@@ -32,10 +32,10 @@
         <mxCell id="t2_api" value="&lt;b&gt;REST Controllers &amp;amp; Bảo mật&lt;/b&gt;  (Spring Security, JWT + HttpOnly Cookie, RBAC, Validation)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
           <mxGeometry x="80" y="440" width="940" height="46" as="geometry" />
         </mxCell>
-        <mxCell id="t2_s1" value="&lt;b&gt;Danh mục &amp;amp; Thiết kế&lt;/b&gt;&lt;br&gt;Hộp quà, mẫu thiệp, ZXing QR" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
+        <mxCell id="t2_s1" value="&lt;b&gt;Danh mục và thiết kế&lt;/b&gt;&lt;br&gt;Hộp quà, thiệp yêu thích, QR (ZXing)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
           <mxGeometry x="80" y="506" width="290" height="74" as="geometry" />
         </mxCell>
-        <mxCell id="t2_s2" value="&lt;b&gt;Đơn hàng &amp;amp; Thanh toán&lt;/b&gt;&lt;br&gt;Chiết khấu, Haversine, OpenPDF" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
+        <mxCell id="t2_s2" value="&lt;b&gt;Đơn hàng và thanh toán&lt;/b&gt;&lt;br&gt;Chiết khấu, phí giao, hóa đơn PDF&lt;br&gt;Đăng ký và gia hạn Premium" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
           <mxGeometry x="405" y="506" width="290" height="74" as="geometry" />
         </mxCell>
         <mxCell id="t2_s3" value="&lt;b&gt;Tiếp thị &amp;amp; Phân tích BI&lt;/b&gt;&lt;br&gt;Chiến dịch, UTM, @Scheduled" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
@@ -48,23 +48,23 @@
         <mxCell id="t3_repo" value="&lt;b&gt;Spring Data JPA (Hibernate)&lt;/b&gt;&lt;br&gt;Repositories, Parameterized Query, @Transactional" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
           <mxGeometry x="80" y="704" width="520" height="86" as="geometry" />
         </mxCell>
-        <mxCell id="t3_db" value="&lt;b&gt;MySQL 8.0&lt;/b&gt;&lt;br&gt;20 bảng, gồm 1 bảng lưu nháp" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fontFamily=Arial;fontSize=13;align=center;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;" vertex="1" parent="1">
+        <mxCell id="t3_db" value="&lt;b&gt;MySQL 8.0&lt;/b&gt;&lt;br&gt;21 bảng, 25 khóa ngoại" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fontFamily=Arial;fontSize=13;align=center;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;" vertex="1" parent="1">
           <mxGeometry x="720" y="700" width="300" height="94" as="geometry" />
         </mxCell>
 
         <mxCell id="ext_bg" value="DỊCH VỤ BÊN NGOÀI" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=10;fontFamily=Arial;fontStyle=1;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;dashed=1;dashPattern=8 6;" vertex="1" parent="1">
           <mxGeometry x="1220" y="210" width="340" height="480" as="geometry" />
         </mxCell>
-        <mxCell id="ext_osm" value="&lt;b&gt;OpenStreetMap&lt;/b&gt;&lt;br&gt;Bản đồ &amp;amp; tọa độ giao hàng" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=13;align=center;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
+        <mxCell id="ext_osm" value="&lt;b&gt;OpenStreetMap&lt;/b&gt;&lt;br&gt;Bản đồ để khách chọn điểm giao" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=13;align=center;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
           <mxGeometry x="1245" y="250" width="290" height="70" as="geometry" />
         </mxCell>
         <mxCell id="ext_cloud" value="&lt;b&gt;Cloudinary&lt;/b&gt;&lt;br&gt;Lưu ảnh sản phẩm &amp;amp; thiệp" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=13;align=center;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
           <mxGeometry x="1245" y="360" width="290" height="70" as="geometry" />
         </mxCell>
-        <mxCell id="ext_payos" value="&lt;b&gt;PayOS&lt;/b&gt;&lt;br&gt;VietQR động &amp;amp; Webhook HMAC" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=13;align=center;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
+        <mxCell id="ext_payos" value="&lt;b&gt;PayOS&lt;/b&gt;&lt;br&gt;VietQR cho đơn hàng và Premium&lt;br&gt;Webhook xác nhận thanh toán" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=13;align=center;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
           <mxGeometry x="1245" y="470" width="290" height="70" as="geometry" />
         </mxCell>
-        <mxCell id="ext_brevo" value="&lt;b&gt;Brevo&lt;/b&gt;&lt;br&gt;Email hóa đơn &amp;amp; nhắc lịch" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=13;align=center;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
+        <mxCell id="ext_brevo" value="&lt;b&gt;Brevo&lt;/b&gt;&lt;br&gt;Hóa đơn, nhắc lịch và hạn Premium" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=13;align=center;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
           <mxGeometry x="1245" y="580" width="290" height="70" as="geometry" />
         </mxCell>
 

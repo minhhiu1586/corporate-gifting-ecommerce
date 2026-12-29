@@ -67,7 +67,7 @@ Hệ thống có **3 tầng**. Next.js hiển thị giao diện, Spring Boot x�
 <details>
 <summary><b>Xem thêm: Sơ đồ luồng dữ liệu (DFD Mức 0)</b></summary>
 <br />
-<img src="docs/diagrams/images/dfd-muc-0.jpg" alt="Sơ đồ luồng dữ liệu DFD Mức 0" />
+<img src="docs/diagrams/images/dfd-muc-0.png" alt="Sơ đồ luồng dữ liệu DFD Mức 0" />
 </details>
 
 <details>
@@ -77,9 +77,9 @@ Hệ thống có **3 tầng**. Next.js hiển thị giao diện, Spring Boot x�
 </details>
 
 <details>
-<summary><b>Xem thêm: Sơ đồ cơ sở dữ liệu (ERD 20 bảng, gồm một bảng lưu nháp)</b></summary>
+<summary><b>Xem thêm: Sơ đồ cơ sở dữ liệu (ERD 21 bảng, 25 khóa ngoại)</b></summary>
 <br />
-<img src="docs/diagrams/images/erd.png" alt="Sơ đồ cơ sở dữ liệu ERD 20 bảng" />
+<img src="docs/diagrams/images/erd.png" alt="Sơ đồ cơ sở dữ liệu ERD 21 bảng" />
 </details>
 
 <details>
@@ -98,10 +98,10 @@ Hệ thống có **3 tầng**. Next.js hiển thị giao diện, Spring Boot x�
 
 | Sơ đồ | Tệp nguồn (`.drawio`) | Mô tả ngắn |
 | :--- | :--- | :--- |
-| Use Case Diagram | [use-case-diagram.drawio](docs/diagrams/use-case-diagram.drawio) | 8 tác nhân, 20 mã Use Case (UC-15 ngoài phạm vi) với quan hệ `include` và `extend` |
+| Use Case Diagram | [use-case-diagram.drawio](docs/diagrams/use-case-diagram.drawio) | 8 tác nhân, 19 Use Case (UC-15 ngoài phạm vi) với quan hệ `include` và `extend` |
 | Kiến trúc 3 tầng | [architecture.drawio](docs/diagrams/architecture.drawio) | Luồng kết nối Client, Next.js, Spring Boot, MySQL và 4 dịch vụ ngoài |
 | Luồng dữ liệu (DFD) | [dfd.drawio](docs/diagrams/dfd.drawio) | Gồm 2 trang: DFD Mức 0 (Ngữ cảnh) và DFD Mức 1 (Phân rã tiến trình) |
-| Cơ sở dữ liệu (ERD) | [erd.drawio](docs/diagrams/erd.drawio) | 20 bảng, gồm một bảng lưu nháp, 24 khóa ngoại, ký hiệu Crow's Foot |
+| Cơ sở dữ liệu (ERD) | [erd.drawio](docs/diagrams/erd.drawio) | 21 bảng, 25 khóa ngoại, ký hiệu Crow's Foot |
 | Biểu đồ lớp (Class) | [class-diagram.drawio](docs/diagrams/class-diagram.drawio) | Gồm hai trang “Lớp thực thể” và “Lớp xử lý nghiệp vụ” |
 
 ## 3. Công nghệ và dịch vụ tích hợp
