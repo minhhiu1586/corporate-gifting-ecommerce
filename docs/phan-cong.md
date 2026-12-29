@@ -20,11 +20,12 @@ SV1 cần hoàn thành sớm ERD/API Spec ở Module 0 và Schema MySQL/Auth ở
 
 | Mã | Module | Công việc | Sản phẩm |
 | :---: | :---: | --- | --- |
-| `M0.1` | Module 0 | Thiết kế sơ đồ ERD MySQL 8.0, Class Diagram và hợp đồng 42 mã API | `docs/specs/03-erd-api-spec.md`, `docs/diagrams/` |
+| `M0.1` | Module 0 | Thiết kế sơ đồ ERD MySQL 8.0, Class Diagram và hợp đồng 44 mã API | `docs/specs/03-erd-api-spec.md`, `docs/diagrams/` |
 | `M1.1` | Module 1 | Cài đặt Spring Boot 3, JPA Entity MySQL, Spring Security (BCrypt, JWT Bearer và cookie HttpOnly cho Refresh Token), phân quyền RBAC, chống SQLi/XSS/CSRF, rate-limit và ghi `nhat_ky_an_toan` | `src/backend/src/main/java/.../model/entity/`, `security/` |
 | `M2.1` | Module 2 | API sản phẩm, danh mục, tìm kiếm lọc đa tiêu chí và quản lý chiến dịch mùa vụ (`chien_dich_mua`) | `src/backend/src/main/java/.../product/`, `campaign/` |
 | `M3.1` | Module 3 | API lưu thiết kế Canvas (JSON và upload logo/preview lên Cloudinary), sinh mã QR động và API ghi nhận `luot_quet_qr` có chống spam | `src/backend/src/main/java/.../design/`, `greeting/` |
 | `M4.1` | Module 4 | API giỏ hàng, đặt hàng nhiều địa chỉ, tính chiết khấu theo số lượng, tính phí ship theo Haversine và khu vực, thanh toán PayOS (VietQR động, HMAC-SHA256) và xuất hóa đơn PDF (OpenPDF + ZXing) | `src/backend/src/main/java/.../order/`, `payment/`, `invoice/` |
+| `M4.1.1` | Module 4 | Cung cấp danh sách tỉnh, thành phố và các phường, xã, đặc khu trực thuộc để Phúc tích hợp biểu mẫu giao hàng | API-43, API-44, `src/backend/src/main/resources/data/` |
 | `M5.1` | Module 5 | API mã giảm giá Voucher, lịch sự kiện khách lưu và `@Scheduled` gửi email tự động qua Brevo REST API (nhắc sự kiện và nhắc giỏ hàng bỏ quên) | `src/backend/src/main/java/.../voucher/`, `reminder/` |
 | `M7.1` | Module 7 | Deploy Backend và MySQL (Render/Railway và Aiven/TiDB Cloud), kiểm thử bảo mật Backend, đo độ trễ API và viết phần Kiến trúc, CSDL, Dịch vụ TMĐT và Bảo mật trong báo cáo Word | `tests/api/`, `results/benchmarks/` |
 

@@ -36,6 +36,12 @@ Hai người nhận có thể cùng địa chỉ. Mỗi dòng tính phí riêng.
 
 **Giới hạn hiện tại.** Dữ liệu mới xác định số hộp mỗi nơi. Nếu một đơn có nhiều loại quà hoặc thiệp, chưa xác định được từng nơi nhận mẫu nào. Đề xuất lưu số lượng theo từng cặp dòng hàng và điểm giao, rồi kiểm tra tổng theo từng dòng. Đây là đề xuất, chưa đổi cấu trúc 18 bảng.
 
+### UC-09. Chọn vị trí và tính phí giao hàng
+
+Khách chọn tỉnh hoặc thành phố, sau đó chọn phường, xã hoặc đặc khu trực thuộc. Khách nhập số nhà, tên đường và xác nhận vị trí giao trên bản đồ. Nếu không muốn chia sẻ vị trí hiện tại, khách có thể tự đặt ghim.
+
+Khi đổi tỉnh, bỏ lựa chọn cấp xã cũ. Khi đổi địa chỉ, yêu cầu xác nhận lại ghim trước khi tính lại phí. Danh mục hành chính không cung cấp tọa độ số nhà. Đơn đã đặt giữ nguyên địa chỉ tại thời điểm mua.
+
 ### UC-10. Chiết khấu theo số lượng và miễn Premium
 
 Khách cá nhân và doanh nghiệp hưởng cùng mức giảm. Trong một đơn, cộng số hộp cùng mã kể cả khi khác thiệp, lời chúc hoặc địa chỉ nhận. Mỗi mã hưởng một mức giảm trên toàn bộ tiền hàng của mã đó. Không cộng khác mã hoặc khác đơn.

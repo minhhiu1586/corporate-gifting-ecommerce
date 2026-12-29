@@ -30,6 +30,13 @@ Phúc phụ trách phần này. Các API giữ nguyên đường dẫn và tên 
 | Tải hóa đơn | Kiểm tra trạng thái HTTP và loại nội dung trước khi lưu PDF. Đọc JSON nếu có lỗi. |
 | Quản trị | Hiện lỗi tại đúng ô như `duongDanSlug`, `maSku`, `chietKhauSoLuong[1].minQty`, `ngayHetHan` hoặc `trangThai`. Chỉ cho chuyển từng bước sau khi đã thanh toán. |
 
+### Chọn địa chỉ giao hàng
+
+1. Phúc gọi API-43 để lấy danh sách tỉnh, thành phố. Khi khách chọn tỉnh, dùng nguyên chuỗi `maTinh` để gọi API-44. Ví dụ, Hà Nội dùng `GET /api/v1/locations/provinces/01/wards`. Cả hai API đều trả mảng trong `data`, không yêu cầu đăng nhập.
+2. Lọc tên không dấu trên giao diện, kể cả chữ đ. Giữ tên có dấu khi hiển thị và gửi đơn. Nếu khách đổi tỉnh, xóa lựa chọn cấp xã cũ và bỏ qua phản hồi đến muộn của tỉnh trước.
+3. Khách nhập địa chỉ cụ thể và xác nhận ghim trên Leaflet. Chỉ xin vị trí hiện tại khi khách chọn. Sau khi đổi địa chỉ, xác nhận lại ghim và gọi API-20 để tính lại phí.
+4. API-20 và API-22 giữ nguyên dữ liệu đầu vào. Gửi `tenTinh` trong `tinhThanh`, cùng `viDo`, `kinhDo` và `soHopGiao`. API-22 nhận thêm `tenPhuongXa` trong `phuongXa` và thông tin người nhận. Không yêu cầu nhập quận, huyện mới. Vẫn hiển thị `quanHuyen` nếu có trong đơn cũ.
+
 ### Lịch sử và chi tiết đơn hàng
 
 - **API-23** `GET /api/v1/orders` trả danh sách tại `data.items`. Mỗi đơn có `maDonHang`, `soDonHang`, `tongThanhToan`, `trangThai` và `ngayTao`. Đọc `meta` cùng cấp với `data`. Bổ sung `totalPages: number` vào `ApiPaginationMeta` bên cạnh `page`, `limit` và `total`.

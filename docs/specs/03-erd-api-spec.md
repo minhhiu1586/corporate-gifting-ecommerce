@@ -26,7 +26,7 @@ Lọc sản phẩm theo dịp qua danh mục. Hộp quà không có khóa ngoạ
 
 ## 3. Quy tắc tích hợp
 
-Dùng tiền tố `/api/v1`. Hợp đồng Excel có 42 mã API, trong đó Backend đã cài đặt 38/42 mã thuộc phạm vi `M1.1` đến `M5.1` (còn 4 mã thống kê hành vi và BI Dashboard `API-31`, `API-34`, `API-35`, `API-36` thuộc phần SV3). Swagger UI tại [localhost](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
+Dùng tiền tố `/api/v1`. Hợp đồng Excel có 44 mã API, trong đó Backend đã cài đặt 40/44 mã thuộc phạm vi `M1.1` đến `M5.1` (còn 4 mã thống kê hành vi và BI Dashboard `API-31`, `API-34`, `API-35`, `API-36` thuộc phần SV3). Swagger UI tại [localhost](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
 
 ### Tài khoản và phân quyền
 
@@ -42,6 +42,21 @@ Dùng tiền tố `/api/v1`. Hợp đồng Excel có 42 mã API, trong đó Back
 - API-26 trả HTTP 503 với mã `PAYMENT_UNAVAILABLE` nếu PayOS chưa được cấu hình, không phản hồi hoặc không trả đủ thông tin thanh toán. Frontend giữ đơn chờ thanh toán và cho phép thử lại khi còn hạn.
 - API-27 trên `prod` chỉ nhận thông báo PayOS v2 có đối tượng `data`. Dữ liệu sai định dạng trả HTTP 400. Khi thiếu cấu hình PayOS ở `dev`, không xử lý giao dịch và trả HTTP 503.
 - Khi Brevo chưa được cấu hình, tác vụ nhắc lịch giữ nguyên trạng thái chưa gửi.
+
+### Tra cứu đơn vị hành chính
+
+Hai API công khai trả danh sách trong `data`, sắp xếp theo mã. Giữ mã ở dạng chuỗi để không mất số 0 đầu.
+
+| API | Đường dẫn | Dữ liệu trả về |
+| --- | --- | --- |
+| API-43 | `GET /api/v1/locations/provinces` | `maTinh`, `tenTinh` cho từng tỉnh, thành phố |
+| API-44 | `GET /api/v1/locations/provinces/{code}/wards` | `maPhuongXa`, `tenPhuongXa` cho từng phường, xã, đặc khu thuộc tỉnh |
+
+API-44 nhận `code` là `maTinh` từ API-43. Mã không đủ hai chữ số như `1` trả 400 (`VALIDATION_ERROR`). Mã đúng định dạng nhưng không có trong danh mục như `99` trả 404 (`NOT_FOUND`). Cả hai trả lý do tại `error.fields.code`.
+
+Nguồn là [danh mục của Cục Thống kê](https://danhmuchanhchinh.nso.gov.vn/) ngày 29/12/2026, gồm 34 tỉnh, thành phố và 3.321 đơn vị cấp xã. Backend đọc [provinces.json](../../src/backend/src/main/resources/data/provinces.json) và [wards.json](../../src/backend/src/main/resources/data/wards.json) khi khởi động.
+
+Khi địa giới thay đổi, lấy [DanhMucPhuongXa](https://danhmuchanhchinh.nso.gov.vn/DMDVHC.asmx?op=DanhMucPhuongXa) theo ngày hiệu lực, để trống các bộ lọc địa phương. Lấy danh sách tỉnh theo `MaTinh`, nhóm cấp xã theo mã tỉnh và sắp xếp theo mã. Cập nhật cả hai tệp, đối chiếu số lượng với [bảng thống kê](https://danhmuchanhchinh.nso.gov.vn/Tinh_tk_new.aspx), cập nhật mốc kiểm thử trong `LocationServiceTest` rồi triển khai lại Backend.
 
 ### Giỏ hàng, đặt hàng và thanh toán
 
