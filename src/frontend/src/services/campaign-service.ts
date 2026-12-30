@@ -3,7 +3,7 @@ import {
   isEffectType,
   isThemeKey,
   SEASONAL_PRESETS,
-  type ActiveCampaign,
+  type ActiveCampaignResponse,
 } from "@/types/campaign";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -23,18 +23,44 @@ function readStringField(
   return null;
 }
 
-function toDefaultCampaign(): ActiveCampaign {
+function readNumberField(
+  record: Record<string, unknown>,
+  keys: ReadonlyArray<string>
+): number {
+  for (const key of keys) {
+    const candidate = record[key];
+    if (typeof candidate === "number" && Number.isFinite(candidate)) {
+      return candidate;
+    }
+    if (typeof candidate === "string" && candidate.trim().length > 0) {
+      const parsed = Number(candidate);
+      if (Number.isFinite(parsed)) {
+        return parsed;
+      }
+    }
+  }
+  return 0;
+}
+
+function toDefaultCampaign(): ActiveCampaignResponse {
   const preset = SEASONAL_PRESETS.default;
   return {
+    maChienDich: preset.maChienDich,
     tenChienDich: preset.tenChienDich,
+    duongDanSlug: preset.duongDanSlug,
+    dipLe: preset.dipLe,
     khoaGiaoDien: preset.khoaGiaoDien,
     hieuUngDong: preset.hieuUngDong,
     mauChuDao: preset.mauChuDao,
     bannerUrl: preset.bannerUrl,
+    bannerDesktopUrl: preset.bannerDesktopUrl,
+    bannerMobileUrl: preset.bannerMobileUrl,
+    ngayBatDau: preset.ngayBatDau,
+    ngayKetThuc: preset.ngayKetThuc,
   };
 }
 
-export function normalizeActiveCampaign(raw: unknown): ActiveCampaign {
+export function normalizeActiveCampaign(raw: unknown): ActiveCampaignResponse {
   if (!isRecord(raw)) {
     return toDefaultCampaign();
   }
@@ -58,9 +84,18 @@ export function normalizeActiveCampaign(raw: unknown): ActiveCampaign {
     ? rawEffect
     : matchedPreset.hieuUngDong;
 
+  const maChienDich = readNumberField(raw, ["maChienDich", "ma_chien_dich", "id"]);
+
   const tenChienDich =
     readStringField(raw, ["tenChienDich", "ten_chien_dich", "name", "title"]) ??
     matchedPreset.tenChienDich;
+
+  const duongDanSlug =
+    readStringField(raw, ["duongDanSlug", "duong_dan_slug", "slug"]) ??
+    matchedPreset.duongDanSlug;
+
+  const dipLe =
+    readStringField(raw, ["dipLe", "dip_le", "occasion"]) ?? matchedPreset.dipLe;
 
   const mauChuDao =
     readStringField(raw, [
@@ -71,17 +106,42 @@ export function normalizeActiveCampaign(raw: unknown): ActiveCampaign {
     ]) ?? matchedPreset.mauChuDao;
 
   const bannerUrl = readStringField(raw, ["bannerUrl", "banner_url"]);
+  const bannerDesktopUrl = readStringField(raw, [
+    "bannerDesktopUrl",
+    "banner_desktop_url",
+  ]);
+  const bannerMobileUrl = readStringField(raw, [
+    "bannerMobileUrl",
+    "banner_mobile_url",
+  ]);
+  const ngayBatDau = readStringField(raw, [
+    "ngayBatDau",
+    "ngay_bat_dau",
+    "startDate",
+  ]);
+  const ngayKetThuc = readStringField(raw, [
+    "ngayKetThuc",
+    "ngay_ket_thuc",
+    "endDate",
+  ]);
 
   return {
+    maChienDich,
     tenChienDich,
+    duongDanSlug,
+    dipLe,
     khoaGiaoDien,
     hieuUngDong,
     mauChuDao,
     bannerUrl,
+    bannerDesktopUrl,
+    bannerMobileUrl,
+    ngayBatDau,
+    ngayKetThuc,
   };
 }
 
-export async function getActiveCampaign(): Promise<ActiveCampaign> {
+export async function getActiveCampaign(): Promise<ActiveCampaignResponse> {
   try {
     const response = await apiRequest<unknown>("/campaigns/active", {
       method: "GET",

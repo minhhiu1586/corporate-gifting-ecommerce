@@ -306,3 +306,25 @@ export async function apiRequest<T>(
 
   return payload;
 }
+
+export interface ApiResultWithMeta<T, M> {
+  data: T;
+  meta: M | null;
+  message: string;
+}
+
+export async function apiGetWithMeta<T, M = Record<string, unknown>>(
+  endpoint: string,
+  options?: { includeAuth?: boolean }
+): Promise<ApiResultWithMeta<T, M>> {
+  const response = await apiRequest<T>(endpoint, {
+    method: "GET",
+    includeAuth: options?.includeAuth ?? false,
+  });
+
+  return {
+    data: response.data,
+    meta: (response.meta as M | undefined) ?? null,
+    message: response.message,
+  };
+}
