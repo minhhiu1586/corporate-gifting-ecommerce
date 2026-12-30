@@ -1,7 +1,7 @@
 # Kế hoạch kiểm thử phần mềm (IEEE 829) và hướng dẫn kiểm thử bằng F12
 
 Hệ thống: Quà Tặng Việt (Hệ thống TMĐT Quà tặng doanh nghiệp và Cá nhân hóa thiệp, chữ ký điện tử).
-Tài liệu đi kèm bảng tính thực thi: [danh-sach-test-case.xlsx](danh-sach-test-case.xlsx) (gồm 72 ca kiểm thử phủ đủ 8 Use Case ưu tiên, UC-21, UC-22 và bảng Checklist F12 DevTools).
+Tài liệu đi kèm bảng tính thực thi: [danh-sach-test-case.xlsx](danh-sach-test-case.xlsx) (gồm 76 ca kiểm thử phủ đủ 8 Use Case ưu tiên, UC-21, UC-22, UC-23 và bảng Checklist F12 DevTools).
 
 ## 1. Mục tiêu và 4 mức độ kiểm thử
 
@@ -99,3 +99,7 @@ Giữ `PENDING` khi chưa chạy. Sau khi chạy, ghi kết quả quan sát vào
 1. 100% ca kiểm thử có mức ưu tiên High đạt trạng thái `PASS` trong file [danh-sach-test-case.xlsx](danh-sach-test-case.xlsx).
 2. Không còn lỗi nghiêm trọng (Critical/Blocker) liên quan tới trừ tồn kho, tính sai tiền, xác thực HMAC PayOS hoặc lộ quyền Admin.
 3. Lưu đầy đủ ảnh chụp bằng chứng F12 Network và điểm Lighthouse vào `results/eval/`.
+
+## UC-23. Chatbot
+
+Xem [bộ 100 câu](uc23-questions.psv) và [kết quả thử DeepSeek](uc23-results.md). JUnit sử dụng dữ liệu giả lập. Gọi API-76 trên Swagger có thể phát sinh phí nếu đã bật nhà cung cấp.

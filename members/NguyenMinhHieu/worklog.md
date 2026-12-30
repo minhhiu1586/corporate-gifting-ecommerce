@@ -117,3 +117,11 @@ API-39 quản lý tám nhãn, API-10 trả danh sách nhãn, API-71 lọc đúng
 ## 30/12/2026. M2.1.3, bước 14.7.2
 
 Đã tích hợp DeepSeek qua ModelAPI.vn để phân loại câu hỏi và lấy tiêu chí chọn quà. JUnit đạt 495/495, gồm 21 ca chatbot dùng phản hồi giả lập. Chưa có API công khai để thử trên Swagger. Tiếp theo cần nối danh mục và chính sách đã duyệt, kiểm tra dữ liệu gửi đi và giới hạn lượt gọi.
+
+## 30/12/2026. M2.1.3, bước 14.7.3 đến 14.7.6
+
+Đã thêm API-76 trên nhánh feature/UC-23-chatbot-deepseek, commit c565551. Chatbot hỏi thêm số hộp và tổng ngân sách, dùng cùng dịch vụ với API-71. Lưu tiêu chí 30 phút, áp hạn mức theo IP, tài khoản và tiến trình. Backend đạt 505/505 JUnit, trong đó nhóm tích hợp danh mục và chatbot cũng đạt 15/15 khi chạy riêng trên MySQL 9.6, có kiểm tra HTTP, Swagger UI và OpenAPI.
+
+[100 lượt ModelAPI.vn](../../tests/uc23-results.md) có 86 câu khớp, 4 câu sai và 10 lượt không nhận được phản hồi. Ghi nhận 29.392 token, trung vị 6.655 ms trên 90 lượt thành công. Chưa có sao kê chi phí. Cần xử lý câu hỏi hủy đơn, hóa đơn, độ trễ và kiểm tra quyền riêng tư trước khi mở rộng.
+
+Đã cập nhật ba tệp Excel, hợp đồng API, hướng dẫn cho Phúc và Kim Cương, 5 tệp Draw.io và 7 PNG. ERD gồm 25 bảng, 261 cột, 31 khóa ngoại. Chưa nghiệm thu giao diện, đo lường hoặc thay đổi database nhóm.

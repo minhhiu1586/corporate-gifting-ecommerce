@@ -2,15 +2,15 @@
 
 Hệ thống: Quà Tặng Việt (Hệ thống TMĐT Quà tặng doanh nghiệp và Cá nhân hóa thiệp, chữ ký điện tử).
 
-Danh sách 32 yêu cầu (22 Functional và 10 Non-Functional kèm Acceptance Criteria và MoSCoW), bảng 8 Actor, 22 mã Use Case (UC-15 ngoài phạm vi) và 10 bản đặc tả 12 trường Cockburn được lưu trong file trang tính [danh-sach-yeu-cau.xlsx](danh-sach-yeu-cau.xlsx) để nhóm tiện chỉnh sửa và bổ sung.
+Danh sách 33 yêu cầu (23 Functional và 10 Non-Functional kèm Acceptance Criteria và MoSCoW), bảng 9 Actor, 23 mã Use Case (UC-15 ngoài phạm vi) và 11 bản đặc tả 12 trường Cockburn được lưu trong file trang tính [danh-sach-yeu-cau.xlsx](danh-sach-yeu-cau.xlsx) để nhóm tiện chỉnh sửa và bổ sung.
 
 Sơ đồ Use Case chuẩn UML 2.5 (có đủ quan hệ `<<include>>`, `<<extend>>`, Generalization và đánh dấu viền đậm 8 Use Case ưu tiên) nằm tại [../diagrams/use-case-diagram.drawio](../diagrams/use-case-diagram.drawio).
 
 ## 1. Tóm tắt Actor và nhóm Use Case ưu tiên
 
-Hệ thống gồm 4 Primary Actor (Khách hàng, Khách hàng doanh nghiệp kế thừa Khách hàng, Người nhận quà, Quản trị viên) và 4 Secondary Actor (Cổng thanh toán PayOS, Dịch vụ bản đồ Leaflet/OSM, Dịch vụ lưu trữ Cloudinary, Hệ thống Email Brevo).
+Hệ thống gồm 4 Primary Actor (Khách hàng, Khách hàng doanh nghiệp kế thừa Khách hàng, Người nhận quà, Quản trị viên) và 5 Secondary Actor (Cổng thanh toán PayOS, Dịch vụ bản đồ Leaflet/OSM, Dịch vụ lưu trữ Cloudinary, Hệ thống Email Brevo, DeepSeek qua ModelAPI.vn).
 
-Trang `Đặc tả Use Case` trong Excel có 10 bản đặc tả, mỗi bản gồm 12 trường. UC-02 và UC-05 có trong danh sách Use Case nhưng chưa có bản chi tiết riêng.
+Trang `Đặc tả Use Case` trong Excel có 11 bản đặc tả, mỗi bản gồm 12 trường. UC-02 và UC-05 có trong danh sách Use Case nhưng chưa có bản chi tiết riêng.
 1. `UC-01`: Đăng ký và đăng nhập hệ thống (Access Token qua Bearer, Refresh Token qua cookie HttpOnly, phân quyền theo vai trò).
 2. `UC-04`: Thiết kế hộp quà và thiệp trên Canvas/SVG. Khách có thể nâng cấp Premium (`UC-07`). Chỉ tạo QR (`UC-05`) khi khách nhập lời chúc hoặc liên kết video hợp lệ.
 3. `UC-08`: Tạo đơn hàng 1 hoặc nhiều địa chỉ dành cho mọi Khách hàng (bao gồm `UC-09` tính phí ship qua bản đồ và `UC-10` tính chiết khấu theo số lượng; mở rộng bởi `UC-11` áp Voucher và `UC-12` nhập địa chỉ từ tệp CSV cho doanh nghiệp).
@@ -166,3 +166,7 @@ API-72 đến 75 trả tối đa 8 quà còn hàng mỗi danh sách. Khách có 
 ### Chọn người nhận
 
 Quản trị viên gắn nhiều nhãn cho một hộp quà. Nếu khách chọn nhóm người nhận, chỉ gợi ý quà đã gắn đúng nhãn. Nếu không có kết quả, cho khách chủ động bỏ bộ lọc. Không suy đoán nhóm người nhận từ dữ liệu cá nhân.
+
+### UC-23. Tư vấn chọn quà
+
+Khách hỏi về quà hoặc cách mua hàng. DeepSeek phân loại và trích tiêu chí. Backend hỏi thêm số lượng, tổng ngân sách nếu thiếu và đối chiếu giá, tồn kho bằng UC-22. Khách có thể chuyển sang bộ lọc khi AI bận. Xem [API-76](03-erd-api-spec.md#api-76).

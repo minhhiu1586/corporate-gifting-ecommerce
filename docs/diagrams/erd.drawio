@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net" agent="Antigravity">
-  <diagram id="erd-1" name="ERD 24 bảng (MySQL 8.0)">
-    <mxGraphModel dx="1907" dy="1041" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2500" pageHeight="3100" math="0" shadow="0">
+  <diagram id="erd-1" name="ERD 25 bảng (MySQL 8.0)">
+    <mxGraphModel dx="1907" dy="1041" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3000" pageHeight="3100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -526,6 +526,22 @@
         </mxCell>
         <mxCell id="er_review_photo" edge="1" parent="1" source="t_review" target="t_photo" value="đính kèm" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;exitX=1;exitY=0.25;entryX=0;entryY=0.39;">
           <mxGeometry relative="1" x="0" y="0" as="geometry" />
+        </mxCell>
+        <mxCell id="t_label" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="2430" y="420" width="430" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="t_label_h" parent="t_label" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="HOP_QUA_DOI_TUONG">
+          <mxGeometry x="0" y="0" width="430" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="t_label_p2" parent="t_label" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- maHopQua : BIGINT &amp;lt;&amp;lt;PK, FK&amp;gt;&amp;gt;&lt;br/&gt;- doiTuong : ENUM &amp;lt;&amp;lt;PK&amp;gt;&amp;gt;">
+          <mxGeometry x="0" y="40" width="430" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t_label_p3" parent="t_label" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="INDEX (doiTuong, maHopQua)">
+          <mxGeometry x="0" y="100" width="430" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="er_label" edge="1" parent="1" source="t_prod" target="t_label" value="gắn nhãn" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;exitX=1;exitY=0.9384615385;entryX=0;entryY=0.35;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry">
+            </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>

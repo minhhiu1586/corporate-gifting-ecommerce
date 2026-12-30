@@ -184,7 +184,7 @@ Khi kiểm tra giao diện, thử lọc theo trạng thái chưa có đơn. Nế
 
 ## Việc còn lại cần Phúc và Kim Cương tích hợp
 
-Đối chiếu ngày 30/12/2026 sau UC-22. [Excel](specs/danh-sach-api.xlsx) có 75 mã gồm 4 DONE, 68 BE_DONE và 3 TODO. API-39 gồm hai thao tác. Trước khi chạy Backend trên dữ liệu cũ, cả nhóm xem [hướng dẫn kiểm tra database](../data/README.md#kiểm-tra-trước-khi-chạy-backend). Hiếu hỗ trợ khi cấu trúc chỉ được nâng cấp một phần.
+Đối chiếu ngày 30/12/2026 sau UC-23. [Excel](specs/danh-sach-api.xlsx) có 76 mã gồm 4 DONE, 69 BE_DONE và 3 TODO. API-39 gồm hai thao tác. Trước khi chạy Backend trên dữ liệu cũ, cả nhóm xem [hướng dẫn kiểm tra database](../data/README.md#kiểm-tra-trước-khi-chạy-backend). Hiếu hỗ trợ khi cấu trúc chỉ được nâng cấp một phần.
 
 ### Đặng Nhật Phúc (SV2 - Frontend và Digital Marketing)
 
@@ -216,13 +216,6 @@ Khi kiểm tra giao diện, thử lọc theo trạng thái chưa có đơn. Nế
 2. Phúc tạo đơn có hai dòng và hai điểm giao. Hiếu kiểm tra phân bổ và tổng tiền. Trước khi Backend xác nhận đã thanh toán, chưa ghi `purchase`.
 3. Sau khi xác nhận thanh toán đơn quà trên môi trường thử, Phúc gửi `purchase` kèm Bearer và `maDoiTuong = maDonHang`. Tải lại trang. Kim Cương kiểm tra số đơn và doanh thu không tăng thêm. Không ghi mua gói Premium thành đơn quà.
 4. Lưu mã đơn thử, thời điểm, kết quả HTTP và số liệu đối chiếu. Che thông tin cá nhân, cookie, token và liên kết thanh toán. Cập nhật [tiến độ](tien-do.csv) và trạng thái Excel cho các API đã kiểm chứng.
-
-### Tính năng mở rộng chưa có API
-
-[Tiến độ](tien-do.csv) ghi nhận các mục sau chưa bắt đầu. Chưa có hợp đồng cho chúng trong 75 mã API hiện tại.
-
-
-- **Chatbot.** Hiếu phụ trách M2.1.3. Phúc phụ trách giao diện M2.2.2 và ghi nhận hiệu quả M5.2.1, Kim Cương tổng hợp tại M5.3.1. Chốt sự kiện trước khi gửi vì API-31 hiện chỉ nhận sáu loại dưới đây.
 
 ## Quy chuẩn ghi nhận hành vi và thanh toán phục vụ BI
 
@@ -270,14 +263,21 @@ Kim Cương và Phúc thống nhất cách ghi nhận hiển thị, nhấp và t
 
 Phúc dùng [API-72 đến 75](specs/03-erd-api-spec.md#danh-sách-khám-phá-sản-phẩm) cho chi tiết quà và trang chủ. Ẩn khối rỗng, chỉ gọi hai API riêng sau đăng nhập và xóa dữ liệu riêng khi đổi tài khoản. Khi mở thành công trang chi tiết, gửi API-31 với product_view, maDoiTuong bằng maHopQua và Bearer nếu đã đăng nhập. Không tính lần hiển thị thẻ gợi ý là lượt xem chi tiết. Kim Cương kiểm tra sự kiện theo hợp đồng M5.3 hiện có. Xem [nhóm người nhận](specs/03-erd-api-spec.md#nhóm-người-nhận-quà) cho 14.6.3.
 
-### Kế hoạch thử chatbot cho M2.1.3
-
-Hiếu đã thử hai yêu cầu giả lập với deepseek-v4.1-flash qua ModelAPI.vn. Bước 14.7.2 đã tích hợp bộ phân loại nội bộ trong Backend. Chưa mở API chatbot cho Phúc. Đặt AI_PROVIDER=modelapi, AI_BASE_URL=https://modelapi.vn/v1, AI_MODEL=deepseek-v4.1-flash và cấp AI_API_KEY riêng trên máy chủ. Thiếu cấu hình hoặc gặp lỗi thì trả UNAVAILABLE. Câu ngoài phạm vi trả OUT_OF_SCOPE. GIFT có thể thiếu tiêu chí, cần hỏi lại số lượng và tổng ngân sách trước khi tìm quà. Bộ lọc 500 ký tự và mẫu nhận diện thông tin liên hệ chỉ là lớp bảo vệ ban đầu. Chỉ dùng dữ liệu giả lập cho đến khi kiểm tra quyền riêng tư và giới hạn lượt gọi. Cần xác minh điều khoản sử dụng và xử lý dữ liệu trước khi mở cho khách. Gemini Free Tier là phương án dự phòng. Không đưa khóa vào Frontend, Git hay nhật ký.
-
-Chỉ tư vấn quà và chính sách đã duyệt. Backend giới hạn chức năng chỉ đọc, kiểm tra đầu vào và đầu ra, từ chối yêu cầu lập trình hoặc đổi vai trò. Không gửi lịch sử cá nhân, đơn hàng hoặc thông tin liên hệ cho nhà cung cấp AI. Giá và tồn kho lấy từ Backend. Giới hạn độ dài, số lượt theo tài khoản, phiên, IP và tổng hạn mức. Khi lỗi hoặc hết hạn mức, Phúc giữ bộ lọc API-71. Kiểm thử câu hỏi ngoài phạm vi, độ chính xác, độ trễ và lỗi 429 trước khi mở cho khách.
-
 ### Bàn giao 14.6.3
 
 1. Hiếu kiểm tra bản sao và áp dụng [bước 13](../data/README.md) trước khi triển khai Backend mới. API-10 cũng cần bảng nhãn.
 2. Kim Cương bổ sung nhãn cho quà mẫu đúng đối tượng. Khi tính doanh thu tránh đếm lặp sản phẩm có nhiều nhãn.
 3. Phúc cho quản trị viên chọn nhiều nhãn qua API-39, đọc lại từ API-10. Khi khách lọc qua API-71 chỉ gửi một mã, bỏ tham số khi chọn tất cả. Thử quà không nhãn, nhiều nhãn và khi không có kết quả trước khi bật bộ lọc.
+
+
+## UC-23
+
+[API-76](specs/03-erd-api-spec.md#api-76) đã sẵn sàng cho tích hợp thử. Xem [đánh giá DeepSeek](../tests/uc23-results.md).
+
+**Hiếu** cấu hình AI_PROVIDER=modelapi, AI_BASE_URL=https://modelapi.vn/v1, AI_MODEL=deepseek-v4.1-flash và AI_API_KEY riêng trên Backend. Giới hạn AI_DAILY_LIMIT mặc định 200 khi phát triển và 0 ở prod. Khi bằng 0, API trả 429 trước khi gọi AI. Cần xác minh điều khoản, chi phí và quyền riêng tư trước khi bật cho khách. Chỉ thử với dữ liệu giả lập. Bộ lọc phát hiện một số mẫu thông tin liên hệ, chưa thể nhận diện mọi tên và địa chỉ trong văn bản tự do.
+
+**Phúc** nối M2.2.2, cảnh báo khách tránh nhập thông tin cá nhân và thông báo việc gửi câu hỏi tới ModelAPI.vn trước khi gửi. Chỉ giữ mã phiên mới nhất trong bộ nhớ trang. Xóa mã khi đổi tài khoản hoặc chọn tư vấn mới. Nếu hỏi tiếp thì chờ lượt trước hoàn thành. Hiển thị traLoi dưới dạng chữ thường và thẻ theo goiY. Cho khách kiểm tra lại tieuChi. Khi AI chậm, lỗi hoặc hết lượt, cho dùng bộ lọc API-71 ngay, không tự gửi lại.
+
+**Phúc và Kim Cương** thống nhất cách đo lượt xem, chọn quà và thêm vào giỏ ở M5.2.1 và M5.3.1. API-31 chưa bổ sung loại sự kiện mới. Không lưu câu hỏi, mã phiên hay thông tin liên hệ vào dữ liệu phân tích.
+
+Phiên và hạn mức nằm trong bộ nhớ một tiến trình. Khởi động lại làm mất cả hai. Trước khi chạy nhiều máy cần kho dùng chung và kiểm tra IP thực qua proxy tin cậy. Giới hạn lượt chỉ giúp kiểm soát chi phí, chưa phải trần tiền do nhà cung cấp áp dụng.

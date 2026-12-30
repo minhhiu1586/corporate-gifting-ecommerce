@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net" agent="drawio-design">
   <diagram id="arch-1" name="Sơ đồ Kiến trúc 3 tầng">
-    <mxGraphModel dx="1860" dy="1020" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1620" pageHeight="860" math="0" shadow="0">
+    <mxGraphModel dx="1860" dy="1020" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1620" pageHeight="900" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -28,7 +28,7 @@
         <mxCell id="t2_api" value="&lt;b&gt;REST Controllers &amp;amp; Bảo mật&lt;/b&gt;  (Spring Security, JWT + HttpOnly Cookie, RBAC, Validation)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
           <mxGeometry x="80" y="440" width="940" height="46" as="geometry" />
         </mxCell>
-        <mxCell id="t2_s1" value="&lt;b&gt;Danh mục, thiết kế và đánh giá&lt;/b&gt;&lt;br&gt;Hộp quà, thiệp, QR, sao và ảnh" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
+        <mxCell id="t2_s1" value="&lt;b&gt;Danh mục và tư vấn&lt;/b&gt;&lt;br&gt;Thiết kế, QR, đánh giá, gợi ý, chatbot" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
           <mxGeometry x="80" y="506" width="290" height="74" as="geometry" />
         </mxCell>
         <mxCell id="t2_s2" value="&lt;b&gt;Đơn hàng và thanh toán&lt;/b&gt;&lt;br&gt;Chia quà theo điểm giao, tính phí&lt;br&gt;Hóa đơn PDF và gói Premium" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
@@ -43,11 +43,11 @@
         <mxCell id="t3_repo" value="&lt;b&gt;Spring Data JPA (Hibernate)&lt;/b&gt;&lt;br&gt;Repositories, Parameterized Query, @Transactional" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
           <mxGeometry x="80" y="704" width="520" height="86" as="geometry" />
         </mxCell>
-        <mxCell id="t3_db" value="&lt;b&gt;MySQL 8.0&lt;/b&gt;&lt;br&gt;24 bảng, 30 khóa ngoại" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fontFamily=Arial;fontSize=13;align=center;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;" vertex="1" parent="1">
+        <mxCell id="t3_db" value="&lt;b&gt;MySQL 8.0&lt;/b&gt;&lt;br&gt;25 bảng, 31 khóa ngoại" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fontFamily=Arial;fontSize=13;align=center;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;" vertex="1" parent="1">
           <mxGeometry x="720" y="700" width="300" height="94" as="geometry" />
         </mxCell>
         <mxCell id="ext_bg" value="DỊCH VỤ BÊN NGOÀI" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=10;fontFamily=Arial;fontStyle=1;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;dashed=1;dashPattern=8 6;" vertex="1" parent="1">
-          <mxGeometry x="1220" y="210" width="340" height="480" as="geometry" />
+          <mxGeometry x="1220" y="210" width="340" height="620" as="geometry" />
         </mxCell>
         <mxCell id="ext_osm" value="&lt;b&gt;OpenStreetMap&lt;/b&gt;&lt;br&gt;Bản đồ để khách chọn điểm giao" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=13;align=center;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
           <mxGeometry x="1245" y="250" width="290" height="70" as="geometry" />
@@ -92,6 +92,17 @@
             <Array as="points">
               <mxPoint x="1130" y="568" />
               <mxPoint x="1130" y="615" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ai" value="&lt;b&gt;DeepSeek (ModelAPI.vn)&lt;/b&gt;&lt;br&gt;Phân loại và trích tiêu chí" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=13;align=center;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="1245" y="720" width="290" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="to_ai" edge="1" parent="1" source="t2_bg" target="ai" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;endArrow=open;dashed=1;exitX=1;exitY=0.94;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry">
+            <Array as="points">
+              <mxPoint x="1160" y="588" />
+              <mxPoint x="1160" y="755" />
             </Array>
           </mxGeometry>
         </mxCell>

@@ -4,7 +4,7 @@
 
 | Nội dung | Nguồn chính |
 |---|---|
-| Bảng, cột và quan hệ trong MySQL 8 | [ERD 24 bảng, 259 cột, 30 khóa ngoại](../diagrams/erd.drawio), [SQL liên kết PayOS](../../data/migrations/UC-14-checkout-url.sql), [SQL bổ sung Premium](../../data/migrations/UC-07-goi-premium.sql), [SQL phân bổ quà](../../data/migrations/UC-08-phan-bo-giao-hang.sql), [SQL đánh giá](../../data/migrations/UC-21-danh-gia-hop-qua.sql), [SQL ảnh](../../data/migrations/UC-21-anh-danh-gia.sql), [SQL nhóm người nhận](../../data/migrations/UC-22-doi-tuong-nhan-qua.sql) và [24 entity JPA](../../src/backend/src/main/java/vn/quatangviet/backend/model/entity/) |
+| Bảng, cột và quan hệ trong MySQL 8 | [ERD 25 bảng, 261 cột, 31 khóa ngoại](../diagrams/erd.drawio), [SQL liên kết PayOS](../../data/migrations/UC-14-checkout-url.sql), [SQL bổ sung Premium](../../data/migrations/UC-07-goi-premium.sql), [SQL phân bổ quà](../../data/migrations/UC-08-phan-bo-giao-hang.sql), [SQL đánh giá](../../data/migrations/UC-21-danh-gia-hop-qua.sql), [SQL ảnh](../../data/migrations/UC-21-anh-danh-gia.sql), [SQL nhóm người nhận](../../data/migrations/UC-22-doi-tuong-nhan-qua.sql) và [24 entity JPA](../../src/backend/src/main/java/vn/quatangviet/backend/model/entity/) |
 | Lớp thực thể và lớp xử lý nghiệp vụ | [Class Diagram](../diagrams/class-diagram.drawio) |
 | Luồng dữ liệu mức 0, mức 1 và các hệ thống tích hợp | [DFD](../diagrams/dfd.drawio) và [kiến trúc](../diagrams/architecture.drawio) |
 | Đường dẫn, quyền, dữ liệu gửi nhận và trạng thái tích hợp | [Danh sách API](danh-sach-api.xlsx), trang Danh sách API |
@@ -17,7 +17,8 @@ Hồ sơ doanh nghiệp dùng chung bảng `nguoi_dung` với tài khoản cá n
 | Nhóm | Bảng |
 |---|---|
 | Tài khoản và an toàn | `nguoi_dung`, `dia_chi_giao_hang`, `nhat_ky_an_toan` |
-| Sản phẩm và chiến dịch | `danh_muc`, `hop_qua`, `chiet_khau_so_luong`, `chien_dich_mua` |
+| Sản phẩm và chiến dịch | `danh_muc`, `hop_qua`, `hop_qua_doi_tuong`, `chiet_khau_so_luong`, `chien_dich_mua` |
+| Đánh giá | `danh_gia_hop_qua`, `anh_danh_gia` |
 | Thiệp và lời chúc | `mau_thiep`, `thiet_ke_ca_nhan`, `ma_qr_loi_chuc`, `luot_quet_qr` |
 | Thành viên Premium | `giao_dich_premium` liên kết nhiều giao dịch với một `nguoi_dung`. Cờ `yeu_thich` nằm trên thiết kế của chủ tài khoản. |
 | Giỏ hàng và giao dịch | `muc_gio_hang`, `ban_nhap_dat_hang`, `ma_giam_gia`, `don_hang`, `chi_tiet_don`, `diem_giao_hang`, `phan_bo_giao_hang`, `thanh_toan` |
@@ -27,7 +28,7 @@ Lọc sản phẩm theo dịp qua danh mục. Hộp quà không có khóa ngoạ
 
 ## 3. Quy tắc tích hợp
 
-Dùng tiền tố `/api/v1`. Excel có 75 mã API. Backend đã triển khai 72 mã với 73 thao tác vì API-39 gồm cả POST và PATCH. API-31 thuộc M5.3 của Kim Cương đã kiểm chứng backend, chờ tích hợp M5.2; xem [quy ước và minh chứng M5.3](05-event-tracking.md). Ba mã API-34 đến API-36 thuộc M6.3 còn chờ triển khai; Hiếu phối hợp ở API-31 và API-36. [Swagger UI](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
+Dùng tiền tố `/api/v1`. Excel có 76 mã API. Backend đã triển khai 73 mã với 74 thao tác vì API-39 gồm cả POST và PATCH. API-31 thuộc M5.3 của Kim Cương đã kiểm chứng backend, chờ tích hợp M5.2; xem [quy ước và minh chứng M5.3](05-event-tracking.md). Ba mã API-34 đến API-36 thuộc M6.3 còn chờ triển khai; Hiếu phối hợp ở API-31 và API-36. [Swagger UI](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
 
 ### Tra cứu và vận hành
 
@@ -253,3 +254,25 @@ Các mã hỗ trợ gồm `NHAN_VIEN` (nhân viên), `DOI_TAC` (đối tác), `K
 - API-39 nhận `"doiTuongNhan": ["DOI_TAC", "CAP_TREN"]`. POST không gửi hoặc gửi null thì tạo quà chưa gắn nhãn. PATCH bỏ qua hoặc gửi null giữ nguyên, mảng mới thay toàn bộ, mảng rỗng gỡ hết. Trả 400 với mã lạ, trùng, rỗng hoặc phần tử null.
 - API-10 và API-39 trả `data.doiTuongNhan` dạng mảng mã, mặc định rỗng. Bảng hop_qua_doi_tuong lưu từng cặp mã quà và nhãn duy nhất bằng ElementCollection. Không cần thêm lớp thực thể.
 - API-71 nhận một tham số tùy chọn, ví dụ `GET /api/v1/products/recommendations?soLuong=50&nganSach=10000000&doiTuongNhan=DOI_TAC`. Chỉ trả quà đúng nhãn và thỏa các bộ lọc khác. Mã lạ hoặc rỗng trả 400. Nếu không có kết quả, trả 200 với mảng rỗng. Bỏ tham số để xem cả quà chưa gắn nhãn.
+
+
+## API-76
+
+`POST /api/v1/chatbot` cho khách hoặc người dùng có Bearer. Gửi JSON, không đưa câu hỏi vào URL.
+
+```json
+{"cauHoi":"Tư vấn 50 hộp quà cho đối tác, có logo"}
+```
+
+Gửi lượt sau với `cauHoi` là “Tổng 10 triệu” và `maPhien` lấy từ lượt trước. Câu hỏi tối đa 500 ký tự với khách và 1.000 khi đăng nhập. Chỉ câu hiện tại qua bộ lọc được gửi ra ngoài. Backend ghép tiêu chí tại chỗ, ưu tiên giá trị mới, kể cả canLogo=false. Bỏ maPhien để bắt đầu lại.
+
+| Trường trong data | Ý nghĩa |
+|---|---|
+| maPhien | UUID hoặc null. Mỗi lượt GIFT cấp mã mới, lưu tiêu chí 30 phút theo tài khoản hoặc IP khách. |
+| tieuChi | intent và các trường tùy chọn soLuong, nganSach (tổng VND), canLogo, dipLe, doiTuongNhan theo API-71. |
+| traLoi | Câu trả lời do Backend chọn. Thiếu số lượng hoặc ngân sách thì hỏi lại. |
+| goiY | Tối đa 3 GiftRecommendation như API-71. Mảng rỗng nếu chưa tìm hoặc không có quà phù hợp. |
+
+GIFT tìm quà. DESIGN, SHIPPING, PAYMENT và ORDER_GUIDE trả hướng dẫn cố định. OUT_OF_SCOPE từ chối. UNAVAILABLE chuyển sang bộ lọc. Các trường hợp này dùng HTTP 200 và Cache-Control no-store. Không tạo đơn, giữ kho, tra đơn riêng hoặc tự suy ra giá từ AI.
+
+HTTP 400 khi câu hỏi trống, quá dài, phiên sai chủ hoặc hết hạn. HTTP 429 khi hết lượt. Cửa sổ trượt 1 phút và 24 giờ lần lượt là 5 và 20 cho khách theo IP, 10 và 50 mỗi tài khoản, 20 và 100 cho tổng mỗi IP, 30 và AI_DAILY_LIMIT cho cả tiến trình. Tính cả câu bị từ chối sau khi qua bước kiểm tra hạn mức. Thời gian chờ kết nối 2 giây, đọc 12 giây, tối đa 500 token đầu ra.

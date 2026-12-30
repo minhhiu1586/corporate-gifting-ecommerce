@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net" agent="drawio-design" pages="2">
   <diagram id="dfd-0" name="DFD Mức 0">
-    <mxGraphModel dx="1700" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1560" pageHeight="800" math="0" shadow="0">
+    <mxGraphModel dx="1700" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1560" pageHeight="940" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -31,7 +31,7 @@
         <mxCell id="e_mail" parent="1" vertex="1" value="Brevo&lt;br&gt;(Dịch vụ Email)" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontStyle=1;fontSize=13;align=center;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;">
           <mxGeometry x="1290" y="620" width="230" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="f_kh_1" parent="1" edge="1" source="e_kh" target="p0" value="Tài khoản, thiệp, đơn, gói, lịch, sao và ảnh đánh giá" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;endSize=7;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.3;entryX=0.2;entryY=0.08;">
+        <mxCell id="f_kh_1" parent="1" edge="1" source="e_kh" target="p0" value="Câu hỏi, tài khoản, thiệp, đơn, lịch, gói và đánh giá" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;endSize=7;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.3;entryX=0.2;entryY=0.08;">
           <mxGeometry relative="1" as="geometry" x="-0.3">
             <Array as="points">
               <mxPoint x="702" y="146" />
@@ -39,7 +39,7 @@
             <mxPoint y="-11" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="f_kh_2" parent="1" edge="1" source="p0" target="e_kh" value="Quà, đơn, QR, hóa đơn, gói và đánh giá" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;endSize=7;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.08;exitY=0.25;entryX=1;entryY=0.72;">
+        <mxCell id="f_kh_2" parent="1" edge="1" source="p0" target="e_kh" value="Gợi ý quà, đơn, QR, hóa đơn, gói và đánh giá" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;endSize=7;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.08;exitY=0.25;entryX=1;entryY=0.72;">
           <mxGeometry relative="1" as="geometry" x="0.55">
             <Array as="points">
               <mxPoint x="520" y="335" />
@@ -143,11 +143,28 @@
             <mxPoint y="-11" as="offset" />
           </mxGeometry>
         </mxCell>
+        <mxCell id="ai" parent="1" vertex="1" value="DeepSeek (ModelAPI.vn)" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontStyle=1;fontSize=13;align=center;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;">
+          <mxGeometry x="1290" y="790" width="230" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ask" edge="1" parent="1" source="p0" target="ai" value="Câu hỏi đã lọc" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;endArrow=classic;endFill=1;exitX=0.45;exitY=1;entryX=0;entryY=0.25;">
+          <mxGeometry relative="1" x="0.38" y="0" as="geometry">
+            <Array as="points">
+              <mxPoint x="767" y="810" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reply" edge="1" parent="1" source="ai" target="p0" value="Ý định và tiêu chí" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;endArrow=classic;endFill=1;exitX=0;exitY=0.75;entryX=0.3;entryY=1;">
+          <mxGeometry relative="1" x="-0.4" y="0" as="geometry">
+            <Array as="points">
+              <mxPoint x="728" y="850" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram id="dfd-1" name="DFD Mức 1">
-    <mxGraphModel dx="2320" dy="1900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2240" pageHeight="2190" math="0" shadow="0">
+    <mxGraphModel dx="2320" dy="1900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2240" pageHeight="2600" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -763,6 +780,53 @@
               <mxPoint x="1500" y="2100" />
             </Array>
           </mxGeometry>
+        </mxCell>
+        <mxCell id="p8" parent="1" vertex="1" value="8.0&lt;br&gt;Tư vấn và gợi ý quà" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontFamily=Arial;fontStyle=1;fontSize=13;align=center;fillColor=#F5F5F5;strokeColor=#000000;strokeWidth=1.8;">
+          <mxGeometry x="960" y="2270" width="220" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="guest" parent="1" vertex="1" value="Khách hàng (lặp)" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontStyle=1;fontSize=13;align=center;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;">
+          <mxGeometry x="60" y="2220" width="200" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ai" parent="1" vertex="1" value="DeepSeek (ModelAPI.vn)" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontStyle=1;fontSize=13;align=center;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;">
+          <mxGeometry x="60" y="2440" width="200" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="gifts" parent="1" vertex="1" value="D2 | Quà, nhãn và giá (lặp)" style="shape=partialRectangle;whiteSpace=wrap;html=1;top=1;bottom=1;left=1;right=0;align=left;spacingLeft=10;fontFamily=Arial;fontStyle=1;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;">
+          <mxGeometry x="1920" y="2340" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="guestin" edge="1" parent="1" source="guest" target="p8" value="Câu hỏi và mã phiên" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;endArrow=classic;endFill=1;exitX=1;exitY=0.25;entryX=0;entryY=0.18181818181818182;">
+          <mxGeometry relative="1" x="0.45" y="0" as="geometry">
+            <Array as="points">
+              <mxPoint x="520" y="2240" />
+              <mxPoint x="520" y="2310" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="guestout" edge="1" parent="1" source="p8" target="guest" value="Hướng dẫn và gợi ý" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;endArrow=classic;endFill=1;exitX=0;exitY=0.3181818181818182;entryX=1;entryY=0.75;">
+          <mxGeometry relative="1" x="-0.45" y="0" as="geometry">
+            <Array as="points">
+              <mxPoint x="440" y="2340" />
+              <mxPoint x="440" y="2280" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aiin" edge="1" parent="1" source="ai" target="p8" value="Ý định và tiêu chí" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;endArrow=classic;endFill=1;exitX=1;exitY=0.25;entryX=0;entryY=0.6363636363636364;">
+          <mxGeometry relative="1" x="0.45" y="0" as="geometry">
+            <Array as="points">
+              <mxPoint x="520" y="2460" />
+              <mxPoint x="520" y="2410" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aiout" edge="1" parent="1" source="p8" target="ai" value="Câu hỏi đã lọc" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;endArrow=classic;endFill=1;exitX=0;exitY=0.7727272727272727;entryX=1;entryY=0.75;">
+          <mxGeometry relative="1" x="-0.45" y="0" as="geometry">
+            <Array as="points">
+              <mxPoint x="440" y="2440" />
+              <mxPoint x="440" y="2500" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="read" edge="1" parent="1" source="gifts" target="p8" value="Quà, nhãn, giá và tồn kho" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;endArrow=classic;endFill=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
