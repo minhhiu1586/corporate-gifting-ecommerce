@@ -97,3 +97,7 @@ Cập nhật sau mỗi phiên làm việc hoặc sau khi merge Pull Request.
 ## 30/12/2026. M2.1.1, bước 14.5.2
 
 Đã thêm API-68 đến 70 và bảng anh_danh_gia. Backend đạt 460/460 kiểm thử. MySQL 9.6 riêng đạt 14/14 ca UC-21, gồm kiểm tra HTTP, Swagger UI, OpenAPI và hai lượt tranh vị trí cuối. Cloudinary được giả lập. Chưa chạy SQL trên dữ liệu nhóm. Phúc cần dùng mã ảnh mới sau khi thay. Kim Cương chỉ đếm ảnh có xoa_luc IS NULL. Còn kiểm tra tích hợp thật và cập nhật sơ đồ.
+
+## 30/12/2026. Bước 14.5.3, sơ đồ UC-21
+
+Đã cập nhật kiến trúc, Use Case, DFD hai mức, ERD và hai trang sơ đồ lớp. ERD có 24 bảng và 30 khóa ngoại. DFD mức 1 bổ sung tiến trình 7.0 và kho D9. Kiểm tra bố cục 7 trang không có lỗi hoặc cảnh báo. Xuất 7 PNG ở tỷ lệ 200% và giữ nguyên tên ảnh để các liên kết trong báo cáo tiếp tục hoạt động.

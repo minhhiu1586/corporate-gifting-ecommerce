@@ -4,7 +4,7 @@
 
 | Nội dung | Nguồn chính |
 |---|---|
-| Bảng, cột và quan hệ trong MySQL 8 | [ERD 22 bảng, 245 cột, 27 khóa ngoại](../diagrams/erd.drawio), [SQL liên kết PayOS](../../data/migrations/UC-14-checkout-url.sql), [SQL bổ sung Premium](../../data/migrations/UC-07-goi-premium.sql), [SQL phân bổ quà](../../data/migrations/UC-08-phan-bo-giao-hang.sql), [SQL đánh giá](../../data/migrations/UC-21-danh-gia-hop-qua.sql) và [24 entity JPA](../../src/backend/src/main/java/vn/quatangviet/backend/model/entity/) |
+| Bảng, cột và quan hệ trong MySQL 8 | [ERD 24 bảng, 259 cột, 30 khóa ngoại](../diagrams/erd.drawio), [SQL liên kết PayOS](../../data/migrations/UC-14-checkout-url.sql), [SQL bổ sung Premium](../../data/migrations/UC-07-goi-premium.sql), [SQL phân bổ quà](../../data/migrations/UC-08-phan-bo-giao-hang.sql), [SQL đánh giá](../../data/migrations/UC-21-danh-gia-hop-qua.sql), [SQL ảnh](../../data/migrations/UC-21-anh-danh-gia.sql) và [24 entity JPA](../../src/backend/src/main/java/vn/quatangviet/backend/model/entity/) |
 | Lớp thực thể và lớp xử lý nghiệp vụ | [Class Diagram](../diagrams/class-diagram.drawio) |
 | Luồng dữ liệu mức 0, mức 1 và các hệ thống tích hợp | [DFD](../diagrams/dfd.drawio) và [kiến trúc](../diagrams/architecture.drawio) |
 | Đường dẫn, quyền, dữ liệu gửi nhận và trạng thái tích hợp | [Danh sách API](danh-sach-api.xlsx), trang Danh sách API |
@@ -190,7 +190,7 @@ Xem [ví dụ tích hợp](../ban-giao.md#bản-nháp-đặt-hàng) và [hướn
 
 ## UC-21. Đánh giá hộp quà
 
-Dùng tiền tố `/api/v1`. Bảng `danh_gia_hop_qua` bổ sung cho ERD hiện có. Khóa duy nhất gồm `ma_don_hang` và `ma_hop_qua`. Hai cột tham chiếu đơn và hộp quà. Xác định chủ đánh giá qua đơn hàng.
+Dùng tiền tố `/api/v1`. Bảng `danh_gia_hop_qua` có khóa duy nhất gồm `ma_don_hang` và `ma_hop_qua`. Hai cột tham chiếu đơn và hộp quà. Xác định chủ đánh giá qua đơn hàng.
 
 | API | Phương thức và đường dẫn | Quyền và dữ liệu |
 | --- | --- | --- |

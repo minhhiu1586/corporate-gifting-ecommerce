@@ -59,7 +59,7 @@ Hệ thống có **3 tầng**. Next.js hiển thị giao diện, Spring Boot x�
 ![Sơ đồ kiến trúc hệ thống 3 tầng](docs/diagrams/images/so-do-kien-truc-3-tang.png)
 
 <details>
-<summary><b>Xem thêm: Sơ đồ Use Case tổng quát (19 Use Case, 8 tác nhân)</b></summary>
+<summary><b>Xem thêm: Sơ đồ Use Case tổng quát (20 Use Case, 8 tác nhân)</b></summary>
 <br />
 <img src="docs/diagrams/images/use-case-diagram.png" alt="Sơ đồ Use Case Quà Tặng Việt" />
 </details>
@@ -77,9 +77,9 @@ Hệ thống có **3 tầng**. Next.js hiển thị giao diện, Spring Boot x�
 </details>
 
 <details>
-<summary><b>Xem thêm: Sơ đồ cơ sở dữ liệu (ERD trước UC-21, 22 bảng, 27 khóa ngoại)</b></summary>
+<summary><b>Xem thêm: Sơ đồ cơ sở dữ liệu (ERD 24 bảng, 30 khóa ngoại)</b></summary>
 <br />
-<img src="docs/diagrams/images/erd.png" alt="Sơ đồ cơ sở dữ liệu ERD 22 bảng" />
+<img src="docs/diagrams/images/erd.png" alt="Sơ đồ cơ sở dữ liệu ERD 24 bảng" />
 </details>
 
 <details>
@@ -98,10 +98,10 @@ Hệ thống có **3 tầng**. Next.js hiển thị giao diện, Spring Boot x�
 
 | Sơ đồ | Tệp nguồn (`.drawio`) | Mô tả ngắn |
 | :--- | :--- | :--- |
-| Use Case Diagram | [use-case-diagram.drawio](docs/diagrams/use-case-diagram.drawio) | 8 tác nhân, 19 Use Case (UC-15 ngoài phạm vi) với quan hệ `include` và `extend` |
+| Use Case Diagram | [use-case-diagram.drawio](docs/diagrams/use-case-diagram.drawio) | 8 tác nhân, 20 Use Case (UC-15 ngoài phạm vi) với quan hệ `include` và `extend` |
 | Kiến trúc 3 tầng | [architecture.drawio](docs/diagrams/architecture.drawio) | Luồng kết nối Client, Next.js, Spring Boot, MySQL và 4 dịch vụ ngoài |
 | Luồng dữ liệu (DFD) | [dfd.drawio](docs/diagrams/dfd.drawio) | Gồm 2 trang: DFD Mức 0 (Ngữ cảnh) và DFD Mức 1 (Phân rã tiến trình) |
-| Cơ sở dữ liệu (ERD) | [erd.drawio](docs/diagrams/erd.drawio) | Trước UC-21 có 22 bảng, 27 khóa ngoại, ký hiệu Crow's Foot |
+| Cơ sở dữ liệu (ERD) | [erd.drawio](docs/diagrams/erd.drawio) | 24 bảng, 259 cột, 30 khóa ngoại, ký hiệu Crow's Foot |
 | Biểu đồ lớp (Class) | [class-diagram.drawio](docs/diagrams/class-diagram.drawio) | Gồm hai trang “Lớp thực thể” và “Lớp xử lý nghiệp vụ” |
 
 ## 3. Công nghệ và dịch vụ tích hợp

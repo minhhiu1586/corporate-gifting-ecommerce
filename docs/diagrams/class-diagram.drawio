@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net" agent="Antigravity" pages="2">
   <diagram id="cls-domain" name="Lớp thực thể">
-    <mxGraphModel dx="4809" dy="921" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3210" pageHeight="2510" math="0" shadow="0">
+    <mxGraphModel dx="4809" dy="921" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3210" pageHeight="2920" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -759,11 +759,73 @@
         <mxCell id="d_ship_alloc_tm" vertex="1" connectable="0" parent="d_ship_alloc" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="0..*">
           <mxGeometry relative="1" x="0.8" y="-12" as="geometry" />
         </mxCell>
+        <mxCell id="c_review" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="770" y="2570" width="460" height="270" as="geometry" />
+        </mxCell>
+        <mxCell id="c_review_h" parent="c_review" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;DanhGiaHopQua&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="460" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c_review_p2" parent="c_review" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- maDanhGia : Long&lt;br/&gt;- soSao : int&lt;br/&gt;- nhanXet : String&lt;br/&gt;- biAn : boolean&lt;br/&gt;- lyDoKiemDuyet : String&lt;br/&gt;- ngayTao, ngayCapNhat : LocalDateTime">
+          <mxGeometry x="0" y="50" width="460" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="c_review_p3" parent="c_review" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="+ edit(stars : int, comment : String) : void&lt;br/&gt;+ moderate(hidden : boolean, reason : String) : void&lt;br/&gt;+ getPhotos() : List&amp;lt;AnhDanhGia&amp;gt;">
+          <mxGeometry x="0" y="190" width="460" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="c_photo" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="1370" y="2570" width="460" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="c_photo_h" parent="c_photo" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;AnhDanhGia&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="460" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c_photo_p2" parent="c_photo" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- maAnh : Long&lt;br/&gt;- publicId, url : String&lt;br/&gt;- xoaLuc : LocalDateTime">
+          <mxGeometry x="0" y="50" width="460" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="c_photo_p3" parent="c_photo" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="+ publish(url : String) : void&lt;br/&gt;+ retire() : void">
+          <mxGeometry x="0" y="130" width="460" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="uml_order_review" edge="1" parent="1" source="c_ord" target="c_review" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;endArrow=none;exitX=1;exitY=0.9;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry">
+            <Array as="points">
+              <mxPoint x="700" y="996" />
+              <mxPoint x="700" y="2705" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="uml_order_review_sm" vertex="1" connectable="0" parent="uml_order_review" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="1">
+          <mxGeometry relative="1" x="-0.975" y="-12" as="geometry" />
+        </mxCell>
+        <mxCell id="uml_order_review_tm" vertex="1" connectable="0" parent="uml_order_review" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="0..*">
+          <mxGeometry relative="1" x="0.975" y="-12" as="geometry" />
+        </mxCell>
+        <mxCell id="uml_prod_review" edge="1" parent="1" source="c_prod" target="c_review" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;endArrow=none;exitX=1;exitY=0.9;entryX=0.75;entryY=0;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry">
+            <Array as="points">
+              <mxPoint x="2480" y="382" />
+              <mxPoint x="2480" y="2520" />
+              <mxPoint x="1115" y="2520" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="uml_prod_review_sm" vertex="1" connectable="0" parent="uml_prod_review" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="1">
+          <mxGeometry relative="1" x="-0.975" y="-12" as="geometry" />
+        </mxCell>
+        <mxCell id="uml_prod_review_tm" vertex="1" connectable="0" parent="uml_prod_review" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="0..*">
+          <mxGeometry relative="1" x="0.975" y="-12" as="geometry" />
+        </mxCell>
+        <mxCell id="uml_review_photo" edge="1" parent="1" source="c_review" target="c_photo" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;endArrow=none;exitX=1;exitY=0.3333;entryX=0;entryY=0.474;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry" />
+        </mxCell>
+        <mxCell id="uml_review_photo_sm" vertex="1" connectable="0" parent="uml_review_photo" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="1">
+          <mxGeometry relative="1" x="-0.83" y="-12" as="geometry" />
+        </mxCell>
+        <mxCell id="uml_review_photo_tm" vertex="1" connectable="0" parent="uml_review_photo" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="0..*">
+          <mxGeometry relative="1" x="0.8" y="-12" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram id="cls-service" name="Lớp xử lý nghiệp vụ">
-    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="2760" pageHeight="1700" math="0" shadow="0">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="2760" pageHeight="2310" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -920,7 +982,70 @@
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-      <mxCell id="s_ctrl_auth" parent="1" vertex="1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;"><mxGeometry x="2100" y="120" width="540" height="202" as="geometry" /></mxCell><mxCell id="s_ctrl_auth_h" parent="s_ctrl_auth" vertex="1" value="&lt;i&gt;&amp;lt;&amp;lt;controller&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;AuthController&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;"><mxGeometry width="540" height="50" as="geometry" /></mxCell><mxCell id="s_ctrl_auth_p2" parent="s_ctrl_auth" vertex="1" value="- authService : AuthService&lt;br/&gt;- authCookieService : AuthCookieService" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;"><mxGeometry y="50" width="540" height="56" as="geometry" /></mxCell><mxCell id="s_ctrl_auth_p3" parent="s_ctrl_auth" vertex="1" value="+ register(req : RegisterRequest) : ApiResponse&lt;br/&gt;+ login(req : LoginRequest) : ApiResponse&lt;br/&gt;+ refresh(req) / logout(res) / me(auth) : ApiResponse" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;"><mxGeometry y="106" width="540" height="96" as="geometry" /></mxCell><mxCell id="s_svc_auth" parent="1" vertex="1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;"><mxGeometry x="2100" y="480" width="540" height="222" as="geometry" /></mxCell><mxCell id="s_svc_auth_h" parent="s_svc_auth" vertex="1" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;AuthService&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;"><mxGeometry width="540" height="50" as="geometry" /></mxCell><mxCell id="s_svc_auth_p2" parent="s_svc_auth" vertex="1" value="- nguoiDungRepo : NguoiDungRepository&lt;br/&gt;- jwtService : JwtService&lt;br/&gt;- loginAttemptService : LoginAttemptService" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;"><mxGeometry y="50" width="540" height="76" as="geometry" /></mxCell><mxCell id="s_svc_auth_p3" parent="s_svc_auth" vertex="1" value="+ register(req : RegisterRequest) : UserInfoResponse&lt;br/&gt;+ login(req : LoginRequest, ip : String) : AuthTokens&lt;br/&gt;+ refreshAccessToken(token : String) : String" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;"><mxGeometry y="126" width="540" height="96" as="geometry" /></mxCell><mxCell id="s_e8" edge="1" parent="1" source="s_ctrl_auth" target="s_svc_auth" value="«gọi»" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;"><mxGeometry relative="1" y="-12" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell><mxCell id="s_svc_jwt" parent="1" vertex="1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;"><mxGeometry x="2100" y="980" width="255" height="202" as="geometry" /></mxCell><mxCell id="s_svc_jwt_h" parent="s_svc_jwt" vertex="1" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;JwtService&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=14;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;"><mxGeometry width="255" height="50" as="geometry" /></mxCell><mxCell id="s_svc_jwt_p2" parent="s_svc_jwt" vertex="1" value="- secretKey : SecretKey&lt;br/&gt;- accessExpirationMs : long" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=6;fontSize=12;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;"><mxGeometry y="50" width="255" height="64" as="geometry" /></mxCell><mxCell id="s_svc_jwt_p3" parent="s_svc_jwt" vertex="1" value="+ generateAccessToken(u) : String&lt;br/&gt;+ generateRefreshToken(u) : String&lt;br/&gt;+ parseAndValidate(tk) : Claims" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=6;fontSize=12;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;"><mxGeometry y="114" width="255" height="88" as="geometry" /></mxCell><mxCell id="s_svc_lock" parent="1" vertex="1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;"><mxGeometry x="2385" y="980" width="255" height="202" as="geometry" /></mxCell><mxCell id="s_svc_lock_h" parent="s_svc_lock" vertex="1" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;LoginAttemptService&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=14;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;"><mxGeometry width="255" height="50" as="geometry" /></mxCell><mxCell id="s_svc_lock_p2" parent="s_svc_lock" vertex="1" value="- nguoiDungRepo : NguoiDungRepo&lt;br/&gt;- auditService : SecurityAuditService" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=6;fontSize=12;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;"><mxGeometry y="50" width="255" height="64" as="geometry" /></mxCell><mxCell id="s_svc_lock_p3" parent="s_svc_lock" vertex="1" value="+ assertAccountNotLocked(u) : void&lt;br/&gt;+ handleFailedPassword(u, ip) : void&lt;br/&gt;+ resetFailures(u) : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=6;fontSize=12;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;"><mxGeometry y="114" width="255" height="88" as="geometry" /></mxCell><mxCell id="s_e9" edge="1" parent="1" source="s_svc_auth" target="s_svc_jwt" value="«sử dụng»" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.24;exitY=1;entryX=0.5;entryY=0;"><mxGeometry relative="1" y="-12" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell><mxCell id="s_e10" edge="1" parent="1" source="s_svc_auth" target="s_svc_lock" value="«sử dụng»" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.76;exitY=1;entryX=0.5;entryY=0;"><mxGeometry relative="1" y="-12" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>  <mxCell id="s_buy" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+        <mxCell id="s_ctrl_auth" parent="1" vertex="1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;">
+          <mxGeometry x="2100" y="120" width="540" height="202" as="geometry" />
+        </mxCell>
+        <mxCell id="s_ctrl_auth_h" parent="s_ctrl_auth" vertex="1" value="&lt;i&gt;&amp;lt;&amp;lt;controller&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;AuthController&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;">
+          <mxGeometry width="540" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_ctrl_auth_p2" parent="s_ctrl_auth" vertex="1" value="- authService : AuthService&lt;br/&gt;- authCookieService : AuthCookieService" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;">
+          <mxGeometry y="50" width="540" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="s_ctrl_auth_p3" parent="s_ctrl_auth" vertex="1" value="+ register(req : RegisterRequest) : ApiResponse&lt;br/&gt;+ login(req : LoginRequest) : ApiResponse&lt;br/&gt;+ refresh(req) / logout(res) / me(auth) : ApiResponse" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;">
+          <mxGeometry y="106" width="540" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="s_svc_auth" parent="1" vertex="1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;">
+          <mxGeometry x="2100" y="480" width="540" height="222" as="geometry" />
+        </mxCell>
+        <mxCell id="s_svc_auth_h" parent="s_svc_auth" vertex="1" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;AuthService&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;">
+          <mxGeometry width="540" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_svc_auth_p2" parent="s_svc_auth" vertex="1" value="- nguoiDungRepo : NguoiDungRepository&lt;br/&gt;- jwtService : JwtService&lt;br/&gt;- loginAttemptService : LoginAttemptService" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;">
+          <mxGeometry y="50" width="540" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="s_svc_auth_p3" parent="s_svc_auth" vertex="1" value="+ register(req : RegisterRequest) : UserInfoResponse&lt;br/&gt;+ login(req : LoginRequest, ip : String) : AuthTokens&lt;br/&gt;+ refreshAccessToken(token : String) : String" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;fontSize=13;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;">
+          <mxGeometry y="126" width="540" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="s_e8" edge="1" parent="1" source="s_ctrl_auth" target="s_svc_auth" value="«gọi»" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;jumpStyle=arc;jumpSize=8;fontFamily=Arial;">
+          <mxGeometry relative="1" y="-12" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s_svc_jwt" parent="1" vertex="1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;">
+          <mxGeometry x="2100" y="980" width="255" height="202" as="geometry" />
+        </mxCell>
+        <mxCell id="s_svc_jwt_h" parent="s_svc_jwt" vertex="1" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;JwtService&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=14;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;">
+          <mxGeometry width="255" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_svc_jwt_p2" parent="s_svc_jwt" vertex="1" value="- secretKey : SecretKey&lt;br/&gt;- accessExpirationMs : long" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=6;fontSize=12;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;">
+          <mxGeometry y="50" width="255" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="s_svc_jwt_p3" parent="s_svc_jwt" vertex="1" value="+ generateAccessToken(u) : String&lt;br/&gt;+ generateRefreshToken(u) : String&lt;br/&gt;+ parseAndValidate(tk) : Claims" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=6;fontSize=12;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;">
+          <mxGeometry y="114" width="255" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="s_svc_lock" parent="1" vertex="1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;container=1;collapsible=0;recursiveResize=0;">
+          <mxGeometry x="2385" y="980" width="255" height="202" as="geometry" />
+        </mxCell>
+        <mxCell id="s_svc_lock_h" parent="s_svc_lock" vertex="1" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;LoginAttemptService&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=14;fillColor=#eeeeee;strokeColor=#000000;strokeWidth=1.5;">
+          <mxGeometry width="255" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_svc_lock_p2" parent="s_svc_lock" vertex="1" value="- nguoiDungRepo : NguoiDungRepo&lt;br/&gt;- auditService : SecurityAuditService" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=6;fontSize=12;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;">
+          <mxGeometry y="50" width="255" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="s_svc_lock_p3" parent="s_svc_lock" vertex="1" value="+ assertAccountNotLocked(u) : void&lt;br/&gt;+ handleFailedPassword(u, ip) : void&lt;br/&gt;+ resetFailures(u) : void" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=6;fontSize=12;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;">
+          <mxGeometry y="114" width="255" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="s_e9" edge="1" parent="1" source="s_svc_auth" target="s_svc_jwt" value="«sử dụng»" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.24;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" y="-12" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s_e10" edge="1" parent="1" source="s_svc_auth" target="s_svc_lock" value="«sử dụng»" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;dashed=1;endArrow=open;endFill=0;fontFamily=Arial;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.76;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" y="-12" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s_buy" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
           <mxGeometry x="60" y="1350" width="540" height="220" as="geometry" />
         </mxCell>
         <mxCell id="s_buy_h" parent="s_buy" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;PremiumPaymentService&lt;/b&gt;">
@@ -1158,6 +1283,100 @@
         </mxCell>
         <mxCell id="s_des_qr" edge="1" parent="1" source="s_svc_des" target="s_qr" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;dashed=1;endArrow=open;endFill=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;">
           <mxGeometry relative="1" x="0" y="0" as="geometry" />
+        </mxCell>
+        <mxCell id="s_rc" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="60" y="1700" width="540" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="s_rc_h" parent="s_rc" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;controller&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;ReviewController&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="540" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_rc_p2" parent="s_rc" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- reviews : ReviewService">
+          <mxGeometry x="0" y="50" width="540" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="s_rc_p3" parent="s_rc" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="+ product(), mine(), create(), edit()&lt;br/&gt;+ listForAdmin(), moderate()">
+          <mxGeometry x="0" y="90" width="540" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="s_rs" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="60" y="2010" width="540" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="s_rs_h" parent="s_rs" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;ReviewService&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="540" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_rs_p2" parent="s_rs" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- reviews : DanhGiaHopQuaRepository&lt;br/&gt;- access : OrderAccessService">
+          <mxGeometry x="0" y="50" width="540" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="s_rs_p3" parent="s_rs" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="+ product(), mine(), create(), edit()&lt;br/&gt;+ listForAdmin(), moderate()">
+          <mxGeometry x="0" y="110" width="540" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="s_pc" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="740" y="1700" width="540" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="s_pc_h" parent="s_pc" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;controller&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;ReviewPhotoController&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="540" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_pc_p2" parent="s_pc" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- storage : ReviewPhotoStorage&lt;br/&gt;- service : ReviewPhotoService">
+          <mxGeometry x="0" y="50" width="540" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="s_pc_p3" parent="s_pc" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="+ add(), replace(), remove()">
+          <mxGeometry x="0" y="110" width="540" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="s_ps" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="740" y="2010" width="540" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="s_ps_h" parent="s_ps" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;ReviewPhotoService&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="540" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_ps_p2" parent="s_ps" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- access : ReviewService&lt;br/&gt;- photos : AnhDanhGiaRepository">
+          <mxGeometry x="0" y="50" width="540" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="s_ps_p3" parent="s_ps" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="+ stage(), publish(), remove()">
+          <mxGeometry x="0" y="110" width="540" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="s_storage" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="1420" y="1700" width="540" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="s_storage_h" parent="s_storage" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;ReviewPhotoStorage&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="540" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_storage_p2" parent="s_storage" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- service : ReviewPhotoService&lt;br/&gt;- media : MediaUploadService&lt;br/&gt;- photos : AnhDanhGiaRepository">
+          <mxGeometry x="0" y="50" width="540" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="s_storage_p3" parent="s_storage" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="+ upload(), cleanup()">
+          <mxGeometry x="0" y="130" width="540" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="s_media" parent="1" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;container=1;collapsible=0;recursiveResize=0;fillColor=#FFFFFF;" value="">
+          <mxGeometry x="2100" y="1700" width="540" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="s_media_h" parent="s_media" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fillColor=#F5F5F5;" value="&lt;i&gt;&amp;lt;&amp;lt;service&amp;gt;&amp;gt;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;MediaUploadService&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="540" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s_media_p2" parent="s_media" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="- restClient : RestClient">
+          <mxGeometry x="0" y="50" width="540" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="s_media_p3" parent="s_media" vertex="1" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontSize=13;fillColor=#FFFFFF;" value="+ validateReviewPhoto(), uploadReviewPhoto()&lt;br/&gt;+ destroyReviewPhoto()">
+          <mxGeometry x="0" y="90" width="540" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="dep_rcrs" edge="1" parent="1" source="s_rc" target="s_rs" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;endArrow=open;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry" />
+        </mxCell>
+        <mxCell id="dep_pcps" edge="1" parent="1" source="s_pc" target="s_ps" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;endArrow=open;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry" />
+        </mxCell>
+        <mxCell id="dep_pcstorage" edge="1" parent="1" source="s_pc" target="s_storage" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;endArrow=open;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.44;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry" />
+        </mxCell>
+        <mxCell id="dep_storagemedia" edge="1" parent="1" source="s_storage" target="s_media" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;endArrow=open;dashed=1;exitX=1;exitY=0.44;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry" />
+        </mxCell>
+        <mxCell id="dep_psrs" edge="1" parent="1" source="s_ps" target="s_rs" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;endArrow=open;dashed=1;exitX=0;exitY=0.5;entryX=1;entryY=0.44;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry" />
+        </mxCell>
+        <mxCell id="dep_storage_ps" edge="1" parent="1" source="s_storage" target="s_ps" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;endArrow=open;dashed=1;exitX=0.5;exitY=1;entryX=1;entryY=0.5;">
+          <mxGeometry relative="1" x="0" y="0" as="geometry">
+            <Array as="points">
+              <mxPoint x="1690" y="2085" />
+            </Array>
+          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>
