@@ -1,8 +1,26 @@
 # Kiểm tra database ngày 30/12/2026
 
-Kiểm tra mã nguồn `550e236` trên MySQL 9.6 riêng ở máy cục bộ. Không kết nối database nhóm. Cần chạy lại trên bản sao MySQL 8.0 của nhóm trước khi nâng cấp thật.
+## Kết quả kiểm tra lại sau bước 14.2.3
 
-## Hai cách tạo database
+Đã kiểm tra `832835d` trên MySQL 9.6 riêng. Hai database đều qua Hibernate `validate` và [SQL kiểm tra cấu trúc](../data/kiem-tra-cau-truc.sql) không báo sai lệch. Chưa kiểm tra trên bản sao MySQL 8.0 của nhóm.
+
+| Nội dung | Tạo mới | Nâng cấp |
+|---|---|---|
+| Điểm bắt đầu | Database trống, Hibernate `update` với Entity hiện tại | 18 bảng trống từ Entity tại `ad0c063` |
+| Migration | Không chạy | Chạy thành công 10 tệp theo [thứ tự hướng dẫn](../data/README.md#thứ-tự-nâng-cấp-có-điều-kiện) |
+| Bảng và cột | 22 bảng, 245 cột | 22 bảng, 245 cột |
+| Ràng buộc | 22 khóa chính, 27 khóa ngoại, 12 UNIQUE, 6 CHECK | 22 khóa chính, 27 khóa ngoại, 12 UNIQUE, 6 CHECK |
+| [Dữ liệu thử QR](../src/backend/src/test/resources/qr-scans.sql) nạp sau khi kiểm tra | 4 đơn, 4 mã QR | 4 đơn, 4 mã QR |
+
+Đối chiếu trực tiếp tên cột, kiểu, khả năng nhận NULL và giá trị mặc định cho kết quả giống nhau. Hai bản đều có `da_nhac` mặc định 0 và xóa bản nháp theo tài khoản. Khi so sánh các chỉ mục theo bảng, tính duy nhất và thứ tự cột, bản nâng cấp có thêm chỉ mục riêng trên `chiet_khau_so_luong.ma_hop_qua`. Giữ chỉ mục này để hỗ trợ hoàn tác UC-10.
+
+Lần kiểm tra này bắt đầu với bảng trống, không chứng minh việc chuyển dữ liệu B2B cũ có giá riêng. Trước khi áp dụng thật, làm theo [hướng dẫn nâng cấp](../data/README.md#kiểm-tra-trước-khi-chạy-backend). ERD còn thiếu `thanh_toan.checkout_url` và bộ dữ liệu M1.3 còn thiếu phân bổ quà.
+
+## Kết quả ban đầu trước khi sửa
+
+Kiểm tra mã nguồn `550e236` trên MySQL 9.6 riêng ở máy cục bộ. Không kết nối database nhóm.
+
+### Hai cách tạo database
 
 1. Tạo mới từ Entity hiện tại bằng Hibernate `create-only`, sau đó chạy `validate`.
 2. Tạo 18 bảng từ Entity tại `ad0c063`. Nạp dữ liệu giả có bốn đơn, một dòng đơn, một bậc chiết khấu và một giao dịch. Chạy tám tệp trong [data/migrations](../data/migrations/) theo thứ tự dưới đây, sau đó chạy `validate` với Entity hiện tại.
@@ -22,7 +40,7 @@ Kiểm tra mã nguồn `550e236` trên MySQL 9.6 riêng ở máy cục bộ. Kh�
 
 Cả tám tệp chạy thành công. Bốn đơn còn đủ, tổng giảm theo số lượng là 10.000 đồng, mức giảm trên dòng đơn và bậc chiết khấu đều là 5%. Các đơn cũ không bị đánh dấu hủy tự động. Giao dịch DEMO còn nguyên mã và có `checkout_url` bằng NULL.
 
-## Khác biệt cần xử lý
+### Khác biệt tại phiên bản 550e236
 
 Cả hai schema qua Hibernate `validate`. Đối chiếu information_schema cho thấy cùng 22 bảng, 245 cột, 22 khóa chính, 27 khóa ngoại và 12 ràng buộc duy nhất. Tên cột, kiểu dữ liệu và khả năng nhận NULL khớp nhau.
 
