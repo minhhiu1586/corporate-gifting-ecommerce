@@ -189,6 +189,12 @@ Trong `dev`, PayOS, Brevo và Cloudinary dùng dịch vụ thật. Khi thiếu c
 
 Khi triển khai, cấp các biến trong [.env.example](.env.example) qua môi trường máy chủ, dùng địa chỉ HTTPS cho Frontend, CORS và hai URL PayOS. `prod` không đọc tệp `.env` cục bộ. Đặt khóa JWT riêng và chạy migration cần thiết trước khi khởi động. Không dùng cấu hình MySQL của Docker Compose cục bộ cho máy chủ thật.
 
+Ở `prod`, Backend dừng khởi động nếu thiếu thông tin xác thực PayOS, Brevo hoặc Cloudinary. Kiểm tra các biến sau trước khi triển khai.
+
+- `CORS_ALLOWED_ORIGINS` nhận danh sách địa chỉ HTTPS cách nhau bằng dấu phẩy, ví dụ `https://shop.example.com, https://admin.example.com:8443`. Không thêm dấu `/` cuối địa chỉ, đường dẫn, tham số hay đoạn sau dấu `#`.
+- `FRONTEND_BASE_URL`, `PAYOS_RETURN_URL` và `PAYOS_CANCEL_URL` mỗi biến nhận một URL HTTPS. Nếu đường dẫn hoặc tham số chứa dấu phẩy, mã hóa thành `%2C`.
+- `JWT_ACCESS_EXP_MS` tối thiểu 1.000 mili giây. `JWT_REFRESH_EXP_MS` phải lớn hơn `JWT_ACCESS_EXP_MS`. Mặc định hai thời hạn lần lượt là 30 phút và 7 ngày.
+
 ## 6. Tài liệu dự án và tiến độ
 
 ### Bảng tài liệu trọng tâm
