@@ -184,7 +184,7 @@ Khi kiểm tra giao diện, thử lọc theo trạng thái chưa có đơn. Nế
 
 ## Việc còn lại cần Phúc và Kim Cương tích hợp
 
-Đối chiếu ngày 30/12/2026 tại `2a2e95c`. [Excel](specs/danh-sach-api.xlsx) có 61 mã gồm 4 DONE, 54 BE_DONE và 3 TODO. API-39 gồm hai thao tác. Trước khi chạy Backend trên dữ liệu cũ, cả nhóm xem [hướng dẫn kiểm tra database](../data/README.md#kiểm-tra-trước-khi-chạy-backend). Hiếu hỗ trợ khi cấu trúc chỉ được nâng cấp một phần.
+Đối chiếu ngày 30/12/2026 sau UC-21. [Excel](specs/danh-sach-api.xlsx) có 67 mã gồm 4 DONE, 60 BE_DONE và 3 TODO. API-39 gồm hai thao tác. Trước khi chạy Backend trên dữ liệu cũ, cả nhóm xem [hướng dẫn kiểm tra database](../data/README.md#kiểm-tra-trước-khi-chạy-backend). Hiếu hỗ trợ khi cấu trúc chỉ được nâng cấp một phần.
 
 ### Đặng Nhật Phúc (SV2 - Frontend và Digital Marketing)
 
@@ -219,9 +219,9 @@ Khi kiểm tra giao diện, thử lọc theo trạng thái chưa có đơn. Nế
 
 ### Tính năng mở rộng chưa có API
 
-[Tiến độ](tien-do.csv) ghi nhận các mục sau chưa bắt đầu. Chưa có hợp đồng cho chúng trong 61 mã API hiện tại.
+[Tiến độ](tien-do.csv) ghi nhận các mục sau chưa bắt đầu. Chưa có hợp đồng cho chúng trong 67 mã API hiện tại.
 
-- **Đánh giá sản phẩm.** Hiếu phụ trách M2.1.1. Sau khi chốt điều kiện đánh giá và dữ liệu trả về, Phúc nối M2.2.1, Kim Cương tạo dữ liệu và phân tích tại M6.3.2.
+
 - **Gợi ý sản phẩm và chatbot.** Hiếu phụ trách M2.1.2 và M2.1.3. Phúc phụ trách giao diện M2.2.2 và ghi nhận hiệu quả M5.2.1, Kim Cương tổng hợp tại M5.3.1. Chốt sự kiện trước khi gửi vì API-31 hiện chỉ nhận sáu loại dưới đây.
 
 ## Quy chuẩn ghi nhận hành vi và thanh toán phục vụ BI
@@ -252,3 +252,10 @@ Phần này thống nhất giữa Backend (Hiếu), Frontend Tracker (Phúc) và
 - **Doanh thu gói Premium:** Tính riêng từ `giao_dich_premium` có `thanh_toan_luc IS NOT NULL`, không cộng gộp vào số đơn quà hoặc AOV đơn quà.
 - **Lượt quét QR hợp lệ:** Chỉ đếm `luot_quet_qr` có `nghi_ngo_spam = 0`, nối `ma_qr_loi_chuc` theo `ma_qr` và nhóm theo `ma_don_hang` để không đếm trùng khi khách đặt lại thiết kế.
 - **Tránh cộng lặp khi nối điểm giao:** Luôn tính doanh thu trên `don_hang` hoặc `chi_tiet_don` trước khi nối `diem_giao_hang` và `phan_bo_giao_hang`.
+
+## UC-21
+
+Đã có [API-62 đến 67](specs/03-erd-api-spec.md#uc-21-đánh-giá-hộp-quà) cho sao, nhận xét và kiểm duyệt. Hiếu còn phần ảnh Cloudinary ở bước 14.5.2.
+
+- Phúc (M2.2.1) dùng API-62 trên trang sản phẩm. Với đơn delivered, nhóm theo maHopQua, gọi API-63 để chọn tạo hoặc sửa qua API-64 và 65. Hiển thị nhận xét dạng văn bản thuần. Admin dùng API-66 và 67, ghi lý do có thể cho chủ đơn đọc. Chưa bật tải ảnh.
+- Kim Cương (M6.3.2) bổ sung dữ liệu mẫu riêng. Đếm từng cặp đơn đã giao và sản phẩm đúng một lần khi tính tỷ lệ có đánh giá. Chỉ tính điểm trung bình và tỷ lệ 1 đến 2 sao từ đánh giá công khai. Tránh nhân số lượt khi nối với thiệp và điểm giao.

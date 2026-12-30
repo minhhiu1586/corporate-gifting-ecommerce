@@ -72,3 +72,7 @@ Hệ thống triển khai đủ 5 khâu của chuỗi giá trị giao dịch:
 
 ### Nhóm 4: Quản trị và Admin BI Dashboard
 - `BR-12` BI Dashboard tương tác và giám sát an toàn: kết nối trực tiếp MySQL (60 đến 80 sản phẩm, 300 đến 500 đơn hàng chuỗi thời gian 6 đến 12 tháng, trên 3.000 log hành vi) để hiển thị ít nhất 5 biểu đồ ECharts có bộ lọc động, lọc chéo (Cross-filtering), xem chi tiết (Drill-down), Tooltip đa chiều và khu vực giám sát an toàn vận hành.
+
+## REQ-031. Đánh giá sau khi nhận quà
+
+Người mua muốn chia sẻ trải nghiệm với từng hộp quà đã nhận. Khách khác xem điểm và nhận xét công khai để chọn quà. Quản trị viên có thể ẩn hoặc khôi phục nhận xét có lý do. Chỉ người mua được sửa điểm.

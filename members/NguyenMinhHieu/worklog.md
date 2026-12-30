@@ -89,3 +89,7 @@ Cập nhật sau mỗi phiên làm việc hoặc sau khi merge Pull Request.
 | 2026-12-30 | `832835d` | Đối chiếu Hibernate tạo mới với nâng cấp từ 18 bảng trống qua 10 migration. | `tests/kiem-tra-migration-2026-12-30.md` | MySQL 9.6 riêng, cả hai bản qua validate, mỗi bản nạp được 4 đơn và 4 QR. Bản nâng cấp còn thêm chỉ mục hỗ trợ hoàn tác UC-10. |
 | 2026-12-30 | UC-14 | Bổ sung checkoutUrl vào ERD và lớp ThanhToan, cập nhật PaymentGateway, PayOsVietQrGateway và luồng xác nhận tổng tiền, tra cứu PayOS. | `docs/diagrams/`, `docs/specs/03-erd-api-spec.md` | Đối chiếu đủ 245 tên cột. Kiểm tra 7 trang không có lỗi hình học. Đã xuất lại 5 PNG bằng trình kết xuất Draw.io cục bộ. |
 | 2026-12-30 | `docs/UC-08-ban-giao-tich-hop` | Cập nhật thứ tự nối giỏ hàng, thanh toán, API-31 và bàn giao dữ liệu Dashboard. | `docs/ban-giao.md`, `docs/phan-cong.md`, `README.md` | Đối chiếu 61 mã API, mã nguồn và tiến độ. Chưa nghiệm thu luồng mua hàng trên giao diện. |
+
+## 30/12/2026. M2.1.1, bước 14.5.1
+
+Đã bổ sung UC-21, API-62 đến 67, SQL và hướng dẫn tích hợp. Kiểm tra quyền chủ đơn, chặn gửi trùng đồng thời, sửa khi bị ẩn và tính điểm công khai. Maven đạt 455/455. Chạy riêng 10/10 ca HTTP trên MySQL 9.6 cổng 33219 sau nâng cấp, gồm kiểm tra Swagger UI và OpenAPI. Chưa áp dụng SQL lên database nhóm. Còn ảnh Cloudinary, sơ đồ và nghiệm thu giao diện.

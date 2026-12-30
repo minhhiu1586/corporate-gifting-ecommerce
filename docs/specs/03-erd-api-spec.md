@@ -4,7 +4,7 @@
 
 | Nội dung | Nguồn chính |
 |---|---|
-| Bảng, cột và quan hệ trong MySQL 8 | [ERD 22 bảng, 245 cột, 27 khóa ngoại](../diagrams/erd.drawio), [SQL liên kết PayOS](../../data/migrations/UC-14-checkout-url.sql), [SQL bổ sung Premium](../../data/migrations/UC-07-goi-premium.sql), [SQL phân bổ quà](../../data/migrations/UC-08-phan-bo-giao-hang.sql) và [22 entity JPA](../../src/backend/src/main/java/vn/quatangviet/backend/model/entity/) |
+| Bảng, cột và quan hệ trong MySQL 8 | [ERD 22 bảng, 245 cột, 27 khóa ngoại](../diagrams/erd.drawio), [SQL liên kết PayOS](../../data/migrations/UC-14-checkout-url.sql), [SQL bổ sung Premium](../../data/migrations/UC-07-goi-premium.sql), [SQL phân bổ quà](../../data/migrations/UC-08-phan-bo-giao-hang.sql), [SQL đánh giá](../../data/migrations/UC-21-danh-gia-hop-qua.sql) và [23 entity JPA](../../src/backend/src/main/java/vn/quatangviet/backend/model/entity/) |
 | Lớp thực thể và lớp xử lý nghiệp vụ | [Class Diagram](../diagrams/class-diagram.drawio) |
 | Luồng dữ liệu mức 0, mức 1 và các hệ thống tích hợp | [DFD](../diagrams/dfd.drawio) và [kiến trúc](../diagrams/architecture.drawio) |
 | Đường dẫn, quyền, dữ liệu gửi nhận và trạng thái tích hợp | [Danh sách API](danh-sach-api.xlsx), trang Danh sách API |
@@ -27,7 +27,7 @@ Lọc sản phẩm theo dịp qua danh mục. Hộp quà không có khóa ngoạ
 
 ## 3. Quy tắc tích hợp
 
-Dùng tiền tố `/api/v1`. Excel có 61 mã API. Backend đã triển khai 58 mã với 59 thao tác vì API-39 gồm cả POST và PATCH. API-31 thuộc M5.3 của Kim Cương đã kiểm chứng backend, chờ tích hợp M5.2; xem [quy ước và minh chứng M5.3](05-event-tracking.md). Ba mã API-34 đến API-36 thuộc M6.3 còn chờ triển khai; Hiếu phối hợp ở API-31 và API-36. [Swagger UI](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
+Dùng tiền tố `/api/v1`. Excel có 67 mã API. Backend đã triển khai 64 mã với 65 thao tác vì API-39 gồm cả POST và PATCH. API-31 thuộc M5.3 của Kim Cương đã kiểm chứng backend, chờ tích hợp M5.2; xem [quy ước và minh chứng M5.3](05-event-tracking.md). Ba mã API-34 đến API-36 thuộc M6.3 còn chờ triển khai; Hiếu phối hợp ở API-31 và API-36. [Swagger UI](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
 
 ### Tra cứu và vận hành
 
@@ -187,3 +187,20 @@ Xem [ví dụ tích hợp](../ban-giao.md#bản-nháp-đặt-hàng) và [hướn
 - API-28 trả PDF khi thành công. Đơn chờ thanh toán hoặc đã hủy trả HTTP 400 (`INVOICE_NOT_AVAILABLE`) dưới dạng JSON.
 - Khi cần hoàn tiền, API-24 trả `thanhToan.trangThai` là `REFUND_PENDING` cho đơn đã hủy. Giao dịch giữ số tiền và thời điểm ghi nhận. Quản trị viên đối chiếu cảnh báo `PAYMENT_REFUND_REQUIRED` mức `HIGH` theo mã đơn và mã giao dịch trước khi hoàn thủ công. Trạng thái này chưa xác nhận đã hoàn tiền.
 - Nếu hai mã giao dịch khác nhau của cùng đơn đều nhận tiền, giữ nguyên giao dịch đã thanh toán cho đơn. Đánh dấu khoản thu thêm để hoàn riêng. Không cộng khoản này vào doanh thu. Sai số tiền ghi `PAYMENT_AMOUNT_MISMATCH`, sai chữ ký ghi `INVALID_PAYMENT_SIGNATURE`.
+
+## UC-21. Đánh giá hộp quà
+
+Dùng tiền tố `/api/v1`. Bảng `danh_gia_hop_qua` bổ sung cho ERD hiện có. Khóa duy nhất gồm `ma_don_hang` và `ma_hop_qua`. Hai cột tham chiếu đơn và hộp quà. Xác định chủ đánh giá qua đơn hàng.
+
+| API | Phương thức và đường dẫn | Quyền và dữ liệu |
+| --- | --- | --- |
+| 62 | GET `/products/{slug}/reviews` | Công khai với sản phẩm đang bán. Trả `items` kiểu ReviewItem[], `diemTrungBinh` một chữ số thập phân hoặc null khi chưa có lượt, `soDanhGia` và `soDanhGiaThap` (1 hoặc 2 sao) trên toàn bộ đánh giá hiện. |
+| 63 | GET `/orders/{code}/reviews` | Chủ đơn. Trả mảng ManagedReview kể cả đánh giá bị ẩn. |
+| 64 | POST `/orders/{code}/reviews/{productId}` | Chủ đơn đã giao. Nhận `{soSao, nhanXet?}`, trả 201 và ManagedReview. |
+| 65 | PUT `/orders/{code}/reviews/{productId}` | Chủ đơn thay điểm và nhận xét, bỏ nhận xét để xóa nội dung cũ. Trả ManagedReview. |
+| 66 | GET `/admin/reviews` | Quản trị viên lọc theo `biAn` nếu cần. Trả mảng ManagedReview. |
+| 67 | PATCH `/admin/reviews/{id}/visibility` | Quản trị viên gửi `{biAn, lyDo}`, lý do bắt buộc, tối đa 300 ký tự. Trả ManagedReview. |
+
+ReviewItem gồm `maDanhGia, maHopQua, soSao, nhanXet, ngayTao, ngayCapNhat`. ManagedReview gồm `danhGia` kiểu ReviewItem, `biAn` và `lyDoKiemDuyet`. API-62 và 66 dùng `page` từ 1, `limit` mặc định 12, tối đa 50 và trả `meta`. Dùng `soDonHang` cho code, `maHopQua` cho productId và `maDanhGia` cho id.
+
+Điểm là số nguyên 1 đến 5, nhận xét tối đa 1.000 ký tự. API-64 trả 400 nếu quà ngoài đơn, 409 nếu chưa giao hoặc đã đánh giá. Khi gặp REVIEW_DUPLICATE, tải lại API-63 để mở bản đã lưu.

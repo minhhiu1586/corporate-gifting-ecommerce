@@ -5,6 +5,15 @@ WITH
 expected_columns AS (
     SELECT * FROM JSON_TABLE(
         '[
+            ["danh_gia_hop_qua","ma_danh_gia","bigint","NO"],
+            ["danh_gia_hop_qua","ma_don_hang","bigint","NO"],
+            ["danh_gia_hop_qua","ma_hop_qua","bigint","NO"],
+            ["danh_gia_hop_qua","so_sao","int","NO"],
+            ["danh_gia_hop_qua","nhan_xet","varchar(1000)","YES"],
+            ["danh_gia_hop_qua","bi_an","bit(1)","NO"],
+            ["danh_gia_hop_qua","ly_do_kiem_duyet","varchar(300)","YES"],
+            ["danh_gia_hop_qua","ngay_tao","datetime(6)","NO"],
+            ["danh_gia_hop_qua","ngay_cap_nhat","datetime(6)","NO"],
             ["ban_nhap_dat_hang","du_lieu","json","NO"],
             ["ban_nhap_dat_hang","het_han_luc","datetime(6)","NO"],
             ["ban_nhap_dat_hang","ma_nguoi_dung","bigint","NO"],
@@ -261,6 +270,9 @@ expected_columns AS (
 expected_indexes AS (
     SELECT * FROM JSON_TABLE(
         '[
+            ["danh_gia_hop_qua","PRIMARY","ma_danh_gia"],
+            ["danh_gia_hop_qua","UNIQUE","ma_don_hang,ma_hop_qua"],
+            ["danh_gia_hop_qua","INDEX","ma_hop_qua,bi_an,ma_danh_gia"],
             ["ban_nhap_dat_hang","INDEX","het_han_luc"],
             ["ban_nhap_dat_hang","PRIMARY","ma_nguoi_dung"],
             ["chi_tiet_don","INDEX","ma_hop_qua"],
@@ -360,6 +372,8 @@ expected_fk AS (
             ["diem_giao_hang","ma_don_hang","don_hang","ma_don_hang","RESTRICT"],
             ["thiet_ke_ca_nhan","ma_hop_qua","hop_qua","ma_hop_qua","RESTRICT"],
             ["thiet_ke_ca_nhan","ma_nguoi_dung","nguoi_dung","ma_nguoi_dung","RESTRICT"],
+            ["danh_gia_hop_qua","ma_don_hang","don_hang","ma_don_hang","RESTRICT"],
+            ["danh_gia_hop_qua","ma_hop_qua","hop_qua","ma_hop_qua","RESTRICT"],
             ["ban_nhap_dat_hang","ma_nguoi_dung","nguoi_dung","ma_nguoi_dung","CASCADE"],
             ["muc_gio_hang","ma_hop_qua","hop_qua","ma_hop_qua","RESTRICT"],
             ["luot_quet_qr","ma_qr","ma_qr_loi_chuc","ma_qr","RESTRICT"],
@@ -381,6 +395,7 @@ expected_fk AS (
 expected_checks AS (
     SELECT * FROM JSON_TABLE(
         '[
+            ["danh_gia_hop_qua","chk_danh_gia_sao"],
             ["dia_chi_giao_hang","chk_dia_chi_mac_dinh"],
             ["dia_chi_giao_hang","chk_dia_chi_vi_do"],
             ["dia_chi_giao_hang","chk_dia_chi_kinh_do"],

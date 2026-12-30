@@ -20,7 +20,7 @@ SV1 cần hoàn thành sớm ERD/API Spec ở Module 0 và Schema MySQL/Auth ở
 
 | Mã | Module | Công việc | Sản phẩm |
 | :---: | :---: | --- | --- |
-| `M0.1` | Module 0 | Thiết kế sơ đồ ERD MySQL 8.0, Class Diagram và hợp đồng 61 mã API | `docs/specs/03-erd-api-spec.md`, `docs/diagrams/` |
+| `M0.1` | Module 0 | Thiết kế sơ đồ ERD MySQL 8.0, Class Diagram và hợp đồng 67 mã API | `docs/specs/03-erd-api-spec.md`, `docs/diagrams/` |
 | `M1.1` | Module 1 | Cài đặt Spring Boot 3, JPA Entity MySQL, Spring Security (BCrypt, JWT Bearer và cookie HttpOnly cho Refresh Token), phân quyền RBAC, chống SQLi/XSS/CSRF, rate-limit và ghi `nhat_ky_an_toan` | `src/backend/src/main/java/.../model/entity/`, `security/` |
 | `M2.1` | Module 2 | API sản phẩm, danh mục, tìm kiếm lọc đa tiêu chí và quản lý chiến dịch mùa vụ (`chien_dich_mua`) | `src/backend/src/main/java/.../catalog/`, `campaign/` |
 | `M3.1` | Module 3 | API lưu thiết kế Canvas (JSON và upload logo/preview lên Cloudinary), sinh mã QR động và API ghi nhận `luot_quet_qr` có chống spam | `src/backend/src/main/java/.../design/` |
@@ -67,7 +67,7 @@ SV1 cần hoàn thành sớm ERD/API Spec ở Module 0 và Schema MySQL/Auth ở
 
 Xem [thứ tự tích hợp và kịch bản nghiệm thu](ban-giao.md#việc-còn-lại-cần-phúc-và-kim-cương-tích-hợp). API-31 đã có ở Backend. Phúc có thể nối M5.2 ngay trong khi Kim Cương làm M1.3.1 và M6.3.
 
-Phần [đánh giá sản phẩm, gợi ý và chatbot](ban-giao.md#tính-năng-mở-rộng-chưa-có-api) đã phân công trong bảng tiến độ. Hiếu cần bàn giao hợp đồng API trước khi Phúc nối giao diện và Kim Cương kiểm tra dữ liệu thật.
+Phúc và Kim Cương dùng [API-62 đến 67](ban-giao.md#uc-21) cho M2.2.1 và M6.3.2. Phần [gợi ý và chatbot](ban-giao.md#tính-năng-mở-rộng-chưa-có-api) đã phân công trong bảng tiến độ. Hiếu cần bàn giao hợp đồng API trước khi Phúc nối giao diện và Kim Cương kiểm tra dữ liệu thật.
 
 | Nội dung bàn giao | Người cung cấp | Người sử dụng | Đường dẫn |
 | --- | :---: | :---: | --- |
