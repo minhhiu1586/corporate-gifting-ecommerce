@@ -3,7 +3,8 @@ package vn.quatangviet.backend.service.payment;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -11,6 +12,7 @@ import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.exception.ErrorCode;
 import vn.quatangviet.backend.model.dto.order.OrderCancelRequest;
 import vn.quatangviet.backend.model.dto.payment.PayOsWebhookRequest;
+import vn.quatangviet.backend.model.dto.payment.PayOsCreateResponse;
 import vn.quatangviet.backend.model.entity.DonHang;
 import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.model.entity.ThanhToan;
@@ -45,7 +47,6 @@ import static org.mockito.Mockito.when;
 @ActiveProfiles("test")
 @MockitoBean(types = MediaUploadService.class)
 @SpringBootTest
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY)
 class PaymentConcurrencyTest {
 
     @Autowired private PaymentService paymentService;
@@ -89,6 +90,59 @@ class PaymentConcurrencyTest {
         payment.setMaGiaoDich(transactionCode);
         payment.setSoTien(amount);
         return payments.save(payment).getMaThanhToan();
+    }
+
+    @Test
+    void duplicatePaymentRequestsWithDistinctLinks_creditOnlyOnePayment() throws Exception {
+        var first = new PayOsCreateResponse("https://example.org/1", "qr1", "A-" + code, amount);
+        var second = new PayOsCreateResponse("https://example.org/2", "qr2", "B-" + code, amount);
+        when(gateway.createPayment(any(DonHang.class))).thenReturn(first, second);
+        Runnable create = () -> paymentService.createPayOsPayment(customerId, code);
+        runTogether(create, create);
+
+        runTogether(() -> notifyPayment(first.maGiaoDich(), amount),
+                () -> notifyPayment(second.maGiaoDich(), amount));
+        notifyPayment(first.maGiaoDich(), amount);
+        notifyPayment(second.maGiaoDich(), amount);
+
+        var order = currentOrder();
+        assertEquals(TrangThaiDon.PAID, order.getTrangThai());
+        assertEquals(1, payments.findByDonHang_MaDonHangAndTrangThai(order.getMaDonHang(), "PAID").size());
+        var refunds = payments.findByDonHang_MaDonHangAndTrangThai(order.getMaDonHang(), "REFUND_PENDING");
+        assertEquals(1, refunds.size());
+        assertEquals(1, refundAlertCount(refunds.get(0).getMaGiaoDich()));
+        verify(invoices).generateInvoicePdfForOrder(any());
+    }
+
+    @ParameterizedTest
+    @ValueSource(longs = {899999, 900001})
+    void wrongAmountLeavesOrderPendingAndAcceptsLaterConfirmation(long received) {
+        var error = assertThrows(AppException.class,
+                () -> notifyPayment("PAY-" + code, BigDecimal.valueOf(received)));
+        assertEquals(ErrorCode.PAYMENT_AMOUNT_MISMATCH, error.getErrorCode());
+        assertEquals(TrangThaiDon.PENDING, currentOrder().getTrangThai());
+        assertEquals("PENDING", currentPayment().getTrangThai());
+        verifyNoInteractions(email, invoices);
+        pay();
+        assertEquals(TrangThaiDon.PAID, currentOrder().getTrangThai());
+        verify(invoices).generateInvoicePdfForOrder(any());
+    }
+
+    @Test
+    void expiryRacingWithConfirmation_keepsPaymentOrRequestsOneRefund() throws Exception {
+        makeOverdue();
+        Long id = currentOrder().getMaDonHang();
+        runTogether(this::pay, () -> cancellations.expireUnpaidOrder(id, List.of("PAY-" + code)));
+        pay();
+        if (currentOrder().getTrangThai() == TrangThaiDon.CANCELLED) {
+            assertOneRefund();
+            verifyNoInteractions(email, invoices);
+        } else {
+            assertEquals(TrangThaiDon.PAID, currentOrder().getTrangThai());
+            assertEquals("PAID", currentPayment().getTrangThai());
+            assertEquals(0, refundAlertCount("PAY-" + code));
+            verify(invoices).generateInvoicePdfForOrder(any());
+        }
     }
 
     @Test
@@ -246,7 +300,11 @@ class PaymentConcurrencyTest {
     }
 
     private void pay() {
-        var request = new PayOsWebhookRequest(code, "PAY-" + code, amount, "PAID", "test");
+        notifyPayment("PAY-" + code, amount);
+    }
+
+    private void notifyPayment(String transaction, BigDecimal received) {
+        var request = new PayOsWebhookRequest(code, transaction, received, "PAID", "test");
         paymentService.handlePayOsWebhook(request, "127.0.0.1");
     }
 

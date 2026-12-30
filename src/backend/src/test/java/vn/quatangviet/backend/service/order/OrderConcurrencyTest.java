@@ -16,6 +16,12 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import vn.quatangviet.backend.model.dto.order.OrderCreateRequest;
 import vn.quatangviet.backend.model.dto.order.OrderCancelRequest;
 import vn.quatangviet.backend.model.dto.order.OrderShipmentRequest;
+import vn.quatangviet.backend.model.dto.payment.PayOsCreateResponse;
+import vn.quatangviet.backend.model.dto.payment.PayOsWebhookRequest;
+import vn.quatangviet.backend.exception.AppException;
+import vn.quatangviet.backend.exception.ErrorCode;
+import vn.quatangviet.backend.model.entity.DonHang;
+import vn.quatangviet.backend.model.entity.MaQrLoiChuc;
 import vn.quatangviet.backend.model.entity.DanhMuc;
 import vn.quatangviet.backend.model.entity.HopQua;
 import vn.quatangviet.backend.model.entity.MaGiamGia;
@@ -28,12 +34,16 @@ import vn.quatangviet.backend.repository.campaign.MaGiamGiaRepository;
 import vn.quatangviet.backend.repository.catalog.DanhMucRepository;
 import vn.quatangviet.backend.repository.catalog.HopQuaRepository;
 import vn.quatangviet.backend.repository.design.MauThiepRepository;
+import vn.quatangviet.backend.repository.design.MaQrLoiChucRepository;
+import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.repository.design.ThietKeCaNhanRepository;
 import vn.quatangviet.backend.repository.order.MucGioHangRepository;
 import vn.quatangviet.backend.service.auth.JwtService;
 import vn.quatangviet.backend.service.design.MediaUploadService;
 import vn.quatangviet.backend.service.marketing.BrevoEmailService;
 import vn.quatangviet.backend.service.payment.PaymentGateway;
+import vn.quatangviet.backend.service.payment.InvoicePdfService;
+import vn.quatangviet.backend.service.payment.PaymentService;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -48,6 +58,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = "server.address=127.0.0.1")
 @ActiveProfiles("test")
@@ -63,6 +76,11 @@ class OrderConcurrencyTest {
     @Autowired private ThietKeCaNhanRepository designs;
     @Autowired private MucGioHangRepository cart;
     @Autowired private MaGiamGiaRepository vouchers;
+    @Autowired private DonHangRepository orders;
+    @Autowired private MaQrLoiChucRepository greetings;
+    @Autowired private PaymentGateway gateway;
+    @Autowired private PaymentService paymentService;
+    @Autowired private InvoicePdfService invoices;
     private HopQua gift;
 
     @BeforeEach
@@ -207,6 +225,57 @@ class OrderConcurrencyTest {
         assertThat(cancel(jwt.generateAccessToken(buyer), code)).isEqualTo("400 ORDER_CANCEL_LOCKED");
         assertUsage(voucher, 2);
         assertThat(products.findById(gift.getMaHopQua()).orElseThrow().getTonKho()).isEqualTo(3);
+    }
+
+    @Test
+    void paidCancellationRestoresStockAndVoucherAndDisablesGreetingEvenAfterReplay() {
+        saveStock(2);
+        var buyer = customer();
+        var template = new MauThiep();
+        template.setTenMauThiep("Thiệp Tết");
+        template.setDipLe("Tết");
+        var design = new ThietKeCaNhan();
+        design.setNguoiDung(buyer);
+        design.setHopQua(gift);
+        design.setMauThiep(templates.save(template));
+        design.setDuLieuCanvas("{}");
+        var greeting = new MaQrLoiChuc();
+        greeting.setThietKeCaNhan(designs.save(design));
+        greeting.setLoiChuc("Chúc mừng năm mới");
+        greeting.setMaDuyNhat(UUID.randomUUID().toString());
+        Long qrId = greetings.save(greeting).getMaQr();
+        addLine(buyer, 1, design);
+        var voucher = voucher(1);
+        var token = jwt.generateAccessToken(buyer);
+        Long userId = buyer.getMaNguoiDung();
+        assertThat(checkout(token, 1, voucher.getMaCode())).isEqualTo("201");
+        Long id = db.queryForObject("select ma_don_hang from don_hang where ma_nguoi_dung = ?", Long.class, userId);
+        var order = orders.findById(id).orElseThrow();
+        String code = order.getSoDonHang();
+        assertThat(greetings.findById(qrId).orElseThrow().getDaKichHoat()).isFalse();
+        assertUsage(voucher, 1);
+        assertThat(products.findById(gift.getMaHopQua()).orElseThrow().getTonKho()).isOne();
+
+        String transaction = "PAY-" + code;
+        when(gateway.createPayment(any(DonHang.class))).thenReturn(new PayOsCreateResponse(
+                "https://example.org/payment", "qr", transaction, order.getTongThanhToan()));
+        when(gateway.verifyWebhookSignature(any())).thenReturn(true);
+        paymentService.createPayOsPayment(userId, code);
+        var event = new PayOsWebhookRequest(code, transaction, order.getTongThanhToan(), "PAID", "test");
+        paymentService.handlePayOsWebhook(event, "127.0.0.1");
+        assertThat(greetings.findById(qrId).orElseThrow().getDaKichHoat()).isTrue();
+        assertThat(invoices.generateInvoicePdf(userId, code)).startsWith("%PDF".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+
+        assertThat(cancel(token, code)).isEqualTo("200");
+        paymentService.handlePayOsWebhook(event, "127.0.0.1");
+        assertThat(cancel(token, code)).isEqualTo("400 ORDER_CANCEL_LOCKED");
+        assertThat(greetings.findById(qrId).orElseThrow().getDaKichHoat()).isFalse();
+        assertThat(assertThrows(AppException.class, () -> invoices.generateInvoicePdf(userId, code)).getErrorCode())
+                .isEqualTo(ErrorCode.INVOICE_NOT_AVAILABLE);
+        assertThat(db.queryForObject("select trang_thai from thanh_toan where ma_don_hang = ?", String.class, id))
+                .isEqualTo("REFUND_PENDING");
+        assertUsage(voucher, 0);
+        assertThat(products.findById(gift.getMaHopQua()).orElseThrow().getTonKho()).isEqualTo(2);
     }
 
     private MaGiamGia voucher(int limit) {
