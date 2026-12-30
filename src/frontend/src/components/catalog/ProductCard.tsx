@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { StoreLink as Link } from "@/components/layout/StoreLink";
 import { Eye, Palette, Sparkles } from "lucide-react";
 import { ProductImage } from "@/components/catalog/ProductImage";
 import { Badge } from "@/components/ui/badge";

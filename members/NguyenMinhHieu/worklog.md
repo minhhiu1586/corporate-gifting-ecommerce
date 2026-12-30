@@ -133,3 +133,7 @@ Thêm hướng dẫn thường gặp, kiểm tra thông tin cá nhân và tách 
 ## 31/12/2026. Bước 15, Backend
 
 Thống nhất điều kiện bán từ danh mục đến đặt hàng. Kiểm tra giá VND và ngưỡng miễn Premium, xử lý ngân sách lớn có đơn vị tiền trong chatbot. Đạt 524/524 JUnit và 29/29 ca tích hợp chọn lọc trên MySQL 9.6 riêng, gồm Swagger UI và OpenAPI. Không gọi DeepSeek thật và không cập nhật dữ liệu nhóm.
+
+## 31/12/2026. Bước 15, giao diện
+
+Đối chiếu cách tính giảm giá và Premium với Backend, chặn số lượng vượt kho, cập nhật kiểu dữ liệu nhãn và tạm khóa liên kết chưa có trang. Đã kiểm tra ESLint, TypeScript và 7 ca tính giá. Giữ nguyên trạng thái nghiệm thu của Phúc và Kim Cương.

@@ -285,3 +285,9 @@ Phiên và hạn mức nằm trong bộ nhớ một tiến trình. Khởi độn
 ### Hạn mức nhà cung cấp ở bước 14.7.7
 
 AI_PROVIDER_DAILY_LIMIT mặc định 100 lượt trong 24 giờ trượt cho mỗi tiến trình. Đặt bằng 0 để tắt riêng DeepSeek mà vẫn dùng câu trả lời thường gặp nếu AI_DAILY_LIMIT còn lượt. Tính cả lần gửi gặp lỗi. Khi hết lượt nhà cung cấp, Phúc xử lý UNAVAILABLE như trước. Khi hết lượt chatbot, API trả 429. Các bộ đếm mất khi khởi động lại. Kiểm tra thêm hạn mức tiền trên tài khoản nhà cung cấp.
+
+## Bước 15. Kiểm tra trang sản phẩm
+
+Phúc dùng calculateTierPricing trong catalog-utils.ts. Đơn giá hiển thị là giá tham khảo. Không nhân lại đơn giá đã làm tròn để tính tổng. Với 50 hộp giá 222.222đ và mức giảm 10%, tiền hàng là 9.999.990đ. Nếu khách chưa có gói và dùng thiết kế Premium, cộng 1.000.000đ. Khi đặt đơn phải lấy số liệu của giỏ, tính thêm giao hàng và voucher rồi xác nhận tổng đã xem. Chạy node --test tests/catalog-pricing.test.mjs từ src/frontend bằng Node 24.
+
+Trong src/frontend/src/components/layout/StoreLink.tsx, bỏ từng đường dẫn khỏi pendingPages khi trang tương ứng đã sẵn sàng. Hiện có /studio, /cart, /account/events và /admin/dashboard. Nút thêm nhanh chỉ hoạt động khi truyền onQuickAddToCart. Chưa nghiệm thu giỏ hàng, Studio, theo dõi hành vi hoặc Dashboard.

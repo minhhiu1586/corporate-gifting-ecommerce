@@ -29,7 +29,7 @@ export function calculateTierPricing(
   tiers: ReadonlyArray<QuantityDiscountDto>
 ): TierPricingResult {
   const safeBasePrice =
-    Number.isFinite(basePrice) && basePrice > 0 ? basePrice : 0;
+    Number.isSafeInteger(basePrice) && basePrice > 0 ? basePrice : 0;
   const safeQty =
     Number.isFinite(quantity) && quantity >= 1 ? Math.floor(quantity) : 1;
 
@@ -39,7 +39,7 @@ export function calculateTierPricing(
         Number.isFinite(tier.minQty) &&
         tier.minQty > 0 &&
         Number.isFinite(tier.percent) &&
-        tier.percent >= 0
+        tier.percent >= 0 && tier.percent <= 90
     )
     .slice()
     .sort((a, b) => b.minQty - a.minQty);
@@ -48,10 +48,14 @@ export function calculateTierPricing(
     validTiers.find((tier) => safeQty >= tier.minQty) ?? null;
 
   const discountPercent = activeTier ? activeTier.percent : 0;
-  const unitPrice = Math.round(safeBasePrice * (1 - discountPercent / 100));
-  const subtotal = unitPrice * safeQty;
   const originalTotal = safeBasePrice * safeQty;
-  const totalSaved = Math.max(0, originalTotal - subtotal);
+  const basisPoints = Math.round(discountPercent * 100);
+  const discount = Number(
+    (BigInt(originalTotal) * BigInt(basisPoints) + BigInt(5000)) / BigInt(10000)
+  );
+  const totalSaved = Math.min(discount, Math.max(0, originalTotal - safeQty));
+  const subtotal = originalTotal - totalSaved;
+  const unitPrice = Math.round(subtotal / safeQty);
   const qualifiesFreePremium = subtotal >= FREE_PREMIUM_THRESHOLD_VND;
 
   return {

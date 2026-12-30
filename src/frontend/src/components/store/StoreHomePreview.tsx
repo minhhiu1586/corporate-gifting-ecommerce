@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { StoreLink as Link } from "@/components/layout/StoreLink";
 import {
   ArrowRight,
   Building2,

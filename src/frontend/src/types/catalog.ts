@@ -48,6 +48,7 @@ export interface ProductDetailResponse {
   moTaChiTiet: string | null;
   thanhPhanCombo: unknown;
   chietKhauSoLuong: QuantityDiscountDto[];
+  doiTuongNhan: string[];
 }
 
 export type ProductSortOption = "newest" | "price_asc" | "price_desc";
