@@ -46,3 +46,6 @@ CLAUDE.md
 .claude/
 .cursorrules
 .windsurfrules
+
+*.tsbuildinfo
+.chatbot-runtime/

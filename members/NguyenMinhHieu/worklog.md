@@ -137,3 +137,7 @@ Thống nhất điều kiện bán từ danh mục đến đặt hàng. Kiểm t
 ## 31/12/2026. Bước 15, giao diện
 
 Đối chiếu cách tính giảm giá và Premium với Backend, chặn số lượng vượt kho, cập nhật kiểu dữ liệu nhãn và tạm khóa liên kết chưa có trang. Đã kiểm tra ESLint, TypeScript và 7 ca tính giá. Giữ nguyên trạng thái nghiệm thu của Phúc và Kim Cương.
+
+## 31/12/2026. Dọn tệp tạm
+
+Đã dọn log JVM, cache, bản kiểm tra 513f9c1 và bốn .gitkeep dư. Giữ dữ liệu thử DeepSeek, ảnh tải lên và cấu hình riêng.
