@@ -158,3 +158,7 @@ Chủ đánh giá có thể thêm, thay hoặc gỡ tối đa 5 ảnh PNG/JPEG, 
 Khách nhập số hộp và ngân sách cho cả đơn. Nếu chọn dịp hoặc logo, chỉ hiển thị quà khớp điều kiện. Mỗi phương án giả định khách mua toàn bộ số lượng của một sản phẩm. Không tự tăng ngân sách hoặc giảm số lượng. Khi không có kết quả, cho khách tự sửa bộ lọc.
 
 Ưu tiên số hộp đã giao, sau đó đến điểm trung bình và số lượt đánh giá công khai. Không giữ hàng khi xem gợi ý. Giỏ hàng và đơn hàng kiểm tra lại giá và tồn kho.
+
+### Khám phá quà ngoài bộ lọc ngân sách
+
+API-72 đến 75 trả tối đa 8 quà còn hàng mỗi danh sách. Khách có thể xem quà tương tự hoặc bán chạy. Chỉ người mua đăng nhập được xem lịch sử của mình trong 30 ngày và danh sách dành cho mình. Khi chưa có lịch sử, ưu tiên quà bán chạy rồi quà mới. Các danh sách này dùng giá cơ bản, không thay báo giá API-71.

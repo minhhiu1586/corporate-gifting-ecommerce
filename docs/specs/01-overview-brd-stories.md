@@ -80,3 +80,5 @@ Người mua muốn chia sẻ trải nghiệm với từng hộp quà đã nhậ
 ## REQ-032. Gợi ý hộp quà
 
 Người mua muốn so sánh tối đa ba lựa chọn cho cùng số lượng và tổng ngân sách. Mỗi lựa chọn cần đủ tồn, phù hợp với dịp và nhu cầu logo nếu khách có chọn. Khách vẫn dùng bộ lọc được khi chatbot gián đoạn.
+
+Khách có thể so sánh quà cùng danh mục và xem quà bán chạy. Người mua đăng nhập có thêm gợi ý theo lịch sử mua và xem lại các quà đã quan tâm.

@@ -105,3 +105,7 @@ Cập nhật sau mỗi phiên làm việc hoặc sau khi merge Pull Request.
 ## 30/12/2026. Bước 14.6.1, M2.1.2
 
 Đã thêm API-71 gợi ý tối đa 3 sản phẩm, tính giá theo tổng ngân sách và quyền lợi Premium. Chặn dùng recommendations làm đường dẫn sản phẩm mới. Maven đạt 466/466. MySQL 9.6 riêng đạt 5/5 ca gợi ý với HTTP, Swagger UI và OpenAPI. Không thay đổi cấu trúc database. Chờ tích hợp giao diện, chưa cá nhân hóa theo lịch sử.
+
+## 30/12/2026. M2.1.2, bước 14.6.2
+
+Bổ sung API-72 đến 75, đọc đơn đã giao và lượt xem gắn với tài khoản. Đạt 472/472 kiểm thử Backend và 11/11 ca UC-22 trên MySQL 9.6 riêng, có kiểm tra HTTP và OpenAPI. Ghi kế hoạch Gemini Free Tier tại docs/ban-giao.md. Chưa tích hợp AI hoặc giao diện. Nhãn người nhận tách sang 14.6.3.

@@ -27,7 +27,7 @@ Lọc sản phẩm theo dịp qua danh mục. Hộp quà không có khóa ngoạ
 
 ## 3. Quy tắc tích hợp
 
-Dùng tiền tố `/api/v1`. Excel có 71 mã API. Backend đã triển khai 68 mã với 69 thao tác vì API-39 gồm cả POST và PATCH. API-31 thuộc M5.3 của Kim Cương đã kiểm chứng backend, chờ tích hợp M5.2; xem [quy ước và minh chứng M5.3](05-event-tracking.md). Ba mã API-34 đến API-36 thuộc M6.3 còn chờ triển khai; Hiếu phối hợp ở API-31 và API-36. [Swagger UI](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
+Dùng tiền tố `/api/v1`. Excel có 75 mã API. Backend đã triển khai 72 mã với 73 thao tác vì API-39 gồm cả POST và PATCH. API-31 thuộc M5.3 của Kim Cương đã kiểm chứng backend, chờ tích hợp M5.2; xem [quy ước và minh chứng M5.3](05-event-tracking.md). Ba mã API-34 đến API-36 thuộc M6.3 còn chờ triển khai; Hiếu phối hợp ở API-31 và API-36. [Swagger UI](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
 
 ### Tra cứu và vận hành
 
@@ -232,3 +232,16 @@ GET /api/v1/products/recommendations?soLuong=50&nganSach=10000000&canLogo=true
 - Trả 200 với `data` là mảng tối đa 3 phần tử, rỗng nếu không khớp. Xếp giảm dần theo số hộp thuộc đơn delivered từ trước đến nay, điểm trung bình chưa làm tròn và số đánh giá hiện. Quà chưa có điểm đứng sau quà có điểm khi cùng số hộp. Nếu vẫn bằng nhau, lấy mã quà tăng dần.
 - Mỗi phần tử gồm `maHopQua, tenHopQua, duongDanSlug, anhDaiDienUrl, soLuong, donGia, phanTramGiam, giamTheoSoLuong, tongPhuPhiPremium, tongDuKien, diemTrungBinh, soDanhGia, lyDo`. Điểm trả null nếu chưa có đánh giá. Tổng dự kiến bằng đơn giá nhân số hộp, trừ giảm số lượng và cộng phụ phí. Chưa áp dụng voucher, phí giao hoặc in đặc biệt.
 - Trước khi triển khai trên dữ liệu cũ, kiểm tra `SELECT ma_hop_qua FROM hop_qua WHERE duong_dan_slug = 'recommendations'`. Nếu có, đổi đường dẫn sản phẩm và cập nhật liên kết trước khi bật API-71. API quản trị từ chối tạo hoặc đổi sang tên này.
+
+### Danh sách khám phá sản phẩm
+
+Bốn API GET dưới `/api/v1` trả 200 với `data.items` gồm tối đa 8 ProductSummaryResponse như API-09, không phân trang. Chỉ lấy quà ACTIVE còn hàng thuộc danh mục đang bật. Không có kết quả thì trả mảng rỗng.
+
+| Mã | Đường dẫn | Cách chọn |
+| --- | --- | --- |
+| API-72 | `/products/{slug}/similar` | Cùng danh mục, bỏ quà gốc, ưu tiên chênh lệch giá cơ bản nhỏ nhất rồi mã tăng dần. Trả 404 khi quà gốc không tồn tại, ngừng bán hoặc danh mục tắt. Quà gốc hết hàng vẫn xem được lựa chọn thay thế. |
+| API-73 | `/products/recommendations/best-sellers` | Tổng số hộp đã giao từ trước đến nay, chỉ lấy quà có đơn delivered. Khi bằng nhau ưu tiên quà mới, rồi mã lớn hơn. |
+| API-74 | `/me/recommendations` | Gộp tối đa 8 danh mục theo ngày đặt gần nhất của đơn đã giao với danh mục từ API-75. Ưu tiên quà trong nhóm này ngoài danh sách vừa xem, xếp theo số hộp đã giao. Bổ sung từ toàn cửa hàng nếu thiếu, có thể gồm quà đã xem hoặc chưa bán. |
+| API-75 | `/me/recently-viewed` | Mỗi quà xuất hiện một lần, theo lượt product_view gần nhất trong 30 ngày, cùng thời điểm thì mã lớn hơn đứng trước. Không ghép lượt ẩn danh theo IP hay phiên. |
+
+API-72 và 73 công khai. API-74 và 75 lấy chủ tài khoản từ Bearer, trả 401 nếu chưa xác thực và 403 nếu sai vai trò hoặc tài khoản bị khóa. Phản hồi riêng dùng Cache-Control no-store. Cửa sổ 30 ngày chỉ giới hạn truy vấn, không thay đổi việc lưu nhật ký.

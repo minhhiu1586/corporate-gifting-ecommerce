@@ -184,7 +184,7 @@ Khi kiểm tra giao diện, thử lọc theo trạng thái chưa có đơn. Nế
 
 ## Việc còn lại cần Phúc và Kim Cương tích hợp
 
-Đối chiếu ngày 30/12/2026 sau UC-22. [Excel](specs/danh-sach-api.xlsx) có 71 mã gồm 4 DONE, 64 BE_DONE và 3 TODO. API-39 gồm hai thao tác. Trước khi chạy Backend trên dữ liệu cũ, cả nhóm xem [hướng dẫn kiểm tra database](../data/README.md#kiểm-tra-trước-khi-chạy-backend). Hiếu hỗ trợ khi cấu trúc chỉ được nâng cấp một phần.
+Đối chiếu ngày 30/12/2026 sau UC-22. [Excel](specs/danh-sach-api.xlsx) có 75 mã gồm 4 DONE, 68 BE_DONE và 3 TODO. API-39 gồm hai thao tác. Trước khi chạy Backend trên dữ liệu cũ, cả nhóm xem [hướng dẫn kiểm tra database](../data/README.md#kiểm-tra-trước-khi-chạy-backend). Hiếu hỗ trợ khi cấu trúc chỉ được nâng cấp một phần.
 
 ### Đặng Nhật Phúc (SV2 - Frontend và Digital Marketing)
 
@@ -219,7 +219,7 @@ Khi kiểm tra giao diện, thử lọc theo trạng thái chưa có đơn. Nế
 
 ### Tính năng mở rộng chưa có API
 
-[Tiến độ](tien-do.csv) ghi nhận các mục sau chưa bắt đầu. Chưa có hợp đồng cho chúng trong 71 mã API hiện tại.
+[Tiến độ](tien-do.csv) ghi nhận các mục sau chưa bắt đầu. Chưa có hợp đồng cho chúng trong 75 mã API hiện tại.
 
 
 - **Chatbot.** Hiếu phụ trách M2.1.3. Phúc phụ trách giao diện M2.2.2 và ghi nhận hiệu quả M5.2.1, Kim Cương tổng hợp tại M5.3.1. Chốt sự kiện trước khi gửi vì API-31 hiện chỉ nhận sáu loại dưới đây.
@@ -265,3 +265,13 @@ Phần này thống nhất giữa Backend (Hiếu), Frontend Tracker (Phúc) và
 Phúc dùng [API-71](specs/03-erd-api-spec.md#uc-22-gợi-ý-hộp-quà) cho M2.2.2. Hỏi số hộp và tổng ngân sách trước. Gửi Bearer khi có phiên để tính quyền lợi Premium. Hiển thị từng phương án riêng, kèm lý do và các khoản chưa tính. Khi khách đổi số lượng, logo hoặc tài khoản, gọi lại API. Không dùng lại kết quả giữa các khách.
 
 Kim Cương và Phúc thống nhất cách ghi nhận hiển thị, nhấp và thêm giỏ trước khi nối M5.2.1 và M5.3.1. Không ghi nội dung trò chuyện. API-71 không tự phát sự kiện và không cần AI.
+
+### Bàn giao 14.6.2
+
+Phúc dùng [API-72 đến 75](specs/03-erd-api-spec.md#danh-sách-khám-phá-sản-phẩm) cho chi tiết quà và trang chủ. Ẩn khối rỗng, chỉ gọi hai API riêng sau đăng nhập và xóa dữ liệu riêng khi đổi tài khoản. Khi mở thành công trang chi tiết, gửi API-31 với product_view, maDoiTuong bằng maHopQua và Bearer nếu đã đăng nhập. Không tính lần hiển thị thẻ gợi ý là lượt xem chi tiết. Kim Cương kiểm tra sự kiện theo hợp đồng M5.3 hiện có. Phần nhãn người nhận chờ thống nhất ở 14.6.3.
+
+### Kế hoạch Gemini Free Tier cho M2.1.3
+
+Hiếu kiểm tra mô hình, giới hạn và điều khoản Free Tier trên Google AI Studio trước khi thử, dùng dự án chưa bật thanh toán và khóa riêng trong môi trường Backend. Chưa chọn mã mô hình cố định. Không đưa khóa vào Frontend, Git hay nhật ký.
+
+Chỉ tư vấn quà và chính sách đã duyệt. Backend giới hạn chức năng chỉ đọc, kiểm tra đầu vào và đầu ra, từ chối yêu cầu lập trình hoặc đổi vai trò. Không gửi lịch sử cá nhân, đơn hàng hoặc thông tin liên hệ cho Gemini. Giá và tồn kho lấy từ Backend. Giới hạn độ dài, số lượt theo tài khoản, phiên, IP và tổng hạn mức. Khi lỗi hoặc hết hạn mức, Phúc giữ bộ lọc API-71. Kiểm thử câu hỏi ngoài phạm vi, độ chính xác, độ trễ và lỗi 429 trước khi mở cho khách.

@@ -2,6 +2,7 @@ package vn.quatangviet.backend.repository.catalog;
 
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
@@ -12,9 +13,59 @@ import vn.quatangviet.backend.model.entity.TrangThaiDon;
 import vn.quatangviet.backend.model.dto.catalog.GiftCandidate;
 
 import java.util.List;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.Set;
 import java.util.Optional;
 
 public interface HopQuaRepository extends JpaRepository<HopQua, Long>, JpaSpecificationExecutor<HopQua> {
+
+    String AVAILABLE = """
+            select h from HopQua h join fetch h.danhMuc c
+            where h.trangThai = 'ACTIVE' and c.trangThai = true and h.tonKho > 0
+            """;
+    String BY_SALES = """
+            order by (select coalesce(sum(l.soLuong), 0L) from ChiTietDon l
+                      where l.hopQua = h and l.donHang.trangThai = :delivered) desc,
+                     h.ngayTao desc, h.maHopQua desc
+            """;
+
+    @Query(AVAILABLE + """
+            and h.maHopQua <> :source and c.maDanhMuc = :category
+            order by abs(h.giaCoBan - :price), h.maHopQua
+            """)
+    List<HopQua> similarGifts(Long source, Long category, BigDecimal price, Pageable page);
+
+    @Query(AVAILABLE + """
+            and (:soldOnly = false or exists (select 1 from ChiTietDon l
+                where l.hopQua = h and l.donHang.trangThai = :delivered))
+            """ + BY_SALES)
+    List<HopQua> rankedGifts(TrangThaiDon delivered, boolean soldOnly, Pageable page);
+
+    @Query(AVAILABLE + """
+            and c.maDanhMuc in :categories
+            """ + BY_SALES)
+    List<HopQua> preferredGifts(Set<Long> categories, TrangThaiDon delivered, Pageable page);
+
+    @Query("""
+            select l.hopQua.danhMuc.maDanhMuc from ChiTietDon l
+            where l.donHang.nguoiDung.maNguoiDung = :userId and l.donHang.trangThai = :delivered
+            group by l.hopQua.danhMuc.maDanhMuc
+            order by max(l.donHang.ngayTao) desc, l.hopQua.danhMuc.maDanhMuc
+            """)
+    List<Long> purchasedCategories(Long userId, TrangThaiDon delivered, Pageable page);
+
+    @Query("""
+            select e.maDoiTuong from NhatKyHanhVi e join HopQua h on h.maHopQua = e.maDoiTuong
+            where e.nguoiDung.maNguoiDung = :userId and e.loaiSuKien = 'product_view'
+              and e.thoiDiem between :since and :now
+              and h.trangThai = 'ACTIVE' and h.danhMuc.trangThai = true and h.tonKho > 0
+            group by e.maDoiTuong order by max(e.thoiDiem) desc, e.maDoiTuong desc
+            """)
+    List<Long> recentProductIds(Long userId, LocalDateTime since, LocalDateTime now, Pageable page);
+
+    @Query(AVAILABLE + " and h.maHopQua in :ids")
+    List<HopQua> availableByIds(List<Long> ids);
 
     @Query("""
             select new vn.quatangviet.backend.model.dto.catalog.GiftCandidate(

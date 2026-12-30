@@ -64,6 +64,10 @@ class RecommendationIntegrationTest {
     @BeforeEach
     void setup() {
         buyer = user("KHACH_HANG");
+        createCategory();
+    }
+
+    private void createCategory() {
         String event = UUID.randomUUID().toString();
         category = new DanhMuc();
         category.setTenDanhMuc("Quà");
@@ -154,6 +158,111 @@ class RecommendationIntegrationTest {
         assertThat(data.at("/2/maHopQua").asLong()).isEqualTo(popular.getMaHopQua());
         assertThat(data.at("/2/soDanhGia").asLong()).isOne();
         assertThat(data.at("/2/diemTrungBinh").asDouble()).isEqualTo(5);
+    }
+
+    @Autowired private vn.quatangviet.backend.repository.analytics.NhatKyHanhViRepository events;
+    @Autowired @org.springframework.beans.factory.annotation.Qualifier("analyticsClock") private java.time.Clock clock;
+    private static final String RECENT = "/api/v1/me/recently-viewed";
+    private static final String PERSONAL = "/api/v1/me/recommendations";
+    private static final String BEST = PATH + "/best-sellers";
+
+    @Test
+    void discoveryRoutesHaveSwaggerContracts() throws Exception {
+        var paths = mapper.readTree(get("/v3/api-docs", false, 200).body()).path("paths");
+        for (String path : List.of(RECENT, PERSONAL, BEST, "/api/v1/products/{slug}/similar")) {
+            assertThat(paths.path(path).has("get")).isTrue();
+        }
+    }
+
+    @Test
+    void similarMatchesCategoryAndClosestPriceWithoutSourceOrUnavailableGifts() throws Exception {
+        var source = gift(100, 4, true);
+        var farther = gift(75, 3, true);
+        gift(100, 0, true);
+        var closest = gift(101, 4, false);
+        String url = "/api/v1/products/" + source.getDuongDanSlug() + "/similar";
+        assertThat(ids(url, false)).containsExactly(closest.getMaHopQua(), farther.getMaHopQua());
+        category.setTrangThai(false);
+        categories.save(category);
+        get(url, false, 404);
+    }
+
+    @Test
+    void bestSellersCountOnlyDeliveredBoxesAndLimitToEight() throws Exception {
+        var top = gift(120, 1, true);
+        var next = gift(100, 1, true);
+        sale(top, 80, 5, false);
+        sale(top, 70, 5, false);
+        sale(next, 140, 5, false);
+        sale(gift(50, 0, true), 180, 5, false);
+        sale(gift(50, 1, true), 200, 0, false);
+        for (int i = 0; i < 9; i++) sale(gift(100, 2, true), 2, 4, false);
+        assertThat(ids(BEST, false)).hasSize(8).startsWith(top.getMaHopQua(), next.getMaHopQua());
+        assertThat(ids(PERSONAL, true)).hasSize(8).doesNotHaveDuplicates();
+    }
+
+    @Test
+    void privateListsRequireActiveBuyer() throws Exception {
+        for (String path : List.of(RECENT, PERSONAL)) get(path, false, 401);
+        buyer = user("ADMIN");
+        for (String path : List.of(RECENT, PERSONAL)) get(path, true, 403);
+        buyer = user("KHACH_HANG");
+        buyer.setTrangThai("INACTIVE");
+        buyer = users.save(buyer);
+        for (String path : List.of(RECENT, PERSONAL)) get(path, true, 403);
+    }
+
+    @Test
+    void recentUsesLatestViewPerGiftAndOnlyOwnAccount() throws Exception {
+        var other = user("DOANH_NGHIEP");
+        var first = gift(100, 1, true);
+        var second = gift(150, 1, true);
+        view(first, buyer, 5);
+        view(second, buyer, 3);
+        view(first, buyer, 2);
+        view(first, other, 1);
+        view(gift(100, 1, true), other, 1);
+        view(gift(100, 1, true), null, 1);
+        view(gift(100, 1, true), buyer, 31);
+        view(gift(100, 0, true), buyer, 1);
+        assertThat(ids(RECENT, true)).containsExactly(first.getMaHopQua(), second.getMaHopQua());
+        buyer = user("KHACH_HANG");
+        assertThat(ids(RECENT, true)).isEmpty();
+    }
+
+    @Test
+    void purchasesAndViewsPreferRelevantCategoriesBeforeFallback() throws Exception {
+        var bought = gift(80, 1, true);
+        sale(bought, 1, 5, false);
+        var related = gift(100, 1, true);
+        createCategory();
+        var viewed = gift(200, 1, true);
+        var alternative = gift(190, 1, true);
+        view(viewed, buyer, 1);
+        var ids = ids(PERSONAL, true);
+        assertThat(ids.subList(0, 3)).containsExactlyInAnyOrder(
+                bought.getMaHopQua(), related.getMaHopQua(), alternative.getMaHopQua());
+        buyer = user("KHACH_HANG");
+        assertThat(ids(PERSONAL, true)).startsWith(ids(BEST, false).toArray(Long[]::new));
+    }
+
+    private void view(HopQua gift, NguoiDung owner, int daysAgo) {
+        var event = new NhatKyHanhVi();
+        event.setNguoiDung(owner);
+        event.setMaPhien(UUID.randomUUID().toString());
+        event.setMaDoiTuong(gift.getMaHopQua());
+        event.setLoaiSuKien("product_view");
+        event.setThoiDiem(java.time.LocalDateTime.now(clock).minusDays(daysAgo));
+        events.save(event);
+    }
+
+    private List<Long> ids(String path, boolean authenticated) throws Exception {
+        var response = get(path, authenticated, 200);
+        if (authenticated) assertThat(response.headers().firstValue("Cache-Control")).hasValue("no-store");
+        var data = mapper.readTree(response.body()).at("/data/items");
+        assertThat(data.isArray()).isTrue();
+        assertThat(data.toString()).doesNotContain("maNguoiDung", "maPhien", "maDonHang");
+        return data.findValues("maHopQua").stream().map(JsonNode::asLong).toList();
     }
 
     private void sale(HopQua gift, int quantity, int stars, boolean hidden) {
