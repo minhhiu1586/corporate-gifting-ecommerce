@@ -175,7 +175,7 @@ Khi kiểm tra giao diện, thử lọc theo trạng thái chưa có đơn. Nế
 
 ## Việc còn lại cần Phúc và Kim Cương tích hợp
 
-Backend hiện đã hoàn tất 57/61 mã API trên 22 bảng MySQL 8.0 (4 mã đã `DONE`, 53 mã `BE_DONE`, còn 4 mã `TODO` thuộc phần BI/Analytics). Hai thành viên có thể triển khai song song theo danh sách sau:
+Backend hiện đã triển khai 58/61 mã API trên 22 bảng MySQL 8.0 (4 mã đã `DONE`, 54 mã `BE_DONE`, còn 3 mã `TODO` thuộc phần BI Dashboard). API-31 đã kiểm chứng backend trên nhánh M5.3, chờ tích hợp M5.2; xem [hợp đồng triển khai](specs/05-event-tracking.md). Hai thành viên có thể triển khai song song theo danh sách sau:
 
 ### Đặng Nhật Phúc (SV2 - Frontend và Digital Marketing)
 1. **Storefront, Seasonal Theme và SEO (`M2.2`):** Nối API-06 đến API-10, API-61 để đổi giao diện mùa vụ, lọc sản phẩm đa tiêu chí và hiển thị bảng chiết khấu theo từng hộp quà.
