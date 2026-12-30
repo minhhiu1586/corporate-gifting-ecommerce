@@ -117,9 +117,9 @@ Mỗi lần người nhận mở thiệp thành công, trang gửi một lượt
 
 ### UC-18. Nhắc lịch qua Brevo
 
-Lúc 08:00 giờ Việt Nam, Backend chọn các sự kiện đang bật, chưa nhắc trong năm hiện tại và còn từ 0 đến `nhac_truoc_so_ngay` ngày. Backend gửi qua Brevo REST API và chỉ ghi `nam_nhac_gan_nhat` khi gửi thành công. Nếu gửi lỗi, lần chạy sau sẽ xét lại các sự kiện còn đủ điều kiện.
+Lúc 08:00 giờ Việt Nam mỗi ngày, Backend xét kỳ gần nhất chưa qua của sự kiện đang bật. Sự kiện lặp hằng năm từ ngày đã lưu. Ngày 29/2 được nhắc vào 28/2 ở năm thường. Từ ngày bắt đầu nhắc đến hết ngày diễn ra, chỉ gửi một lần. Sau khi Brevo nhận thư, lưu năm diễn ra vào `nam_nhac_gan_nhat`. Ví dụ thư tháng 12 cho sự kiện tháng 1 ghi năm sau, không gửi lại khi sang năm.
 
-Hiện Backend dùng ngày đã lưu. Việc tính ngày kỷ niệm năm sau và chèn liên kết `utm_source=email_reminder` theo BR-10 còn chờ triển khai. API-60 chạy cả tác vụ nhắc sự kiện lẫn nhắc giỏ hàng bỏ quên.
+Mỗi đầu giờ, xét toàn bộ giỏ sau ít nhất 24 giờ kể từ lần thêm, sửa số lượng hoặc xóa sản phẩm gần nhất. Mỗi giỏ được nhắc một lần đến khi thay đổi. Không gửi nếu khách đã đặt hết giỏ. API-60 dùng cùng quy tắc. Nếu Brevo báo lỗi, lần sau thử lại khi vẫn đủ điều kiện. Thư dùng `utm_source=email`, `utm_medium=reminder` và mã chiến dịch `event_reminder`, `abandoned_cart` hoặc `premium_renewal`.
 
 ## 2. Quy tắc trạng thái đơn hàng
 

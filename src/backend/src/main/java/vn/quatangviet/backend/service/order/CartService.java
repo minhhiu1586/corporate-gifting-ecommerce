@@ -69,6 +69,7 @@ public class CartService {
                 .findFirst()
                 .orElseGet(() -> newItem(user, product, design));
         item.setSoLuong(item.getSoLuong() + request.soLuong());
+        item.markCartChanged();
         MucGioHang saved = cartItems.save(item);
         return new CartItemMutationResponse(saved.getMaMucGioHang(), totalCartQty);
     }
@@ -79,7 +80,10 @@ public class CartService {
         List<MucGioHang> items = cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(userId);
         long otherLines = quantityOf(items, item.getHopQua()) - item.getSoLuong();
         StockValidator.checkUpdate(item.getHopQua(), otherLines, request.soLuong());
-        item.setSoLuong(request.soLuong());
+        if (!Objects.equals(item.getSoLuong(), request.soLuong())) {
+            item.setSoLuong(request.soLuong());
+            item.markCartChanged();
+        }
         cartItems.save(item);
 
         CartResponse updated = pricing.calculateCart(userId, items);
@@ -88,7 +92,10 @@ public class CartService {
 
     @Transactional
     public DeleteResponse deleteItem(Long userId, Long itemId) {
-        cartItems.delete(findItemForUpdate(userId, itemId));
+        var removed = findItemForUpdate(userId, itemId);
+        cartItems.delete(removed);
+        cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(userId).stream()
+                .findFirst().ifPresent(MucGioHang::markCartChanged);
         return new DeleteResponse(true);
     }
 

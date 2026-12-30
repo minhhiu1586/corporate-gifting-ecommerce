@@ -1,6 +1,7 @@
 package vn.quatangviet.backend.repository.order;
 
 import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.JpaRepository;
 import vn.quatangviet.backend.model.entity.MucGioHang;
 
@@ -14,5 +15,11 @@ public interface MucGioHangRepository extends JpaRepository<MucGioHang, Long> {
 
     List<MucGioHang> findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(Long maNguoiDung);
 
-    List<MucGioHang> findByDaGuiNhacBoQuenFalseAndNgayCapNhatBefore(LocalDateTime cutoff);
+    @Query("""
+            select m.nguoiDung.maNguoiDung from MucGioHang m
+            group by m.nguoiDung.maNguoiDung
+            having max(m.ngayCapNhat) <= :cutoff
+               and sum(case when m.daGuiNhacBoQuen = false then 1 else 0 end) > 0
+            """)
+    List<Long> abandonedCartOwners(LocalDateTime cutoff);
 }

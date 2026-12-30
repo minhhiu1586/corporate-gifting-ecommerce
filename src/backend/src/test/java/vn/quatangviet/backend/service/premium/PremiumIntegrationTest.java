@@ -207,7 +207,8 @@ class PremiumIntegrationTest {
         reminder.remind();
         reminder.remind();
         reminder.remind();
-        verify(mail, times(2)).sendHtmlEmail(eq(user.getEmail()), any(), any(), any());
+        verify(mail, times(2)).sendHtmlEmail(eq(user.getEmail()), any(), any(),
+                contains("/account/premium?utm_source=email&utm_medium=reminder&utm_campaign=premium_renewal"));
         sql.update("update giao_dich_premium set da_nhac=false where ma_nguoi_dung=?", owner);
         purchases.confirm(checkout(), PremiumPlan.PRICE, true);
         reminder.remind();

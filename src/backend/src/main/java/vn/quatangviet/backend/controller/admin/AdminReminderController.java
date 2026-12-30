@@ -29,7 +29,7 @@ public class AdminReminderController {
     }
 
     @Operation(tags = "Quản trị", summary = "Chạy ngay tác vụ gửi email nhắc lịch và giỏ bỏ quên",
-        description = "Kích hoạt ngay tác vụ Brevo để kiểm thử gửi email nhắc sự kiện và giỏ hàng bỏ quên >24h.")
+        description = "Nhắc sự kiện đến hạn và giỏ không thay đổi ít nhất 24 giờ. Chỉ đếm thư gửi thành công.")
     @ApiResponse(responseCode = "200", description = "Chạy tác vụ gửi email thành công", useReturnTypeSchema = true)
     @PostMapping("/run")
     public vn.quatangviet.backend.model.dto.common.ApiResponse<ReminderRunResponse> runRemindersNow() {
