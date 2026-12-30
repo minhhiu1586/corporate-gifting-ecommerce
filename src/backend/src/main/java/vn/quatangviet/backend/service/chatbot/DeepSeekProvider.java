@@ -23,6 +23,17 @@ final class DeepSeekProvider implements IntentProvider {
             """.formatted(Arrays.toString(DoiTuongNhan.values()));
     private final RestClient client;
     private final String model;
+    private final ChatWindow calls = new ChatWindow();
+
+    @Value("${AI_PROVIDER_DAILY_LIMIT:100}")
+    private int dailyLimit = 100;
+
+    private synchronized boolean reserveCall() {
+        var now = java.time.Instant.now();
+        if (!calls.permits(now, 30, dailyLimit)) return false;
+        calls.add(now);
+        return true;
+    }
 
     DeepSeekProvider(RestClient.Builder builder, @Value("${AI_PROVIDER:}") String provider,
                      @Value("${AI_BASE_URL:}") String url, @Value("${AI_API_KEY:}") String key,
@@ -38,7 +49,7 @@ final class DeepSeekProvider implements IntentProvider {
     }
 
     public String classify(String question) {
-        if (client == null) return null;
+        if (client == null || !reserveCall()) return null;
         var messages = List.of(Map.of("role", "system", "content", PROMPT),
                 Map.of("role", "user", "content", question));
         JsonNode response = client.post().uri("/chat/completions")

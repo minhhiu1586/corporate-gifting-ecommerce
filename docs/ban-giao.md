@@ -281,3 +281,7 @@ Phúc dùng [API-72 đến 75](specs/03-erd-api-spec.md#danh-sách-khám-phá-s�
 **Phúc và Kim Cương** thống nhất cách đo lượt xem, chọn quà và thêm vào giỏ ở M5.2.1 và M5.3.1. API-31 chưa bổ sung loại sự kiện mới. Không lưu câu hỏi, mã phiên hay thông tin liên hệ vào dữ liệu phân tích.
 
 Phiên và hạn mức nằm trong bộ nhớ một tiến trình. Khởi động lại làm mất cả hai. Trước khi chạy nhiều máy cần kho dùng chung và kiểm tra IP thực qua proxy tin cậy. Giới hạn lượt chỉ giúp kiểm soát chi phí, chưa phải trần tiền do nhà cung cấp áp dụng.
+
+### Hạn mức nhà cung cấp ở bước 14.7.7
+
+AI_PROVIDER_DAILY_LIMIT mặc định 100 lượt trong 24 giờ trượt cho mỗi tiến trình. Đặt bằng 0 để tắt riêng DeepSeek mà vẫn dùng câu trả lời thường gặp nếu AI_DAILY_LIMIT còn lượt. Tính cả lần gửi gặp lỗi. Khi hết lượt nhà cung cấp, Phúc xử lý UNAVAILABLE như trước. Khi hết lượt chatbot, API trả 429. Các bộ đếm mất khi khởi động lại. Kiểm tra thêm hạn mức tiền trên tài khoản nhà cung cấp.

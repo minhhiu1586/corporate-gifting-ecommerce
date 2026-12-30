@@ -29,6 +29,9 @@ public class ChatService {
         ChatRequest previous = guard.begin(ip, user, input.maPhien(), Instant.now());
         String question = previous == null ? input.cauHoi() : "Chọn quà. " + input.cauHoi();
         ChatRequest request = classifier.classify(question);
+        ShopFaq faq = ShopFaq.find(ChatClassifier.normalize(question));
+        if (faq != null && faq.intent() == request.intent())
+            return reply(input.maPhien(), request, faq.answer());
         return switch (request.intent()) {
             case GIFT -> suggest(merge(previous, request), user, ip);
             case DESIGN -> reply(input.maPhien(), request, "Chọn hộp cho phép cá nhân hóa để thiết kế.");

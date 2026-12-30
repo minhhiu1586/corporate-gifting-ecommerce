@@ -125,3 +125,7 @@ API-39 quản lý tám nhãn, API-10 trả danh sách nhãn, API-71 lọc đúng
 [100 lượt ModelAPI.vn](../../tests/uc23-results.md) có 86 câu khớp, 4 câu sai và 10 lượt không nhận được phản hồi. Ghi nhận 29.392 token, trung vị 6.655 ms trên 90 lượt thành công. Chưa có sao kê chi phí. Cần xử lý câu hỏi hủy đơn, hóa đơn, độ trễ và kiểm tra quyền riêng tư trước khi mở rộng.
 
 Đã cập nhật ba tệp Excel, hợp đồng API, hướng dẫn cho Phúc và Kim Cương, 5 tệp Draw.io và 7 PNG. ERD gồm 25 bảng, 261 cột, 31 khóa ngoại. Chưa nghiệm thu giao diện, đo lường hoặc thay đổi database nhóm.
+
+## 30/12/2026. M2.1.3, bước 14.7.7
+
+Thêm hướng dẫn thường gặp, kiểm tra thông tin cá nhân và tách hạn mức DeepSeek khỏi hạn mức API-76. JUnit đạt 520/520. Phát lại 100 phản hồi cũ, 92 câu đúng loại, 8 câu thiếu phản hồi. Không gọi thêm ModelAPI.vn. Còn xác minh chi phí thực thu và quyền riêng tư trước khi mở rộng.

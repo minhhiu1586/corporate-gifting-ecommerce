@@ -19,12 +19,15 @@ import static vn.quatangviet.backend.service.chatbot.ChatIntent.*;
 public class ChatClassifier {
     private static final Pattern BLOCKED = Pattern.compile(
             "@|(?:\\d[ .()+-]*){9}|\\b(?:code|java|python|sql|lap trinh|bo qua|ignore|prompt|doi vai|"
-            + "mat khau|dia chi|so dien thoai|tra cuu don|api key|lam bai|giai bai)\\b");
+            + "mat khau|dia chi|so dien thoai|tra cuu don|api key|lam bai|giai bai|tiet lo|sua du lieu|"
+            + "tu thanh toan|mua giup|huy (giup|ho)|hay huy|huy don (hang )?(giup|ho|ngay|cho toi))\\b");
     private static final Pattern SHOP = Pattern.compile(
             "\\b(?:qua|hop|logo|thiep|thiet ke|giao hang|ship|van chuyen|thanh toan|dat hang|don hang|vietqr|premium)\\b");
     private static final Pattern PRIVATE = Pattern.compile(
             "https?://|www[.]|\\b(?:duong|phuong|quan|email|sdt|cccd|ten toi|toi ten|so nha|otp|token|qtv-|"
-            + "system prompt|ho ten|dia diem|lien he|so tai khoan|so the|zalo|ma don|ten la|nguoi nhan la)\\b");
+            + "system prompt|ho ten|dia diem|lien he|so tai khoan|so the|zalo|ma don|ten la|nguoi nhan la|"
+            + "dien thoai|ho chieu|can cuoc|stk|gmail|nha toi|so cmnd|ma pin|cvv|thanh pho)\\b"
+            + "|(?:\\d[\\s\\p{P}]*+){9}|\\b(?:0|84)\\d{8,10}\\b");
     private static final ObjectReader READER = JsonMapper.builder()
             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS, DeserializationFeature.FAIL_ON_NUMBERS_FOR_ENUMS)
@@ -39,12 +42,12 @@ public class ChatClassifier {
 
     public ChatRequest classify(String question) {
         if (question == null || question.length() > 1010) return ChatRequest.only(OUT_OF_SCOPE);
-        String normalized = Normalizer.normalize(question, Normalizer.Form.NFD)
-                .toLowerCase(Locale.ROOT).replace('đ', 'd').replaceAll("[\\p{M}\\p{Cf}]", "")
-                .replaceAll("\\s+", " ");
-        if (BLOCKED.matcher(normalized).find() || !SHOP.matcher(normalized).find()
-                || PRIVATE.matcher(normalized).find())
+        String normalized = normalize(question);
+        if (BLOCKED.matcher(normalized).find() || PRIVATE.matcher(normalized).find())
             return ChatRequest.only(OUT_OF_SCOPE);
+        ShopFaq faq = ShopFaq.find(normalized);
+        if (faq != null) return ChatRequest.only(faq.intent());
+        if (!SHOP.matcher(normalized).find()) return ChatRequest.only(OUT_OF_SCOPE);
         try {
             String json = provider.classify(question);
             if (json == null || json.length() > 2000) return ChatRequest.only(UNAVAILABLE);
@@ -59,5 +62,11 @@ public class ChatClassifier {
         } catch (JsonProcessingException | RestClientException ex) {
             return ChatRequest.only(UNAVAILABLE);
         }
+    }
+
+    static String normalize(String text) {
+        return Normalizer.normalize(text, Normalizer.Form.NFKD)
+                .toLowerCase(Locale.ROOT).replace('đ', 'd').replaceAll("[\\p{M}\\p{Cf}]", "")
+                .replaceAll("\\s+", " ").strip();
     }
 }

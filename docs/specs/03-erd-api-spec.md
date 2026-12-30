@@ -276,3 +276,5 @@ Gửi lượt sau với `cauHoi` là “Tổng 10 triệu” và `maPhien` lấy
 GIFT tìm quà. DESIGN, SHIPPING, PAYMENT và ORDER_GUIDE trả hướng dẫn cố định. OUT_OF_SCOPE từ chối. UNAVAILABLE chuyển sang bộ lọc. Các trường hợp này dùng HTTP 200 và Cache-Control no-store. Không tạo đơn, giữ kho, tra đơn riêng hoặc tự suy ra giá từ AI.
 
 HTTP 400 khi câu hỏi trống, quá dài, phiên sai chủ hoặc hết hạn. HTTP 429 khi hết lượt. Cửa sổ trượt 1 phút và 24 giờ lần lượt là 5 và 20 cho khách theo IP, 10 và 50 mỗi tài khoản, 20 và 100 cho tổng mỗi IP, 30 và AI_DAILY_LIMIT cho cả tiến trình. Tính cả câu bị từ chối sau khi qua bước kiểm tra hạn mức. Thời gian chờ kết nối 2 giây, đọc 12 giây, tối đa 500 token đầu ra.
+
+Bước 14.7.7 giữ nguyên cấu trúc API-76. Sau kiểm tra nội dung, Backend tự xử lý một số câu về hủy đơn, hóa đơn, giao hàng, thanh toán và đặt hàng. Chỉ gửi câu chưa xử lý được và còn hạn mức AI_PROVIDER_DAILY_LIMIT. Khi hết hạn mức này, trả UNAVAILABLE cho câu cần AI. Câu thường gặp vẫn chịu hạn mức chung của API.

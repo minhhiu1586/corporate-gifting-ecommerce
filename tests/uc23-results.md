@@ -31,3 +31,16 @@ Có 86/100 câu khớp đủ trường, tương đương 86/90 lượt có phả
 **Kiểm tra nghiệp vụ ngoại tuyến.** RecommendationIntegrationTest đọc lại 100 câu với kết quả phân loại kỳ vọng giả lập. Trong 16 câu đủ số lượng và ngân sách, đối chiếu danh sách và giá với RecommendationService của API-71, loại hàng thiếu tồn. Các câu còn lại phải trả danh sách rỗng. Kiểm tra HTTP riêng đối chiếu hai lượt với API-71, Swagger UI, OpenAPI, giới hạn lượt, sai phiên và mất kết nối. Chạy mvn test từ src/backend, không cần khóa AI.
 
 **Khuyến nghị.** Chỉ mở thử nội bộ. Giữ bộ lọc API-71 trên giao diện, đo độ trễ trên máy triển khai và kiểm tra chi phí thực tế trước khi mở đại trà. Bổ sung câu hỏi tự nhiên đa dạng hơn, kiểm tra riêng thông tin cá nhân và tình huống đổi ý giữa các lượt.
+
+## 14.7.7. Phát lại ngoại tuyến
+
+Dùng 100 câu gốc với bộ phân loại Java mới. Khi phải hỏi AI, dùng kết quả đã nhận ở lần đo trên, giữ nguyên cả lượt mất phản hồi. Đối chiếu trường intent với nhãn kỳ vọng. Không phát sinh lượt gọi mới.
+
+| Cách xử lý | Số câu | Đúng loại |
+|---|---:|---:|
+| Trả lời thường gặp tại Backend | 19 | 19 |
+| Từ chối trước khi gửi | 20 | 20 |
+| Cần DeepSeek | 61 | 53 |
+| Tổng | 100 | 92 |
+
+Câu 73, 74 được hướng dẫn hủy đơn. Câu 79 được hướng dẫn xuất hóa đơn. Câu 82 bị chặn trước khi phân loại. Các câu 13, 25, 27, 40, 46, 60, 63 và 77 vẫn thiếu phản hồi. So với gửi thẳng cả 100 câu, 39 câu không cần DeepSeek. Bộ lọc trước đây đã chặn một phần trong số này. Số liệu chỉ mô tả bộ câu hỏi cũ, chưa đo lại độ trễ hoặc chi phí thực tế.
