@@ -4,7 +4,7 @@
 | --- | :---: | --- |
 | BG-01: Khóa đặc tả Module 0 | Cả nhóm | Hoàn thiện `01-overview-brd-stories.md`, `danh-sach-yeu-cau.xlsx`, `use-case-diagram.drawio`, sau đó chốt `03-erd-api-spec.md`, ERD và Class Diagram. |
 | BG-02: Schema MySQL và Auth | SV1 sang SV2, SV3 | Chạy `docker compose up -d mysql` và khởi chạy Spring Boot JPA không lỗi; các API đăng ký, đăng nhập, phân quyền RBAC trả đúng cấu trúc JSON. |
-| BG-03: Bộ dữ liệu Seed | SV3 sang SV1, SV2 | Lệnh seed tạo đủ 60 đến 80 sản phẩm, 35 mẫu thiệp, trên 400 đơn hàng (12 tháng có đỉnh mùa vụ), trên 4.000 `nhat_ky_hanh_vi` và `luot_quet_qr`; có bảng thống kê mô tả tại `data/README.md`. |
+| BG-03: Bộ dữ liệu Seed | SV3 sang SV1, SV2 | Lệnh seed tạo đủ 60 đến 80 sản phẩm, 35 mẫu thiệp, trên 400 đơn hàng (12 tháng có đỉnh mùa vụ), trên 4.000 sự kiện trong `nhat_ky_hanh_vi` và có dữ liệu `luot_quet_qr`; có bảng thống kê mô tả tại `data/README.md`. |
 | BG-04: Storefront, Seasonal Theme và SEO | SV2, SV1 sang cả nhóm | Chuyển được ít nhất 3 dịp lễ từ trang Admin; kiểm tra `sitemap.xml`, `robots.txt`, JSON-LD, điểm Lighthouse SEO >= 90 và giao diện mobile hiển thị bình thường. |
 | BG-05: Canvas Studio và QR lời chúc | SV2, SV1 sang cả nhóm | Tạo được thiệp có chữ, logo, sticker, chữ ký điện tử và mã QR. Sau thanh toán, quét mã trên điện thoại mở đúng `/greeting/[code]`. Thiệp chưa kích hoạt hoặc đã hủy không hiện nội dung và không ghi lượt quét. |
 | BG-06: Đặt nhiều địa chỉ, Sandbox và PDF | SV1, SV2 sang cả nhóm | Đặt một dòng hàng giao từ hai địa chỉ trở lên, kiểm tra chiết khấu theo mã và ngưỡng miễn Premium trước voucher, hiển thị bản đồ tính ship, thanh toán PayOS Sandbox xác thực chữ ký thành công và tải được hóa đơn PDF có mã xác thực. |
@@ -22,7 +22,7 @@ Các mã API-57 đến API-61 ghi nhận đường dẫn đã có trong Backend.
 
 ## Mở lại VietQR cho đơn quà (UC-14)
 
-- **Hiếu** chạy `data/migrations/UC-14-checkout-url.sql` một lần trước khi bật Backend mới trên cơ sở dữ liệu cũ. Cột `thanh_toan.checkout_url` cho phép NULL. Nên chuyển phiên bản sau khi các đơn đang chờ thanh toán đã được xử lý, vì giao dịch cũ không lưu liên kết.
+- **Hiếu** kiểm tra [cột liên kết PayOS](../data/README.md#uc-14-liên-kết-thanh-toán) và chỉ chạy migration UC-14 khi bảng thanh toán chưa có cột này. Cột `thanh_toan.checkout_url` cho phép NULL. Nên chuyển phiên bản sau khi các đơn đang chờ thanh toán đã được xử lý, vì giao dịch cũ không lưu liên kết.
 - **Phúc** gọi lại API-26 khi khách mở lại đơn chờ thanh toán. Giữ nguyên cách gửi `soDonHang` và đọc `checkoutUrl`, `qrCode`, `maGiaoDich`, `soTien`. HTTP 201 có thể trả lại mã cũ. Không đặt lại đồng hồ 15 phút. Nếu nhận HTTP 503, hiển thị thông báo, tải lại trạng thái đơn và cho khách thử lại sau.
 - Backend chỉ cấp mã thay thế khi PayOS xác nhận các liên kết trước đã hủy hoặc hết hạn và chưa nhận tiền. Nếu liên kết đang mở nhưng thiếu URL cũ, giữ nguyên giao dịch và không cấp mã thứ hai.
 - **Kim Cương** dùng mã giao dịch như chuỗi định danh. Mã mới của đơn quà gồm 14 chữ số bắt đầu bằng 7, mã Premium bắt đầu bằng 8. Dùng thời gian lưu trong bảng để phân tích, không suy ra thời điểm từ mã. Không đưa liên kết thanh toán vào báo cáo.
@@ -184,18 +184,45 @@ Khi kiểm tra giao diện, thử lọc theo trạng thái chưa có đơn. Nế
 
 ## Việc còn lại cần Phúc và Kim Cương tích hợp
 
-Backend hiện đã triển khai 58/61 mã API trên 22 bảng MySQL 8.0 (4 mã đã `DONE`, 54 mã `BE_DONE`, còn 3 mã `TODO` thuộc phần BI Dashboard). API-31 đã kiểm chứng backend trên nhánh M5.3, chờ tích hợp M5.2; xem [hợp đồng triển khai](specs/05-event-tracking.md). Hai thành viên có thể triển khai song song theo danh sách sau:
+Đối chiếu ngày 30/12/2026 tại `2a2e95c`. [Excel](specs/danh-sach-api.xlsx) có 61 mã gồm 4 DONE, 54 BE_DONE và 3 TODO. API-39 gồm hai thao tác. Trước khi chạy Backend trên dữ liệu cũ, cả nhóm xem [hướng dẫn kiểm tra database](../data/README.md#kiểm-tra-trước-khi-chạy-backend). Hiếu hỗ trợ khi cấu trúc chỉ được nâng cấp một phần.
 
 ### Đặng Nhật Phúc (SV2 - Frontend và Digital Marketing)
-1. **Storefront, Seasonal Theme và SEO (`M2.2`):** Nối API-06 đến API-10, API-61 để đổi giao diện mùa vụ, lọc sản phẩm đa tiêu chí và hiển thị bảng chiết khấu theo từng hộp quà.
-2. **Canvas Studio, QR và Premium (`M3.2`, `M3.2.1`):** Nối API-11 đến API-15, API-53 đến API-56 và API-58; phân biệt thiết kế có QR và thiết kế trang trí không kèm QR; dùng `data.items[].qrLoiChuc.qrImageBase64` từ API-24 khi in lại đơn cũ.
-3. **Giỏ hàng, sổ địa chỉ, bản nháp và đặt đơn nhiều điểm (`M4.2` đến `M4.2.6`):** Nối API-16 đến API-28 và API-43 đến API-52; gửi `phanBo` theo từng `maMucGioHang` khi chia nhiều mẫu quà cho nhiều nơi nhận; xử lý mã lỗi theo ô từ `error.fields` và trạng thái `REFUND_PENDING`.
-4. **Voucher, lịch sự kiện và tracking UTM (`M5.2`):** Nối API-21, API-29, API-30, API-37 và gửi sự kiện hành vi cho API-31 sau khi Kim Cương mở endpoint.
+
+Đã có giao diện đăng nhập, đăng ký, cửa hàng, chi tiết sản phẩm và chiến dịch theo slug. Đối chiếu [các dịch vụ Frontend](../src/frontend/src/services/) với API-01, 02, 07 đến 10 và 42 trước khi cập nhật Excel. Các mã này còn BE_DONE dù đã có lời gọi trong mã nguồn. API-61 là danh sách chiến dịch dành cho quản trị viên.
+
+| Thứ tự | Công việc | Điều kiện kiểm tra |
+|---|---|---|
+| 1 | M4.2, giỏ hàng. API-17 dùng `POST /api/v1/cart/items`. API-16 đọc giỏ, API-18 và 19 sửa hoặc xóa từng dòng. | Thêm cùng một hộp với hai thiệp. Tổng số lượng không vượt tồn kho. Khi nhận 409, giữ lựa chọn còn hợp lệ và hiển thị lỗi tại dòng. |
+| 2 | M3.2, Studio. Nối API-11 đến 15 và 58. Có thể làm song song với giỏ hàng cơ bản. | Thiệp trang trí có thể không có QR. Thử mở [thiệp QR](#mở-thiệp-bằng-mã-qr) trước và sau thanh toán, rồi sau khi hủy. In lại từ API-24 theo dòng đơn. |
+| 3 | M4.2.3 đến M4.2.6, API-43 đến 52. Chọn tỉnh và phường, ghim vị trí, lưu [sổ địa chỉ](#sổ-địa-chỉ) và [bản nháp](#bản-nháp-đặt-hàng). | Thoát khi đang nhập số điện thoại, mở lại trong 12 giờ và đổi số lượng giỏ. Giữ dữ liệu đã nhập, yêu cầu [phân bổ lại](#chia-quà-theo-điểm-giao) nếu số hộp lệch. |
+| 4 | M4.2, API-20 đến 25. Tính phí, [áp voucher](#áp-dụng-voucher-khi-thanh-toán), đặt đơn rồi kiểm tra lịch sử. | Gửi `shipments` và `tongThanhToanDaXem`. Khi tổng thay đổi, tải lại giá và chờ khách xác nhận. Không tự gửi lại đơn. |
+| 5 | M4.2.2, API-26 và 28. [Mở lại VietQR](#mở-lại-vietqr-cho-đơn-quà-uc-14), tải hóa đơn và hiển thị trạng thái hoàn tiền. | API-27 do PayOS gọi. Trang quay về đọc lại đơn qua API-24. Thử mở lại cùng đơn, kiểm tra thời hạn cũ, nút hủy theo `choPhepTuHuy` và `REFUND_PENDING`. |
+| 6 | M3.2.1, [Premium](#thành-viên-premium) qua API-53 đến 56. M5.2, lịch sự kiện qua API-29, 30 và 37. | Kiểm tra mua, gia hạn, hết hạn, giữ thiết kế yêu thích và lưu hoặc xóa sự kiện. |
+
+**M5.2 có thể bắt đầu ngay.** API-31 đã sẵn sàng. Tạo `src/frontend/src/lib/tracker.ts` theo [hợp đồng sự kiện](specs/05-event-tracking.md). Gắn lượt xem trang và sản phẩm trước, bổ sung các sự kiện còn lại khi từng màn hình hoạt động. Gửi tracking thất bại không được làm gián đoạn mua hàng.
 
 ### Trần Đặng Thị Kim Cương (SV3 - Data và Interactive Dashboard)
-1. **Dữ liệu seed 22 bảng (`M1.3`, `M1.3.1`):** Chạy nâng cấp đủ 22 bảng theo [data/README.md](../data/README.md), sinh dữ liệu cho cả 4 bảng mới (`dia_chi_giao_hang`, `ban_nhap_dat_hang`, `giao_dich_premium`, `phan_bo_giao_hang`) và kiểm tra không cộng lặp doanh thu khi nối điểm giao.
-2. **4 API Analytics và BI Dashboard (`M5.3`, `M6.3`):** Triển khai `API-31`, `API-34`, `API-35`, `API-36` (tương ứng các lớp đánh dấu dự kiến trên Class Diagram).
-3. **Tách số liệu báo cáo (`M6.3.1`, `M6.3.3`):** Tách doanh thu gói Premium (`giao_dich_premium`) khỏi đơn quà; tách đơn tự hủy, hủy quá hạn (`huy_tu_dong`) và giao dịch chờ hoàn (`REFUND_PENDING`); lọc `luot_quet_qr.nghi_ngo_spam = 0` khi tính lượt quét hợp lệ.
+
+| Mốc | Làm được ngay | Khi phối hợp với Phúc |
+|---|---|---|
+| M1.3 và M1.3.1 | Đối chiếu [bộ dữ liệu mẫu](../data/seeds/REVIEW.md). Bổ sung dữ liệu địa chỉ, nháp, Premium và phân bổ. Bộ mẫu đã kiểm tra có 450 đơn, 87 đơn vừa nhiều dòng vừa nhiều điểm, chưa có dòng phân bổ. | Kiểm tra một đơn tạo từ giao diện. Tổng phân bổ phải khớp từng dòng và từng điểm. Chỉ ghép dòng và điểm cùng đơn. Không suy diễn cách chia đơn cũ từ tổng số hộp. |
+| M5.3 | API-31 đã có [Controller](../src/backend/src/main/java/vn/quatangviet/backend/controller/analytics/EventTrackingController.java) và kiểm thử. Tiếp tục đối chiếu dữ liệu phễu, thiết bị và UTM. | Dùng một phiên đi từ chiến dịch đến thanh toán. So sánh sự kiện gửi từ trình duyệt với log theo `maPhien`. |
+| M6.3 | Ba API còn TODO là GET `/api/v1/admin/dashboard/overview` (34), `/api/v1/admin/dashboard/charts` (35) và `/api/v1/admin/dashboard/security-monitor` (36). Có thể làm truy vấn và biểu đồ bằng dữ liệu mẫu. | Kiểm tra cùng bộ lọc trên dữ liệu vừa tạo, đối chiếu tổng với SQL. Thử quyền khách và quản trị viên. |
+| M6.3.1 và M6.3.3 | Tách doanh thu Premium, hủy quá hạn, hoàn tiền và QR nghi spam theo [công thức bên dưới](#2-công-thức-số-liệu-thanh-toán-và-vận-hành-cho-bi). | So sánh doanh thu trước và sau khi nối điểm giao. Một đơn có nhiều điểm không làm tăng doanh thu. |
+
+### Kịch bản nghiệm thu chung
+
+1. Phúc mở chiến dịch có UTM, chọn sản phẩm, mở Studio, thêm giỏ thành công và bắt đầu đặt hàng. Kim Cương đối chiếu năm sự kiện đầu cùng `maPhien`. Với `begin_checkout`, bỏ `maDoiTuong` hoặc gửi null.
+2. Phúc tạo đơn có hai dòng và hai điểm giao. Hiếu kiểm tra phân bổ và tổng tiền. Trước khi Backend xác nhận đã thanh toán, chưa ghi `purchase`.
+3. Sau khi xác nhận thanh toán đơn quà trên môi trường thử, Phúc gửi `purchase` kèm Bearer và `maDoiTuong = maDonHang`. Tải lại trang. Kim Cương kiểm tra số đơn và doanh thu không tăng thêm. Không ghi mua gói Premium thành đơn quà.
+4. Lưu mã đơn thử, thời điểm, kết quả HTTP và số liệu đối chiếu. Che thông tin cá nhân, cookie, token và liên kết thanh toán. Cập nhật [tiến độ](tien-do.csv) và trạng thái Excel cho các API đã kiểm chứng.
+
+### Tính năng mở rộng chưa có API
+
+[Tiến độ](tien-do.csv) ghi nhận các mục sau chưa bắt đầu. Chưa có hợp đồng cho chúng trong 61 mã API hiện tại.
+
+- **Đánh giá sản phẩm.** Hiếu phụ trách M2.1.1. Sau khi chốt điều kiện đánh giá và dữ liệu trả về, Phúc nối M2.2.1, Kim Cương tạo dữ liệu và phân tích tại M6.3.2.
+- **Gợi ý sản phẩm và chatbot.** Hiếu phụ trách M2.1.2 và M2.1.3. Phúc phụ trách giao diện M2.2.2 và ghi nhận hiệu quả M5.2.1, Kim Cương tổng hợp tại M5.3.1. Chốt sự kiện trước khi gửi vì API-31 hiện chỉ nhận sáu loại dưới đây.
 
 ## Quy chuẩn ghi nhận hành vi và thanh toán phục vụ BI
 
@@ -205,7 +232,7 @@ Phần này thống nhất giữa Backend (Hiếu), Frontend Tracker (Phúc) và
 
 | `loai_su_kien` | Thời điểm ghi nhận | Giá trị `ma_doi_tuong` |
 | --- | --- | --- |
-| `page_view` | Khách mở trang cửa hàng hoặc trang chiến dịch | `null` hoặc `ma_chien_dich` |
+| `page_view` | Khách mở trang cửa hàng hoặc trang chiến dịch | `null` |
 | `product_view` | Khách mở trang chi tiết hộp quà | `ma_hop_qua` |
 | `open_editor` | Khách mở Canvas Studio cho một hộp quà | `ma_hop_qua` |
 | `add_to_cart` | Khách thêm hộp quà vào giỏ thành công | `ma_hop_qua` |

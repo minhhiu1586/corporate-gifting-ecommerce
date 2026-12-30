@@ -65,13 +65,17 @@ SV1 cần hoàn thành sớm ERD/API Spec ở Module 0 và Schema MySQL/Auth ở
 
 ## 3. Các điểm bàn giao giữa 3 thành viên
 
+Xem [thứ tự tích hợp và kịch bản nghiệm thu](ban-giao.md#việc-còn-lại-cần-phúc-và-kim-cương-tích-hợp). API-31 đã có ở Backend. Phúc có thể nối M5.2 ngay trong khi Kim Cương làm M1.3.1 và M6.3.
+
+Phần [đánh giá sản phẩm, gợi ý và chatbot](ban-giao.md#tính-năng-mở-rộng-chưa-có-api) đã phân công trong bảng tiến độ. Hiếu cần bàn giao hợp đồng API trước khi Phúc nối giao diện và Kim Cương kiểm tra dữ liệu thật.
+
 | Nội dung bàn giao | Người cung cấp | Người sử dụng | Đường dẫn |
 | --- | :---: | :---: | --- |
 | ERD MySQL và hợp đồng REST API | Minh Hiếu (SV1) | Nhật Phúc (SV2), Kim Cương (SV3) | `docs/specs/03-erd-api-spec.md` |
 | Dữ liệu seed 12 tháng và thống kê mô tả | Kim Cương (SV3) | Minh Hiếu (SV1), Nhật Phúc (SV2) | `data/seeds/`, `data/exports/` |
 | Cấu trúc JSON thiết kế Canvas và QR | Nhật Phúc (SV2) | Minh Hiếu (SV1) | `docs/specs/03-erd-api-spec.md` |
-| Event Tracking SDK và định dạng log UTM | Nhật Phúc (SV2) | Kim Cương (SV3) | `src/frontend/src/lib/tracker.ts` |
-| Bảng `nhat_ky_an_toan` và trạng thái thanh toán | Minh Hiếu (SV1) | Kim Cương (SV3) | `src/backend/src/main/java/.../dashboard/` |
+| Event Tracking SDK và định dạng log UTM | Nhật Phúc (SV2) | Kim Cương (SV3) | [Hợp đồng API-31](specs/05-event-tracking.md), dự kiến triển khai tại `src/frontend/src/lib/tracker.ts` |
+| Bảng `nhat_ky_an_toan` và trạng thái thanh toán | Minh Hiếu (SV1) | Kim Cương (SV3) | [Quy tắc tính số liệu](ban-giao.md#2-công-thức-số-liệu-thanh-toán-và-vận-hành-cho-bi), [ERD](diagrams/erd.drawio) |
 | Bảng đối chiếu yêu cầu môn học | Kim Cương (SV3) | Cả nhóm | `docs/doi-chieu-yeu-cau.md` |
 
 Xem điều kiện nghiệm thu từng mốc tại [docs/ban-giao.md](ban-giao.md) và theo dõi tiến độ tại [docs/tien-do.csv](tien-do.csv).
