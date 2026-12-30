@@ -27,7 +27,7 @@ Lọc sản phẩm theo dịp qua danh mục. Hộp quà không có khóa ngoạ
 
 ## 3. Quy tắc tích hợp
 
-Dùng tiền tố `/api/v1`. Excel có 61 mã API. Backend đã triển khai 57 mã với 58 thao tác vì API-39 gồm cả POST và PATCH. Kim Cương phụ trách API-31 và API-34 đến API-36, Hiếu phối hợp ở API-31 và API-36. Cả bốn mã đang chờ triển khai. [Swagger UI](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
+Dùng tiền tố `/api/v1`. Excel có 61 mã API. Backend đã triển khai 58 mã với 59 thao tác vì API-39 gồm cả POST và PATCH. API-31 thuộc M5.3 của Kim Cương đã kiểm chứng backend, chờ tích hợp M5.2; xem [quy ước và minh chứng M5.3](05-event-tracking.md). Ba mã API-34 đến API-36 thuộc M6.3 còn chờ triển khai; Hiếu phối hợp ở API-31 và API-36. [Swagger UI](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
 
 ### Tra cứu và vận hành
 
