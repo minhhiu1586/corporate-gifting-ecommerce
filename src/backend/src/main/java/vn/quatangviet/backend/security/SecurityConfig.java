@@ -69,6 +69,7 @@ public class SecurityConfig {
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/chatbot").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/locations/provinces",
                         "/api/v1/locations/provinces/{code}/wards").permitAll()
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")

@@ -33,6 +33,14 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.EnumSet;
+import vn.quatangviet.backend.model.dto.chatbot.ChatQuestion;
+import vn.quatangviet.backend.service.chatbot.ChatClassifier;
+import vn.quatangviet.backend.service.chatbot.ChatGuard;
+import vn.quatangviet.backend.service.chatbot.ChatService;
+import vn.quatangviet.backend.service.chatbot.IntentProvider;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -40,6 +48,81 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ActiveProfiles("test")
 @MockitoBean(types = {MediaUploadService.class, BrevoEmailService.class, PaymentGateway.class})
 class RecommendationIntegrationTest {
+    @MockitoBean private IntentProvider ai;
+    @Autowired private RecommendationService catalog;
+
+    @Test
+    void replaysVietnameseScenariosAgainstCurrentCatalog() throws Exception {
+        category.setDipLe("Tết");
+        categories.save(category);
+        var eligible = gift(100000, 100, true);
+        var unavailable = gift(90000, 1, true);
+        for (var product : List.of(eligible, unavailable)) {
+            product.replaceRecipients(EnumSet.allOf(DoiTuongNhan.class));
+            products.save(product);
+        }
+        var cases = Files.readAllLines(Path.of("../../tests/uc23-questions.psv"));
+        assertThat(cases).hasSize(101);
+        for (var row : cases.subList(1, cases.size())) {
+            String[] fields = row.split("[|]", -1);
+            var intent = mapper.createObjectNode().put("intent", fields[1]);
+            if (!fields[3].isEmpty()) intent.put("soLuong", Integer.parseInt(fields[3]));
+            if (!fields[4].isEmpty()) intent.put("nganSach", Long.parseLong(fields[4]));
+            if (!fields[5].isEmpty()) intent.put("doiTuongNhan", fields[5]);
+            if (!fields[6].isEmpty()) intent.put("canLogo", Boolean.parseBoolean(fields[6]));
+            if (!fields[7].isEmpty()) intent.put("dipLe", fields[7]);
+            var classifier = new ChatClassifier(question -> intent.toString());
+            var service = new ChatService(classifier, new ChatGuard(1), catalog);
+            var answer = service.ask(new ChatQuestion(fields[2], null), null, "local");
+            assertThat(answer.tieuChi().intent().name()).as(fields[0]).isEqualTo(fields[1]);
+            if (fields[3].isEmpty() || fields[4].isEmpty()) {
+                assertThat(answer.goiY()).isEmpty();
+                continue;
+            }
+            var expected = catalog.recommend(null, Integer.parseInt(fields[3]), Long.parseLong(fields[4]),
+                    fields[7], Boolean.parseBoolean(fields[6]), fields[5]);
+            assertThat(answer.goiY()).as(fields[0]).isNotEmpty().isEqualTo(expected);
+            assertThat(answer.goiY()).allSatisfy(item -> {
+                assertThat(item.maHopQua()).isNotEqualTo(unavailable.getMaHopQua());
+                assertThat(item.tongDuKien()).isLessThanOrEqualTo(BigDecimal.valueOf(Long.parseLong(fields[4])));
+            });
+        }
+    }
+
+    @Test
+    void chatUsesCatalogAndExposesSwagger() throws Exception {
+        assertThat(mapper.readTree(get("/v3/api-docs", false, 200).body())
+                .at("/paths/~1api~1v1~1chatbot/post").isObject()).isTrue();
+        gift(120000, 100, false);
+        gift(100000, 49, false);
+        org.mockito.Mockito.when(ai.classify("Chọn 50 hộp quà"))
+                .thenReturn("{\"intent\":\"GIFT\",\"soLuong\":50}");
+        org.mockito.Mockito.when(ai.classify("Chọn quà. Tổng 10 triệu"))
+                .thenReturn("{\"intent\":\"GIFT\",\"nganSach\":10000000}");
+        JsonNode first = chat("Chọn 50 hộp quà", null, 200);
+        assertThat(first.path("traLoi").asText()).contains("ngân sách");
+        String session = first.path("maPhien").asText();
+        JsonNode second = chat("Tổng 10 triệu", session, 200);
+        var result = second.path("goiY");
+        assertThat(result.size()).isPositive();
+        assertThat(result).isEqualTo(mapper.readTree(get(PATH + "?soLuong=50&nganSach=10000000", false, 200)
+                .body()).path("data"));
+        assertThat(chat("Viết code quà", null, 200).at("/tieuChi/intent").asText()).isEqualTo("OUT_OF_SCOPE");
+        chat(" ", null, 400);
+        chat("Chọn quà", UUID.randomUUID().toString(), 400);
+        assertThat(chat("Chọn quà", null, 200).at("/tieuChi/intent").asText()).isEqualTo("UNAVAILABLE");
+        chat("Chọn quà", null, 429);
+    }
+
+    private JsonNode chat(String question, String session, int status) throws Exception {
+        var input = mapper.createObjectNode().put("cauHoi", question);
+        if (session != null) input.put("maPhien", session);
+        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1/chatbot"))
+                .header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(input.toString())).build();
+        var response = HTTP.send(request, HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(status);
+        return mapper.readTree(response.body()).path("data");
+    }
 
     @LocalServerPort private int port;
     @Autowired private JwtService jwt;

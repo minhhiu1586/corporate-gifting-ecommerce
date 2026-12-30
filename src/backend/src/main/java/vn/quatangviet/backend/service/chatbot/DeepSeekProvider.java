@@ -30,7 +30,7 @@ final class DeepSeekProvider implements IntentProvider {
         this.model = model;
         var factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(2000);
-        factory.setReadTimeout(8000);
+        factory.setReadTimeout(12000);
         client = "modelapi".equals(provider) && "https://modelapi.vn/v1".equals(url)
                 && !key.isBlank() && !model.isBlank()
                 ? builder.baseUrl(url).requestFactory(factory).defaultHeaders(h -> h.setBearerAuth(key)).build()
