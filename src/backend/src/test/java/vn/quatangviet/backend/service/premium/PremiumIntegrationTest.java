@@ -47,6 +47,7 @@ import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static vn.quatangviet.backend.support.DatabaseAssertions.assertCheckViolation;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
@@ -88,6 +89,28 @@ class PremiumIntegrationTest {
         when(gateway.createPayment(anyLong(), any(), anyString(), any())).thenAnswer(invocation ->
                 new PayOsCreateResponse("https://example.com/pay", "qr", invocation.getArgument(0).toString(),
                         invocation.getArgument(1)));
+    }
+
+    @Test
+    void databaseChecksAmountAndPeriodAndDefaultsReminderToFalse() {
+        String insert = """
+                insert into giao_dich_premium (ma_nguoi_dung, so_tien, ngay_tao, han_thanh_toan)
+                values (?, ?, ?, ?)
+                """;
+        var now = LocalDateTime.now().withNano(0);
+        var deadline = now.plusMinutes(30);
+        assertCheckViolation("chk_premium_so_tien", () -> sql.update(insert, owner, 0, now, deadline));
+        assertThat(sql.update(insert, owner, 99000, now, deadline)).isOne();
+        assertThat(sql.queryForObject("select da_nhac from giao_dich_premium where ma_nguoi_dung=?",
+                Boolean.class, owner)).isFalse();
+        String update = """
+                update giao_dich_premium set thanh_toan_luc=?, bat_dau_luc=?, het_han_luc=? where ma_nguoi_dung=?
+                """;
+        var end = now.plusDays(30);
+        assertCheckViolation("chk_premium_thoi_han", () -> sql.update(update, now, null, end, owner));
+        assertCheckViolation("chk_premium_thoi_han", () -> sql.update(update, now, now.minusSeconds(1), end, owner));
+        assertCheckViolation("chk_premium_thoi_han", () -> sql.update(update, now, now, now, owner));
+        assertThat(sql.update(update, now, now, end, owner)).isOne();
     }
 
     @Test

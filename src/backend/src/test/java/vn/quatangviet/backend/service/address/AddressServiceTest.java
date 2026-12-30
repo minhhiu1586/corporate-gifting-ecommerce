@@ -3,6 +3,7 @@ package vn.quatangviet.backend.service.address;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import vn.quatangviet.backend.exception.AppException;
@@ -24,6 +25,7 @@ import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static vn.quatangviet.backend.support.DatabaseAssertions.assertCheckViolation;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -32,6 +34,19 @@ class AddressServiceTest {
 
     @Autowired private AddressService addresses;
     @Autowired private NguoiDungRepository users;
+    @Autowired private JdbcTemplate sql;
+
+    @Test
+    void databaseRejectsInvalidAddressValues() {
+        Long owner = customer();
+        addresses.create(owner, request("Nhà"));
+        String update = "update dia_chi_giao_hang set vi_do=?, kinh_do=?, mac_dinh=? where ma_nguoi_dung=?";
+        assertThat(sql.update(update, -90, 180, true, owner)).isOne();
+        assertCheckViolation("chk_dia_chi_vi_do", () -> sql.update(update, 91, 180, true, owner));
+        assertCheckViolation("chk_dia_chi_kinh_do", () -> sql.update(update, 90, -181, true, owner));
+        assertCheckViolation("chk_dia_chi_mac_dinh", () -> sql.update(update, 90, -180, false, owner));
+        assertThat(sql.update(update, 90, -180, null, owner)).isOne();
+    }
 
     @Test
     void changesDefaultAndPromotesNewestRemainingAddress() {

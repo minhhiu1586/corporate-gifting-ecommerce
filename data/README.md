@@ -95,6 +95,28 @@ Môi trường dev mặc định có thể tự tạo bảng qua Hibernate. Dùn
 
 Giới hạn mặc định là 20 cho cá nhân (`ADDRESS_PERSONAL_LIMIT`) và 100 cho doanh nghiệp (`ADDRESS_BUSINESS_LIMIT`). Nếu giảm giới hạn, các địa chỉ cũ vẫn còn. Chỉ cho thêm khi số lượng đã lưu thấp hơn giới hạn.
 
+### UC-07 và UC-09. Ràng buộc địa chỉ và Premium
+
+Với MySQL 8.0.16 trở lên, dừng Backend, sao lưu và kiểm tra `SELECT DATABASE();`. Chỉ dùng [SQL bổ sung ràng buộc](migrations/UC-07-kiem-tra-dia-chi-premium.sql) khi đã có đủ hai bảng. Đối chiếu `SHOW CREATE TABLE dia_chi_giao_hang;` và `SHOW CREATE TABLE giao_dich_premium;` với SQL UC-09 và UC-07. Nếu đã có đủ năm CHECK đang bật và `da_nhac` mặc định 0 thì bỏ qua.
+
+Chạy cả tệp bằng MySQL CLI hoặc Workbench với quyền tạo, gọi và xóa thủ tục, cùng quyền sửa bảng. Tên thủ tục `qtv_uc07_uc09_add_checks` dành riêng cho tệp này. Tệp bỏ qua CHECK theo tên, nên cần đối chiếu biểu thức nếu từng chỉnh bảng thủ công.
+
+Nếu có dữ liệu sai, thủ tục dừng trước khi đổi bảng. Truy vấn sau giúp xác định bản ghi cần đối chiếu với dữ liệu gốc. Không tự thay tọa độ, số tiền hoặc ngày thanh toán.
+
+```sql
+SELECT ma_dia_chi FROM dia_chi_giao_hang
+WHERE mac_dinh = 0 OR vi_do NOT BETWEEN -90 AND 90 OR kinh_do NOT BETWEEN -180 AND 180;
+
+SELECT ma_dang_ky FROM giao_dich_premium
+WHERE so_tien <= 0 OR NOT (
+    (thanh_toan_luc IS NULL AND bat_dau_luc IS NULL AND het_han_luc IS NULL)
+    OR (thanh_toan_luc IS NOT NULL AND bat_dau_luc IS NOT NULL AND het_han_luc IS NOT NULL
+        AND bat_dau_luc >= thanh_toan_luc AND het_han_luc > bat_dau_luc)
+);
+```
+
+MySQL xác nhận riêng từng lệnh ALTER TABLE. Nếu gặp lỗi, kiểm tra lại hai bảng trước khi chạy lại tệp. Khi hoàn tất, kiểm tra ba CHECK cho địa chỉ, hai CHECK cho Premium và mặc định 0 của `da_nhac`.
+
 ### Dữ liệu chiết khấu UC-10
 
 Tính riêng từng cặp mã đơn và mã hộp quà theo [UC-10](../docs/specs/02-usecase-srs.md). Cá nhân và doanh nghiệp dùng chung cấu hình của từng mã. Khi tạo qua API-39, mặc định giảm 5%, 10%, 15% từ 10, 30, 100 hộp. Quản trị viên có thể thay hoặc tắt các bậc. Nhập trực tiếp bằng SQL cần ghi riêng các bậc vào `chiet_khau_so_luong`. Mã chưa có bậc được giảm 0%. Không nhân số lượng theo số điểm giao. Khi tổng hợp doanh thu, chỉ trừ tiền giảm của đơn một lần.
