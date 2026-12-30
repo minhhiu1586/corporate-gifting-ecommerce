@@ -108,11 +108,11 @@ Cập nhật sau mỗi phiên làm việc hoặc sau khi merge Pull Request.
 
 ## 30/12/2026. M2.1.2, bước 14.6.2
 
-Bổ sung API-72 đến 75, đọc đơn đã giao và lượt xem gắn với tài khoản. Đạt 472/472 kiểm thử Backend và 11/11 ca UC-22 trên MySQL 9.6 riêng, có kiểm tra HTTP và OpenAPI. Ghi kế hoạch Gemini Free Tier tại docs/ban-giao.md. Chưa tích hợp AI hoặc giao diện. Nhãn người nhận tách sang 14.6.3.
+Bổ sung API-72 đến 75, đọc đơn đã giao và lượt xem gắn với tài khoản. Đạt 472/472 kiểm thử Backend và 11/11 ca UC-22 trên MySQL 9.6 riêng, có kiểm tra HTTP và OpenAPI. Ghi kế hoạch Gemini Free Tier tại docs/ban-giao.md. Chưa tích hợp AI hoặc giao diện. Phần phân loại quà theo nhóm người nhận sẽ thực hiện ở bước 14.6.3.
 
 ## 30/12/2026. M2.1.2, bước 14.6.3
 
-API-39 quản lý tám nhãn, API-10 trả danh sách nhãn, API-71 lọc đúng một nhóm khi có yêu cầu. Đã thử migration trên bản sao cấu trúc MySQL 9.6 riêng, Hibernate validate và 13/13 ca UC-22 qua HTTP đạt. Toàn bộ Backend đạt 474/474. Chưa chạy trên database nhóm. Còn gắn nhãn dữ liệu mẫu, tích hợp giao diện và cập nhật sơ đồ cho bảng thứ 25.
+API-39 cho phép chọn trong tám nhóm người nhận. API-10 trả danh sách nhóm của từng hộp quà. API-71 lọc theo một nhóm khi khách chọn. Đã thử migration trên bản sao cấu trúc MySQL 9.6 riêng, Hibernate validate và 13/13 ca UC-22 qua HTTP đạt. Toàn bộ Backend đạt 474/474. Chưa chạy trên database nhóm. Còn phân nhóm người nhận cho quà mẫu, tích hợp giao diện và cập nhật sơ đồ cho bảng thứ 25.
 
 ## 30/12/2026. M2.1.3, bước 14.7.2
 
@@ -136,7 +136,7 @@ Thống nhất điều kiện bán từ danh mục đến đặt hàng. Kiểm t
 
 ## 31/12/2026. Bước 15, giao diện
 
-Đối chiếu cách tính giảm giá và Premium với Backend, chặn số lượng vượt kho, cập nhật kiểu dữ liệu nhãn và tạm khóa liên kết chưa có trang. Đã kiểm tra ESLint, TypeScript và 7 ca tính giá. Giữ nguyên trạng thái nghiệm thu của Phúc và Kim Cương.
+Đối chiếu cách tính giảm giá và Premium với Backend, chặn số lượng vượt kho, cập nhật kiểu dữ liệu của nhóm người nhận và tạm khóa liên kết chưa có trang. Đã kiểm tra ESLint, TypeScript và 7 ca tính giá. Giữ nguyên trạng thái nghiệm thu của Phúc và Kim Cương.
 
 ## 31/12/2026. Dọn tệp tạm
 
@@ -147,3 +147,11 @@ Thống nhất điều kiện bán từ danh mục đến đặt hàng. Kiểm t
 Kiểm tra quyền hiện tại, giới hạn số hộp và tiền, đối soát đơn thiếu webhook PayOS và cảnh báo xác nhận Premium muộn. Dùng giờ Việt Nam, sửa nhận diện ngân sách bắt đầu bằng 84 và lưu thời điểm gọi AI trên đĩa. Phiên trò chuyện vẫn ở bộ nhớ.
 
 Maven đạt 535/535 ca. Chạy lại 61 ca trên MySQL 9.6 riêng, gồm kiểm tra Swagger UI và OpenAPI qua HTTP. Nhóm Premium đạt 11/11 khi chạy riêng do giới hạn kết nối. Dùng mô phỏng cho PayOS và DeepSeek. Chưa xác minh trên MySQL 8.0.
+
+## 31/12/2026. Chỉnh cách diễn đạt trong tài liệu
+
+Giải thích cách phân loại hộp quà theo nhóm người nhận, cách dùng bộ lọc và cách tính doanh thu khi một hộp quà thuộc nhiều nhóm. Làm rõ hướng dẫn khởi động Backend và tích hợp chatbot.
+
+## 31/12/2026. Bước 17.1 đến 17.5
+
+Đã lưu [minh chứng Backend](../../results/README.md) cho M7.1. JUnit đạt 535/535. MySQL riêng đạt 61 ca chạy lại và một ca đo bổ sung. Đã kiểm tra quyền truy cập, đo 150 lượt trên ba API và đối chiếu I.3.3, I.7. Còn kiểm tra trên môi trường triển khai và viết báo cáo.

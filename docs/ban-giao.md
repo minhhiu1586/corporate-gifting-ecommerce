@@ -265,9 +265,11 @@ Phúc dùng [API-72 đến 75](specs/03-erd-api-spec.md#danh-sách-khám-phá-s�
 
 ### Bàn giao 14.6.3
 
-1. Hiếu kiểm tra bản sao và áp dụng [bước 13](../data/README.md) trước khi triển khai Backend mới. API-10 cũng cần bảng nhãn.
-2. Kim Cương bổ sung nhãn cho quà mẫu đúng đối tượng. Khi tính doanh thu tránh đếm lặp sản phẩm có nhiều nhãn.
-3. Phúc cho quản trị viên chọn nhiều nhãn qua API-39, đọc lại từ API-10. Khi khách lọc qua API-71 chỉ gửi một mã, bỏ tham số khi chọn tất cả. Thử quà không nhãn, nhiều nhãn và khi không có kết quả trước khi bật bộ lọc.
+1. Hiếu kiểm tra bản sao và áp dụng [bước 13](../data/README.md) trước khi triển khai Backend mới. API-10 cần bảng hop_qua_doi_tuong để hiển thị các nhóm người nhận phù hợp với từng hộp quà.
+2. Kim Cương chọn các nhóm người nhận phù hợp cho từng hộp quà mẫu. Nếu một hộp quà thuộc hai nhóm, hãy kiểm tra để doanh thu của cùng một dòng đơn hàng chỉ được tính một lần.
+3. Phúc cho phép quản trị viên chọn nhiều nhóm cho một hộp quà. Lưu lựa chọn qua API-39 và dùng API-10 để kiểm tra lại.
+
+Khi khách chọn một nhóm, Phúc chỉ gửi mã của nhóm đó qua API-71. Nếu khách chọn “Tất cả”, bỏ tham số doiTuongNhan. Trước khi mở bộ lọc cho khách, hãy thử với quà chưa phân nhóm, quà thuộc nhiều nhóm và trường hợp không tìm thấy quà phù hợp.
 
 
 ## UC-23
@@ -276,7 +278,9 @@ Phúc dùng [API-72 đến 75](specs/03-erd-api-spec.md#danh-sách-khám-phá-s�
 
 **Hiếu** cấu hình AI_PROVIDER=modelapi, AI_BASE_URL=https://modelapi.vn/v1, AI_MODEL=deepseek-v4.1-flash và AI_API_KEY riêng trên Backend. Giới hạn AI_DAILY_LIMIT mặc định 200 khi phát triển và 0 ở prod. Khi bằng 0, API trả 429 trước khi gọi AI. Cần xác minh điều khoản, chi phí và quyền riêng tư trước khi bật cho khách. Chỉ thử với dữ liệu giả lập. Bộ lọc phát hiện một số mẫu thông tin liên hệ, chưa thể nhận diện mọi tên và địa chỉ trong văn bản tự do.
 
-**Phúc** nối M2.2.2, cảnh báo khách tránh nhập thông tin cá nhân và thông báo việc gửi câu hỏi tới ModelAPI.vn trước khi gửi. Chỉ giữ mã phiên mới nhất trong bộ nhớ trang. Xóa mã khi đổi tài khoản hoặc chọn tư vấn mới. Nếu hỏi tiếp thì chờ lượt trước hoàn thành. Hiển thị traLoi dưới dạng chữ thường và thẻ theo goiY. Cho khách kiểm tra lại tieuChi. Khi AI chậm, lỗi hoặc hết lượt, cho dùng bộ lọc API-71 ngay, không tự gửi lại.
+**Phúc** phụ trách tích hợp chatbot ở M2.2.2. Trước khi khách gửi câu hỏi, hãy cho khách biết câu hỏi có thể được chuyển đến ModelAPI.vn và nhắc khách tránh nhập thông tin cá nhân.
+
+Chỉ giữ mã phiên mới nhất trong bộ nhớ trang. Xóa mã khi đổi tài khoản hoặc chọn tư vấn mới. Nếu hỏi tiếp thì chờ lượt trước hoàn thành. Hiển thị traLoi dưới dạng văn bản thuần, dùng goiY để tạo thẻ sản phẩm và hiển thị tieuChi để khách kiểm tra lại tiêu chí chọn quà. Khi AI chậm, lỗi hoặc hết lượt, cho dùng bộ lọc API-71 ngay, không tự gửi lại.
 
 **Phúc và Kim Cương** thống nhất cách đo lượt xem, chọn quà và thêm vào giỏ ở M5.2.1 và M5.3.1. API-31 chưa bổ sung loại sự kiện mới. Không lưu câu hỏi, mã phiên hay thông tin liên hệ vào dữ liệu phân tích.
 
@@ -284,7 +288,7 @@ Phiên 30 phút và hạn mức chung của API nằm trong bộ nhớ, mất kh
 
 ### Hạn mức nhà cung cấp ở bước 14.7.7
 
-AI_PROVIDER_DAILY_LIMIT mặc định 100 lượt trong 24 giờ trượt cho mỗi tiến trình. Đặt bằng 0 để tắt riêng DeepSeek mà vẫn dùng câu trả lời thường gặp nếu AI_DAILY_LIMIT còn lượt. Tính cả lần gửi gặp lỗi. Khi hết lượt nhà cung cấp, Phúc xử lý UNAVAILABLE như trước. Khi hết lượt chatbot, API trả 429. Backend lưu thời điểm gọi DeepSeek vào AI_PROVIDER_QUOTA_FILE (mặc định .chatbot-runtime/provider.calls), không ghi nội dung hay khóa. Chạy một tiến trình và dùng đường dẫn cố định trên ổ lưu bền. Lỗi đọc hoặc ghi sẽ chặn lượt gọi AI. Kiểm tra thêm hạn mức tiền trên tài khoản nhà cung cấp.
+Mặc định, mỗi tiến trình Backend được gọi DeepSeek tối đa 100 lần trong 24 giờ gần nhất (AI_PROVIDER_DAILY_LIMIT). Đặt bằng 0 để tắt riêng DeepSeek mà vẫn dùng câu trả lời thường gặp nếu AI_DAILY_LIMIT còn lượt. Mỗi lần gọi đều tính vào hạn mức, kể cả khi yêu cầu bị lỗi. Khi hết lượt nhà cung cấp, Phúc xử lý UNAVAILABLE như trước. Khi hết lượt chatbot, API trả 429. Backend lưu thời điểm gọi DeepSeek vào AI_PROVIDER_QUOTA_FILE (mặc định .chatbot-runtime/provider.calls), không ghi nội dung hay khóa. Chạy một tiến trình Backend và đặt tệp ở vị trí cố định trên ổ đĩa để giữ hạn mức sau khi khởi động lại. Lỗi đọc hoặc ghi sẽ chặn lượt gọi AI. Kiểm tra thêm hạn mức tiền trên tài khoản nhà cung cấp.
 
 ## Bước 15. Kiểm tra trang sản phẩm
 

@@ -30,17 +30,19 @@
 
 ## 1. Tổng quan dự án
 
-**Quà Tặng Việt** là nền tảng thương mại điện tử mô hình B2B2C chuyên cung cấp hộp quà tặng doanh nghiệp kèm công cụ cá nhân hóa thiệp chúc mừng, chữ ký điện tử và mã QR lời chúc. Dự án được xây dựng bám sát 3 trụ cột chính của môn học:
+**Quà Tặng Việt** là website đặt quà tặng doanh nghiệp theo mô hình B2B2C. Doanh nghiệp có thể tự thiết kế thiệp, thêm chữ ký điện tử và gửi lời chúc qua mã QR. Bảng dưới đây nhóm các chức năng theo ba nội dung của học phần.
 
 | Trụ cột | Tính năng cốt lõi | Giá trị nghiệp vụ |
 | :--- | :--- | :--- |
-| **Website & Dịch vụ TMĐT** | Giao diện và hiệu ứng theo dịp lễ (Tết, Noel, 8/3, Trung thu, 20/11); trình thiết kế hộp quà và thiệp trực tuyến trên Canvas/SVG (logo công ty, lời chúc, sticker, chữ ký điện tử, gói nâng cấp Luxury); sinh mã QR dẫn tới trang lời chúc `/greeting/:code`; đặt hàng số lượng lớn nhiều địa chỉ giao (nhập tay, doanh nghiệp có thể nhập CSV), chiết khấu theo số lượng, tính phí vận chuyển theo tọa độ Leaflet/Haversine, thanh toán VietQR động qua PayOS và xuất hóa đơn PDF. | Cá nhân hóa trải nghiệm tặng quà doanh nghiệp, xử lý đơn hàng đa điểm giao và tối ưu quy trình thanh toán, xuất chứng từ. |
-| **Tiếp thị số & Đo lường** | Tối ưu Technical SEO trên Next.js (SSR, Meta/OpenGraph, `sitemap.xml`, `robots.txt`, JSON-LD); trang chiến dịch theo lịch sự kiện năm gắn tham số UTM; quản lý mã giảm giá (voucher); lưu ngày sự kiện doanh nghiệp và gửi email nhắc lịch tự động qua Brevo REST API; ghi nhận nhật ký hành vi mua sắm. | Tăng lượng truy cập tự nhiên theo mùa vụ, đo lường hiệu quả từng chiến dịch tiếp thị và giữ chân khách hàng quay lại. |
-| **BI Dashboard & An toàn vận hành** | Bảng điều khiển quản trị trực quan với Apache ECharts gồm biểu đồ xu hướng mùa vụ (Time-series), tỷ lệ quét QR lời chúc từ người nhận, cơ cấu combo quà phổ biến, phân bố đơn hàng theo khu vực, phễu chuyển đổi UTM (hỗ trợ lọc động, lọc chéo và drill-down); giám sát an toàn đăng nhập và cảnh báo bất thường (`nhat_ky_an_toan`). | Hỗ trợ quản trị viên ra quyết định kinh doanh theo dữ liệu thực tế và kiểm soát rủi ro bảo mật hệ thống. |
+| **Website & Dịch vụ TMĐT** | Giao diện và hiệu ứng theo dịp lễ (Tết, Noel, 8/3, Trung thu, 20/11); trình thiết kế hộp quà và thiệp trực tuyến trên Canvas/SVG (logo công ty, lời chúc, sticker, chữ ký điện tử, gói nâng cấp Luxury); sinh mã QR dẫn tới trang lời chúc `/greeting/:code`; đặt hàng số lượng lớn nhiều địa chỉ giao (nhập tay, doanh nghiệp có thể nhập CSV), chiết khấu theo số lượng, tính phí vận chuyển theo tọa độ Leaflet/Haversine, thanh toán VietQR động qua PayOS và xuất hóa đơn PDF. | Doanh nghiệp có thể đặt một đơn cho nhiều người nhận, chia quà theo địa chỉ và tải hóa đơn sau khi thanh toán. |
+| **Tiếp thị số & Đo lường** | Tối ưu Technical SEO trên Next.js (SSR, Meta/OpenGraph, `sitemap.xml`, `robots.txt`, JSON-LD); trang chiến dịch theo lịch sự kiện năm gắn tham số UTM; quản lý mã giảm giá (voucher); lưu ngày sự kiện doanh nghiệp và gửi email nhắc lịch tự động qua Brevo REST API; ghi nhận nhật ký hành vi mua sắm. | Nhóm tiếp thị có thể xem chiến dịch nào thu hút khách và nhắc khách đặt quà trước các dịp quan trọng. |
+| **BI Dashboard & An toàn vận hành** | Bảng điều khiển quản trị trực quan với Apache ECharts gồm biểu đồ xu hướng mùa vụ (Time-series), tỷ lệ quét QR lời chúc từ người nhận, cơ cấu combo quà phổ biến, phân bố đơn hàng theo khu vực, phễu chuyển đổi UTM (hỗ trợ lọc động, lọc chéo và drill-down); giám sát an toàn đăng nhập và cảnh báo bất thường (`nhat_ky_an_toan`). | Quản trị viên có thể xem mẫu quà nào bán chạy theo mùa và kiểm tra các lượt đăng nhập bất thường. |
 
-### Vòng đời trạng thái đơn hàng
+### Các trạng thái của đơn hàng
 
-Java và MySQL dùng tên trạng thái viết hoa như sơ đồ. API trả về tên viết thường. Khách hàng được phép tự hủy khi đơn ở trạng thái `PENDING` hoặc `PAID`; ngay khi xưởng chuyển sang `PREPARING` (Đang chuẩn bị quà), chức năng tự hủy sẽ bị khóa để tránh thiệt hại vật tư in ấn cá nhân hóa.
+Khách có thể tự hủy đơn khi đang chờ thanh toán (`PENDING`) hoặc đã thanh toán (`PAID`). Khi xưởng bắt đầu chuẩn bị quà (`PREPARING`), khách không thể tự hủy vì xưởng có thể đã in thiệp hoặc bao bì riêng cho đơn đó.
+
+Java và MySQL viết hoa tên trạng thái như trong sơ đồ. API trả về tên trạng thái viết thường.
 
 ```mermaid
 flowchart LR
@@ -94,14 +96,14 @@ Hệ thống có **3 tầng**. Next.js hiển thị giao diện, Spring Boot x�
 <img src="docs/diagrams/images/class-diagram-service.png" alt="Biểu đồ lớp xử lý nghiệp vụ Quà Tặng Việt" />
 </details>
 
-### Bộ 5 sơ đồ thiết kế nguồn (draw.io)
+### Năm sơ đồ thiết kế và tệp gốc draw.io
 
 | Sơ đồ | Tệp nguồn (`.drawio`) | Mô tả ngắn |
 | :--- | :--- | :--- |
 | Use Case Diagram | [use-case-diagram.drawio](docs/diagrams/use-case-diagram.drawio) | 9 tác nhân, 20 Use Case đến UC-21 (UC-15 ngoài phạm vi) với quan hệ `include` và `extend` |
 | Kiến trúc 3 tầng | [architecture.drawio](docs/diagrams/architecture.drawio) | Luồng kết nối Client, Next.js, Spring Boot, MySQL và 4 dịch vụ ngoài |
 | Luồng dữ liệu (DFD) | [dfd.drawio](docs/diagrams/dfd.drawio) | Gồm 2 trang: DFD Mức 0 (Ngữ cảnh) và DFD Mức 1 (Phân rã tiến trình) |
-| Cơ sở dữ liệu (ERD) | [erd.drawio](docs/diagrams/erd.drawio) | ERD hiện có 25 bảng. Xem thêm [bảng nhãn người nhận](data/migrations/UC-22-doi-tuong-nhan-qua.sql) |
+| Cơ sở dữ liệu (ERD) | [erd.drawio](docs/diagrams/erd.drawio) | ERD gồm 25 bảng. Xem mã SQL tạo [bảng phân loại hộp quà theo đối tượng nhận](data/migrations/UC-22-doi-tuong-nhan-qua.sql) |
 | Biểu đồ lớp (Class) | [class-diagram.drawio](docs/diagrams/class-diagram.drawio) | Gồm hai trang “Lớp thực thể” và “Lớp xử lý nghiệp vụ” |
 
 ## 3. Công nghệ và dịch vụ tích hợp
@@ -145,7 +147,7 @@ corporate-gifting-ecommerce/
 
 Nếu đã có bảng đơn hàng, xem [hướng dẫn nâng cấp UC-08](data/README.md#uc-08-phân-bổ-quà-theo-điểm-giao) trước khi bật Backend để lưu từng mẫu quà theo điểm giao.
 
-Nếu dùng schema cũ có bảng `chiet_khau_b2b`, xem [hướng dẫn chuyển đổi UC-10](data/README.md) trước khi chạy Backend. Bỏ qua nếu schema đã chuyển đổi.
+Nếu cơ sở dữ liệu vẫn còn bảng `chiet_khau_b2b`, xem [hướng dẫn chuyển đổi UC-10](data/README.md) trước khi chạy Backend.
 
 ### Yêu cầu môi trường
 
@@ -155,7 +157,7 @@ Nếu dùng schema cũ có bảng `chiet_khau_b2b`, xem [hướng dẫn chuyển
 
 ### Các bước khởi chạy
 
-Trước khi chạy Backend, [chọn cách tạo mới hoặc nâng cấp MySQL](data/README.md#kiểm-tra-trước-khi-chạy-backend). Nếu đã có dữ liệu, chạy [SQL chỉ đọc](data/kiem-tra-cau-truc.sql) và [kiểm tra đơn chờ thanh toán](data/README.md#uc-08-hủy-đơn-quá-hạn). Tác vụ hủy đơn áp dụng cả cho đơn cũ ở dev và prod.
+Trước khi chạy Backend, [chọn cách tạo mới hoặc nâng cấp MySQL](data/README.md#kiểm-tra-trước-khi-chạy-backend). Nếu đã có dữ liệu, chạy [SQL chỉ đọc](data/kiem-tra-cau-truc.sql) và [kiểm tra đơn chờ thanh toán](data/README.md#uc-08-hủy-đơn-quá-hạn). **Lưu ý** Khi Backend chạy, các đơn cũ đã quá hạn cũng có thể bị hủy tự động ở cả môi trường phát triển và môi trường vận hành.
 
 Nếu chưa có `.env`, sao chép [.env.example](.env.example) thành `.env` ở thư mục gốc. Điền thông tin kết nối MySQL và `JWT_SECRET` ngẫu nhiên dài ít nhất 32 byte. Với MySQL cục bộ, dùng đúng mật khẩu đã đặt cho `app_user`. Không đưa `.env` vào Git.
 
@@ -197,7 +199,7 @@ Khi triển khai, cấp các biến trong [.env.example](.env.example) qua môi 
 
 ## 6. Tài liệu dự án và tiến độ
 
-### Bảng tài liệu trọng tâm
+### Tài liệu chính của dự án
 
 | Nhóm tài liệu | Liên kết | Nội dung chính |
 | :--- | :--- | :--- |

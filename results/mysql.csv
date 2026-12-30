@@ -1,0 +1,6 @@
+suite,tests,failures,errors,skipped,seconds
+vn.quatangviet.backend.service.catalog.LocalEvidenceTest,1,0,0,0,29.446
+vn.quatangviet.backend.service.catalog.RecommendationIntegrationTest,18,0,0,0,7.616
+vn.quatangviet.backend.service.order.OrderGreetingQrTest,12,0,0,0,7.863
+vn.quatangviet.backend.service.payment.PaymentConcurrencyTest,20,0,0,0,5.796
+vn.quatangviet.backend.service.premium.PremiumIntegrationTest,11,0,0,0,7.509
