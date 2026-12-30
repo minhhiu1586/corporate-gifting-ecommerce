@@ -11,7 +11,9 @@ import vn.quatangviet.backend.controller.AbstractWebContractTest;
 import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.service.auth.JwtService;
 
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -26,6 +28,16 @@ class ShipmentApiContractTest extends AbstractWebContractTest {
             """;
 
     @Autowired private JwtService jwt;
+
+    @Test
+    void documentsRequiredOrderFields() throws Exception {
+        mvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.paths['/api/v1/orders'].post.requestBody.content['application/json'].schema['$ref']")
+                        .value("#/components/schemas/OrderCreateRequest"))
+                .andExpect(jsonPath("$.components.schemas.OrderCreateRequest.required",
+                        containsInAnyOrder("shipments", "tongThanhToanDaXem")));
+    }
 
     @ParameterizedTest
     @ValueSource(strings = {QUOTE, ORDER})

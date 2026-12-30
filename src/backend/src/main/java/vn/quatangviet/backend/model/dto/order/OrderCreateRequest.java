@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public record OrderCreateRequest(
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
         @NotEmpty(message = "Vui lòng nhập ít nhất một địa chỉ giao hàng")
         @Valid
         List<@NotNull(message = "Vui lòng bổ sung điểm giao hàng") OrderShipmentRequest> shipments,
