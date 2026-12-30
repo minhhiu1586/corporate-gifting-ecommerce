@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import vn.quatangviet.backend.model.entity.HopQua;
+import vn.quatangviet.backend.model.entity.DoiTuongNhan;
 import vn.quatangviet.backend.model.entity.TrangThaiDon;
 import vn.quatangviet.backend.model.dto.catalog.GiftCandidate;
 
@@ -80,9 +81,11 @@ public interface HopQuaRepository extends JpaRepository<HopQua, Long>, JpaSpecif
                     where t.hopQua = h and t.trangThai = true and t.soLuongToiThieu <= :quantity)
             where h.trangThai = 'ACTIVE' and c.trangThai = true and h.tonKho >= :quantity
                 and (:logo = false or h.choPhepCaNhanHoa = true)
+                and (:recipient is null or :recipient member of h.doiTuongNhan)
                 and (:event = '' or lower(c.dipLe) = lower(:event))
             """)
-    List<GiftCandidate> findGiftCandidates(int quantity, String event, boolean logo, TrangThaiDon delivered);
+    List<GiftCandidate> findGiftCandidates(int quantity, String event, boolean logo,
+                                            DoiTuongNhan recipient, TrangThaiDon delivered);
 
     Optional<HopQua> findByDuongDanSlugAndTrangThai(String duongDanSlug, String trangThai);
 

@@ -268,10 +268,16 @@ Kim Cương và Phúc thống nhất cách ghi nhận hiển thị, nhấp và t
 
 ### Bàn giao 14.6.2
 
-Phúc dùng [API-72 đến 75](specs/03-erd-api-spec.md#danh-sách-khám-phá-sản-phẩm) cho chi tiết quà và trang chủ. Ẩn khối rỗng, chỉ gọi hai API riêng sau đăng nhập và xóa dữ liệu riêng khi đổi tài khoản. Khi mở thành công trang chi tiết, gửi API-31 với product_view, maDoiTuong bằng maHopQua và Bearer nếu đã đăng nhập. Không tính lần hiển thị thẻ gợi ý là lượt xem chi tiết. Kim Cương kiểm tra sự kiện theo hợp đồng M5.3 hiện có. Phần nhãn người nhận chờ thống nhất ở 14.6.3.
+Phúc dùng [API-72 đến 75](specs/03-erd-api-spec.md#danh-sách-khám-phá-sản-phẩm) cho chi tiết quà và trang chủ. Ẩn khối rỗng, chỉ gọi hai API riêng sau đăng nhập và xóa dữ liệu riêng khi đổi tài khoản. Khi mở thành công trang chi tiết, gửi API-31 với product_view, maDoiTuong bằng maHopQua và Bearer nếu đã đăng nhập. Không tính lần hiển thị thẻ gợi ý là lượt xem chi tiết. Kim Cương kiểm tra sự kiện theo hợp đồng M5.3 hiện có. Xem [nhóm người nhận](specs/03-erd-api-spec.md#nhóm-người-nhận-quà) cho 14.6.3.
 
-### Kế hoạch Gemini Free Tier cho M2.1.3
+### Kế hoạch thử chatbot cho M2.1.3
 
-Hiếu kiểm tra mô hình, giới hạn và điều khoản Free Tier trên Google AI Studio trước khi thử, dùng dự án chưa bật thanh toán và khóa riêng trong môi trường Backend. Chưa chọn mã mô hình cố định. Không đưa khóa vào Frontend, Git hay nhật ký.
+Hiếu đã thử hai yêu cầu giả lập với deepseek-v4.1-flash qua ModelAPI.vn. Chưa tích hợp vào Backend. Cần xác minh điều khoản sử dụng và xử lý dữ liệu trước khi mở cho khách. Gemini Free Tier là phương án dự phòng. Không đưa khóa vào Frontend, Git hay nhật ký.
 
 Chỉ tư vấn quà và chính sách đã duyệt. Backend giới hạn chức năng chỉ đọc, kiểm tra đầu vào và đầu ra, từ chối yêu cầu lập trình hoặc đổi vai trò. Không gửi lịch sử cá nhân, đơn hàng hoặc thông tin liên hệ cho Gemini. Giá và tồn kho lấy từ Backend. Giới hạn độ dài, số lượt theo tài khoản, phiên, IP và tổng hạn mức. Khi lỗi hoặc hết hạn mức, Phúc giữ bộ lọc API-71. Kiểm thử câu hỏi ngoài phạm vi, độ chính xác, độ trễ và lỗi 429 trước khi mở cho khách.
+
+### Bàn giao 14.6.3
+
+1. Hiếu kiểm tra bản sao và áp dụng [bước 13](../data/README.md) trước khi triển khai Backend mới. API-10 cũng cần bảng nhãn.
+2. Kim Cương bổ sung nhãn cho quà mẫu đúng đối tượng. Khi tính doanh thu tránh đếm lặp sản phẩm có nhiều nhãn.
+3. Phúc cho quản trị viên chọn nhiều nhãn qua API-39, đọc lại từ API-10. Khi khách lọc qua API-71 chỉ gửi một mã, bỏ tham số khi chọn tất cả. Thử quà không nhãn, nhiều nhãn và khi không có kết quả trước khi bật bộ lọc.

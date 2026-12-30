@@ -8,5 +8,6 @@ public record ProductDetailResponse(
         ProductSummaryResponse hopQua,
         String moTaChiTiet,
         JsonNode thanhPhanCombo,
-        List<QuantityDiscountDto> chietKhauSoLuong) {
+        List<QuantityDiscountDto> chietKhauSoLuong,
+        List<String> doiTuongNhan) {
 }

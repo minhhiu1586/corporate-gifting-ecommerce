@@ -36,15 +36,17 @@ public class RecommendationService {
     }
 
     @Transactional(readOnly = true)
-    public List<GiftRecommendation> recommend(Long user, int quantity, long budget, String occasion, boolean logo) {
+    public List<GiftRecommendation> recommend(Long user, int quantity, long budget, String occasion,
+                                              boolean logo, String recipient) {
         if (quantity <= 0 || budget <= 0)
             throw new AppException(ErrorCode.VALIDATION_ERROR, "Số lượng và ngân sách phải lớn hơn 0");
         String event = occasion == null ? "" : occasion.strip();
         if (event.length() > 50)
             throw new AppException(ErrorCode.VALIDATION_ERROR, "Tên dịp tặng tối đa 50 ký tự");
+        var label = RecipientLabels.parse(recipient);
         boolean member = logo && user != null && membership.isActive(user);
         BigDecimal ceiling = BigDecimal.valueOf(budget);
-        return products.findGiftCandidates(quantity, event, logo, TrangThaiDon.DELIVERED).stream()
+        return products.findGiftCandidates(quantity, event, logo, label, TrangThaiDon.DELIVERED).stream()
                 .sorted(RANK)
                 .map(gift -> quote(gift, quantity, logo, member))
                 .filter(gift -> gift.tongDuKien().compareTo(ceiling) <= 0)

@@ -47,7 +47,8 @@ public class AdminProductController {
 
     @Operation(tags = "Quản trị", summary = "Tạo hộp quà mới",
         description = "Bỏ qua chietKhauSoLuong hoặc gửi null để giảm 5% từ 10 hộp, 10% từ 30 hộp và 15% từ 100 hộp. "
-                + "Gửi [] để tắt chiết khấu hoặc gửi danh sách riêng thay cho các mức mặc định.")
+                + "Gửi [] để tắt chiết khấu hoặc gửi danh sách riêng thay cho các mức mặc định. "
+                + "doiTuongNhan là danh sách mã nhóm người nhận, mặc định rỗng.")
     @ApiResponse(responseCode = "201", description = "Tạo hộp quà thành công", useReturnTypeSchema = true)
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -63,7 +64,8 @@ public class AdminProductController {
 
     @Operation(tags = "Quản trị", summary = "Cập nhật thông tin hộp quà",
         description = "Bỏ qua chietKhauSoLuong hoặc gửi null để giữ các mức hiện tại. "
-                + "Gửi [] để tắt chiết khấu hoặc gửi danh sách mới thay toàn bộ các mức cũ.")
+                + "Gửi [] để tắt chiết khấu hoặc gửi danh sách mới thay toàn bộ các mức cũ. "
+                + "Bỏ qua doiTuongNhan hoặc gửi null để giữ nhãn, gửi [] để xóa hết nhãn.")
     @ApiResponse(responseCode = "200", description = "Cập nhật hộp quà thành công", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "404", ref = "#/components/responses/NotFound")
     @PatchMapping("/{id}")

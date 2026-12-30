@@ -162,3 +162,7 @@ Khách nhập số hộp và ngân sách cho cả đơn. Nếu chọn dịp ho�
 ### Khám phá quà ngoài bộ lọc ngân sách
 
 API-72 đến 75 trả tối đa 8 quà còn hàng mỗi danh sách. Khách có thể xem quà tương tự hoặc bán chạy. Chỉ người mua đăng nhập được xem lịch sử của mình trong 30 ngày và danh sách dành cho mình. Khi chưa có lịch sử, ưu tiên quà bán chạy rồi quà mới. Các danh sách này dùng giá cơ bản, không thay báo giá API-71.
+
+### Chọn người nhận
+
+Quản trị viên gắn nhiều nhãn cho một hộp quà. Nếu khách chọn nhóm người nhận, chỉ gợi ý quà đã gắn đúng nhãn. Nếu không có kết quả, cho khách chủ động bỏ bộ lọc. Không suy đoán nhóm người nhận từ dữ liệu cá nhân.

@@ -66,7 +66,8 @@ public class CatalogMapper {
                 toProductSummary(product),
                 product.getMoTaChiTiet(),
                 parseComboJson(product.getThanhPhanCombo()),
-                discountDtos
+                discountDtos,
+                product.getDoiTuongNhan()
         );
     }
 
@@ -76,7 +77,8 @@ public class CatalogMapper {
                 product.getMaSku(),
                 product.getTenHopQua(),
                 product.getDuongDanSlug(),
-                product.getTrangThai()
+                product.getTrangThai(),
+                product.getDoiTuongNhan()
         );
     }
 

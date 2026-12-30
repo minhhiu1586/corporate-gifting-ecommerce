@@ -1,7 +1,7 @@
 # Kế hoạch kiểm thử phần mềm (IEEE 829) và hướng dẫn kiểm thử bằng F12
 
 Hệ thống: Quà Tặng Việt (Hệ thống TMĐT Quà tặng doanh nghiệp và Cá nhân hóa thiệp, chữ ký điện tử).
-Tài liệu đi kèm bảng tính thực thi: [danh-sach-test-case.xlsx](danh-sach-test-case.xlsx) (gồm 69 ca kiểm thử phủ đủ 8 Use Case ưu tiên, UC-21, UC-22 và bảng Checklist F12 DevTools).
+Tài liệu đi kèm bảng tính thực thi: [danh-sach-test-case.xlsx](danh-sach-test-case.xlsx) (gồm 72 ca kiểm thử phủ đủ 8 Use Case ưu tiên, UC-21, UC-22 và bảng Checklist F12 DevTools).
 
 ## 1. Mục tiêu và 4 mức độ kiểm thử
 

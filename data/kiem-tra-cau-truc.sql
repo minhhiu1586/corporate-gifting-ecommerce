@@ -5,6 +5,8 @@ WITH
 expected_columns AS (
     SELECT * FROM JSON_TABLE(
         '[
+            ["hop_qua_doi_tuong","ma_hop_qua","bigint","NO"],
+            ["hop_qua_doi_tuong","doi_tuong","enum(''BAN_BE'',''CAP_TREN'',''DOI_TAC'',''GIA_DINH'',''KHACH_HANG'',''NGUOI_YEU'',''NHAN_VIEN'',''THAY_CO'')","NO"],
             ["anh_danh_gia","ma_anh","bigint","NO"],
             ["anh_danh_gia","ma_danh_gia","bigint","NO"],
             ["anh_danh_gia","public_id","varchar(100)","NO"],
@@ -275,6 +277,8 @@ expected_columns AS (
 expected_indexes AS (
     SELECT * FROM JSON_TABLE(
         '[
+            ["hop_qua_doi_tuong","PRIMARY","ma_hop_qua,doi_tuong"],
+            ["hop_qua_doi_tuong","INDEX","doi_tuong,ma_hop_qua"],
             ["anh_danh_gia","PRIMARY","ma_anh"],
             ["anh_danh_gia","UNIQUE","public_id"],
             ["anh_danh_gia","INDEX","ma_danh_gia,ma_anh"],
@@ -381,6 +385,7 @@ expected_fk AS (
             ["diem_giao_hang","ma_don_hang","don_hang","ma_don_hang","RESTRICT"],
             ["thiet_ke_ca_nhan","ma_hop_qua","hop_qua","ma_hop_qua","RESTRICT"],
             ["thiet_ke_ca_nhan","ma_nguoi_dung","nguoi_dung","ma_nguoi_dung","RESTRICT"],
+            ["hop_qua_doi_tuong","ma_hop_qua","hop_qua","ma_hop_qua","RESTRICT"],
             ["anh_danh_gia","ma_danh_gia","danh_gia_hop_qua","ma_danh_gia","RESTRICT"],
             ["danh_gia_hop_qua","ma_don_hang","don_hang","ma_don_hang","RESTRICT"],
             ["danh_gia_hop_qua","ma_hop_qua","hop_qua","ma_hop_qua","RESTRICT"],

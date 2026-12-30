@@ -265,6 +265,64 @@ class RecommendationIntegrationTest {
         return data.findValues("maHopQua").stream().map(JsonNode::asLong).toList();
     }
 
+    @Test
+    void recipientFilterOnlyReturnsMatchingGiftsAndPreservesUnfilteredResults() throws Exception {
+        var tagged = gift(100, 80, true);
+        gift(100, 80, true);
+        var admin = user("ADMIN");
+        String path = "/api/v1/admin/products/" + tagged.getMaHopQua();
+        String labels = "{\"doiTuongNhan\":[\"NHAN_VIEN\",\"DOI_TAC\"]}";
+        writeProduct("PATCH", path, labels, buyer, 403);
+        writeProduct("PATCH", path, labels, admin, 200);
+        assertThat(items("5000", false).size()).isEqualTo(2);
+        for (String label : List.of("NHAN_VIEN", "DOI_TAC")) {
+            var matches = items("5000&doiTuongNhan=" + label, false);
+            assertThat(matches.size()).isOne();
+            assertThat(matches.at("/0/maHopQua").asLong()).isEqualTo(tagged.getMaHopQua());
+        }
+        assertThat(items("5000&doiTuongNhan=THAY_CO", false).size()).isZero();
+        assertThat(items("4999&doiTuongNhan=DOI_TAC", false).size()).isZero();
+        get(query + "5000&doiTuongNhan=UNKNOWN", false, 400);
+        get(query + "5000&doiTuongNhan=", false, 400);
+    }
+
+    @Test
+    void adminCreatesReplacesAndClearsLabelsWithoutBreakingOlderClients() throws Exception {
+        var admin = user("ADMIN");
+        String path = "/api/v1/admin/products";
+        String sku = UUID.randomUUID().toString().substring(0, 12);
+        String body = """
+                {"maDanhMuc":%d,"maSku":"%s","tenHopQua":"Gift %s","giaCoBan":200000,
+                 "tonKho":50,"doiTuongNhan":["THAY_CO","BAN_BE"]}
+                """.formatted(category.getMaDanhMuc(), sku, sku);
+        var product = writeProduct("POST", path, body, admin, 201);
+        String edit = path + "/" + product.get("maHopQua").asLong();
+        String detail = "/api/v1/products/" + product.get("duongDanSlug").asText();
+        var labels = product.get("doiTuongNhan");
+        assertThat(labels.toString()).isEqualTo("[\"BAN_BE\",\"THAY_CO\"]");
+        for (String patch : List.of("{\"tonKho\":60}", "{\"doiTuongNhan\":null}")) {
+            assertThat(writeProduct("PATCH", edit, patch, admin, 200).get("doiTuongNhan")).isEqualTo(labels);
+        }
+        for (String invalid : List.of("[\"DOI_TAC\",\"DOI_TAC\"]", "[null]", "[\"KHAC\"]", "[1]")) {
+            writeProduct("PATCH", edit, "{\"doiTuongNhan\":" + invalid + "}", admin, 400);
+        }
+        assertThat(mapper.readTree(get(detail, false, 200).body()).at("/data/doiTuongNhan")).isEqualTo(labels);
+        var changed = writeProduct("PATCH", edit, "{\"doiTuongNhan\":[\"GIA_DINH\"]}", admin, 200);
+        assertThat(changed.get("doiTuongNhan").toString()).isEqualTo("[\"GIA_DINH\"]");
+        writeProduct("PATCH", edit, "{\"doiTuongNhan\":[]}", admin, 200);
+        assertThat(mapper.readTree(get(detail, false, 200).body()).at("/data/doiTuongNhan").isEmpty()).isTrue();
+    }
+
+    private JsonNode writeProduct(String method, String path, String body, NguoiDung user, int status) throws Exception {
+        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
+                .timeout(Duration.ofSeconds(20)).header("Content-Type", "application/json")
+                .header("Authorization", "Bearer " + jwt.generateAccessToken(user))
+                .method(method, HttpRequest.BodyPublishers.ofString(body)).build();
+        var result = HTTP.send(request, HttpResponse.BodyHandlers.ofString());
+        assertThat(result.statusCode()).as(path).isEqualTo(status);
+        return mapper.readTree(result.body()).get("data");
+    }
+
     private void sale(HopQua gift, int quantity, int stars, boolean hidden) {
         var order = new DonHang();
         order.setSoDonHang(UUID.randomUUID().toString().substring(0, 18));

@@ -107,6 +107,7 @@ public class AdminProductService {
                 ? "ACTIVE"
                 : request.trangThai().trim().toUpperCase(Locale.ROOT));
 
+        RecipientLabels.apply(product, request.doiTuongNhan());
         HopQua saved = products.save(product);
         saveDiscountTiers(saved, tiers);
 
@@ -185,6 +186,7 @@ public class AdminProductService {
             product.setTrangThai(request.trangThai().trim().toUpperCase(Locale.ROOT));
         }
 
+        RecipientLabels.apply(product, request.doiTuongNhan());
         HopQua saved = products.save(product);
 
         if (request.chietKhauSoLuong() != null) {

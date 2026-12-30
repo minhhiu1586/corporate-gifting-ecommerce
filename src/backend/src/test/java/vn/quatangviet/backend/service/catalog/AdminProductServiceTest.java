@@ -97,7 +97,7 @@ class AdminProductServiceTest {
                 List.of(
                         new QuantityDiscountDto(10, new BigDecimal("5.00")),
                         new QuantityDiscountDto(30, new BigDecimal("10.00"))
-                )
+                ), null
         );
 
         AdminProductResponse response = adminProductService.createProduct(request, 99L, "127.0.0.1");
@@ -118,7 +118,7 @@ class AdminProductServiceTest {
 
         AdminProductCreateRequest request = new AdminProductCreateRequest(
                 1L, "HQ-DUP", "Hộp Quà", null, null, null, null,
-                new BigDecimal("500000"), null, 10, null, true, null, null, null);
+                new BigDecimal("500000"), null, 10, null, true, null, null, null, null);
 
         AppException ex = assertThrows(AppException.class,
                 () -> adminProductService.createProduct(request, 99L, "127.0.0.1"));
@@ -138,7 +138,7 @@ class AdminProductServiceTest {
                 List.of(
                         new QuantityDiscountDto(10, new BigDecimal("5.00")),
                         new QuantityDiscountDto(10, new BigDecimal("8.00"))
-                ));
+                ), null);
 
         AppException ex = assertThrows(AppException.class,
                 () -> adminProductService.createProduct(request, 99L, "127.0.0.1"));
@@ -162,7 +162,7 @@ class AdminProductServiceTest {
 
         AdminProductUpdateRequest request = new AdminProductUpdateRequest(
                 null, null, null, null, null, null, null,
-                new BigDecimal("550000"), null, 80, null, null, null, null, null);
+                new BigDecimal("550000"), null, 80, null, null, null, null, null, null);
 
         AdminProductResponse response = adminProductService.updateProduct(20L, request, 99L, "10.0.0.1");
 

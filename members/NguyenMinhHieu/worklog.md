@@ -109,3 +109,7 @@ Cập nhật sau mỗi phiên làm việc hoặc sau khi merge Pull Request.
 ## 30/12/2026. M2.1.2, bước 14.6.2
 
 Bổ sung API-72 đến 75, đọc đơn đã giao và lượt xem gắn với tài khoản. Đạt 472/472 kiểm thử Backend và 11/11 ca UC-22 trên MySQL 9.6 riêng, có kiểm tra HTTP và OpenAPI. Ghi kế hoạch Gemini Free Tier tại docs/ban-giao.md. Chưa tích hợp AI hoặc giao diện. Nhãn người nhận tách sang 14.6.3.
+
+## 30/12/2026. M2.1.2, bước 14.6.3
+
+API-39 quản lý tám nhãn, API-10 trả danh sách nhãn, API-71 lọc đúng một nhóm khi có yêu cầu. Đã thử migration trên bản sao cấu trúc MySQL 9.6 riêng, Hibernate validate và 13/13 ca UC-22 qua HTTP đạt. Toàn bộ Backend đạt 474/474. Chưa chạy trên database nhóm. Còn gắn nhãn dữ liệu mẫu, tích hợp giao diện và cập nhật sơ đồ cho bảng thứ 25.

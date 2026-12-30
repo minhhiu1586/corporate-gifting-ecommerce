@@ -4,7 +4,7 @@
 
 | Nội dung | Nguồn chính |
 |---|---|
-| Bảng, cột và quan hệ trong MySQL 8 | [ERD 24 bảng, 259 cột, 30 khóa ngoại](../diagrams/erd.drawio), [SQL liên kết PayOS](../../data/migrations/UC-14-checkout-url.sql), [SQL bổ sung Premium](../../data/migrations/UC-07-goi-premium.sql), [SQL phân bổ quà](../../data/migrations/UC-08-phan-bo-giao-hang.sql), [SQL đánh giá](../../data/migrations/UC-21-danh-gia-hop-qua.sql), [SQL ảnh](../../data/migrations/UC-21-anh-danh-gia.sql) và [24 entity JPA](../../src/backend/src/main/java/vn/quatangviet/backend/model/entity/) |
+| Bảng, cột và quan hệ trong MySQL 8 | [ERD 24 bảng, 259 cột, 30 khóa ngoại](../diagrams/erd.drawio), [SQL liên kết PayOS](../../data/migrations/UC-14-checkout-url.sql), [SQL bổ sung Premium](../../data/migrations/UC-07-goi-premium.sql), [SQL phân bổ quà](../../data/migrations/UC-08-phan-bo-giao-hang.sql), [SQL đánh giá](../../data/migrations/UC-21-danh-gia-hop-qua.sql), [SQL ảnh](../../data/migrations/UC-21-anh-danh-gia.sql), [SQL nhóm người nhận](../../data/migrations/UC-22-doi-tuong-nhan-qua.sql) và [24 entity JPA](../../src/backend/src/main/java/vn/quatangviet/backend/model/entity/) |
 | Lớp thực thể và lớp xử lý nghiệp vụ | [Class Diagram](../diagrams/class-diagram.drawio) |
 | Luồng dữ liệu mức 0, mức 1 và các hệ thống tích hợp | [DFD](../diagrams/dfd.drawio) và [kiến trúc](../diagrams/architecture.drawio) |
 | Đường dẫn, quyền, dữ liệu gửi nhận và trạng thái tích hợp | [Danh sách API](danh-sach-api.xlsx), trang Danh sách API |
@@ -245,3 +245,11 @@ Bốn API GET dưới `/api/v1` trả 200 với `data.items` gồm tối đa 8 P
 | API-75 | `/me/recently-viewed` | Mỗi quà xuất hiện một lần, theo lượt product_view gần nhất trong 30 ngày, cùng thời điểm thì mã lớn hơn đứng trước. Không ghép lượt ẩn danh theo IP hay phiên. |
 
 API-72 và 73 công khai. API-74 và 75 lấy chủ tài khoản từ Bearer, trả 401 nếu chưa xác thực và 403 nếu sai vai trò hoặc tài khoản bị khóa. Phản hồi riêng dùng Cache-Control no-store. Cửa sổ 30 ngày chỉ giới hạn truy vấn, không thay đổi việc lưu nhật ký.
+
+### Nhóm người nhận quà
+
+Các mã hỗ trợ gồm `NHAN_VIEN` (nhân viên), `DOI_TAC` (đối tác), `KHACH_HANG` (khách hàng), `CAP_TREN` (cấp trên), `GIA_DINH` (gia đình), `BAN_BE` (bạn bè), `NGUOI_YEU` (người yêu) và `THAY_CO` (thầy cô).
+
+- API-39 nhận `"doiTuongNhan": ["DOI_TAC", "CAP_TREN"]`. POST không gửi hoặc gửi null thì tạo quà chưa gắn nhãn. PATCH bỏ qua hoặc gửi null giữ nguyên, mảng mới thay toàn bộ, mảng rỗng gỡ hết. Trả 400 với mã lạ, trùng, rỗng hoặc phần tử null.
+- API-10 và API-39 trả `data.doiTuongNhan` dạng mảng mã, mặc định rỗng. Bảng hop_qua_doi_tuong lưu từng cặp mã quà và nhãn duy nhất bằng ElementCollection. Không cần thêm lớp thực thể.
+- API-71 nhận một tham số tùy chọn, ví dụ `GET /api/v1/products/recommendations?soLuong=50&nganSach=10000000&doiTuongNhan=DOI_TAC`. Chỉ trả quà đúng nhãn và thỏa các bộ lọc khác. Mã lạ hoặc rỗng trả 400. Nếu không có kết quả, trả 200 với mảng rỗng. Bỏ tham số để xem cả quà chưa gắn nhãn.

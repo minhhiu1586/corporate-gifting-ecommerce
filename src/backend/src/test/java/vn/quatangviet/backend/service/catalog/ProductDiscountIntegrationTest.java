@@ -91,7 +91,7 @@ class ProductDiscountIntegrationTest {
     @Test
     void recommendationRouteCannotBeUsedAsProductSlug() {
         var request = new AdminProductCreateRequest(categoryId, "BLOCKED", "Recommendations", null,
-                null, null, null, BigDecimal.valueOf(200000), null, 200, null, true, null, null, List.of());
+                null, null, null, BigDecimal.valueOf(200000), null, 200, null, true, null, null, List.of(), null);
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> admin.createProduct(request, null, "127.0.0.1"))
                 .isInstanceOf(vn.quatangviet.backend.exception.AppException.class)
                 .hasMessage("Vui lòng chọn đường dẫn sản phẩm khác");
@@ -99,13 +99,13 @@ class ProductDiscountIntegrationTest {
 
     private AdminProductResponse create(String sku, List<QuantityDiscountDto> tiers) {
         var request = new AdminProductCreateRequest(categoryId, sku, "Hộp quà " + sku, null,
-                null, null, null, BigDecimal.valueOf(200000), null, 200, null, true, null, null, tiers);
+                null, null, null, BigDecimal.valueOf(200000), null, 200, null, true, null, null, tiers, null);
         return admin.createProduct(request, null, "127.0.0.1");
     }
 
     private void update(AdminProductResponse product, List<QuantityDiscountDto> tiers) {
         var request = new AdminProductUpdateRequest(null, null, null, null, null, null, null,
-                null, null, 180, null, null, null, null, tiers);
+                null, null, 180, null, null, null, null, tiers, null);
         admin.updateProduct(product.maHopQua(), request, null, "127.0.0.1");
     }
 
