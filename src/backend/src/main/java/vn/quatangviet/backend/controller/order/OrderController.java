@@ -65,7 +65,7 @@ public class OrderController {
     @ApiResponse(responseCode = "201", description = "Tạo đơn hàng thành công", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "400", description = "Kiểm tra giỏ hàng, thiết kế, điểm giao, hóa đơn và mã giảm giá")
     @ApiResponse(responseCode = "404", description = "Không tìm thấy hộp quà hoặc thiết kế của bạn")
-    @ApiResponse(responseCode = "409", description = "Không đủ hàng hoặc hộp quà đã ngừng bán")
+    @ApiResponse(responseCode = "409", description = "Tổng tiền thay đổi (ORDER_TOTAL_CHANGED), không đủ hàng hoặc hộp quà đã ngừng bán")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public vn.quatangviet.backend.model.dto.common.ApiResponse<OrderCreateResponse> createOrder(

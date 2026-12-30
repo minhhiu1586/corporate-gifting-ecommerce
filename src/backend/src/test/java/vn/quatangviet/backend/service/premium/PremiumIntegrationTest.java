@@ -252,7 +252,12 @@ class PremiumIntegrationTest {
         moveExpiry(PremiumPlan.now().minusSeconds(1));
         var shipment = new OrderShipmentRequest("Anh Nam", "0901234567", "123 Lê Lợi", null, null,
                 "TP.HCM", new BigDecimal("10.77"), new BigDecimal("106.70"), 2, null);
-        var order = orders.createOrder(owner, new OrderCreateRequest(List.of(shipment), null, false, null, null, null));
+        var stale = new OrderCreateRequest(List.of(shipment), null, false, null, null, null, new BigDecimal("459800"));
+        var error = assertThrows(AppException.class, () -> orders.createOrder(owner, stale));
+        assertThat(error.getErrorCode()).isEqualTo(ErrorCode.ORDER_TOTAL_CHANGED);
+        assertThat(cart.getCart(owner).tongSoLuong()).isEqualTo(2);
+        var order = orders.createOrder(owner, new OrderCreateRequest(List.of(shipment), null, false, null, null, null,
+                new BigDecimal("499800")));
         var detail = queries.getOrderDetail(owner, order.soDonHang());
         assertThat(detail.tongPhuPhiPremium()).isEqualByComparingTo("40000");
         assertThat(order.tongThanhToan()).isEqualByComparingTo(detail.tongPhiShip().add(new BigDecimal("440000")));
@@ -284,7 +289,8 @@ class PremiumIntegrationTest {
         var greeting = qrCodes.createForDesign(qr);
         var shipment = new OrderShipmentRequest("Anh Nam", "0901234567", "123 Lê Lợi", null, null,
                 "TP.HCM", new BigDecimal("10.77"), new BigDecimal("106.70"), 2, null);
-        var order = orders.createOrder(owner, new OrderCreateRequest(List.of(shipment), null, false, null, null, null));
+        var order = orders.createOrder(owner, new OrderCreateRequest(List.of(shipment), null, false, null, null, null,
+                new BigDecimal("459800")));
         var paid = orderRecords.findById(order.maDonHang()).orElseThrow();
         paid.setTrangThai(TrangThaiDon.PAID);
         orderRecords.save(paid);

@@ -151,6 +151,33 @@ class OrderConcurrencyTest {
     }
 
     @Test
+    void missingOrChangedTotalPreservesCartStockAndVoucherUntilConfirmation() {
+        saveStock(2);
+        var buyer = customer();
+        addLine(buyer, 1, null);
+        var voucher = voucher(1);
+        String token = jwt.generateAccessToken(buyer);
+        var shipment = new OrderShipmentRequest("Anh Nam", "0901234567", "123 Lê Lợi", null, null,
+                "TP.HCM", new BigDecimal("10.77"), new BigDecimal("106.70"), 1, null);
+        var body = new java.util.HashMap<String, Object>();
+        body.put("shipments", List.of(shipment));
+        body.put("maVoucher", voucher.getMaCode());
+        assertThat(post(token, "/api/v1/orders", body)).isEqualTo("400 VALIDATION_ERROR");
+        body.put("tongThanhToanDaXem", -1);
+        assertThat(post(token, "/api/v1/orders", body)).isEqualTo("400 VALIDATION_ERROR");
+        for (int stale : List.of(154799, 154801)) {
+            body.put("tongThanhToanDaXem", stale);
+            assertThat(post(token, "/api/v1/orders", body)).isEqualTo("409 ORDER_TOTAL_CHANGED");
+            assertUsage(voucher, 0);
+            verifyState(2, 0, 0, 1);
+        }
+        body.put("tongThanhToanDaXem", new BigDecimal("154800.00"));
+        assertThat(post(token, "/api/v1/orders", body)).isEqualTo("201");
+        assertUsage(voucher, 1);
+        verifyState(1, 1, 1, 0);
+    }
+
+    @Test
     void invalidVoucherRollsBackStockAndPreservesCart() {
         saveStock(2);
         var buyer = customer();
@@ -323,7 +350,10 @@ class OrderConcurrencyTest {
     private String checkout(String token, int quantity, String voucher) {
         var shipment = new OrderShipmentRequest("Anh Nam", "0901234567", "123 Lê Lợi", null, null,
                 "TP.HCM", new BigDecimal("10.77"), new BigDecimal("106.70"), quantity, null);
-        var body = new OrderCreateRequest(List.of(shipment), voucher, false, null, null, null);
+        long shipping = 54_800L + 5_000L * (quantity - 1);
+        long discount = voucher == null ? 0 : 100_000L;
+        var total = BigDecimal.valueOf(200_000L * quantity - discount + shipping);
+        var body = new OrderCreateRequest(List.of(shipment), voucher, false, null, null, null, total);
         return post(token, "/api/v1/orders", body);
     }
 

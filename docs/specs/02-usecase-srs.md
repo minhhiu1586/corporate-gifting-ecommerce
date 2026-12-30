@@ -40,6 +40,8 @@ Premium gồm mẫu Luxury, font nghệ thuật, logo, chữ ký trang trí, vid
 
 ### UC-08. Giao nhiều địa chỉ
 
+Khách xác nhận tổng tiền cuối cùng trước khi đặt. Nếu tổng tiền tăng hoặc giảm, khách xem lại các khoản thay đổi rồi quyết định có đặt tiếp hay không. Lần gửi bị từ chối không tạo đơn, không trừ kho hay lượt voucher và giữ nguyên giỏ hàng, bản nháp.
+
 Cá nhân và doanh nghiệp đều có thể nhập tay nhiều địa chỉ. UC-12 cho phép doanh nghiệp nhập danh sách từ tệp CSV. Mỗi điểm giao nhận số hộp nguyên dương, tổng phân bổ phải bằng số hộp trong đơn.
 
 Mỗi điểm giao cần tên người nhận từ 2 đến 100 ký tự, số điện thoại theo quy tắc đăng ký, địa chỉ chi tiết từ 2 đến 255 ký tự, tỉnh hoặc thành phố và vị trí trên bản đồ. Khách có thể nhập khoảng trắng trong số điện thoại. Phường, xã và quận, huyện chưa bắt buộc.

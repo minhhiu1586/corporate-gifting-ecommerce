@@ -119,7 +119,9 @@ Kim Cương dùng mức giảm đã lưu trên từng dòng đơn khi tổng h�
 
 ### Áp dụng voucher khi thanh toán
 
-Phúc dùng `tongTamTinhThanhToan` từ API-16, trừ `soTienGiam` của API-21 rồi cộng `tongPhiShip` của API-20. Tiền giỏ đã gồm chiết khấu số lượng và phụ phí Premium thực thu. Sau khi tạo đơn, hiển thị `tongThanhToan` của API-22.
+Phúc dùng `tongTamTinhThanhToan` từ API-16, trừ `soTienGiam` của API-21 nếu có voucher rồi cộng `tongPhiShip` của API-20. Tiền giỏ đã gồm chiết khấu số lượng và phụ phí Premium thực thu. Khi khách bấm đặt hàng, gửi đúng số tiền vừa hiển thị trong trường bắt buộc `tongThanhToanDaXem` của API-22, dạng số VND ở cấp ngoài cùng, cùng cấp với `shipments`. Sau khi tạo đơn, hiển thị `tongThanhToan` của API-22.
+
+Nếu thiếu tổng tiền, API-22 trả 400. Khi nhận 409 `ORDER_TOTAL_CHANGED`, giữ nguyên địa chỉ và thông tin đã nhập. Tải lại giỏ, kiểm tra phân bổ rồi tính lại phí giao hàng và voucher. Hiển thị tổng cũ và mới, chờ khách bấm xác nhận lại kể cả khi giá giảm. Không tự gửi lại lệnh đặt đơn. Chỉ chuyển sang thanh toán khi nhận 201.
 
 ### Chia quà theo điểm giao
 

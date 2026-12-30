@@ -57,6 +57,7 @@ public enum ErrorCode {
     DESIGN_NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy thiết kế thiệp"),
     DESIGN_PRODUCT_MISMATCH(HttpStatus.BAD_REQUEST, "Thiết kế này dành cho hộp quà khác"),
     SHIPMENT_QTY_MISMATCH(HttpStatus.BAD_REQUEST, "Tổng số hộp giao không khớp giỏ hàng"),
+    ORDER_TOTAL_CHANGED(HttpStatus.CONFLICT, "Tổng tiền đã đổi. Vui lòng xác nhận lại"),
     INVALID_SHIPMENT_ALLOCATION(HttpStatus.BAD_REQUEST, "Vui lòng kiểm tra cách chia quà"),
     VAT_INFO_REQUIRED(HttpStatus.BAD_REQUEST, "Vui lòng bổ sung thông tin xuất hóa đơn"),
     ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy đơn hàng"),
