@@ -1,3 +1,5 @@
+import type { ProductSummaryResponse } from "@/types/catalog";
+
 export const THEME_KEYS = [
   "default",
   "tet",
@@ -34,6 +36,24 @@ export interface ActiveCampaignResponse {
   ngayKetThuc: string | null;
 }
 
+export interface CampaignVoucherSummary {
+  maVoucher: number;
+  maCode: string;
+  moTa: string | null;
+  loaiGiam: string;
+  giaTriGiam: number;
+  giamToiDa: number | null;
+  donToiThieu: number | null;
+  ngayBatDau: string | null;
+  ngayHetHan: string | null;
+}
+
+export interface CampaignDetailResponse {
+  chiTietChienDich: ActiveCampaignResponse;
+  danhSachHopQua: ProductSummaryResponse[];
+  danhSachVoucher: CampaignVoucherSummary[];
+}
+
 // Tương thích ngược với ThemeContext.tsx (2B) đồng thời mở rộng đủ trường API-06
 export interface ActiveCampaign {
   maChienDich?: number;
@@ -61,7 +81,7 @@ export const SEASONAL_PRESETS: Record<ThemeKey, SeasonalPreset> = {
   default: {
     maChienDich: 0,
     tenChienDich: "Quà Tặng Doanh Nghiệp Chuẩn Gu",
-    duongDanSlug: "doanh-nghiep",
+    duongDanSlug: "",
     dipLe: null,
     nhanDipLe: "Tiêu chuẩn B2B",
     moTaNgan:

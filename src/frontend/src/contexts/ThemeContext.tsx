@@ -29,14 +29,22 @@ export interface ThemeContextValue {
   isPreviewMode: boolean;
   toggleEffect: () => void;
   setPreviewTheme: (key: ThemeKey) => void;
+  resetPreviewTheme: () => void;
 }
 
 const DEFAULT_ACTIVE_CAMPAIGN: ActiveCampaign = {
+  maChienDich: SEASONAL_PRESETS.default.maChienDich,
   tenChienDich: SEASONAL_PRESETS.default.tenChienDich,
+  duongDanSlug: SEASONAL_PRESETS.default.duongDanSlug,
+  dipLe: SEASONAL_PRESETS.default.dipLe,
   khoaGiaoDien: SEASONAL_PRESETS.default.khoaGiaoDien,
   hieuUngDong: SEASONAL_PRESETS.default.hieuUngDong,
   mauChuDao: SEASONAL_PRESETS.default.mauChuDao,
   bannerUrl: SEASONAL_PRESETS.default.bannerUrl,
+  bannerDesktopUrl: SEASONAL_PRESETS.default.bannerDesktopUrl,
+  bannerMobileUrl: SEASONAL_PRESETS.default.bannerMobileUrl,
+  ngayBatDau: SEASONAL_PRESETS.default.ngayBatDau,
+  ngayKetThuc: SEASONAL_PRESETS.default.ngayKetThuc,
 };
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
@@ -78,17 +86,35 @@ function writeStoredEffectPreference(enabled: boolean): void {
 }
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
-  const [campaign, setCampaign] = useState<ActiveCampaign>(
+  const [backendCampaign, setBackendCampaign] = useState<ActiveCampaign>(
     DEFAULT_ACTIVE_CAMPAIGN
   );
+  const [previewThemeKey, setPreviewThemeKey] = useState<ThemeKey | null>(null);
   const [isLoadingCampaign, setIsLoadingCampaign] = useState<boolean>(true);
-  const [isPreviewMode, setIsPreviewMode] = useState<boolean>(false);
   const [prefersReducedMotion, setPrefersReducedMotion] =
     useState<boolean>(false);
   const [effectEnabled, setEffectEnabled] = useState<boolean>(false);
 
-  const themeKey = campaign.khoaGiaoDien;
-  const effectType = campaign.hieuUngDong;
+  const isPreviewMode = previewThemeKey !== null;
+  const themeKey: ThemeKey = previewThemeKey ?? backendCampaign.khoaGiaoDien;
+  const effectType: EffectType = previewThemeKey
+    ? SEASONAL_PRESETS[previewThemeKey].hieuUngDong
+    : backendCampaign.hieuUngDong;
+
+  // Giữ nguyên thông tin chiến dịch gốc từ Backend (maChienDich, duongDanSlug, ...)
+  // và chỉ ghi đè thuộc tính hiển thị khi đang bật preview theme
+  const campaign = useMemo<ActiveCampaign>(() => {
+    if (!previewThemeKey) {
+      return backendCampaign;
+    }
+    const preset = SEASONAL_PRESETS[previewThemeKey];
+    return {
+      ...backendCampaign,
+      khoaGiaoDien: preset.khoaGiaoDien,
+      hieuUngDong: preset.hieuUngDong,
+      mauChuDao: preset.mauChuDao,
+    };
+  }, [backendCampaign, previewThemeKey]);
 
   // Đồng bộ thuộc tính data-theme lên thẻ <html>
   useEffect(() => {
@@ -128,8 +154,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     async function loadActiveCampaign(): Promise<void> {
       const active = await getActiveCampaign();
       if (isMounted) {
-        setCampaign(active);
-        setIsPreviewMode(false);
+        setBackendCampaign(active);
         setIsLoadingCampaign(false);
       }
     }
@@ -156,15 +181,11 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   }, [prefersReducedMotion]);
 
   const setPreviewTheme = useCallback((key: ThemeKey) => {
-    const preset = SEASONAL_PRESETS[key];
-    setCampaign({
-      tenChienDich: preset.tenChienDich,
-      khoaGiaoDien: preset.khoaGiaoDien,
-      hieuUngDong: preset.hieuUngDong,
-      mauChuDao: preset.mauChuDao,
-      bannerUrl: preset.bannerUrl,
-    });
-    setIsPreviewMode(true);
+    setPreviewThemeKey(key);
+  }, []);
+
+  const resetPreviewTheme = useCallback(() => {
+    setPreviewThemeKey(null);
   }, []);
 
   const value = useMemo<ThemeContextValue>(
@@ -178,6 +199,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
       isPreviewMode,
       toggleEffect,
       setPreviewTheme,
+      resetPreviewTheme,
     }),
     [
       campaign,
@@ -189,6 +211,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
       isPreviewMode,
       toggleEffect,
       setPreviewTheme,
+      resetPreviewTheme,
     ]
   );
 

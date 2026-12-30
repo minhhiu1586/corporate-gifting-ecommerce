@@ -4,7 +4,14 @@ import {
   isThemeKey,
   SEASONAL_PRESETS,
   type ActiveCampaignResponse,
+  type CampaignDetailResponse,
+  type CampaignVoucherSummary,
 } from "@/types/campaign";
+import type { ProductSummaryResponse } from "@/types/catalog";
+
+const RAW_SERVER_API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
+const SERVER_API_BASE_URL = RAW_SERVER_API_URL.replace(/\/+$/, "");
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -40,6 +47,28 @@ function readNumberField(
     }
   }
   return 0;
+}
+
+function readNullableNumberField(
+  record: Record<string, unknown>,
+  keys: ReadonlyArray<string>
+): number | null {
+  for (const key of keys) {
+    const candidate = record[key];
+    if (candidate === null || candidate === undefined) {
+      continue;
+    }
+    if (typeof candidate === "number" && Number.isFinite(candidate)) {
+      return candidate;
+    }
+    if (typeof candidate === "string" && candidate.trim().length > 0) {
+      const parsed = Number(candidate);
+      if (Number.isFinite(parsed)) {
+        return parsed;
+      }
+    }
+  }
+  return null;
 }
 
 function toDefaultCampaign(): ActiveCampaignResponse {
@@ -84,7 +113,11 @@ export function normalizeActiveCampaign(raw: unknown): ActiveCampaignResponse {
     ? rawEffect
     : matchedPreset.hieuUngDong;
 
-  const maChienDich = readNumberField(raw, ["maChienDich", "ma_chien_dich", "id"]);
+  const maChienDich = readNumberField(raw, [
+    "maChienDich",
+    "ma_chien_dich",
+    "id",
+  ]);
 
   const tenChienDich =
     readStringField(raw, ["tenChienDich", "ten_chien_dich", "name", "title"]) ??
@@ -141,6 +174,77 @@ export function normalizeActiveCampaign(raw: unknown): ActiveCampaignResponse {
   };
 }
 
+function normalizeCampaignVoucher(raw: unknown): CampaignVoucherSummary | null {
+  if (!isRecord(raw)) {
+    return null;
+  }
+
+  const maCode = readStringField(raw, ["maCode", "ma_code", "code"]);
+  if (!maCode) {
+    return null;
+  }
+
+  return {
+    maVoucher: readNumberField(raw, ["maVoucher", "ma_voucher", "id"]),
+    maCode,
+    moTa: readStringField(raw, ["moTa", "mo_ta", "description"]),
+    loaiGiam:
+      readStringField(raw, ["loaiGiam", "loai_giam", "discountType"]) ??
+      "FIXED",
+    giaTriGiam: readNumberField(raw, [
+      "giaTriGiam",
+      "gia_tri_giam",
+      "discountValue",
+    ]),
+    giamToiDa: readNullableNumberField(raw, [
+      "giamToiDa",
+      "giam_toi_da",
+      "maxDiscount",
+    ]),
+    donToiThieu: readNullableNumberField(raw, [
+      "donToiThieu",
+      "don_toi_thieu",
+      "minOrderAmount",
+    ]),
+    ngayBatDau: readStringField(raw, ["ngayBatDau", "ngay_bat_dau"]),
+    ngayHetHan: readStringField(raw, ["ngayHetHan", "ngay_het_han"]),
+  };
+}
+
+/**
+ * Helper fetch an toàn trên Server (Server Component, generateMetadata, sitemap.ts):
+ * - Có timeout 4s chống treo build
+ * - Bắt mọi lỗi (404, 5xx, ECONNREFUSED khi Backend chưa bật) và trả về null
+ */
+export async function fetchApiServerSafe<T>(
+  endpoint: string,
+  revalidateSeconds = 60
+): Promise<T | null> {
+  const prefixed = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
+  const url = `${SERVER_API_BASE_URL}${prefixed}`;
+
+  try {
+    const response = await fetch(url, {
+      method: "GET",
+      signal: AbortSignal.timeout(4000),
+      next: { revalidate: revalidateSeconds },
+    });
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const payload: unknown = await response.json();
+    if (isRecord(payload) && payload.success === true && "data" in payload) {
+      return payload.data as T;
+    }
+
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export async function getActiveCampaign(): Promise<ActiveCampaignResponse> {
   try {
     const response = await apiRequest<unknown>("/campaigns/active", {
@@ -152,4 +256,56 @@ export async function getActiveCampaign(): Promise<ActiveCampaignResponse> {
     // Fallback an toàn khi Backend chưa mở API-06 (404) hoặc mất mạng
     return toDefaultCampaign();
   }
+}
+
+export async function getActiveCampaignServer(): Promise<ActiveCampaignResponse | null> {
+  const raw = await fetchApiServerSafe<unknown>("/campaigns/active");
+  if (!raw || !isRecord(raw)) {
+    return null;
+  }
+  const normalized = normalizeActiveCampaign(raw);
+  if (!normalized.duongDanSlug) {
+    return null;
+  }
+  return normalized;
+}
+
+export async function getCampaignBySlug(
+  slug: string
+): Promise<CampaignDetailResponse | null> {
+  const trimmedSlug = slug.trim();
+  if (!trimmedSlug) {
+    return null;
+  }
+
+  const raw = await fetchApiServerSafe<unknown>(
+    `/campaigns/${encodeURIComponent(trimmedSlug)}`
+  );
+
+  if (!raw || !isRecord(raw) || !isRecord(raw.chiTietChienDich)) {
+    return null;
+  }
+
+  const chiTietChienDich = normalizeActiveCampaign(raw.chiTietChienDich);
+
+  const danhSachHopQua = Array.isArray(raw.danhSachHopQua)
+    ? (raw.danhSachHopQua as ProductSummaryResponse[])
+    : [];
+
+  const rawVouchers = Array.isArray(raw.danhSachVoucher)
+    ? raw.danhSachVoucher
+    : [];
+  const danhSachVoucher: CampaignVoucherSummary[] = [];
+  for (const item of rawVouchers) {
+    const parsed = normalizeCampaignVoucher(item);
+    if (parsed) {
+      danhSachVoucher.push(parsed);
+    }
+  }
+
+  return {
+    chiTietChienDich,
+    danhSachHopQua,
+    danhSachVoucher,
+  };
 }
