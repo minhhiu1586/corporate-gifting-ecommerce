@@ -37,14 +37,13 @@ public class PricingCalculator {
         Map<MucGioHang, BigDecimal> lineDiscounts = new HashMap<>();
         BigDecimal subtotal = BigDecimal.ZERO;
         BigDecimal totalDiscount = BigDecimal.ZERO;
-        int totalBoxes = 0;
+        int totalBoxes = OrderLimits.quantity(cartItems, 0);
 
         for (var group : byProduct.entrySet()) {
             var items = group.getValue();
             int quantity = items.stream().mapToInt(MucGioHang::getSoLuong).sum();
             BigDecimal rate = resolveDiscountPercent(group.getKey(), quantity);
             rates.put(group.getKey(), rate);
-            totalBoxes += quantity;
             subtotal = subtotal.add(unitPrice(items.get(0)).multiply(BigDecimal.valueOf(quantity)));
             totalDiscount = totalDiscount.add(allocateDiscount(items, rate, lineDiscounts));
         }

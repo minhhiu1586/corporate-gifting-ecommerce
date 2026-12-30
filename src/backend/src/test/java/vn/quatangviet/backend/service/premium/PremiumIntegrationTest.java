@@ -150,6 +150,8 @@ class PremiumIntegrationTest {
         var expiry = premium.status(owner).hetHanLuc();
         purchases.confirm(code, PremiumPlan.PRICE, true);
         assertThat(premium.status(owner).hetHanLuc()).isEqualTo(expiry);
+        assertThat(sql.queryForObject("select count(*) from nhat_ky_an_toan where ma_nguoi_dung=? "
+                + "and loai_canh_bao='PREMIUM_LATE_CONFIRMATION'", Integer.class, owner)).isOne();
     }
 
     @Test

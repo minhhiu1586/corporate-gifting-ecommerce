@@ -89,6 +89,25 @@ class PayOsVietQrGatewayTest {
     }
 
     @ParameterizedTest
+    @CsvSource({"100000,true,PAID", "99999,true,UNCONFIRMED", "100000,false,UNCONFIRMED"})
+    void reconcilesOnlyMatchingReceipts(int received, boolean signed, PaymentLinkState expected) {
+        var payment = new ThanhToan();
+        payment.setMaGiaoDich("123");
+        payment.setSoTien(new BigDecimal("100000"));
+        var response = new ObjectMapper().createObjectNode().put("code", "00");
+        var data = response.putObject("data").put("orderCode", 123).put("status", "PAID")
+                .put("amount", 100000).put("amountPaid", 100000).put("amountRemaining", 0);
+        data.putArray("transactions").addObject().put("reference", "ref1").put("amount", received);
+        var gateway = gateway("test");
+        String signature = new HmacSignatureService().sign(gateway.buildPayOsV2CanonicalPayload(data), "test");
+        response.put("signature", signed ? signature : "invalid");
+        server.expect(requestTo("https://api-merchant.payos.vn/v2/payment-requests/123"))
+                .andRespond(withSuccess(response.toString(), MediaType.APPLICATION_JSON));
+        assertEquals(expected, gateway.linkState(payment));
+        server.verify();
+    }
+
+    @ParameterizedTest
     @CsvSource({
             "EXPIRED,   123, 0,      true,  CLOSED_UNPAID",
             "CANCELLED, 123, 0,      true,  CLOSED_UNPAID",

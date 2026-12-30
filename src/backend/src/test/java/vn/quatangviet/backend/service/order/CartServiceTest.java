@@ -110,6 +110,7 @@ class CartServiceTest {
         var other = line(4, null);
         other.setHopQua(new HopQua());
         other.getHopQua().setMaHopQua(3L);
+        other.getHopQua().setGiaCoBan(BigDecimal.TEN);
         prepareAddition(plain, custom, other);
         when(items.save(plain)).thenReturn(plain);
 

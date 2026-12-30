@@ -1,6 +1,7 @@
 package vn.quatangviet.backend.service.premium;
 
 import org.springframework.stereotype.Service;
+import vn.quatangviet.backend.service.auth.SecurityAuditService;
 import org.springframework.transaction.annotation.Transactional;
 import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.exception.ErrorCode;
@@ -20,8 +21,11 @@ public class PremiumPaymentService {
     private final GiaoDichPremiumRepository purchases;
     private final PremiumService premium;
     private final PaymentGateway gateway;
+    private final SecurityAuditService audit;
 
-    public PremiumPaymentService(GiaoDichPremiumRepository purchases, PremiumService premium, PaymentGateway gateway) {
+    public PremiumPaymentService(GiaoDichPremiumRepository purchases, PremiumService premium, PaymentGateway gateway,
+                                 SecurityAuditService audit) {
+        this.audit = audit;
         this.purchases = purchases;
         this.premium = premium;
         this.gateway = gateway;
@@ -70,7 +74,13 @@ public class PremiumPaymentService {
         if (success && purchase.getHetHanLuc() == null) {
             Long owner = purchase.getNguoiDung().getMaNguoiDung();
             premium.lockOwner(owner);
-            purchase.activate(PremiumPlan.now(), purchases.latestExpiry(owner), PremiumPlan.DAYS);
+            var now = PremiumPlan.now();
+            purchase.activate(now, purchases.latestExpiry(owner), PremiumPlan.DAYS);
+            if (!now.isBefore(purchase.getHanThanhToan())) {
+                audit.recordEvent(purchase.getNguoiDung(), "PREMIUM_LATE_CONFIRMATION", "MEDIUM",
+                        "/api/v1/payments/payos/webhook", "payos",
+                        "Xác nhận gói sau hạn, cần đối soát giao dịch " + code);
+            }
         }
         return new PayOsWebhookResponse(true, "PREMIUM-" + purchase.getId(),
                 purchase.getHetHanLuc() == null ? "pending" : "paid");

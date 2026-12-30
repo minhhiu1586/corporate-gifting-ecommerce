@@ -200,6 +200,12 @@ public class PaymentService {
         return new AppException(ErrorCode.INVALID_PAYMENT_SIGNATURE);
     }
 
+    @Transactional
+    public void reconcileVerifiedPayment(ThanhToan payment) {
+        processPayment(payment.getMaGiaoDich(), null, payment.getSoTien(), true,
+                "{\"source\":\"PAYOS_RECONCILIATION\"}", "scheduler");
+    }
+
     private PayOsWebhookResponse processPayment(String code, String orderNumber, BigDecimal amount,
                                                boolean success, String payload, String clientIp) {
         DonHang order = orders.lockByPaymentCode(code)

@@ -62,7 +62,7 @@ public class CartService {
         long inCart = quantityOf(items, product);
         StockValidator.checkAddition(product, inCart, request.soLuong());
 
-        int totalCartQty = items.stream().mapToInt(MucGioHang::getSoLuong).sum() + request.soLuong();
+        int totalCartQty = OrderLimits.checkCart(items, product.getGiaCoBan(), request.soLuong());
         MucGioHang item = items.stream()
                 .filter(row -> request.maHopQua().equals(row.getHopQua().getMaHopQua()))
                 .filter(row -> Objects.equals(request.maThietKe(), designId(row)))
@@ -80,6 +80,7 @@ public class CartService {
         List<MucGioHang> items = cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(userId);
         long otherLines = quantityOf(items, item.getHopQua()) - item.getSoLuong();
         StockValidator.checkUpdate(item.getHopQua(), otherLines, request.soLuong());
+        OrderLimits.checkCart(items, item.getHopQua().getGiaCoBan(), request.soLuong() - item.getSoLuong());
         if (!Objects.equals(item.getSoLuong(), request.soLuong())) {
             item.setSoLuong(request.soLuong());
             item.markCartChanged();

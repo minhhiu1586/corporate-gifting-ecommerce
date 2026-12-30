@@ -1,5 +1,5 @@
 package vn.quatangviet.backend.service.payment;
 
 public enum PaymentLinkState {
-    OPEN, CLOSED_UNPAID, UNCONFIRMED
+    OPEN, PAID, CLOSED_UNPAID, UNCONFIRMED
 }

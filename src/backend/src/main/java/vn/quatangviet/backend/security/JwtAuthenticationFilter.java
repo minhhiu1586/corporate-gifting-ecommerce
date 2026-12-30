@@ -24,7 +24,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
 
-    public JwtAuthenticationFilter(JwtService jwtService) {
+    private final AccountAccess accounts;
+    private final RestSecurityExceptionHandler errors;
+
+    public JwtAuthenticationFilter(JwtService jwtService, AccountAccess accounts, RestSecurityExceptionHandler errors) {
+        this.accounts = accounts;
+        this.errors = errors;
         this.jwtService = jwtService;
     }
 
@@ -33,12 +38,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                     FilterChain chain) throws ServletException, IOException {
         String header = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (header != null && header.startsWith(BEARER)) {
-            authenticate(header.substring(BEARER.length()));
+            authenticate(header.substring(BEARER.length()), response);
+            if (response.isCommitted()) return;
         }
         chain.doFilter(request, response);
     }
 
-    private void authenticate(String token) {
+    private void authenticate(String token, HttpServletResponse response) throws IOException {
         try {
             Claims claims = jwtService.parseAndValidate(token);
             if (!"ACCESS".equals(claims.get("type", String.class))) {
@@ -46,7 +52,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
 
             Long userId = Long.parseLong(claims.getSubject());
-            var authority = new SimpleGrantedAuthority("ROLE_" + claims.get("role", String.class));
+            String role = claims.get("role", String.class);
+            var rejection = accounts.rejection(userId, role);
+            if (rejection != null) {
+                SecurityContextHolder.clearContext();
+                errors.writeError(response, rejection);
+                response.flushBuffer();
+                return;
+            }
+            var authority = new SimpleGrantedAuthority("ROLE_" + role);
             var authentication = new UsernamePasswordAuthenticationToken(userId, null, List.of(authority));
             SecurityContextHolder.getContext().setAuthentication(authentication);
         } catch (JwtException | IllegalArgumentException ignored) {

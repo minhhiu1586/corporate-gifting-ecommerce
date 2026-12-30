@@ -17,10 +17,6 @@ public interface PaymentGateway {
 
     PaymentLinkState linkState(ThanhToan payment);
 
-    default boolean isClosedWithoutPayment(ThanhToan payment) {
-        return linkState(payment) == PaymentLinkState.CLOSED_UNPAID;
-    }
-
     boolean verifyWebhookSignature(PayOsWebhookRequest webhook);
 
     boolean verifyPayOsV2Signature(JsonNode dataNode, String signature);

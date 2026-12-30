@@ -285,6 +285,20 @@ class RecommendationIntegrationTest {
     }
 
     @Test
+    void oldAccessTokenCannotRetainAdminOrDisabledAccess() throws Exception {
+        var admin = user("ADMIN");
+        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1/admin/ping"))
+                .header("Authorization", "Bearer " + jwt.generateAccessToken(admin)).build();
+        assertThat(HTTP.send(request, HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(200);
+        admin.setVaiTro("KHACH_HANG");
+        users.saveAndFlush(admin);
+        assertThat(HTTP.send(request, HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(401);
+        admin.setTrangThai("INACTIVE");
+        users.saveAndFlush(admin);
+        assertThat(HTTP.send(request, HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(403);
+    }
+
+    @Test
     void privateListsRequireActiveBuyer() throws Exception {
         for (String path : List.of(RECENT, PERSONAL)) get(path, false, 401);
         buyer = user("ADMIN");

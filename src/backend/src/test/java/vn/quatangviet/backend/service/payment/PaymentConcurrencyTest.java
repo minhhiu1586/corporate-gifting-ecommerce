@@ -288,13 +288,25 @@ class PaymentConcurrencyTest {
     }
 
     @Test
+    void verifiedPaymentRecoversMissingWebhookAndIgnoresRetry() {
+        makeOverdue();
+        when(gateway.linkState(any())).thenReturn(PaymentLinkState.PAID);
+        expiry.expireOrders();
+        assertEquals(TrangThaiDon.PAID, currentOrder().getTrangThai());
+        var invoice = currentPayment().getMaXacThucPdf();
+        pay();
+        assertEquals("PAID", currentPayment().getTrangThai());
+        assertEquals(invoice, currentPayment().getMaXacThucPdf());
+    }
+
+    @Test
     void uncertainPayment_keepsOrderUntilConfirmedClosed() {
         makeOverdue();
-        when(gateway.isClosedWithoutPayment(any())).thenThrow(new IllegalStateException());
+        when(gateway.linkState(any())).thenThrow(new IllegalStateException());
         expiry.expireOrders();
         assertEquals(TrangThaiDon.PENDING, currentOrder().getTrangThai());
 
-        org.mockito.Mockito.doReturn(true).when(gateway).isClosedWithoutPayment(any());
+        org.mockito.Mockito.doReturn(PaymentLinkState.CLOSED_UNPAID).when(gateway).linkState(any());
         expiry.expireOrders();
         assertEquals(TrangThaiDon.CANCELLED, currentOrder().getTrangThai());
         assertEquals("FAILED", currentPayment().getTrangThai());
@@ -309,8 +321,9 @@ class PaymentConcurrencyTest {
     void anotherPaymentStillOpen_preventsAutomaticCancellation() {
         makeOverdue();
         newPayment(currentOrder(), "OTHER-" + code);
-        when(gateway.isClosedWithoutPayment(any())).thenAnswer(call ->
-                call.getArgument(0, ThanhToan.class).getMaThanhToan().equals(paymentId));
+        when(gateway.linkState(any())).thenAnswer(call ->
+                call.getArgument(0, ThanhToan.class).getMaThanhToan().equals(paymentId)
+                        ? PaymentLinkState.CLOSED_UNPAID : PaymentLinkState.OPEN);
 
         expiry.expireOrders();
 
@@ -321,11 +334,11 @@ class PaymentConcurrencyTest {
     @Test
     void paymentConfirmedDuringLookup_isNotCancelled() {
         makeOverdue();
-        when(gateway.isClosedWithoutPayment(any())).thenAnswer(call -> {
+        when(gateway.linkState(any())).thenAnswer(call -> {
             if (call.getArgument(0, ThanhToan.class).getMaThanhToan().equals(paymentId)) {
                 pay();
             }
-            return true;
+            return PaymentLinkState.CLOSED_UNPAID;
         });
 
         expiry.expireOrders();

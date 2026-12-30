@@ -54,7 +54,7 @@ public class PayOsVietQrGateway implements PaymentGateway {
     @Override
     public PayOsCreateResponse createPayment(DonHang order, long orderCode) {
         return createPayment(orderCode, order.getTongThanhToan(),
-                buildShortDescription(order.getSoDonHang()), order.hanThanhToan().atZone(ZoneId.systemDefault()));
+                buildShortDescription(order.getSoDonHang()), order.hanThanhToan().atZone(ZoneId.of("Asia/Ho_Chi_Minh")));
     }
 
     @Override
@@ -89,15 +89,31 @@ public class PayOsVietQrGateway implements PaymentGateway {
         }
         JsonNode data = response.path("data");
         String status = data.path("status").asText();
-        boolean unpaid = payment.getMaGiaoDich().equals(data.path("orderCode").asText())
+        boolean verified = payment.getMaGiaoDich().equals(data.path("orderCode").asText())
                 && "VND".equals(data.path("currency").asText("VND"))
                 && data.path("amount").isNumber()
                 && payment.getSoTien().compareTo(data.path("amount").decimalValue()) == 0
                 && data.path("amountPaid").isNumber()
-                && data.path("amountPaid").decimalValue().signum() == 0
-                && data.path("transactions").isArray() && data.path("transactions").isEmpty()
+                && data.path("transactions").isArray()
                 && verifyPayOsV2Signature(data, response.path("signature").asText());
-        if (!unpaid) {
+        if (!verified) return PaymentLinkState.UNCONFIRMED;
+        var received = data.path("amountPaid").decimalValue();
+        var transactions = data.path("transactions");
+        if ("PAID".equals(status) && received.signum() > 0 && received.compareTo(payment.getSoTien()) == 0
+                && data.path("amountRemaining").isNumber() && data.path("amountRemaining").decimalValue().signum() == 0
+                && !transactions.isEmpty()) {
+            BigDecimal total = BigDecimal.ZERO;
+            var references = new java.util.HashSet<String>();
+            for (var entry : transactions) {
+                String reference = entry.path("reference").asText("").strip();
+                if (reference.isEmpty() || !references.add(reference) || !entry.path("amount").isNumber()
+                        || entry.path("amount").decimalValue().signum() <= 0)
+                    return PaymentLinkState.UNCONFIRMED;
+                total = total.add(entry.path("amount").decimalValue());
+            }
+            return total.compareTo(received) == 0 ? PaymentLinkState.PAID : PaymentLinkState.UNCONFIRMED;
+        }
+        if (received.signum() != 0 || !transactions.isEmpty()) {
             return PaymentLinkState.UNCONFIRMED;
         }
         return switch (status) {

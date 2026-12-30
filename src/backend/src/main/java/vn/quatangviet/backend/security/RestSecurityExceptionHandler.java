@@ -35,7 +35,7 @@ public class RestSecurityExceptionHandler implements AuthenticationEntryPoint, A
         writeError(response, ErrorCode.FORBIDDEN);
     }
 
-    private void writeError(HttpServletResponse response, ErrorCode error) throws IOException {
+    void writeError(HttpServletResponse response, ErrorCode error) throws IOException {
         response.setStatus(error.status().value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");

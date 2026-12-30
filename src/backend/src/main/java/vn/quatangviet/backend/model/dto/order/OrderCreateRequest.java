@@ -34,6 +34,6 @@ public record OrderCreateRequest(
         @Schema(description = "Tổng tiền khách xác nhận, gồm phí giao hàng và mọi khoản giảm", example = "253625")
         @NotNull(message = "Vui lòng xác nhận tổng tiền đơn hàng")
         @DecimalMin(value = "0", message = "Tổng tiền không được âm")
-        @Digits(integer = 12, fraction = 2, message = "Vui lòng kiểm tra lại tổng tiền")
+        @Digits(integer = 10, fraction = 2, message = "Vui lòng kiểm tra lại tổng tiền")
         BigDecimal tongThanhToanDaXem) {
 }

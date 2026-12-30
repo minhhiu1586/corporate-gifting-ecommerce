@@ -141,3 +141,9 @@ Thống nhất điều kiện bán từ danh mục đến đặt hàng. Kiểm t
 ## 31/12/2026. Dọn tệp tạm
 
 Đã dọn log JVM, cache, bản kiểm tra 513f9c1 và bốn .gitkeep dư. Giữ dữ liệu thử DeepSeek, ảnh tải lên và cấu hình riêng.
+
+## 31/12/2026. Bước 16, ổn định Backend
+
+Kiểm tra quyền hiện tại, giới hạn số hộp và tiền, đối soát đơn thiếu webhook PayOS và cảnh báo xác nhận Premium muộn. Dùng giờ Việt Nam, sửa nhận diện ngân sách bắt đầu bằng 84 và lưu thời điểm gọi AI trên đĩa. Phiên trò chuyện vẫn ở bộ nhớ.
+
+Maven đạt 535/535 ca. Chạy lại 61 ca trên MySQL 9.6 riêng, gồm kiểm tra Swagger UI và OpenAPI qua HTTP. Nhóm Premium đạt 11/11 khi chạy riêng do giới hạn kết nối. Dùng mô phỏng cho PayOS và DeepSeek. Chưa xác minh trên MySQL 8.0.

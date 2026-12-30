@@ -34,7 +34,7 @@ import vn.quatangviet.backend.service.marketing.BrevoEmailService;
 import vn.quatangviet.backend.service.payment.PaymentGateway;
 
 @ActiveProfiles("test")
-@MockitoBean(types = {PaymentGateway.class, BrevoEmailService.class, MediaUploadService.class})
+@MockitoBean(types = {vn.quatangviet.backend.security.AccountAccess.class, PaymentGateway.class, BrevoEmailService.class, MediaUploadService.class})
 @SpringBootTest(properties = "spring.autoconfigure.exclude="
     + "org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration")
 @AutoConfigureMockMvc

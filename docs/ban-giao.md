@@ -280,14 +280,20 @@ Phúc dùng [API-72 đến 75](specs/03-erd-api-spec.md#danh-sách-khám-phá-s�
 
 **Phúc và Kim Cương** thống nhất cách đo lượt xem, chọn quà và thêm vào giỏ ở M5.2.1 và M5.3.1. API-31 chưa bổ sung loại sự kiện mới. Không lưu câu hỏi, mã phiên hay thông tin liên hệ vào dữ liệu phân tích.
 
-Phiên và hạn mức nằm trong bộ nhớ một tiến trình. Khởi động lại làm mất cả hai. Trước khi chạy nhiều máy cần kho dùng chung và kiểm tra IP thực qua proxy tin cậy. Giới hạn lượt chỉ giúp kiểm soát chi phí, chưa phải trần tiền do nhà cung cấp áp dụng.
+Phiên 30 phút và hạn mức chung của API nằm trong bộ nhớ, mất khi khởi động lại. Trước khi chạy nhiều máy cần kho dùng chung và kiểm tra IP thực qua proxy tin cậy. Giới hạn lượt chỉ giúp kiểm soát chi phí, chưa phải trần tiền do nhà cung cấp áp dụng.
 
 ### Hạn mức nhà cung cấp ở bước 14.7.7
 
-AI_PROVIDER_DAILY_LIMIT mặc định 100 lượt trong 24 giờ trượt cho mỗi tiến trình. Đặt bằng 0 để tắt riêng DeepSeek mà vẫn dùng câu trả lời thường gặp nếu AI_DAILY_LIMIT còn lượt. Tính cả lần gửi gặp lỗi. Khi hết lượt nhà cung cấp, Phúc xử lý UNAVAILABLE như trước. Khi hết lượt chatbot, API trả 429. Các bộ đếm mất khi khởi động lại. Kiểm tra thêm hạn mức tiền trên tài khoản nhà cung cấp.
+AI_PROVIDER_DAILY_LIMIT mặc định 100 lượt trong 24 giờ trượt cho mỗi tiến trình. Đặt bằng 0 để tắt riêng DeepSeek mà vẫn dùng câu trả lời thường gặp nếu AI_DAILY_LIMIT còn lượt. Tính cả lần gửi gặp lỗi. Khi hết lượt nhà cung cấp, Phúc xử lý UNAVAILABLE như trước. Khi hết lượt chatbot, API trả 429. Backend lưu thời điểm gọi DeepSeek vào AI_PROVIDER_QUOTA_FILE (mặc định .chatbot-runtime/provider.calls), không ghi nội dung hay khóa. Chạy một tiến trình và dùng đường dẫn cố định trên ổ lưu bền. Lỗi đọc hoặc ghi sẽ chặn lượt gọi AI. Kiểm tra thêm hạn mức tiền trên tài khoản nhà cung cấp.
 
 ## Bước 15. Kiểm tra trang sản phẩm
 
 Phúc dùng calculateTierPricing trong catalog-utils.ts. Đơn giá hiển thị là giá tham khảo. Không nhân lại đơn giá đã làm tròn để tính tổng. Với 50 hộp giá 222.222đ và mức giảm 10%, tiền hàng là 9.999.990đ. Nếu khách chưa có gói và dùng thiết kế Premium, cộng 1.000.000đ. Khi đặt đơn phải lấy số liệu của giỏ, tính thêm giao hàng và voucher rồi xác nhận tổng đã xem. Chạy node --test tests/catalog-pricing.test.mjs từ src/frontend bằng Node 24.
 
 Trong src/frontend/src/components/layout/StoreLink.tsx, bỏ từng đường dẫn khỏi pendingPages khi trang tương ứng đã sẵn sàng. Hiện có /studio, /cart, /account/events và /admin/dashboard. Nút thêm nhanh chỉ hoạt động khi truyền onQuickAddToCart. Chưa nghiệm thu giỏ hàng, Studio, theo dõi hành vi hoặc Dashboard.
+
+### Kiểm tra sau khi cập nhật Backend bước 16
+
+Khi quyền thay đổi, phiên cũ trả 401. Tài khoản bị vô hiệu hóa trả 403. Giỏ và đơn phải có giá trị dưới 10 tỷ đồng ở từng trường tiền. Nếu vượt giới hạn, khách cần chia đơn.
+
+Backend dùng giờ Việt Nam. Khi thiếu webhook, tác vụ kiểm tra đơn quá hạn có thể ghi nhận giao dịch PayOS đã thu đủ. Với Premium, cảnh báo PREMIUM_LATE_CONFIRMATION cho biết xác nhận đến sau hạn. Kiểm tra thời điểm chuyển khoản trước khi kết luận khách trả muộn. Không cộng thêm ngày bằng tay.

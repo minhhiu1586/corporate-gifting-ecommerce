@@ -23,6 +23,13 @@ final class DeepSeekProvider implements IntentProvider {
             """.formatted(Arrays.toString(DoiTuongNhan.values()));
     private final RestClient client;
     private final String model;
+    private ProviderQuota quota;
+
+    @Value("${AI_PROVIDER_QUOTA_FILE:.chatbot-runtime/provider.calls}")
+    void configureQuota(String file) {
+        quota = new ProviderQuota(java.nio.file.Path.of(file));
+    }
+
     private final ChatWindow calls = new ChatWindow();
 
     @Value("${AI_PROVIDER_DAILY_LIMIT:100}")
@@ -30,6 +37,7 @@ final class DeepSeekProvider implements IntentProvider {
 
     private synchronized boolean reserveCall() {
         var now = java.time.Instant.now();
+        if (quota != null) return quota.reserve(now, dailyLimit);
         if (!calls.permits(now, 30, dailyLimit)) return false;
         calls.add(now);
         return true;

@@ -10,6 +10,7 @@ import vn.quatangviet.backend.model.entity.TrangThaiDon;
 import vn.quatangviet.backend.repository.catalog.HopQuaRepository;
 import vn.quatangviet.backend.service.common.Vnd;
 import vn.quatangviet.backend.service.order.PricingCalculator;
+import vn.quatangviet.backend.service.order.OrderLimits;
 import vn.quatangviet.backend.service.premium.PremiumService;
 
 import java.math.BigDecimal;
@@ -47,9 +48,10 @@ public class RecommendationService {
         boolean member = logo && user != null && membership.isActive(user);
         BigDecimal ceiling = BigDecimal.valueOf(budget);
         return products.findGiftCandidates(quantity, event, logo, label, TrangThaiDon.DELIVERED).stream()
+                .filter(gift -> OrderLimits.fits(gift.price().multiply(BigDecimal.valueOf(quantity))))
                 .sorted(RANK)
                 .map(gift -> quote(gift, quantity, logo, member))
-                .filter(gift -> gift.tongDuKien().compareTo(ceiling) <= 0)
+                .filter(gift -> OrderLimits.fits(gift.tongDuKien()) && gift.tongDuKien().compareTo(ceiling) <= 0)
                 .limit(3)
                 .toList();
     }
