@@ -111,4 +111,7 @@ public abstract class AbstractWebContractTest {
 
     @MockitoBean
     protected DanhGiaHopQuaRepository reviews;
+
+    @MockitoBean
+    protected vn.quatangviet.backend.repository.review.AnhDanhGiaRepository reviewPhotos;
 }

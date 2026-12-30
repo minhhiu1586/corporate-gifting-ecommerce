@@ -7,7 +7,7 @@ Frontend dùng Next.js (App Router) với TypeScript ở chế độ strict. Bac
 - Thư mục và route Next.js dùng `kebab-case`, ví dụ `gift-studio/`, `seasonal-campaigns/`.
 - React Component dùng `PascalCase.tsx`, ví dụ `CardCanvasEditor.tsx`, `SeasonalSnowOverlay.tsx`.
 - Lớp Java trong Spring Boot dùng `PascalCase.java` chia theo tầng và gói con nghiệp vụ (`controller`, `service`, `repository`, `model/entity`, `model/dto`, `mapper`, `security`, `exception`), ví dụ `PaymentService.java`.
-- Cơ sở dữ liệu dùng MySQL 8.0 gồm 23 bảng, gồm [bảng đánh giá](../data/migrations/UC-21-danh-gia-hop-qua.sql) và 22 bảng theo [erd.drawio](diagrams/erd.drawio). Bảng và cột dùng `snake_case` (khai báo bằng `@Table` và `@Column` trong JPA).
+- Cơ sở dữ liệu dùng MySQL 8.0 có 24 bảng, gồm [ảnh đánh giá](../data/migrations/UC-21-anh-danh-gia.sql), [bảng đánh giá](../data/migrations/UC-21-danh-gia-hop-qua.sql) và 22 bảng theo [erd.drawio](diagrams/erd.drawio). Bảng và cột dùng `snake_case` (khai báo bằng `@Table` và `@Column` trong JPA).
 
 ## 2. Định dạng REST API
 

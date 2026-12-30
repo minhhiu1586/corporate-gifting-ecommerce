@@ -61,6 +61,8 @@ public enum ErrorCode {
     INVALID_SHIPMENT_ALLOCATION(HttpStatus.BAD_REQUEST, "Vui lòng kiểm tra cách chia quà"),
     VAT_INFO_REQUIRED(HttpStatus.BAD_REQUEST, "Vui lòng bổ sung thông tin xuất hóa đơn"),
     ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy đơn hàng"),
+    REVIEW_PHOTO_LIMIT(HttpStatus.CONFLICT, "Mỗi đánh giá chỉ được có 5 ảnh"),
+    REVIEW_PHOTO_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy ảnh đánh giá"),
     REVIEW_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy đánh giá này"),
     REVIEW_NOT_DELIVERED(HttpStatus.CONFLICT, "Chỉ đánh giá sau khi nhận hàng"),
     REVIEW_DUPLICATE(HttpStatus.CONFLICT, "Bạn đã đánh giá hộp quà này"),

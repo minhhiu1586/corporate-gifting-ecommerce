@@ -45,6 +45,14 @@ public class DanhGiaHopQua {
     @Column(name = "ngay_cap_nhat", nullable = false)
     private LocalDateTime ngayCapNhat;
 
+    @OneToMany(mappedBy = "danhGia")
+    @org.hibernate.annotations.BatchSize(size = 50)
+    @org.hibernate.annotations.SQLRestriction("xoa_luc is null")
+    @OrderBy("maAnh ASC")
+    private java.util.List<AnhDanhGia> photos = new java.util.ArrayList<>();
+
+    public java.util.List<AnhDanhGia> getPhotos() { return photos; }
+
     protected DanhGiaHopQua() {}
 
     public DanhGiaHopQua(DonHang order, HopQua product, int stars, String comment) {

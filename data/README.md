@@ -67,7 +67,7 @@ Trên máy cá nhân, trỏ `DB_URL` tới database trống riêng. Chạy Backe
 4. Trên bản sao, chọn đúng các bước cần chạy theo bảng dưới. Sau mỗi bước chạy lại SQL kiểm tra. Chỉ áp dụng lên database đích sau khi bản sao đạt và nhóm đã thống nhất thời điểm dừng ghi.
 5. Kiểm tra [đơn chờ cũ](#uc-08-hủy-đơn-quá-hạn) và [giao dịch PayOS](#uc-14-liên-kết-thanh-toán) trước khi khởi động. Với `dev`, đặt `JPA_DDL_AUTO=validate` cho lần chạy xác nhận. Kiểm tra đăng nhập, giỏ hàng và đơn cũ trước khi mở lại cho nhóm.
 
-SQL chỉ đọc metadata của database đang chọn. Mốc đối chiếu là 23 bảng, 254 cột, khóa chính, khóa duy nhất, chỉ mục theo thứ tự cột, 29 khóa ngoại, 7 CHECK và mặc định `da_nhac`. Danh sách trống nghĩa là không phát hiện sai lệch trong phạm vi này. Sáu CHECK địa chỉ, đánh giá và Premium được đối chiếu theo tên và trạng thái bật. Nếu đã sửa thủ công, kiểm tra biểu thức bằng `SHOW CREATE TABLE`. Script không xác nhận dữ liệu nghiệp vụ và không liệt kê mọi đối tượng dư. Cập nhật mốc đối chiếu khi đổi Entity.
+SQL chỉ đọc metadata của database đang chọn. Mốc đối chiếu là 24 bảng, 259 cột, khóa chính, khóa duy nhất, chỉ mục theo thứ tự cột, 30 khóa ngoại, 7 CHECK và mặc định `da_nhac`. Danh sách trống nghĩa là không phát hiện sai lệch trong phạm vi này. Sáu CHECK địa chỉ, đánh giá và Premium được đối chiếu theo tên và trạng thái bật. Nếu đã sửa thủ công, kiểm tra biểu thức bằng `SHOW CREATE TABLE`. Script không xác nhận dữ liệu nghiệp vụ và không liệt kê mọi đối tượng dư. Cập nhật mốc đối chiếu khi đổi Entity.
 
 ### Thứ tự nâng cấp có điều kiện
 
@@ -84,6 +84,7 @@ SQL chỉ đọc metadata của database đang chọn. Mốc đối chiếu là 
 | 9 | Đã có cả hai bảng địa chỉ và Premium, thiếu CHECK hoặc mặc định `da_nhac` | [Ràng buộc địa chỉ và Premium](migrations/UC-07-kiem-tra-dia-chi-premium.sql) |
 | 10 | Khóa ngoại của bản nháp đang dùng NO ACTION hoặc RESTRICT | [Xóa nháp theo tài khoản](migrations/UC-08-khoa-ngoai-ban-nhap.sql) |
 | 11 | Có don_hang và hop_qua, chưa có danh_gia_hop_qua | [Đánh giá hộp quà](migrations/UC-21-danh-gia-hop-qua.sql). Nếu bảng đã có, bỏ qua và kiểm tra cấu trúc. |
+| 12 | Có danh_gia_hop_qua, chưa có anh_danh_gia | [Ảnh đánh giá](migrations/UC-21-anh-danh-gia.sql). Kiểm tra lại trước khi chạy Backend. |
 
 **Nếu có lỗi**, dừng tại lệnh đầu tiên thất bại. Ghi lại tên tệp, mã lỗi và lệnh đã chạy. Dùng `SHOW CREATE TABLE` và chạy lại SQL kiểm tra để xác định phần đã áp dụng. MySQL có thể đã xác nhận từng lệnh DDL. Không chạy lại toàn bộ tệp, tắt khóa ngoại hay xóa bảng để vượt lỗi. Nếu chỉ có một phần cấu trúc hoặc tồn tại song song bảng cũ và mới, gửi kết quả kiểm tra cho Hiếu để lập phương án riêng. Khi cần khôi phục, kiểm tra bản sao lưu trong database riêng trước khi chuyển kết nối.
 

@@ -93,3 +93,7 @@ Cập nhật sau mỗi phiên làm việc hoặc sau khi merge Pull Request.
 ## 30/12/2026. M2.1.1, bước 14.5.1
 
 Đã bổ sung UC-21, API-62 đến 67, SQL và hướng dẫn tích hợp. Kiểm tra quyền chủ đơn, chặn gửi trùng đồng thời, sửa khi bị ẩn và tính điểm công khai. Maven đạt 455/455. Chạy riêng 10/10 ca HTTP trên MySQL 9.6 cổng 33219 sau nâng cấp, gồm kiểm tra Swagger UI và OpenAPI. Chưa áp dụng SQL lên database nhóm. Còn ảnh Cloudinary, sơ đồ và nghiệm thu giao diện.
+
+## 30/12/2026. M2.1.1, bước 14.5.2
+
+Đã thêm API-68 đến 70 và bảng anh_danh_gia. Backend đạt 460/460 kiểm thử. MySQL 9.6 riêng đạt 14/14 ca UC-21, gồm kiểm tra HTTP, Swagger UI, OpenAPI và hai lượt tranh vị trí cuối. Cloudinary được giả lập. Chưa chạy SQL trên dữ liệu nhóm. Phúc cần dùng mã ảnh mới sau khi thay. Kim Cương chỉ đếm ảnh có xoa_luc IS NULL. Còn kiểm tra tích hợp thật và cập nhật sơ đồ.

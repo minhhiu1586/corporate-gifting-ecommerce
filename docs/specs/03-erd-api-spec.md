@@ -4,7 +4,7 @@
 
 | Nội dung | Nguồn chính |
 |---|---|
-| Bảng, cột và quan hệ trong MySQL 8 | [ERD 22 bảng, 245 cột, 27 khóa ngoại](../diagrams/erd.drawio), [SQL liên kết PayOS](../../data/migrations/UC-14-checkout-url.sql), [SQL bổ sung Premium](../../data/migrations/UC-07-goi-premium.sql), [SQL phân bổ quà](../../data/migrations/UC-08-phan-bo-giao-hang.sql), [SQL đánh giá](../../data/migrations/UC-21-danh-gia-hop-qua.sql) và [23 entity JPA](../../src/backend/src/main/java/vn/quatangviet/backend/model/entity/) |
+| Bảng, cột và quan hệ trong MySQL 8 | [ERD 22 bảng, 245 cột, 27 khóa ngoại](../diagrams/erd.drawio), [SQL liên kết PayOS](../../data/migrations/UC-14-checkout-url.sql), [SQL bổ sung Premium](../../data/migrations/UC-07-goi-premium.sql), [SQL phân bổ quà](../../data/migrations/UC-08-phan-bo-giao-hang.sql), [SQL đánh giá](../../data/migrations/UC-21-danh-gia-hop-qua.sql) và [24 entity JPA](../../src/backend/src/main/java/vn/quatangviet/backend/model/entity/) |
 | Lớp thực thể và lớp xử lý nghiệp vụ | [Class Diagram](../diagrams/class-diagram.drawio) |
 | Luồng dữ liệu mức 0, mức 1 và các hệ thống tích hợp | [DFD](../diagrams/dfd.drawio) và [kiến trúc](../diagrams/architecture.drawio) |
 | Đường dẫn, quyền, dữ liệu gửi nhận và trạng thái tích hợp | [Danh sách API](danh-sach-api.xlsx), trang Danh sách API |
@@ -27,7 +27,7 @@ Lọc sản phẩm theo dịp qua danh mục. Hộp quà không có khóa ngoạ
 
 ## 3. Quy tắc tích hợp
 
-Dùng tiền tố `/api/v1`. Excel có 67 mã API. Backend đã triển khai 64 mã với 65 thao tác vì API-39 gồm cả POST và PATCH. API-31 thuộc M5.3 của Kim Cương đã kiểm chứng backend, chờ tích hợp M5.2; xem [quy ước và minh chứng M5.3](05-event-tracking.md). Ba mã API-34 đến API-36 thuộc M6.3 còn chờ triển khai; Hiếu phối hợp ở API-31 và API-36. [Swagger UI](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
+Dùng tiền tố `/api/v1`. Excel có 70 mã API. Backend đã triển khai 67 mã với 68 thao tác vì API-39 gồm cả POST và PATCH. API-31 thuộc M5.3 của Kim Cương đã kiểm chứng backend, chờ tích hợp M5.2; xem [quy ước và minh chứng M5.3](05-event-tracking.md). Ba mã API-34 đến API-36 thuộc M6.3 còn chờ triển khai; Hiếu phối hợp ở API-31 và API-36. [Swagger UI](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
 
 ### Tra cứu và vận hành
 
@@ -201,6 +201,20 @@ Dùng tiền tố `/api/v1`. Bảng `danh_gia_hop_qua` bổ sung cho ERD hiện 
 | 66 | GET `/admin/reviews` | Quản trị viên lọc theo `biAn` nếu cần. Trả mảng ManagedReview. |
 | 67 | PATCH `/admin/reviews/{id}/visibility` | Quản trị viên gửi `{biAn, lyDo}`, lý do bắt buộc, tối đa 300 ký tự. Trả ManagedReview. |
 
-ReviewItem gồm `maDanhGia, maHopQua, soSao, nhanXet, ngayTao, ngayCapNhat`. ManagedReview gồm `danhGia` kiểu ReviewItem, `biAn` và `lyDoKiemDuyet`. API-62 và 66 dùng `page` từ 1, `limit` mặc định 12, tối đa 50 và trả `meta`. Dùng `soDonHang` cho code, `maHopQua` cho productId và `maDanhGia` cho id.
+ReviewItem gồm `maDanhGia, maHopQua, soSao, nhanXet, ngayTao, ngayCapNhat, anh`. ManagedReview gồm `danhGia` kiểu ReviewItem, `biAn` và `lyDoKiemDuyet`. API-62 và 66 dùng `page` từ 1, `limit` mặc định 12, tối đa 50 và trả `meta`. Dùng `soDonHang` cho code, `maHopQua` cho productId và `maDanhGia` cho id.
 
 Điểm là số nguyên 1 đến 5, nhận xét tối đa 1.000 ký tự. API-64 trả 400 nếu quà ngoài đơn, 409 nếu chưa giao hoặc đã đánh giá. Khi gặp REVIEW_DUPLICATE, tải lại API-63 để mở bản đã lưu.
+
+### Ảnh đánh giá
+
+API-62 đến 67 bổ sung `anh` trong ReviewItem. Mỗi phần tử có `maAnh` và `url`. Không có ảnh thì trả mảng rỗng. Đường dẫn chung là `/api/v1/orders/{code}/reviews/{productId}/photos`. Chỉ chủ đơn đã giao và đã đánh giá được thao tác.
+
+| API | Thao tác | Kết quả |
+| --- | --- | --- |
+| 68 | POST vào đường dẫn chung | 201 và `{maAnh, url}` |
+| 69 | PUT thêm `/{photoId}` | 200 và `{maAnh, url}` mới. Dùng mã mới cho lần sửa sau. |
+| 70 | DELETE thêm `/{photoId}` | 200 và `data: true` |
+
+POST và PUT dùng multipart/form-data với một trường `file` PNG hoặc JPEG, tối đa 5 MiB và 25 triệu điểm ảnh. Mỗi đánh giá có tối đa 5 ảnh. Trả 400 khi tệp sai, 403 khi sai chủ đơn, 404 khi thiếu đánh giá hoặc ảnh, 409 khi đủ ảnh hoặc chưa giao. Nếu tải thất bại, giữ nhận xét và ảnh cũ.
+
+[Bảng ảnh](../../data/migrations/UC-21-anh-danh-gia.sql) liên kết với đánh giá qua ma_danh_gia. Chỉ hiển thị dòng có xoa_luc bằng NULL. Ảnh đang tải có hạn 30 phút. Ảnh bị thay hoặc gỡ được đánh dấu để xóa ngay ở lần quét tiếp theo. Tác vụ quét tối đa 50 ảnh mỗi 5 phút, giữ bản ghi để thử lại nếu Cloudinary lỗi. URL Cloudinary là công khai, việc ẩn đánh giá chỉ loại nó khỏi danh sách công khai của website.

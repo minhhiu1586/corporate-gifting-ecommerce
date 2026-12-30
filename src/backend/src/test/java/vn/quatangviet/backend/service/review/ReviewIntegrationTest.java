@@ -53,6 +53,9 @@ class ReviewIntegrationTest {
     @Autowired private DonHangRepository orders;
     @Autowired private ChiTietDonRepository lines;
 
+    @Autowired private MediaUploadService media;
+    @Autowired private ReviewPhotoStorage storage;
+
     private static final HttpClient HTTP = HttpClient.newHttpClient();
     private static final String FIVE = "{\"soSao\":5,\"nhanXet\":\"  Đẹp  \"}";
     private NguoiDung buyer;
@@ -83,6 +86,89 @@ class ReviewIntegrationTest {
         list = "/products/" + slug + "/reviews";
     }
 
+    private HttpResponse<String> upload(String method, String suffix, NguoiDung owner) throws Exception {
+        String body = "--qtv\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.png\"\r\n"
+                + "Content-Type: image/png\r\n\r\nmock\r\n--qtv--\r\n";
+        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1" + url + "/photos" + suffix))
+                .timeout(Duration.ofSeconds(15)).header("Content-Type", "multipart/form-data; boundary=qtv")
+                .header("Authorization", "Bearer " + jwt.generateAccessToken(owner))
+                .method(method, HttpRequest.BodyPublishers.ofString(body));
+        return HTTP.send(request.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private void preparePhotos() throws Exception {
+        call("POST", url, buyer, FIVE, 201);
+        org.mockito.Mockito.when(media.uploadReviewPhoto(org.mockito.Mockito.any(), org.mockito.Mockito.anyString()))
+                .thenAnswer(invocation -> "https://example.org/" + invocation.getArgument(1));
+    }
+
+    @Test
+    void ownerCanReplaceAndRemoveWithoutExposingCloudIdentifiers() throws Exception {
+        preparePhotos();
+        var other = user("KHACH_HANG");
+        assertThat(upload("POST", "", other).statusCode()).isEqualTo(403);
+        var added = upload("POST", "", buyer);
+        assertThat(added.statusCode()).isEqualTo(201);
+        String suffix = "/" + mapper.readTree(added.body()).at("/data/maAnh").asLong();
+        call("DELETE", url + "/photos" + suffix, other, "", 403);
+        var replaced = upload("PUT", suffix, buyer);
+        assertThat(replaced.statusCode()).isEqualTo(200);
+        var item = call("GET", list, null, "", 200).at("/data/items/0");
+        assertThat(item.get("anh").size()).isOne();
+        assertThat(item.at("/anh/0")).isEqualTo(mapper.readTree(replaced.body()).get("data"));
+        assertThat(item.at("/anh/0").has("publicId")).isFalse();
+        call("DELETE", url + "/photos" + suffix, buyer, "", 404);
+        call("DELETE", url + "/photos/" + item.at("/anh/0/maAnh").asLong(), buyer, "", 200);
+        assertThat(call("GET", list, null, "", 200).at("/data/items/0/anh").size()).isZero();
+        storage.cleanup();
+        org.mockito.Mockito.verify(media, org.mockito.Mockito.atLeast(2)).destroyReviewPhoto(org.mockito.Mockito.anyString());
+    }
+
+    @Test
+    void failedReplacementKeepsExistingPhotoAndStars() throws Exception {
+        preparePhotos();
+        var added = mapper.readTree(upload("POST", "", buyer).body()).get("data");
+        org.mockito.Mockito.doThrow(new vn.quatangviet.backend.exception.AppException(
+                vn.quatangviet.backend.exception.ErrorCode.UPLOAD_UNAVAILABLE))
+                .when(media).uploadReviewPhoto(org.mockito.Mockito.any(), org.mockito.Mockito.anyString());
+        assertThat(upload("PUT", "/" + added.get("maAnh"), buyer).statusCode()).isEqualTo(503);
+        var item = call("GET", list, null, "", 200).at("/data/items/0");
+        assertThat(item.at("/anh/0")).isEqualTo(added);
+        assertThat(item.get("soSao").asInt()).isEqualTo(5);
+        assertThat(item.get("nhanXet").asText()).isEqualTo("Đẹp");
+    }
+
+    @Test
+    void onlyOneConcurrentUploadGetsLastSlot() throws Exception {
+        preparePhotos();
+        for (int i = 0; i < 4; i++) assertThat(upload("POST", "", buyer).statusCode()).isEqualTo(201);
+        var gate = new CyclicBarrier(2);
+        org.mockito.Mockito.doAnswer(invocation -> {
+            gate.await(8, TimeUnit.SECONDS);
+            return "https://example.org/" + invocation.getArgument(1);
+        }).when(media).uploadReviewPhoto(org.mockito.Mockito.any(), org.mockito.Mockito.anyString());
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            Callable<Integer> add = () -> upload("POST", "", buyer).statusCode();
+            var a = pool.submit(add);
+            var b = pool.submit(add);
+            assertThat(List.of(a.get(), b.get())).containsExactlyInAnyOrder(201, 409);
+        }
+        assertThat(call("GET", list, null, "", 200).at("/data/items/0/anh").size()).isEqualTo(5);
+    }
+
+    @Test
+    void validateImagesBeforeUpload() throws Exception {
+        var validator = new MediaUploadService("", "", "", "");
+        var bytes = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(8, 8, 1), "png", bytes);
+        validator.validateReviewPhoto(new org.springframework.mock.web.MockMultipartFile("file", bytes.toByteArray()));
+        for (var invalid : List.of(new byte[0], java.util.Arrays.copyOf(bytes.toByteArray(), 10), new byte[5242881])) {
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> validator.validateReviewPhoto(
+                    new org.springframework.mock.web.MockMultipartFile("file", invalid)))
+                    .isInstanceOf(vn.quatangviet.backend.exception.AppException.class);
+        }
+    }
+
     @Test
     void swaggerExposesReviewOperations() throws Exception {
         var docs = call("GET", "/v3/api-docs", null, "", 200).path("paths");
@@ -90,6 +176,10 @@ class ReviewIntegrationTest {
         assertThat(docs.path("/api/v1/orders/{code}/reviews/{productId}").has("post")).isTrue();
         assertThat(docs.path("/api/v1/orders/{code}/reviews/{productId}").has("put")).isTrue();
         assertThat(docs.path("/api/v1/orders/{code}/reviews").has("get")).isTrue();
+        var photos = "/api/v1/orders/{code}/reviews/{productId}/photos";
+        assertThat(docs.path(photos).has("post")).isTrue();
+        assertThat(docs.path(photos + "/{photoId}").has("put")).isTrue();
+        assertThat(docs.path(photos + "/{photoId}").has("delete")).isTrue();
         assertThat(docs.path("/api/v1/admin/reviews").has("get")).isTrue();
         assertThat(docs.path("/api/v1/admin/reviews/{id}/visibility").has("patch")).isTrue();
         assertThat(send("GET", "/swagger-ui/index.html", null, "").statusCode()).isEqualTo(200);

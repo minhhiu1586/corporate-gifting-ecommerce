@@ -150,3 +150,5 @@ Thông báo thành công lặp lại cho cùng giao dịch chỉ ghi nhận ti�
 Cá nhân hoặc doanh nghiệp mở đơn đã giao, chọn sản phẩm, chấm từ 1 đến 5 sao và có thể viết nhận xét. Mỗi cặp đơn và sản phẩm chỉ nhận một đánh giá dù có nhiều thiệp hoặc điểm giao. Khách mua lại trong đơn khác được đánh giá lần nữa.
 
 Chủ đơn có thể sửa đánh giá. Nếu quản trị viên đã ẩn, bản sửa vẫn bị ẩn đến khi được khôi phục. Cả hai thao tác kiểm duyệt đều phải có lý do. Điểm và số lượt công khai chỉ tính các đánh giá đang hiển thị.
+
+Chủ đánh giá có thể thêm, thay hoặc gỡ tối đa 5 ảnh PNG/JPEG, mỗi ảnh tối đa 5 MiB và 25 triệu điểm ảnh. Khi thay ảnh thất bại, giữ ảnh trước đó. Việc sửa ảnh giữ nguyên trạng thái kiểm duyệt.

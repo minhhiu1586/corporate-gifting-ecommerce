@@ -5,6 +5,11 @@ WITH
 expected_columns AS (
     SELECT * FROM JSON_TABLE(
         '[
+            ["anh_danh_gia","ma_anh","bigint","NO"],
+            ["anh_danh_gia","ma_danh_gia","bigint","NO"],
+            ["anh_danh_gia","public_id","varchar(100)","NO"],
+            ["anh_danh_gia","url","varchar(1024)","YES"],
+            ["anh_danh_gia","xoa_luc","datetime(6)","YES"],
             ["danh_gia_hop_qua","ma_danh_gia","bigint","NO"],
             ["danh_gia_hop_qua","ma_don_hang","bigint","NO"],
             ["danh_gia_hop_qua","ma_hop_qua","bigint","NO"],
@@ -270,6 +275,10 @@ expected_columns AS (
 expected_indexes AS (
     SELECT * FROM JSON_TABLE(
         '[
+            ["anh_danh_gia","PRIMARY","ma_anh"],
+            ["anh_danh_gia","UNIQUE","public_id"],
+            ["anh_danh_gia","INDEX","ma_danh_gia,ma_anh"],
+            ["anh_danh_gia","INDEX","xoa_luc"],
             ["danh_gia_hop_qua","PRIMARY","ma_danh_gia"],
             ["danh_gia_hop_qua","UNIQUE","ma_don_hang,ma_hop_qua"],
             ["danh_gia_hop_qua","INDEX","ma_hop_qua,bi_an,ma_danh_gia"],
@@ -372,6 +381,7 @@ expected_fk AS (
             ["diem_giao_hang","ma_don_hang","don_hang","ma_don_hang","RESTRICT"],
             ["thiet_ke_ca_nhan","ma_hop_qua","hop_qua","ma_hop_qua","RESTRICT"],
             ["thiet_ke_ca_nhan","ma_nguoi_dung","nguoi_dung","ma_nguoi_dung","RESTRICT"],
+            ["anh_danh_gia","ma_danh_gia","danh_gia_hop_qua","ma_danh_gia","RESTRICT"],
             ["danh_gia_hop_qua","ma_don_hang","don_hang","ma_don_hang","RESTRICT"],
             ["danh_gia_hop_qua","ma_hop_qua","hop_qua","ma_hop_qua","RESTRICT"],
             ["ban_nhap_dat_hang","ma_nguoi_dung","nguoi_dung","ma_nguoi_dung","CASCADE"],

@@ -40,16 +40,21 @@ public class MediaUploadService {
     private final Path localBaseDir;
     private final RestClient restClient;
 
+    @org.springframework.beans.factory.annotation.Autowired
     public MediaUploadService(
             @Value("${app.cloudinary.cloud-name:}") String cloudName,
             @Value("${app.cloudinary.api-key:}") String apiKey,
             @Value("${app.cloudinary.api-secret:}") String apiSecret,
             @Value("${app.upload.local-dir:}") String localDir) {
+        this(cloudName, apiKey, apiSecret, localDir, RestClient.create());
+    }
+
+    MediaUploadService(String cloudName, String apiKey, String apiSecret, String localDir, RestClient client) {
         this.cloudName = cloudName == null ? "" : cloudName.trim();
         this.apiKey = apiKey == null ? "" : apiKey.trim();
         this.apiSecret = apiSecret == null ? "" : apiSecret.trim();
         this.localBaseDir = localDir == null || localDir.isBlank() ? null : Path.of(localDir).toAbsolutePath().normalize();
-        this.restClient = RestClient.create();
+        this.restClient = client;
     }
 
     public MediaUploadResponse uploadImage(MultipartFile file, String folder) {
@@ -60,7 +65,7 @@ public class MediaUploadService {
         if (!isCloudinaryConfigured()) {
             throw new AppException(ErrorCode.UPLOAD_UNAVAILABLE);
         }
-        return uploadToCloudinary(bytes, normalizedFolder, extension);
+        return uploadToCloudinary(bytes, normalizedFolder, extension, null);
     }
 
     public byte[] loadLocalFile(String folder, String filename) {
@@ -137,10 +142,58 @@ public class MediaUploadService {
         return !cloudName.isBlank() && !apiKey.isBlank() && !apiSecret.isBlank();
     }
 
-    private MediaUploadResponse uploadToCloudinary(byte[] bytes, String folder, String extension) {
+    public void validateReviewPhoto(MultipartFile file) {
+        byte[] bytes = validateAndReadBytes(file);
+        detectImageExtension(bytes);
+        try (var input = new javax.imageio.stream.MemoryCacheImageInputStream(new java.io.ByteArrayInputStream(bytes))) {
+            var readers = javax.imageio.ImageIO.getImageReaders(input);
+            if (!readers.hasNext()) throw new AppException(ErrorCode.INVALID_UPLOAD_FILE);
+            var reader = readers.next();
+            try {
+                reader.setInput(input);
+                if ((long) reader.getWidth(0) * reader.getHeight(0) > 25000000L)
+                    throw new AppException(ErrorCode.INVALID_UPLOAD_FILE);
+                var param = reader.getDefaultReadParam();
+                param.setSourceSubsampling(8, 8, 0, 0);
+                reader.read(0, param);
+            } finally {
+                reader.dispose();
+            }
+        } catch (IOException | IllegalArgumentException ex) {
+            throw new AppException(ErrorCode.INVALID_UPLOAD_FILE);
+        }
+    }
+
+    public String uploadReviewPhoto(MultipartFile file, String id) {
+        if (!isCloudinaryConfigured()) throw new AppException(ErrorCode.UPLOAD_UNAVAILABLE);
+        byte[] bytes = validateAndReadBytes(file);
+        var result = uploadToCloudinary(bytes, null, detectImageExtension(bytes), id);
+        if (!id.equals(result.publicId()) || !result.url().startsWith("https://"))
+            throw new AppException(ErrorCode.UPLOAD_FAILED);
+        return result.url();
+    }
+
+    public void destroyReviewPhoto(String id) {
+        if (!isCloudinaryConfigured() || !id.startsWith("quatangviet/reviews/"))
+            throw new AppException(ErrorCode.UPLOAD_UNAVAILABLE);
+        String timestamp = Long.toString(Instant.now().getEpochSecond());
+        MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
+        form.add("api_key", apiKey);
+        form.add("timestamp", timestamp);
+        form.add("public_id", id);
+        form.add("invalidate", "true");
+        form.add("signature", sha1Hex("invalidate=true&public_id=" + id + "&timestamp=" + timestamp + apiSecret));
+        var response = restClient.post().uri("https://api.cloudinary.com/v1_1/{cloudName}/image/destroy", cloudName)
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED).body(form).retrieve().body(JsonNode.class);
+        if (response == null || !Set.of("ok", "not found").contains(response.path("result").asText()))
+            throw new AppException(ErrorCode.UPLOAD_FAILED);
+    }
+
+    private MediaUploadResponse uploadToCloudinary(byte[] bytes, String folder, String extension, String id) {
         long timestamp = Instant.now().getEpochSecond();
-        String cloudinaryFolder = "quatangviet/" + folder;
-        String signature = sha1Hex("folder=" + cloudinaryFolder + "&timestamp=" + timestamp + apiSecret);
+        String key = id == null ? "folder" : "public_id";
+        String value = id == null ? "quatangviet/" + folder : id;
+        String signature = sha1Hex(key + "=" + value + "&timestamp=" + timestamp + apiSecret);
         String mimeType = "png".equals(extension) ? "image/png" : "image/jpeg";
         String dataUri = "data:" + mimeType + ";base64," + Base64.getEncoder().encodeToString(bytes);
 
@@ -148,7 +201,7 @@ public class MediaUploadService {
         form.add("file", dataUri);
         form.add("api_key", apiKey);
         form.add("timestamp", String.valueOf(timestamp));
-        form.add("folder", cloudinaryFolder);
+        form.add(key, value);
         form.add("signature", signature);
 
         try {

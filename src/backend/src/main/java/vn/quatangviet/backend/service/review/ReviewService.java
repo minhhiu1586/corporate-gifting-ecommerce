@@ -104,7 +104,7 @@ public class ReviewService {
         return managed(review);
     }
 
-    private DonHang deliveredOrder(Long userId, String code) {
+    DonHang deliveredOrder(Long userId, String code) {
         var order = access.lockOwnedOrder(userId, code);
         requireBuyer(order);
         if (order.getTrangThai() != TrangThaiDon.DELIVERED) {
@@ -137,7 +137,8 @@ public class ReviewService {
 
     private ReviewItem item(DanhGiaHopQua review) {
         return new ReviewItem(review.getMaDanhGia(), review.getHopQua().getMaHopQua(), review.getSoSao(),
-                review.getNhanXet(), review.getNgayTao(), review.getNgayCapNhat());
+                review.getNhanXet(), review.getNgayTao(), review.getNgayCapNhat(),
+                review.getPhotos().stream().map(photo -> new ReviewPhoto(photo.getMaAnh(), photo.getUrl())).toList());
     }
 
     private ManagedReview managed(DanhGiaHopQua review) {
