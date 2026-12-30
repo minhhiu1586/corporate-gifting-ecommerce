@@ -113,3 +113,7 @@ Bổ sung API-72 đến 75, đọc đơn đã giao và lượt xem gắn với t
 ## 30/12/2026. M2.1.2, bước 14.6.3
 
 API-39 quản lý tám nhãn, API-10 trả danh sách nhãn, API-71 lọc đúng một nhóm khi có yêu cầu. Đã thử migration trên bản sao cấu trúc MySQL 9.6 riêng, Hibernate validate và 13/13 ca UC-22 qua HTTP đạt. Toàn bộ Backend đạt 474/474. Chưa chạy trên database nhóm. Còn gắn nhãn dữ liệu mẫu, tích hợp giao diện và cập nhật sơ đồ cho bảng thứ 25.
+
+## 30/12/2026. M2.1.3, bước 14.7.2
+
+Đã tích hợp DeepSeek qua ModelAPI.vn để phân loại câu hỏi và lấy tiêu chí chọn quà. JUnit đạt 495/495, gồm 21 ca chatbot dùng phản hồi giả lập. Chưa có API công khai để thử trên Swagger. Tiếp theo cần nối danh mục và chính sách đã duyệt, kiểm tra dữ liệu gửi đi và giới hạn lượt gọi.

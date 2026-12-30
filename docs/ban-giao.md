@@ -272,9 +272,9 @@ Phúc dùng [API-72 đến 75](specs/03-erd-api-spec.md#danh-sách-khám-phá-s�
 
 ### Kế hoạch thử chatbot cho M2.1.3
 
-Hiếu đã thử hai yêu cầu giả lập với deepseek-v4.1-flash qua ModelAPI.vn. Chưa tích hợp vào Backend. Cần xác minh điều khoản sử dụng và xử lý dữ liệu trước khi mở cho khách. Gemini Free Tier là phương án dự phòng. Không đưa khóa vào Frontend, Git hay nhật ký.
+Hiếu đã thử hai yêu cầu giả lập với deepseek-v4.1-flash qua ModelAPI.vn. Bước 14.7.2 đã tích hợp bộ phân loại nội bộ trong Backend. Chưa mở API chatbot cho Phúc. Đặt AI_PROVIDER=modelapi, AI_BASE_URL=https://modelapi.vn/v1, AI_MODEL=deepseek-v4.1-flash và cấp AI_API_KEY riêng trên máy chủ. Thiếu cấu hình hoặc gặp lỗi thì trả UNAVAILABLE. Câu ngoài phạm vi trả OUT_OF_SCOPE. GIFT có thể thiếu tiêu chí, cần hỏi lại số lượng và tổng ngân sách trước khi tìm quà. Bộ lọc 500 ký tự và mẫu nhận diện thông tin liên hệ chỉ là lớp bảo vệ ban đầu. Chỉ dùng dữ liệu giả lập cho đến khi kiểm tra quyền riêng tư và giới hạn lượt gọi. Cần xác minh điều khoản sử dụng và xử lý dữ liệu trước khi mở cho khách. Gemini Free Tier là phương án dự phòng. Không đưa khóa vào Frontend, Git hay nhật ký.
 
-Chỉ tư vấn quà và chính sách đã duyệt. Backend giới hạn chức năng chỉ đọc, kiểm tra đầu vào và đầu ra, từ chối yêu cầu lập trình hoặc đổi vai trò. Không gửi lịch sử cá nhân, đơn hàng hoặc thông tin liên hệ cho Gemini. Giá và tồn kho lấy từ Backend. Giới hạn độ dài, số lượt theo tài khoản, phiên, IP và tổng hạn mức. Khi lỗi hoặc hết hạn mức, Phúc giữ bộ lọc API-71. Kiểm thử câu hỏi ngoài phạm vi, độ chính xác, độ trễ và lỗi 429 trước khi mở cho khách.
+Chỉ tư vấn quà và chính sách đã duyệt. Backend giới hạn chức năng chỉ đọc, kiểm tra đầu vào và đầu ra, từ chối yêu cầu lập trình hoặc đổi vai trò. Không gửi lịch sử cá nhân, đơn hàng hoặc thông tin liên hệ cho nhà cung cấp AI. Giá và tồn kho lấy từ Backend. Giới hạn độ dài, số lượt theo tài khoản, phiên, IP và tổng hạn mức. Khi lỗi hoặc hết hạn mức, Phúc giữ bộ lọc API-71. Kiểm thử câu hỏi ngoài phạm vi, độ chính xác, độ trễ và lỗi 429 trước khi mở cho khách.
 
 ### Bàn giao 14.6.3
 
