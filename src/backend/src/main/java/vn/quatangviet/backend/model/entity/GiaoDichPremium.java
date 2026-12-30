@@ -1,11 +1,19 @@
 package vn.quatangviet.backend.model.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.Check;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
+@Check(name = "chk_premium_so_tien", constraints = "so_tien > 0")
+@Check(name = "chk_premium_thoi_han", constraints = """
+        (thanh_toan_luc IS NULL AND bat_dau_luc IS NULL AND het_han_luc IS NULL)
+        OR (thanh_toan_luc IS NOT NULL AND bat_dau_luc IS NOT NULL AND het_han_luc IS NOT NULL
+            AND bat_dau_luc >= thanh_toan_luc AND het_han_luc > bat_dau_luc)
+        """)
 @Table(name = "giao_dich_premium", indexes = {
         @Index(name = "idx_premium_user_expiry", columnList = "ma_nguoi_dung, het_han_luc"),
         @Index(name = "idx_premium_reminder", columnList = "da_nhac, het_han_luc")
@@ -46,6 +54,7 @@ public class GiaoDichPremium {
     private LocalDateTime hetHanLuc;
 
     @Column(name = "da_nhac", nullable = false)
+    @ColumnDefault("false")
     private boolean daNhac;
 
     protected GiaoDichPremium() {}

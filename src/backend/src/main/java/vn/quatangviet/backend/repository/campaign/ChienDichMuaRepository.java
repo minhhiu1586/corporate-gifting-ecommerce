@@ -1,10 +1,12 @@
 package vn.quatangviet.backend.repository.campaign;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import vn.quatangviet.backend.model.entity.ChienDichMua;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface ChienDichMuaRepository extends JpaRepository<ChienDichMua, Long> {
@@ -15,7 +17,7 @@ public interface ChienDichMuaRepository extends JpaRepository<ChienDichMua, Long
 
     boolean existsByDuongDanSlugIgnoreCase(String duongDanSlug);
 
-    @Modifying
-    @Query("update ChienDichMua c set c.dangKichHoat = false where c.dangKichHoat = true")
-    void deactivateAllActive();
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from ChienDichMua c order by c.maChienDich")
+    List<ChienDichMua> findAllForActivation();
 }

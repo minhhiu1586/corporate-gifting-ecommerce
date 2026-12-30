@@ -2,15 +2,15 @@
 
 Hệ thống: Quà Tặng Việt (Hệ thống TMĐT Quà tặng doanh nghiệp và Cá nhân hóa thiệp, chữ ký điện tử).
 
-Danh sách 30 yêu cầu (20 Functional và 10 Non-Functional kèm Acceptance Criteria và MoSCoW), bảng 8 Actor, 20 mã Use Case (UC-15 ngoài phạm vi) và 8 bản đặc tả 12 trường Cockburn được lưu trong file trang tính [danh-sach-yeu-cau.xlsx](danh-sach-yeu-cau.xlsx) để nhóm tiện chỉnh sửa và bổ sung.
+Danh sách 33 yêu cầu (23 Functional và 10 Non-Functional kèm Acceptance Criteria và MoSCoW), bảng 9 Actor, 23 mã Use Case (UC-15 ngoài phạm vi) và 11 bản đặc tả 12 trường Cockburn được lưu trong file trang tính [danh-sach-yeu-cau.xlsx](danh-sach-yeu-cau.xlsx) để nhóm tiện chỉnh sửa và bổ sung.
 
 Sơ đồ Use Case chuẩn UML 2.5 (có đủ quan hệ `<<include>>`, `<<extend>>`, Generalization và đánh dấu viền đậm 8 Use Case ưu tiên) nằm tại [../diagrams/use-case-diagram.drawio](../diagrams/use-case-diagram.drawio).
 
 ## 1. Tóm tắt Actor và nhóm Use Case ưu tiên
 
-Hệ thống gồm 4 Primary Actor (Khách hàng, Khách hàng doanh nghiệp kế thừa Khách hàng, Người nhận quà, Quản trị viên) và 4 Secondary Actor (Cổng thanh toán PayOS, Dịch vụ bản đồ Leaflet/OSM, Dịch vụ lưu trữ Cloudinary, Hệ thống Email Brevo).
+Hệ thống gồm 4 Primary Actor (Khách hàng, Khách hàng doanh nghiệp kế thừa Khách hàng, Người nhận quà, Quản trị viên) và 5 Secondary Actor (Cổng thanh toán PayOS, Dịch vụ bản đồ Leaflet/OSM, Dịch vụ lưu trữ Cloudinary, Hệ thống Email Brevo, DeepSeek qua ModelAPI.vn).
 
-Trang `Đặc tả Use Case` trong Excel có 8 bản đặc tả, mỗi bản gồm 12 trường. UC-02 và UC-05 có trong danh sách Use Case nhưng chưa có bản chi tiết riêng.
+Trang `Đặc tả Use Case` trong Excel có 11 bản đặc tả, mỗi bản gồm 12 trường. UC-02 và UC-05 có trong danh sách Use Case nhưng chưa có bản chi tiết riêng.
 1. `UC-01`: Đăng ký và đăng nhập hệ thống (Access Token qua Bearer, Refresh Token qua cookie HttpOnly, phân quyền theo vai trò).
 2. `UC-04`: Thiết kế hộp quà và thiệp trên Canvas/SVG. Khách có thể nâng cấp Premium (`UC-07`). Chỉ tạo QR (`UC-05`) khi khách nhập lời chúc hoặc liên kết video hợp lệ.
 3. `UC-08`: Tạo đơn hàng 1 hoặc nhiều địa chỉ dành cho mọi Khách hàng (bao gồm `UC-09` tính phí ship qua bản đồ và `UC-10` tính chiết khấu theo số lượng; mở rộng bởi `UC-11` áp Voucher và `UC-12` nhập địa chỉ từ tệp CSV cho doanh nghiệp).
@@ -39,6 +39,8 @@ Premium gồm mẫu Luxury, font nghệ thuật, logo, chữ ký trang trí, vid
 5. Quyền miễn phí được kiểm tra lại khi mở giỏ, khôi phục bản nháp và đặt đơn. Khi gói hết hạn, đơn đã đặt giữ nguyên số tiền. Mã QR của đơn đã thanh toán tiếp tục theo điều kiện UC-17.
 
 ### UC-08. Giao nhiều địa chỉ
+
+Khách xác nhận tổng tiền cuối cùng trước khi đặt. Nếu tổng tiền tăng hoặc giảm, khách xem lại các khoản thay đổi rồi quyết định có đặt tiếp hay không. Lần gửi bị từ chối không tạo đơn, không trừ kho hay lượt voucher và giữ nguyên giỏ hàng, bản nháp.
 
 Cá nhân và doanh nghiệp đều có thể nhập tay nhiều địa chỉ. UC-12 cho phép doanh nghiệp nhập danh sách từ tệp CSV. Mỗi điểm giao nhận số hộp nguyên dương, tổng phân bổ phải bằng số hộp trong đơn.
 
@@ -115,9 +117,9 @@ Mỗi lần người nhận mở thiệp thành công, trang gửi một lượt
 
 ### UC-18. Nhắc lịch qua Brevo
 
-Lúc 08:00 giờ Việt Nam, Backend chọn các sự kiện đang bật, chưa nhắc trong năm hiện tại và còn từ 0 đến `nhac_truoc_so_ngay` ngày. Backend gửi qua Brevo REST API và chỉ ghi `nam_nhac_gan_nhat` khi gửi thành công. Nếu gửi lỗi, lần chạy sau sẽ xét lại các sự kiện còn đủ điều kiện.
+Lúc 08:00 giờ Việt Nam mỗi ngày, Backend xét kỳ gần nhất chưa qua của sự kiện đang bật. Sự kiện lặp hằng năm từ ngày đã lưu. Ngày 29/2 được nhắc vào 28/2 ở năm thường. Từ ngày bắt đầu nhắc đến hết ngày diễn ra, chỉ gửi một lần. Sau khi Brevo nhận thư, lưu năm diễn ra vào `nam_nhac_gan_nhat`. Ví dụ thư tháng 12 cho sự kiện tháng 1 ghi năm sau, không gửi lại khi sang năm.
 
-Hiện Backend dùng ngày đã lưu. Việc tính ngày kỷ niệm năm sau và chèn liên kết `utm_source=email_reminder` theo BR-10 còn chờ triển khai. API-60 chạy cả tác vụ nhắc sự kiện lẫn nhắc giỏ hàng bỏ quên.
+Mỗi đầu giờ, xét toàn bộ giỏ sau ít nhất 24 giờ kể từ lần thêm, sửa số lượng hoặc xóa sản phẩm gần nhất. Mỗi giỏ được nhắc một lần đến khi thay đổi. Không gửi nếu khách đã đặt hết giỏ. API-60 dùng cùng quy tắc. Nếu Brevo báo lỗi, lần sau thử lại khi vẫn đủ điều kiện. Thư dùng `utm_source=email`, `utm_medium=reminder` và mã chiến dịch `event_reminder`, `abandoned_cart` hoặc `premium_renewal`.
 
 ## 2. Quy tắc trạng thái đơn hàng
 
@@ -142,3 +144,29 @@ Thông báo thành công lặp lại cho cùng giao dịch chỉ ghi nhận ti�
 - Hiệu năng và SEO: điểm Google Lighthouse trên trang chủ và trang sản phẩm đạt SEO từ 90 trở lên, Performance từ 85 trở lên, Best Practices từ 90 trở lên; API lọc sản phẩm trung bình dưới 300ms; lọc chéo Dashboard dưới 2 giây.
 - An toàn và niềm tin TMĐT: đáp ứng đủ 6 yếu tố (Toàn vẹn HMAC, Chống chối bỏ bằng hóa đơn PDF và audit log, Xác thực JWT/RBAC, Bảo mật bcrypt/HTTPS, Quyền riêng tư theo chủ đơn, Sẵn sàng bằng rate-limit chống spam).
 - Tương thích thiết bị: giao diện Responsive trên Mobile (`375px`), Tablet (`768px`) và Desktop (`1440px`), trang lời chúc QR tải dưới 3 giây trên điện thoại.
+
+## UC-21. Đánh giá hộp quà
+
+Cá nhân hoặc doanh nghiệp mở đơn đã giao, chọn sản phẩm, chấm từ 1 đến 5 sao và có thể viết nhận xét. Mỗi cặp đơn và sản phẩm chỉ nhận một đánh giá dù có nhiều thiệp hoặc điểm giao. Khách mua lại trong đơn khác được đánh giá lần nữa.
+
+Chủ đơn có thể sửa đánh giá. Nếu quản trị viên đã ẩn, bản sửa vẫn bị ẩn đến khi được khôi phục. Cả hai thao tác kiểm duyệt đều phải có lý do. Điểm và số lượt công khai chỉ tính các đánh giá đang hiển thị.
+
+Chủ đánh giá có thể thêm, thay hoặc gỡ tối đa 5 ảnh PNG/JPEG, mỗi ảnh tối đa 5 MiB và 25 triệu điểm ảnh. Khi thay ảnh thất bại, giữ ảnh trước đó. Việc sửa ảnh giữ nguyên trạng thái kiểm duyệt.
+
+## UC-22. Gợi ý hộp quà theo ngân sách
+
+Khách nhập số hộp và ngân sách cho cả đơn. Nếu chọn dịp hoặc logo, chỉ hiển thị quà khớp điều kiện. Mỗi phương án giả định khách mua toàn bộ số lượng của một sản phẩm. Không tự tăng ngân sách hoặc giảm số lượng. Khi không có kết quả, cho khách tự sửa bộ lọc.
+
+Ưu tiên số hộp đã giao, sau đó đến điểm trung bình và số lượt đánh giá công khai. Không giữ hàng khi xem gợi ý. Giỏ hàng và đơn hàng kiểm tra lại giá và tồn kho.
+
+### Khám phá quà ngoài bộ lọc ngân sách
+
+API-72 đến 75 trả tối đa 8 quà còn hàng mỗi danh sách. Khách có thể xem quà tương tự hoặc bán chạy. Chỉ người mua đăng nhập được xem lịch sử của mình trong 30 ngày và danh sách dành cho mình. Khi chưa có lịch sử, ưu tiên quà bán chạy rồi quà mới. Các danh sách này dùng giá cơ bản, không thay báo giá API-71.
+
+### Chọn người nhận
+
+Quản trị viên gắn nhiều nhãn cho một hộp quà. Nếu khách chọn nhóm người nhận, chỉ gợi ý quà đã gắn đúng nhãn. Nếu không có kết quả, cho khách chủ động bỏ bộ lọc. Không suy đoán nhóm người nhận từ dữ liệu cá nhân.
+
+### UC-23. Tư vấn chọn quà
+
+Khách hỏi về quà hoặc cách mua hàng. DeepSeek phân loại và trích tiêu chí. Backend hỏi thêm số lượng, tổng ngân sách nếu thiếu và đối chiếu giá, tồn kho bằng UC-22. Khách có thể chuyển sang bộ lọc khi AI bận. Xem [API-76](03-erd-api-spec.md#api-76).

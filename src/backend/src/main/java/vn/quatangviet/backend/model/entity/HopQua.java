@@ -3,6 +3,9 @@ package vn.quatangviet.backend.model.entity;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "hop_qua", indexes = {
@@ -15,6 +18,23 @@ public class HopQua {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "ma_hop_qua")
     private Long maHopQua;
+
+    @ElementCollection
+    @CollectionTable(name = "hop_qua_doi_tuong",
+            joinColumns = @JoinColumn(name = "ma_hop_qua", nullable = false),
+            indexes = @Index(name = "idx_qua_doi_tuong", columnList = "doi_tuong, ma_hop_qua"))
+    @Enumerated(EnumType.STRING)
+    @Column(name = "doi_tuong", nullable = false)
+    private Set<DoiTuongNhan> doiTuongNhan = new HashSet<>();
+
+    public List<String> getDoiTuongNhan() {
+        return doiTuongNhan.stream().map(Enum::name).sorted().toList();
+    }
+
+    public void replaceRecipients(Set<DoiTuongNhan> labels) {
+        doiTuongNhan.clear();
+        doiTuongNhan.addAll(labels);
+    }
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ma_danh_muc", nullable = false)
@@ -64,6 +84,13 @@ public class HopQua {
 
     public Long getMaHopQua() { return maHopQua; }
     public void setMaHopQua(Long maHopQua) { this.maHopQua = maHopQua; }
+    public boolean availableForSale() {
+        return "ACTIVE".equalsIgnoreCase(getTrangThai()) && getDanhMuc() != null
+                && Boolean.TRUE.equals(getDanhMuc().getTrangThai())
+                && getGiaCoBan() != null && getGiaCoBan().signum() > 0
+                && getGiaCoBan().stripTrailingZeros().scale() <= 0;
+    }
+
     public DanhMuc getDanhMuc() { return danhMuc; }
     public void setDanhMuc(DanhMuc danhMuc) { this.danhMuc = danhMuc; }
     public String getMaSku() { return maSku; }

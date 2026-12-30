@@ -20,7 +20,7 @@ function computeRemainingTime(endMs: number): RemainingTime | null {
     return null;
   }
 
-  const totalSeconds = Math.floor(diffMs / 1000);
+  const totalSeconds = Math.ceil(diffMs / 1000);
   const days = Math.floor(totalSeconds / 86400);
   const hours = Math.floor((totalSeconds % 86400) / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
@@ -34,31 +34,23 @@ function padTwo(value: number): string {
 }
 
 export function CampaignCountdown({ endDateIso }: CampaignCountdownProps) {
+  const endMs = Date.parse(endDateIso ?? "");
+  return Number.isFinite(endMs) ? <Countdown key={endMs} endMs={endMs} /> : null;
+}
+
+function Countdown({ endMs }: { endMs: number }) {
   const [remaining, setRemaining] = useState<RemainingTime | null>(null);
 
   useEffect(() => {
-    if (!endDateIso) {
-      setRemaining(null);
-      return;
-    }
-
-    const parsedEndMs = Date.parse(endDateIso);
-    if (!Number.isFinite(parsedEndMs)) {
-      setRemaining(null);
-      return;
-    }
-
-    const updateTick = () => {
-      const next = computeRemainingTime(parsedEndMs);
+    let timer: number;
+    const tick = () => {
+      const next = computeRemainingTime(endMs);
       setRemaining(next);
+      if (next) timer = window.setTimeout(tick, 1000);
     };
-
-    updateTick();
-    const intervalId = window.setInterval(updateTick, 1000);
-    return () => {
-      window.clearInterval(intervalId);
-    };
-  }, [endDateIso]);
+    timer = window.setTimeout(tick, 0);
+    return () => window.clearTimeout(timer);
+  }, [endMs]);
 
   if (!remaining) {
     return null;

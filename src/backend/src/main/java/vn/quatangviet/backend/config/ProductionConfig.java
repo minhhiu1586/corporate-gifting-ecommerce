@@ -22,14 +22,35 @@ public class ProductionConfig {
                 throw new IllegalStateException("Thiếu cấu hình " + key);
             }
         }
-        for (String key : new String[]{"app.frontend.base-url", "app.cors.allowed-origins",
-                "app.payos.return-url", "app.payos.cancel-url"}) {
-            for (String url : env.getRequiredProperty(key).split(",", -1)) {
-                URI uri = URI.create(url.trim());
-                if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null) {
-                    throw new IllegalStateException("Cần dùng HTTPS cho " + key);
-                }
+        long access = env.getRequiredProperty("app.jwt.access-expiration-ms", Long.class);
+        long refresh = env.getRequiredProperty("app.jwt.refresh-expiration-ms", Long.class);
+        if (access < 1000 || refresh <= access) {
+            throw new IllegalStateException("JWT truy cập cần ít nhất một giây và ngắn hơn JWT làm mới");
+        }
+        for (String key : new String[]{"app.frontend.base-url", "app.payos.return-url", "app.payos.cancel-url"}) {
+            requireHttps(key, env.getRequiredProperty(key));
+        }
+        String key = "app.cors.allowed-origins";
+        for (String origin : env.getRequiredProperty(key).split(",", -1)) {
+            URI uri = requireHttps(key, origin.trim());
+            if (!uri.getRawPath().isEmpty() || uri.getRawQuery() != null || uri.getRawFragment() != null) {
+                throw new IllegalStateException("CORS chỉ nhận giao thức, tên miền và cổng");
             }
         }
+    }
+
+    private URI requireHttps(String key, String value) {
+        URI uri;
+        try {
+            uri = URI.create(value);
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalStateException("URL không hợp lệ cho " + key);
+        }
+        if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null || value.contains(",")
+                || uri.getRawUserInfo() != null || uri.getPort() == 0 || uri.getPort() > 65535
+                || uri.getRawAuthority().endsWith(":")) {
+            throw new IllegalStateException("Cần một URL HTTPS hợp lệ cho " + key);
+        }
+        return uri;
     }
 }

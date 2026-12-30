@@ -24,7 +24,7 @@
 
 | Mã SV | Họ và tên | Vai trò | Phạm vi phụ trách chính | Nhật ký công việc |
 | :--- | :--- | :--- | :--- | :--- |
-| `24110211` | **Nguyễn Minh Hiếu** | SV1 (Backend & Security) | Spring Boot 3, JPA MySQL (22 bảng), REST API, JWT HttpOnly, RBAC, PayOS, Brevo, QR, PDF | [worklog.md](members/NguyenMinhHieu/worklog.md) |
+| `24110211` | **Nguyễn Minh Hiếu** | SV1 (Backend & Security) | Spring Boot 3, JPA MySQL (25 bảng), REST API, JWT HttpOnly, RBAC, PayOS, Brevo, QR, PDF | [worklog.md](members/NguyenMinhHieu/worklog.md) |
 | `24110304` | **Đặng Nhật Phúc** | SV2 (Frontend & Marketing) | Next.js App Router, Seasonal Theme, Canvas Studio, Chữ ký điện tử, Leaflet, Technical SEO, UTM | [worklog.md](members/DangNhatPhuc/worklog.md) |
 | `24110173` | **Trần Đặng Thị Kim Cương** | SV3 (Data & BI Dashboard) | Seed Data 12 tháng, truy vấn phân tích MySQL, Admin BI Dashboard (ECharts), Giám sát an toàn | [worklog.md](members/TranDangThiKimCuong/worklog.md) |
 
@@ -54,12 +54,12 @@ flowchart LR
 
 ## 2. Kiến trúc hệ thống và sơ đồ thiết kế
 
-Hệ thống có **3 tầng**. Next.js hiển thị giao diện, Spring Boot xử lý nghiệp vụ và MySQL 8.0 lưu dữ liệu trong 22 bảng. Hệ thống kết nối 4 dịch vụ bên ngoài qua HTTPS.
+Hệ thống có **3 tầng**. Next.js hiển thị giao diện, Spring Boot xử lý nghiệp vụ và MySQL 8.0 lưu dữ liệu trong 25 bảng. Hệ thống kết nối 4 dịch vụ bên ngoài qua HTTPS.
 
 ![Sơ đồ kiến trúc hệ thống 3 tầng](docs/diagrams/images/so-do-kien-truc-3-tang.png)
 
 <details>
-<summary><b>Xem thêm: Sơ đồ Use Case tổng quát (19 Use Case, 8 tác nhân)</b></summary>
+<summary><b>Xem thêm: Sơ đồ Use Case tổng quát (20 Use Case đến UC-21, 9 tác nhân)</b></summary>
 <br />
 <img src="docs/diagrams/images/use-case-diagram.png" alt="Sơ đồ Use Case Quà Tặng Việt" />
 </details>
@@ -77,9 +77,9 @@ Hệ thống có **3 tầng**. Next.js hiển thị giao diện, Spring Boot x�
 </details>
 
 <details>
-<summary><b>Xem thêm: Sơ đồ cơ sở dữ liệu (ERD 22 bảng, 27 khóa ngoại)</b></summary>
+<summary><b>Xem thêm: Sơ đồ cơ sở dữ liệu (ERD 25 bảng, 30 khóa ngoại)</b></summary>
 <br />
-<img src="docs/diagrams/images/erd.png" alt="Sơ đồ cơ sở dữ liệu ERD 22 bảng" />
+<img src="docs/diagrams/images/erd.png" alt="Sơ đồ cơ sở dữ liệu ERD 25 bảng" />
 </details>
 
 <details>
@@ -98,10 +98,10 @@ Hệ thống có **3 tầng**. Next.js hiển thị giao diện, Spring Boot x�
 
 | Sơ đồ | Tệp nguồn (`.drawio`) | Mô tả ngắn |
 | :--- | :--- | :--- |
-| Use Case Diagram | [use-case-diagram.drawio](docs/diagrams/use-case-diagram.drawio) | 8 tác nhân, 19 Use Case (UC-15 ngoài phạm vi) với quan hệ `include` và `extend` |
+| Use Case Diagram | [use-case-diagram.drawio](docs/diagrams/use-case-diagram.drawio) | 9 tác nhân, 20 Use Case đến UC-21 (UC-15 ngoài phạm vi) với quan hệ `include` và `extend` |
 | Kiến trúc 3 tầng | [architecture.drawio](docs/diagrams/architecture.drawio) | Luồng kết nối Client, Next.js, Spring Boot, MySQL và 4 dịch vụ ngoài |
 | Luồng dữ liệu (DFD) | [dfd.drawio](docs/diagrams/dfd.drawio) | Gồm 2 trang: DFD Mức 0 (Ngữ cảnh) và DFD Mức 1 (Phân rã tiến trình) |
-| Cơ sở dữ liệu (ERD) | [erd.drawio](docs/diagrams/erd.drawio) | 22 bảng, 27 khóa ngoại, ký hiệu Crow's Foot |
+| Cơ sở dữ liệu (ERD) | [erd.drawio](docs/diagrams/erd.drawio) | ERD hiện có 25 bảng. Xem thêm [bảng nhãn người nhận](data/migrations/UC-22-doi-tuong-nhan-qua.sql) |
 | Biểu đồ lớp (Class) | [class-diagram.drawio](docs/diagrams/class-diagram.drawio) | Gồm hai trang “Lớp thực thể” và “Lớp xử lý nghiệp vụ” |
 
 ## 3. Công nghệ và dịch vụ tích hợp
@@ -114,7 +114,7 @@ Hệ thống có **3 tầng**. Next.js hiển thị giao diện, Spring Boot x�
 | **Backend** | Java 21, Spring Boot 3.4.5, Spring Data JPA (Hibernate), Jakarta Validation | REST API chuẩn `/api/v1`, nghiệp vụ giỏ hàng, chiết khấu theo số lượng, đơn đa điểm |
 | **Bảo mật** | Spring Security, JWT Bearer và Refresh Token trong cookie HttpOnly, BCrypt, RBAC, HMAC-SHA256 | Xác thực phiên an toàn, phân quyền vai trò, khóa tài khoản sau 5 lần sai mật khẩu |
 | **Tiện ích Backend** | OpenPDF, ZXing, Spring `@Scheduled` | Xuất hóa đơn PDF kèm mã xác thực, sinh ảnh mã QR, chạy tác vụ nhắc lịch sự kiện |
-| **Cơ sở dữ liệu** | MySQL 8.0 (Docker Compose) | Lưu trữ 22 bảng giao dịch, thiết kế, mã QR, hành vi UTM và nhật ký an toàn |
+| **Cơ sở dữ liệu** | MySQL 8.0 (Docker Compose) | Lưu trữ 25 bảng giao dịch, thiết kế, mã QR, hành vi UTM và nhật ký an toàn |
 | **Dịch vụ tích hợp** | PayOS, Brevo Email REST API, Cloudinary, Haversine | Thanh toán VietQR động và webhook, gửi email hóa đơn/nhắc lịch, lưu ảnh thiệp/logo |
 | **Triển khai dự kiến** | Vercel (Frontend), Render/Railway (Backend), Aiven/TiDB Cloud (MySQL) | Triển khai thực tế phục vụ kiểm thử trực tuyến và báo cáo cuối kỳ |
 
@@ -137,7 +137,7 @@ corporate-gifting-ecommerce/
 ├── src/
 │   ├── backend/                  # Spring Boot 3.4.5 theo phân lớp MVC (controller, service, repository, model/entity, model/dto, mapper, security, exception)
 │   └── frontend/                 # Tầng View - Next.js App Router (Storefront, Canvas Studio, Admin BI)
-├── tests/                        # Kế hoạch kiểm thử IEEE 829, checklist F12 và 52 ca kiểm thử
+├── tests/                        # Kế hoạch kiểm thử IEEE 829, checklist F12 và 76 ca kiểm thử
 └── results/                      # Minh chứng Lighthouse, kiểm thử bảo mật và kịch bản demo
 ```
 
@@ -155,7 +155,7 @@ Nếu dùng schema cũ có bảng `chiet_khau_b2b`, xem [hướng dẫn chuyển
 
 ### Các bước khởi chạy
 
-Với MySQL đã có dữ liệu, [kiểm tra cột và đơn chờ thanh toán](data/README.md#uc-08-hủy-đơn-quá-hạn) trước khi chạy Backend. Tác vụ hủy đơn áp dụng cả cho đơn cũ ở dev và prod.
+Trước khi chạy Backend, [chọn cách tạo mới hoặc nâng cấp MySQL](data/README.md#kiểm-tra-trước-khi-chạy-backend). Nếu đã có dữ liệu, chạy [SQL chỉ đọc](data/kiem-tra-cau-truc.sql) và [kiểm tra đơn chờ thanh toán](data/README.md#uc-08-hủy-đơn-quá-hạn). Tác vụ hủy đơn áp dụng cả cho đơn cũ ở dev và prod.
 
 Nếu chưa có `.env`, sao chép [.env.example](.env.example) thành `.env` ở thư mục gốc. Điền thông tin kết nối MySQL và `JWT_SECRET` ngẫu nhiên dài ít nhất 32 byte. Với MySQL cục bộ, dùng đúng mật khẩu đã đặt cho `app_user`. Không đưa `.env` vào Git.
 
@@ -189,16 +189,22 @@ Trong `dev`, PayOS, Brevo và Cloudinary dùng dịch vụ thật. Khi thiếu c
 
 Khi triển khai, cấp các biến trong [.env.example](.env.example) qua môi trường máy chủ, dùng địa chỉ HTTPS cho Frontend, CORS và hai URL PayOS. `prod` không đọc tệp `.env` cục bộ. Đặt khóa JWT riêng và chạy migration cần thiết trước khi khởi động. Không dùng cấu hình MySQL của Docker Compose cục bộ cho máy chủ thật.
 
+Ở `prod`, Backend dừng khởi động nếu thiếu thông tin xác thực PayOS, Brevo hoặc Cloudinary. Kiểm tra các biến sau trước khi triển khai.
+
+- `CORS_ALLOWED_ORIGINS` nhận danh sách địa chỉ HTTPS cách nhau bằng dấu phẩy, ví dụ `https://shop.example.com, https://admin.example.com:8443`. Không thêm dấu `/` cuối địa chỉ, đường dẫn, tham số hay đoạn sau dấu `#`.
+- `FRONTEND_BASE_URL`, `PAYOS_RETURN_URL` và `PAYOS_CANCEL_URL` mỗi biến nhận một URL HTTPS. Nếu đường dẫn hoặc tham số chứa dấu phẩy, mã hóa thành `%2C`.
+- `JWT_ACCESS_EXP_MS` tối thiểu 1.000 mili giây. `JWT_REFRESH_EXP_MS` phải lớn hơn `JWT_ACCESS_EXP_MS`. Mặc định hai thời hạn lần lượt là 30 phút và 7 ngày.
+
 ## 6. Tài liệu dự án và tiến độ
 
 ### Bảng tài liệu trọng tâm
 
 | Nhóm tài liệu | Liên kết | Nội dung chính |
 | :--- | :--- | :--- |
-| **Đặc tả yêu cầu** | [danh-sach-yeu-cau.xlsx](docs/specs/danh-sach-yeu-cau.xlsx) | 30 yêu cầu, 8 tác nhân, 20 mã Use Case (UC-15 ngoài phạm vi) và 8 bảng đặc tả Cockburn 12 trường |
-| **Hợp đồng API** | [danh-sach-api.xlsx](docs/specs/danh-sach-api.xlsx) | Hợp đồng 61 mã API (`/api/v1`) đồng bộ giữa Frontend và Backend |
+| **Đặc tả yêu cầu** | [danh-sach-yeu-cau.xlsx](docs/specs/danh-sach-yeu-cau.xlsx) | 33 yêu cầu, 9 tác nhân, 23 mã Use Case (UC-15 ngoài phạm vi) và 11 bảng đặc tả Cockburn 12 trường |
+| **Hợp đồng API** | [danh-sach-api.xlsx](docs/specs/danh-sach-api.xlsx) | Hợp đồng 76 mã API (`/api/v1`) đồng bộ giữa Frontend và Backend |
 | **Tài liệu thiết kế** | [01-overview-brd-stories.md](docs/specs/01-overview-brd-stories.md), [02-usecase-srs.md](docs/specs/02-usecase-srs.md), [03-erd-api-spec.md](docs/specs/03-erd-api-spec.md), [04-ui-ux-wireframe.md](docs/specs/04-ui-ux-wireframe.md) | Phân tích nghiệp vụ, SRS, thiết kế cơ sở dữ liệu và khung giao diện |
-| **Kiểm thử phần mềm** | [ke-hoach-kiem-thu.md](tests/ke-hoach-kiem-thu.md), [danh-sach-test-case.xlsx](tests/danh-sach-test-case.xlsx) | Kế hoạch kiểm thử IEEE 829, 52 ca kiểm thử và hướng dẫn kiểm thử bằng F12 DevTools |
+| **Kiểm thử phần mềm** | [ke-hoach-kiem-thu.md](tests/ke-hoach-kiem-thu.md), [danh-sach-test-case.xlsx](tests/danh-sach-test-case.xlsx) | Kế hoạch kiểm thử IEEE 829, 76 ca kiểm thử và hướng dẫn kiểm thử bằng F12 DevTools |
 | **Quản lý nhóm** | [phan-cong.md](docs/phan-cong.md), [tien-do.csv](docs/tien-do.csv), [CONTRIBUTING.md](CONTRIBUTING.md) | Phân công theo module, bảng tiến độ và quy ước Git |
 | **Đối chiếu đề bài** | [doi-chieu-yeu-cau.md](docs/doi-chieu-yeu-cau.md) | Bảng rà soát mức độ đáp ứng yêu cầu đồ án môn học |
 
@@ -206,11 +212,11 @@ Khi triển khai, cấp các biến trong [.env.example](.env.example) qua môi 
 
 | Module | Nội dung chính | Trạng thái |
 | :--- | :--- | :--- |
-| **Module 0** | Phân tích yêu cầu, 5 sơ đồ thiết kế, hợp đồng 61 mã API, bộ kiểm thử IEEE 829 | Hoàn thành |
-| **Module 1** | Khung Backend Spring Boot 3 theo mô hình MVC, 22 bảng JPA MySQL, xác thực `UC-01` (JWT, RBAC, khóa 5 lần sai, Swagger, JUnit 5), Seed Data 12 tháng | Đang thực hiện (Backend `M1.1` hoàn thành, chờ Seed Data `M1.3`) |
+| **Module 0** | Phân tích yêu cầu, 5 sơ đồ thiết kế, hợp đồng 76 mã API, bộ kiểm thử IEEE 829 | Hoàn thành |
+| **Module 1** | Khung Backend Spring Boot 3 theo mô hình MVC, 25 bảng JPA MySQL, xác thực `UC-01` (JWT, RBAC, khóa 5 lần sai, Swagger, JUnit 5), Seed Data 12 tháng | Đang thực hiện (Backend `M1.1` hoàn thành, chờ Seed Data `M1.3`) |
 | **Module 2** | Danh mục hộp quà, chiết khấu theo số lượng, chiến dịch mùa vụ, Storefront Next.js và Technical SEO | Đang thực hiện (Backend `M2.1` hoàn thành, Frontend `M2.2` đang triển khai) |
 | **Module 3** | Trình thiết kế thiệp Canvas/SVG, chữ ký điện tử, Premium theo hộp hoặc 30 ngày và trang lời chúc QR | Đang thực hiện (Backend `M3.1` hoàn thành, chờ Frontend `M3.2`) |
 | **Module 4** | Giỏ hàng, tra cứu tỉnh và xã, sổ địa chỉ, giao nhiều địa chỉ, tính phí theo Haversine, thanh toán PayOS VietQR và hóa đơn PDF | Đã thử tra cứu địa chỉ. Sổ địa chỉ đạt 16/16 ca Swagger trên H2. Backend đã có API-50 đến API-52 để lưu bản nháp 12 giờ. Chờ kiểm thử, triển khai MySQL và nối giao diện. |
-| **Module 5** | Voucher, lịch sự kiện nhắc qua Brevo, chiến dịch UTM và ghi nhận hành vi người dùng | Đang thực hiện (Backend `M5.1` hoàn thành, chờ Frontend `M5.2` và Analytics `M5.3`) |
+| **Module 5** | Voucher, lịch sự kiện nhắc qua Brevo, chiến dịch UTM và ghi nhận hành vi người dùng | Đang thực hiện (Backend `M5.1` hoàn thành, API-31 đã có, chờ [tích hợp M5.2 và kiểm tra M5.3](docs/ban-giao.md#việc-còn-lại-cần-phúc-và-kim-cương-tích-hợp)) |
 | **Module 6** | Pipeline phân tích MySQL và Admin BI Dashboard tương tác (Apache ECharts, Giám sát an toàn) | Kế hoạch |
 | **Module 7** | Triển khai thực tế, kiểm thử Lighthouse/Bảo mật/Độ trễ, Video Demo và Báo cáo cuối kỳ | Kế hoạch |

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -29,10 +30,10 @@ public record AdminProductUpdateRequest(
 
         JsonNode thanhPhanCombo,
 
-        @DecimalMin(value = "0.01", message = "Giá bán phải lớn hơn 0")
+        @DecimalMin(value = "1", message = "Giá bán phải lớn hơn 0")
         BigDecimal giaCoBan,
 
-        @DecimalMin(value = "0.01", message = "Giá niêm yết phải lớn hơn 0")
+        @DecimalMin(value = "1", message = "Giá niêm yết phải lớn hơn 0")
         BigDecimal giaNiemYet,
 
         @Min(value = 0, message = "Tồn kho không được nhỏ hơn 0")
@@ -50,5 +51,8 @@ public record AdminProductUpdateRequest(
         String trangThai,
 
         @Valid
-        List<@NotNull(message = "Vui lòng nhập bậc chiết khấu") QuantityDiscountDto> chietKhauSoLuong) {
+        List<@NotNull(message = "Vui lòng nhập bậc chiết khấu") QuantityDiscountDto> chietKhauSoLuong,
+
+        @Size(max = 8, message = "Chỉ chọn tối đa 8 nhóm người nhận")
+        List<@NotBlank(message = "Vui lòng chọn nhóm người nhận") String> doiTuongNhan) {
 }

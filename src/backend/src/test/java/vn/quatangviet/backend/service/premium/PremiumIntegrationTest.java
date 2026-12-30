@@ -47,6 +47,7 @@ import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static vn.quatangviet.backend.support.DatabaseAssertions.assertCheckViolation;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
@@ -91,6 +92,28 @@ class PremiumIntegrationTest {
     }
 
     @Test
+    void databaseChecksAmountAndPeriodAndDefaultsReminderToFalse() {
+        String insert = """
+                insert into giao_dich_premium (ma_nguoi_dung, so_tien, ngay_tao, han_thanh_toan)
+                values (?, ?, ?, ?)
+                """;
+        var now = LocalDateTime.now().withNano(0);
+        var deadline = now.plusMinutes(30);
+        assertCheckViolation("chk_premium_so_tien", () -> sql.update(insert, owner, 0, now, deadline));
+        assertThat(sql.update(insert, owner, 99000, now, deadline)).isOne();
+        assertThat(sql.queryForObject("select da_nhac from giao_dich_premium where ma_nguoi_dung=?",
+                Boolean.class, owner)).isFalse();
+        String update = """
+                update giao_dich_premium set thanh_toan_luc=?, bat_dau_luc=?, het_han_luc=? where ma_nguoi_dung=?
+                """;
+        var end = now.plusDays(30);
+        assertCheckViolation("chk_premium_thoi_han", () -> sql.update(update, now, null, end, owner));
+        assertCheckViolation("chk_premium_thoi_han", () -> sql.update(update, now, now.minusSeconds(1), end, owner));
+        assertCheckViolation("chk_premium_thoi_han", () -> sql.update(update, now, now, now, owner));
+        assertThat(sql.update(update, now, now, end, owner)).isOne();
+    }
+
+    @Test
     void repeatedCheckoutReusesLinkAndOnlySignedCorrectPaymentActivates() {
         var code = checkout();
         assertThat(checkout()).isEqualTo(code);
@@ -127,6 +150,8 @@ class PremiumIntegrationTest {
         var expiry = premium.status(owner).hetHanLuc();
         purchases.confirm(code, PremiumPlan.PRICE, true);
         assertThat(premium.status(owner).hetHanLuc()).isEqualTo(expiry);
+        assertThat(sql.queryForObject("select count(*) from nhat_ky_an_toan where ma_nguoi_dung=? "
+                + "and loai_canh_bao='PREMIUM_LATE_CONFIRMATION'", Integer.class, owner)).isOne();
     }
 
     @Test
@@ -147,6 +172,59 @@ class PremiumIntegrationTest {
     }
 
     @Test
+    void simultaneousCheckoutsShareOnePaymentAndOneLink() throws Exception {
+        var barrier = new CyclicBarrier(2);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var first = pool.submit(() -> {
+                barrier.await(10, TimeUnit.SECONDS);
+                return checkout();
+            });
+            barrier.await(10, TimeUnit.SECONDS);
+            assertThat(checkout()).isEqualTo(first.get(20, TimeUnit.SECONDS));
+        }
+        verify(gateway).createPayment(anyLong(), any(), anyString(), any());
+        assertThat(premium.isActive(owner)).isFalse();
+    }
+
+    @Test
+    void twoDistinctConfirmationsExtendAnActivePlanBySixtyDays() throws Exception {
+        purchases.confirm(checkout(), PremiumPlan.PRICE, true);
+        var originalEnd = premium.status(owner).hetHanLuc();
+        var delayed = checkout();
+        sql.update("update giao_dich_premium set han_thanh_toan=? where ma_nguoi_dung=? and thanh_toan_luc is null",
+                PremiumPlan.now().minusMinutes(1), owner);
+        var renewal = checkout();
+        assertThat(renewal).isNotEqualTo(delayed);
+        var barrier = new CyclicBarrier(2);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var first = pool.submit(() -> {
+                barrier.await(10, TimeUnit.SECONDS);
+                return purchases.confirm(delayed, PremiumPlan.PRICE, true);
+            });
+            barrier.await(10, TimeUnit.SECONDS);
+            purchases.confirm(renewal, PremiumPlan.PRICE, true);
+            assertThat(first.get(20, TimeUnit.SECONDS).trangThai()).isEqualTo("paid");
+        }
+        assertThat(premium.status(owner).hetHanLuc()).isEqualTo(originalEnd.plusDays(60));
+        purchases.confirm(delayed, PremiumPlan.PRICE, true);
+        purchases.confirm(renewal, PremiumPlan.PRICE, true);
+        assertThat(premium.status(owner).hetHanLuc()).isEqualTo(originalEnd.plusDays(60));
+    }
+
+    @Test
+    void anotherAccountCannotOpenReservedCheckout() {
+        var other = new NguoiDung();
+        other.setHoTen("Khách khác");
+        other.setEmail(UUID.randomUUID() + "@example.com");
+        other.setMatKhauBam("test");
+        Long otherId = users.save(other).getMaNguoiDung();
+        Long id = purchases.reserve(owner);
+        var denied = assertThrows(AppException.class, () -> purchases.checkout(otherId, id));
+        assertThat(denied.getErrorCode()).isEqualTo(ErrorCode.FORBIDDEN);
+        verifyNoInteractions(gateway);
+    }
+
+    @Test
     void reminderRetriesFailureAndSkipsRenewedPeriod() {
         purchases.confirm(checkout(), PremiumPlan.PRICE, true);
         moveExpiry(PremiumPlan.now().plusDays(2));
@@ -154,11 +232,61 @@ class PremiumIntegrationTest {
         reminder.remind();
         reminder.remind();
         reminder.remind();
-        verify(mail, times(2)).sendHtmlEmail(eq(user.getEmail()), any(), any(), any());
+        verify(mail, times(2)).sendHtmlEmail(eq(user.getEmail()), any(), any(),
+                contains("/account/premium?utm_source=email&utm_medium=reminder&utm_campaign=premium_renewal"));
         sql.update("update giao_dich_premium set da_nhac=false where ma_nguoi_dung=?", owner);
         purchases.confirm(checkout(), PremiumPlan.PRICE, true);
         reminder.remind();
         verifyNoMoreInteractions(mail);
+    }
+
+    @Test
+    void favoriteLimitIsFiftyAndExpiryPreservesAllDesigns() {
+        purchases.confirm(checkout(), PremiumPlan.PRICE, true);
+        var gift = createGift();
+        var template = new MauThiep();
+        template.setTenMauThiep("Thiệp");
+        template.setDipLe("Tết");
+        templates.save(template);
+        for (int i = 0; i < 50; i++) {
+            premium.favorite(owner, design(gift, template), true);
+        }
+        var before = premium.status(owner).maThietKeYeuThich();
+        assertThat(before).hasSize(50);
+        Long extra = design(gift, template);
+        assertThat(assertThrows(AppException.class, () -> premium.favorite(owner, extra, true)).getErrorCode())
+                .isEqualTo(ErrorCode.FAVORITE_LIMIT_REACHED);
+        moveExpiry(PremiumPlan.now().minusSeconds(1));
+        assertThat(premium.status(owner).maThietKeYeuThich()).containsExactlyInAnyOrderElementsOf(before);
+        assertThat(premium.favorite(owner, before.get(0), false).maThietKeYeuThich()).hasSize(49);
+        assertThat(assertThrows(AppException.class, () -> premium.favorite(owner, extra, true)).getErrorCode())
+                .isEqualTo(ErrorCode.FAVORITE_LIMIT_REACHED);
+        purchases.confirm(checkout(), PremiumPlan.PRICE, true);
+        assertThat(premium.favorite(owner, extra, true).maThietKeYeuThich()).hasSize(50);
+    }
+
+    @Test
+    void expiryAfterCartPreviewRecalculatesFeesBeforeOrderCreation() {
+        purchases.confirm(checkout(), PremiumPlan.PRICE, true);
+        var gift = createGift();
+        var template = new MauThiep();
+        template.setTenMauThiep("Thiệp");
+        template.setDipLe("Tết");
+        templates.save(template);
+        cart.addItem(owner, new CartItemAddRequest(gift.getMaHopQua(), design(gift, template), 2));
+        assertThat(cart.getCart(owner).tongPhuPhiPremium()).isZero();
+        moveExpiry(PremiumPlan.now().minusSeconds(1));
+        var shipment = new OrderShipmentRequest("Anh Nam", "0901234567", "123 Lê Lợi", null, null,
+                "TP.HCM", new BigDecimal("10.77"), new BigDecimal("106.70"), 2, null);
+        var stale = new OrderCreateRequest(List.of(shipment), null, false, null, null, null, new BigDecimal("459800"));
+        var error = assertThrows(AppException.class, () -> orders.createOrder(owner, stale));
+        assertThat(error.getErrorCode()).isEqualTo(ErrorCode.ORDER_TOTAL_CHANGED);
+        assertThat(cart.getCart(owner).tongSoLuong()).isEqualTo(2);
+        var order = orders.createOrder(owner, new OrderCreateRequest(List.of(shipment), null, false, null, null, null,
+                new BigDecimal("499800")));
+        var detail = queries.getOrderDetail(owner, order.soDonHang());
+        assertThat(detail.tongPhuPhiPremium()).isEqualByComparingTo("40000");
+        assertThat(order.tongThanhToan()).isEqualByComparingTo(detail.tongPhiShip().add(new BigDecimal("440000")));
     }
 
     @Test
@@ -187,7 +315,8 @@ class PremiumIntegrationTest {
         var greeting = qrCodes.createForDesign(qr);
         var shipment = new OrderShipmentRequest("Anh Nam", "0901234567", "123 Lê Lợi", null, null,
                 "TP.HCM", new BigDecimal("10.77"), new BigDecimal("106.70"), 2, null);
-        var order = orders.createOrder(owner, new OrderCreateRequest(List.of(shipment), null, false, null, null, null));
+        var order = orders.createOrder(owner, new OrderCreateRequest(List.of(shipment), null, false, null, null, null,
+                new BigDecimal("459800")));
         var paid = orderRecords.findById(order.maDonHang()).orElseThrow();
         paid.setTrangThai(TrangThaiDon.PAID);
         orderRecords.save(paid);

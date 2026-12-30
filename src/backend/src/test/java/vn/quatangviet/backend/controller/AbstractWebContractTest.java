@@ -28,12 +28,13 @@ import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.repository.order.MucGioHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
 import vn.quatangviet.backend.repository.premium.GiaoDichPremiumRepository;
+import vn.quatangviet.backend.repository.review.DanhGiaHopQuaRepository;
 import vn.quatangviet.backend.service.design.MediaUploadService;
 import vn.quatangviet.backend.service.marketing.BrevoEmailService;
 import vn.quatangviet.backend.service.payment.PaymentGateway;
 
 @ActiveProfiles("test")
-@MockitoBean(types = {PaymentGateway.class, BrevoEmailService.class, MediaUploadService.class})
+@MockitoBean(types = {vn.quatangviet.backend.security.AccountAccess.class, PaymentGateway.class, BrevoEmailService.class, MediaUploadService.class})
 @SpringBootTest(properties = "spring.autoconfigure.exclude="
     + "org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration")
 @AutoConfigureMockMvc
@@ -107,4 +108,10 @@ public abstract class AbstractWebContractTest {
 
     @MockitoBean
     protected SuKienDaLuuRepository savedEvents;
+
+    @MockitoBean
+    protected DanhGiaHopQuaRepository reviews;
+
+    @MockitoBean
+    protected vn.quatangviet.backend.repository.review.AnhDanhGiaRepository reviewPhotos;
 }

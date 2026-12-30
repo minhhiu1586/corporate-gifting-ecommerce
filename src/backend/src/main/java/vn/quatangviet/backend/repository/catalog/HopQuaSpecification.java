@@ -23,6 +23,8 @@ public final class HopQuaSpecification {
             Join<HopQua, DanhMuc> categoryJoin = root.join("danhMuc", JoinType.INNER);
 
             predicates.add(cb.equal(root.get("trangThai"), "ACTIVE"));
+            predicates.add(cb.ge(root.get("giaCoBan"), 1));
+            predicates.add(cb.equal(root.get("giaCoBan"), cb.floor(root.get("giaCoBan"))));
             predicates.add(cb.isTrue(categoryJoin.get("trangThai")));
 
             if (hasText(criteria.q())) {

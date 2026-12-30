@@ -10,6 +10,8 @@ import vn.quatangviet.backend.model.entity.ThanhToan;
 import vn.quatangviet.backend.repository.order.DonHangRepository;
 import vn.quatangviet.backend.repository.order.ThanhToanRepository;
 import vn.quatangviet.backend.service.payment.PaymentGateway;
+import vn.quatangviet.backend.service.payment.PaymentLinkState;
+import vn.quatangviet.backend.service.payment.PaymentService;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -23,10 +25,12 @@ public class OrderExpiryScheduler {
     private final DonHangRepository orders;
     private final ThanhToanRepository payments;
     private final PaymentGateway gateway;
+    private final PaymentService service;
     private final OrderCancellationService cancellations;
 
     public OrderExpiryScheduler(DonHangRepository orders, ThanhToanRepository payments,
-                                PaymentGateway gateway, OrderCancellationService cancellations) {
+                                PaymentGateway gateway, OrderCancellationService cancellations, PaymentService service) {
+        this.service = service;
         this.orders = orders;
         this.payments = payments;
         this.gateway = gateway;
@@ -53,13 +57,17 @@ public class OrderExpiryScheduler {
 
     private void checkPaymentAndExpire(Long orderId) {
         List<ThanhToan> attempts = payments.findByDonHang_MaDonHangOrderByMaThanhToanAsc(orderId);
+        boolean allClosed = true;
         for (ThanhToan payment : attempts) {
-            if (!"PAYOS".equals(payment.getCongThanhToan()) || !"VND".equals(payment.getDonViTienTe())
-                    || !gateway.isClosedWithoutPayment(payment)) {
-                log.warn("Chưa xác nhận được đơn {} có thể hủy do hết hạn", orderId);
-                return;
+            if (!"PAYOS".equals(payment.getCongThanhToan()) || !"VND".equals(payment.getDonViTienTe())) {
+                allClosed = false;
+                continue;
             }
+            var state = gateway.linkState(payment);
+            if (state == PaymentLinkState.PAID) service.reconcileVerifiedPayment(payment);
+            if (state != PaymentLinkState.CLOSED_UNPAID) allClosed = false;
         }
+        if (!allClosed) return;
         cancellations.expireUnpaidOrder(orderId, attempts.stream().map(ThanhToan::getMaGiaoDich).toList());
     }
 }

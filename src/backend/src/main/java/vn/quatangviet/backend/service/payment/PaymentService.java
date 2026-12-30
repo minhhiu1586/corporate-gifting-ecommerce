@@ -27,9 +27,12 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 public class PaymentService {
+
+    private static final long GIFT_CODE_BASE = 70_000_000_000_000L;
 
     private static final String WEBHOOK = "/api/v1/payments/payos/webhook";
     private static final String CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -81,24 +84,67 @@ public class PaymentService {
         if (order.getTrangThai() != TrangThaiDon.PENDING) {
             throw new AppException(ErrorCode.ORDER_NOT_PAYABLE, "Đơn hàng này đã được thanh toán");
         }
-        if (!LocalDateTime.now().isBefore(order.hanThanhToan())) {
-            throw new AppException(ErrorCode.PAYMENT_WINDOW_CLOSED);
+        requireTimeRemaining(order);
+        ThanhToan active = findOpenPayment(order);
+        requireTimeRemaining(order);
+        if (active != null) {
+            return new PayOsCreateResponse(active.getCheckoutUrl(), active.getMaVietQr(),
+                    active.getMaGiaoDich(), active.getSoTien());
         }
-
-        PayOsCreateResponse gatewayResponse = paymentGateway.createPayment(order);
 
         ThanhToan payment = new ThanhToan();
         payment.setDonHang(order);
         payment.setCongThanhToan("PAYOS");
-        payment.setMaGiaoDich(gatewayResponse.maGiaoDich());
+        payment.setMaGiaoDich("NEW-" + UUID.randomUUID());
         payment.setSoTien(order.getTongThanhToan());
         payment.setDonViTienTe("VND");
-        payment.setMaVietQr(gatewayResponse.qrCode());
         payment.setTrangThai("PENDING");
         payment.setChuKyHmacHopLe(false);
-        payments.save(payment);
+        payments.saveAndFlush(payment);
+        long id = payment.getMaThanhToan();
+        if (id <= 0 || id >= 10_000_000_000_000L) {
+            throw new AppException(ErrorCode.PAYMENT_UNAVAILABLE);
+        }
+        long code = GIFT_CODE_BASE + id;
+        payment.setMaGiaoDich(Long.toString(code));
+        payments.flush();
+        PayOsCreateResponse gatewayResponse = paymentGateway.createPayment(order, code);
+        payment.setMaVietQr(gatewayResponse.qrCode());
+        payment.setCheckoutUrl(gatewayResponse.checkoutUrl());
 
         return gatewayResponse;
+    }
+
+    private void requireTimeRemaining(DonHang order) {
+        if (!LocalDateTime.now().isBefore(order.hanThanhToan())) {
+            throw new AppException(ErrorCode.PAYMENT_WINDOW_CLOSED);
+        }
+    }
+
+    private ThanhToan findOpenPayment(DonHang order) {
+        ThanhToan active = null;
+        for (var attempt : payments.findByDonHang_MaDonHangOrderByMaThanhToanAsc(order.getMaDonHang())) {
+            if (!List.of("PENDING", "FAILED").contains(attempt.getTrangThai())
+                    || attempt.getThoiDiemThanhToan() != null
+                    || !"PAYOS".equals(attempt.getCongThanhToan()) || !"VND".equals(attempt.getDonViTienTe())
+                    || attempt.getSoTien().compareTo(order.getTongThanhToan()) != 0) {
+                throw new AppException(ErrorCode.PAYMENT_UNAVAILABLE);
+            }
+            var state = paymentGateway.linkState(attempt);
+            if (state == PaymentLinkState.CLOSED_UNPAID) {
+                attempt.setTrangThai("FAILED");
+                continue;
+            }
+            if (state != PaymentLinkState.OPEN || !"PENDING".equals(attempt.getTrangThai())) {
+                throw new AppException(ErrorCode.PAYMENT_UNAVAILABLE, "Đang kiểm tra giao dịch, vui lòng thử lại");
+            }
+            if (attempt.getCheckoutUrl() == null || !attempt.getCheckoutUrl().startsWith("https://")
+                    || attempt.getMaVietQr() == null || attempt.getMaVietQr().isBlank()) {
+                throw new AppException(ErrorCode.PAYMENT_UNAVAILABLE, "Vui lòng kiểm tra mã thanh toán trước đó");
+            }
+            active = attempt;
+        }
+        return active;
     }
 
     @Transactional(noRollbackFor = AppException.class)
@@ -152,6 +198,12 @@ public class PaymentService {
         auditService.recordEvent(null, "INVALID_PAYMENT_SIGNATURE", "HIGH", WEBHOOK, clientIp,
                 "Chữ ký PayOS không hợp lệ cho mã " + code);
         return new AppException(ErrorCode.INVALID_PAYMENT_SIGNATURE);
+    }
+
+    @Transactional
+    public void reconcileVerifiedPayment(ThanhToan payment) {
+        processPayment(payment.getMaGiaoDich(), null, payment.getSoTien(), true,
+                "{\"source\":\"PAYOS_RECONCILIATION\"}", "scheduler");
     }
 
     private PayOsWebhookResponse processPayment(String code, String orderNumber, BigDecimal amount,

@@ -83,7 +83,7 @@ class CheckoutConcurrencyTest {
         drafts.save(user, new SaveDraftRequest(null, data));
 
         assertThat(drafts.get(user).kiemTra().voucher().hopLe()).isFalse();
-        var error = assertThrows(AppException.class, () -> checkout.createOrder(user, request(10, code)));
+        var error = assertThrows(AppException.class, () -> checkout.createOrder(user, request(10, code, new BigDecimal("99800"))));
         assertThat(error.getErrorCode()).isEqualTo(ErrorCode.INVALID_VOUCHER);
         assertThat(stock()).isEqualTo(20);
         assertThat(usedVouchers()).isZero();
@@ -93,7 +93,7 @@ class CheckoutConcurrencyTest {
         vouchers.save(voucher);
         var preview = drafts.get(user).kiemTra().voucher();
         assertThat(preview.soTienGiam()).isEqualByComparingTo("1900000");
-        var result = checkout.createOrder(user, request(10, code));
+        var result = checkout.createOrder(user, request(10, code, new BigDecimal("99800")));
         var detail = queries.getOrderDetail(user, result.soDonHang());
         assertThat(detail.giamVoucher()).isEqualByComparingTo(preview.soTienGiam());
         assertThat(detail.tongThanhToan()).isPositive().isEqualByComparingTo(detail.tongPhiShip());
@@ -115,6 +115,16 @@ class CheckoutConcurrencyTest {
         assertThat(review.canPhanBoLai()).isFalse();
         assertThat(usedVouchers()).isZero();
         assertThat(stock()).isEqualTo(10);
+
+        for (String stale : List.of("449799", "449801")) {
+            var error = assertThrows(AppException.class,
+                    () -> checkout.createOrder(user, request(2, code, new BigDecimal(stale))));
+            assertThat(error.getErrorCode()).isEqualTo(ErrorCode.ORDER_TOTAL_CHANGED);
+            assertThat(drafts.get(user).phienBan()).isEqualTo(saved.phienBan());
+            assertThat(cart.getCart(user).tongSoLuong()).isEqualTo(2);
+            assertThat(usedVouchers()).isZero();
+            assertThat(stock()).isEqualTo(10);
+        }
 
         transactions.executeWithoutResult(status -> {
             checkout.createOrder(user, request(2, code));
@@ -138,7 +148,8 @@ class CheckoutConcurrencyTest {
                 "TP.HCM", new BigDecimal("10.77"), new BigDecimal("106.70"), 2, null);
         var second = new OrderShipmentRequest("Trần Bình", "+84 903 456 789", "12 Lê Lợi", null, null,
                 "TP.HCM", first.viDo(), first.kinhDo(), 3, null);
-        var request = new OrderCreateRequest(List.of(first, second), null, true, "Công ty An", "0312345678001", null);
+        var request = new OrderCreateRequest(List.of(first, second), null, true, "Công ty An", "0312345678001", null,
+                new BigDecimal("1124600"));
 
         var result = checkout.createOrder(user, request);
         var detail = queries.getOrderDetail(user, result.soDonHang());
@@ -353,9 +364,15 @@ class CheckoutConcurrencyTest {
     }
 
     private OrderCreateRequest request(int quantity, String voucher) {
+        long shipping = 54_800L + 5_000L * (quantity - 1);
+        long discount = voucher == null ? 0 : 10_000L;
+        return request(quantity, voucher, BigDecimal.valueOf(200_000L * quantity - discount + shipping));
+    }
+
+    private OrderCreateRequest request(int quantity, String voucher, BigDecimal total) {
         var shipment = new OrderShipmentRequest("Anh Nam", "0901234567", "123 Lê Lợi", null, null,
                 "TP.HCM", new BigDecimal("10.77"), new BigDecimal("106.70"), quantity, null);
-        return new OrderCreateRequest(List.of(shipment), voucher, false, null, null, null);
+        return new OrderCreateRequest(List.of(shipment), voucher, false, null, null, null, total);
     }
 
     private Long customerWithCart(int quantity) {

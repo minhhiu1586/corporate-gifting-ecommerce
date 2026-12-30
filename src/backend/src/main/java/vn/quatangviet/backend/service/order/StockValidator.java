@@ -34,7 +34,7 @@ final class StockValidator {
     }
 
     static void checkAvailable(HopQua product) {
-        if (!"ACTIVE".equalsIgnoreCase(product.getTrangThai())) {
+        if (!product.availableForSale()) {
             throw new AppException(ErrorCode.PRODUCT_UNAVAILABLE, product.getTenHopQua() + " đã ngừng bán");
         }
         if (product.getTonKho() <= 0) {

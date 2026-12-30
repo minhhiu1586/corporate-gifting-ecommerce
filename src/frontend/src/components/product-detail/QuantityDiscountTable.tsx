@@ -1,5 +1,5 @@
 import { BadgePercent } from "lucide-react";
-import { formatVnd } from "@/lib/catalog-utils";
+import { calculateTierPricing, formatVnd } from "@/lib/catalog-utils";
 import { cn } from "@/lib/utils";
 import type { QuantityDiscountDto } from "@/types/catalog";
 
@@ -38,7 +38,7 @@ export function QuantityDiscountTable({
             <tr>
               <th className="px-3.5 py-2.5">Số lượng</th>
               <th className="px-3.5 py-2.5">Mức giảm</th>
-              <th className="px-3.5 py-2.5 text-right">Đơn giá / hộp</th>
+              <th className="px-3.5 py-2.5 text-right">Đơn giá tham khảo</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -47,9 +47,7 @@ export function QuantityDiscountTable({
               const rangeLabel = nextTier
                 ? `${tier.minQty} – ${nextTier.minQty - 1} hộp`
                 : `Từ ${tier.minQty} hộp trở lên`;
-              const unitPrice = Math.round(
-                basePrice * (1 - tier.percent / 100)
-              );
+              const { unitPrice } = calculateTierPricing(basePrice, tier.minQty, [tier]);
               const isActive = activeMinQty === tier.minQty;
 
               return (

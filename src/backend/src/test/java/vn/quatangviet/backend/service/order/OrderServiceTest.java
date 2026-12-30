@@ -101,7 +101,7 @@ class OrderServiceTest {
                 List.of(new OrderShipmentRequest(
                         "Anh Nam", "0901234567", "123 Lê Lợi", null, null, "TP.HCM",
                         new BigDecimal("10.77"), new BigDecimal("106.70"), quantity, null)),
-                null, false, null, null, null);
+                null, false, null, null, null, BigDecimal.ZERO);
 
         AppException ex = assertThrows(AppException.class, () -> orderService.createOrder(1L, req));
         assertEquals(ErrorCode.SHIPMENT_QTY_MISMATCH, ex.getErrorCode());
@@ -124,7 +124,7 @@ class OrderServiceTest {
 
         var shipment = new OrderShipmentRequest("Anh Nam", "0901234567", "123 Lê Lợi", null, null,
                 "TP.HCM", new BigDecimal("10.77"), new BigDecimal("106.70"), 1, null);
-        var request = new OrderCreateRequest(List.of(shipment), null, false, null, null, null);
+        var request = new OrderCreateRequest(List.of(shipment), null, false, null, null, null, BigDecimal.ZERO);
         var error = assertThrows(AppException.class, () -> orderService.createOrder(1L, request));
 
         assertEquals(ErrorCode.DESIGN_PRODUCT_MISMATCH, error.getErrorCode());
@@ -148,7 +148,7 @@ class OrderServiceTest {
                 List.of(new OrderShipmentRequest(
                         "Anh Nam", "0901234567", "123 Lê Lợi", null, null, "TP.HCM",
                         new BigDecimal("10.77"), new BigDecimal("106.70"), 5, null)),
-                null, false, null, null, null);
+                null, false, null, null, null, BigDecimal.ZERO);
 
         AppException ex = assertThrows(AppException.class, () -> orderService.createOrder(1L, req));
         assertEquals(ErrorCode.OUT_OF_STOCK, ex.getErrorCode());
@@ -185,7 +185,7 @@ class OrderServiceTest {
                 List.of(new OrderShipmentRequest(
                         "Anh Nam", "0901234567", "123 Lê Lợi", null, null, "TP.HCM",
                         new BigDecimal("10.77"), new BigDecimal("106.70"), 2, null)),
-                "TET2027", false, null, null, null);
+                "TET2027", false, null, null, null, BigDecimal.valueOf(959800));
 
         AppException ex = assertThrows(AppException.class, () -> orderService.createOrder(1L, req));
         assertEquals(ErrorCode.INVALID_VOUCHER, ex.getErrorCode());
@@ -197,7 +197,7 @@ class OrderServiceTest {
     void missingInvoiceDetails_reportsBothFieldsBeforeReservingStock() {
         when(users.findLockedByMaNguoiDung(1L)).thenReturn(Optional.of(createUser(1L)));
         when(cartItems.findByNguoiDung_MaNguoiDungOrderByNgayTaoAsc(1L)).thenReturn(List.of(new MucGioHang()));
-        var request = new OrderCreateRequest(List.of(), null, true, " ", null, null);
+        var request = new OrderCreateRequest(List.of(), null, true, " ", null, null, BigDecimal.ZERO);
 
         var error = assertThrows(AppException.class, () -> orderService.createOrder(1L, request));
 
@@ -222,7 +222,7 @@ class OrderServiceTest {
                 List.of(new OrderShipmentRequest(
                         "Anh Nam", "0901234567", "123 Lê Lợi", null, null, "TP.HCM",
                         new BigDecimal("10.77"), new BigDecimal("106.70"), 2, null)),
-                null, true, "Công ty TNHH ABC", "12345", null);
+                null, true, "Công ty TNHH ABC", "12345", null, BigDecimal.ZERO);
 
         AppException ex = assertThrows(AppException.class, () -> orderService.createOrder(1L, req));
         assertEquals(ErrorCode.VALIDATION_ERROR, ex.getErrorCode());
@@ -253,7 +253,7 @@ class OrderServiceTest {
                 List.of(new OrderShipmentRequest(
                         "Anh Nam", "0901234567", "123 Lê Lợi", null, null, "TP.HCM",
                         new BigDecimal("10.77"), new BigDecimal("106.70"), 2, null)),
-                null, false, null, null, null);
+                null, false, null, null, null, BigDecimal.valueOf(1059800));
 
         var response = orderService.createOrder(1L, req);
 
@@ -279,7 +279,7 @@ class OrderServiceTest {
                 List.of(new OrderShipmentRequest(
                         "Anh Nam", "0901234567", "123 Lê Lợi", null, null, "TP.HCM",
                         new BigDecimal("10.77"), new BigDecimal("106.70"), 1, null)),
-                null, false, null, null, null);
+                null, false, null, null, null, BigDecimal.valueOf(554800));
 
         AppException ex = assertThrows(AppException.class, () -> orderService.createOrder(1L, req));
         assertEquals(ErrorCode.DATA_CONFLICT, ex.getErrorCode());
@@ -295,6 +295,7 @@ class OrderServiceTest {
         HopQua hq = new HopQua();
         hq.setMaHopQua(id);
         hq.setTenHopQua("Hộp Quà Tết");
+        hq.setDanhMuc(new vn.quatangviet.backend.model.entity.DanhMuc());
         hq.setGiaCoBan(new BigDecimal("500000"));
         hq.setTonKho(stock);
         return hq;

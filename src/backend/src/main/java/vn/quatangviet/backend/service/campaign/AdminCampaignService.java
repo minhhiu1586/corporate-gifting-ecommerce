@@ -100,21 +100,24 @@ public class AdminCampaignService {
 
     @Transactional
     public CampaignActivationResponse activateCampaign(Long campaignId, Long adminId, String clientIp) {
-        ChienDichMua campaign = campaigns.findById(campaignId)
+        List<ChienDichMua> lockedCampaigns = campaigns.findAllForActivation();
+        ChienDichMua selected = lockedCampaigns.stream()
+                .filter(campaign -> campaign.getMaChienDich().equals(campaignId))
+                .findFirst()
                 .orElseThrow(() -> new AppException(ErrorCode.CAMPAIGN_NOT_FOUND));
 
-        campaigns.deactivateAllActive();
-        campaign.setDangKichHoat(true);
-        ChienDichMua saved = campaigns.save(campaign);
+        for (ChienDichMua campaign : lockedCampaigns) {
+            campaign.setDangKichHoat(campaign.getMaChienDich().equals(campaignId));
+        }
 
         recordAdminAction(
                 adminId,
                 "MEDIUM",
                 "/api/v1/admin/campaigns/" + campaignId + "/activate",
                 clientIp,
-                "Kích hoạt chiến dịch " + saved.getDuongDanSlug() + " (ID=" + saved.getMaChienDich() + ")"
+                "Kích hoạt chiến dịch " + selected.getDuongDanSlug() + " (ID=" + selected.getMaChienDich() + ")"
         );
-        return mapper.toActivationResponse(saved);
+        return mapper.toActivationResponse(selected);
     }
 
     private void recordAdminAction(Long adminId, String severity, String endpoint, String clientIp, String details) {

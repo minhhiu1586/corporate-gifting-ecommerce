@@ -73,6 +73,7 @@ public class AdminProductService {
             AdminProductCreateRequest request,
             Long adminId,
             String clientIp) {
+        validatePrices(request.giaCoBan(), request.giaNiemYet());
         DanhMuc category = categories.findById(request.maDanhMuc())
                 .orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOT_FOUND));
 
@@ -107,6 +108,7 @@ public class AdminProductService {
                 ? "ACTIVE"
                 : request.trangThai().trim().toUpperCase(Locale.ROOT));
 
+        RecipientLabels.apply(product, request.doiTuongNhan());
         HopQua saved = products.save(product);
         saveDiscountTiers(saved, tiers);
 
@@ -129,6 +131,7 @@ public class AdminProductService {
         HopQua product = products.findForUpdateByMaHopQua(productId)
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
 
+        validatePrices(request.giaCoBan(), request.giaNiemYet());
         boolean priceChanged = false;
 
         if (request.maDanhMuc() != null) {
@@ -185,6 +188,7 @@ public class AdminProductService {
             product.setTrangThai(request.trangThai().trim().toUpperCase(Locale.ROOT));
         }
 
+        RecipientLabels.apply(product, request.doiTuongNhan());
         HopQua saved = products.save(product);
 
         if (request.chietKhauSoLuong() != null) {
@@ -207,6 +211,10 @@ public class AdminProductService {
     private String resolveSlug(String requestedSlug, String fallbackName) {
         String raw = (requestedSlug != null && !requestedSlug.isBlank()) ? requestedSlug : fallbackName;
         String slug = slugGenerator.toSlug(raw);
+        if ("recommendations".equals(slug)) {
+            throw AppException.forField(ErrorCode.VALIDATION_ERROR, "duongDanSlug",
+                    "Vui lòng chọn đường dẫn sản phẩm khác");
+        }
         if (slug.isBlank()) {
             throw AppException.forField(ErrorCode.VALIDATION_ERROR, "duongDanSlug",
                     "Đường dẫn cần có chữ hoặc số");
@@ -222,6 +230,19 @@ public class AdminProductService {
             return objectMapper.writeValueAsString(combo);
         } catch (JsonProcessingException ex) {
             throw new AppException(ErrorCode.INVALID_COMBO_JSON);
+        }
+    }
+
+    private void validatePrices(BigDecimal base, BigDecimal listed) {
+        validatePrice("giaCoBan", base);
+        validatePrice("giaNiemYet", listed);
+    }
+
+    private void validatePrice(String field, BigDecimal value) {
+        if (value != null && (value.signum() <= 0 || value.stripTrailingZeros().scale() > 0
+                || value.compareTo(BigDecimal.TEN.pow(10)) >= 0)) {
+            throw AppException.forField(ErrorCode.VALIDATION_ERROR, field,
+                    "Nhập số đồng nguyên dương, tối đa 10 chữ số");
         }
     }
 

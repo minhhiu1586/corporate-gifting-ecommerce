@@ -100,7 +100,8 @@ class OrderGreetingQrTest {
         cart.addItem(userId, new CartItemAddRequest(productId, null, 2));
         var point = new OrderShipmentRequest("Nguyễn An", "0901234567", "12 Lê Lợi", null, null,
                 "TP.HCM", BigDecimal.TEN, BigDecimal.ONE, 2, null);
-        var created = checkout.createOrder(userId, new OrderCreateRequest(List.of(point), null, false, null, null, null));
+        var created = checkout.createOrder(userId, new OrderCreateRequest(List.of(point), null, false, null, null, null,
+                cart.getCart(userId).tongTamTinhThanhToan().add(BigDecimal.valueOf(210_000L))));
         var order = queries.getOrderDetail(userId, created.soDonHang());
         allocations.deleteAll(allocations.findForOrder(order.maDonHang()));
         allocations.flush();
@@ -122,7 +123,8 @@ class OrderGreetingQrTest {
                 new OrderShipmentRequest("Trần Bình", "0901234568", "12 Lê Lợi", null, null,
                         "TP.HCM", BigDecimal.TEN, BigDecimal.ONE, 4,
                         List.of(new ShipmentLineRequest(second, 3), new ShipmentLineRequest(first, 1))));
-        var created = checkout.createOrder(userId, new OrderCreateRequest(points, null, false, null, null, null));
+        var created = checkout.createOrder(userId, new OrderCreateRequest(points, null, false, null, null, null,
+                cart.getCart(userId).tongTamTinhThanhToan().add(BigDecimal.valueOf(450_000L))));
         var detail = queries.getOrderDetail(userId, created.soDonHang());
         var lineA = detail.items().stream().filter(l -> l.maThietKe().equals(a.maThietKe())).findFirst().orElseThrow();
         var lineB = detail.items().stream().filter(l -> l.maThietKe().equals(b.maThietKe())).findFirst().orElseThrow();
@@ -157,6 +159,20 @@ class OrderGreetingQrTest {
         add(design.maThietKe(), 1);
         assertThat(image(place(1))).isNull();
         assertThat(original.getDonHang()).isNull();
+    }
+
+    @Test
+    void disablingCategoryAfterAddingPreservesStockAndCart() {
+        add(null, 1);
+        var gift = products.findById(productId).orElseThrow();
+        var before = gift.getTonKho();
+        gift.getDanhMuc().setTrangThai(false);
+        categories.saveAndFlush(gift.getDanhMuc());
+        assertThat(products.decrementStockIfAvailable(productId, 1, false)).isZero();
+        var error = assertThrows(AppException.class, () -> place(1));
+        assertThat(error.getErrorCode()).isEqualTo(ErrorCode.PRODUCT_UNAVAILABLE);
+        assertThat(cart.getCart(userId).tongSoLuong()).isOne();
+        assertThat(gift.getTonKho()).isEqualTo(before);
     }
 
     @Test
@@ -277,7 +293,8 @@ class OrderGreetingQrTest {
     private OrderCreateResponse place(int quantity) {
         var shipment = new OrderShipmentRequest("Bình", "0901234567", "12 Lê Lợi", null, null,
                 "TP.HCM", new BigDecimal("10.77"), new BigDecimal("106.70"), quantity, null);
-        return checkout.createOrder(userId, new OrderCreateRequest(List.of(shipment), null, false, null, null, null));
+        return checkout.createOrder(userId, new OrderCreateRequest(List.of(shipment), null, false, null, null, null,
+                cart.getCart(userId).tongTamTinhThanhToan().add(BigDecimal.valueOf(54_800L + 5_000L * (quantity - 1)))));
     }
 
     private GreetingQrDto image(OrderCreateResponse order) {

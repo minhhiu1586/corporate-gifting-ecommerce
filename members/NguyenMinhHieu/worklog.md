@@ -71,3 +71,79 @@ Cập nhật sau mỗi phiên làm việc hoặc sau khi merge Pull Request.
 | 2026-12-30 | `fix/UC-16-dong-bo-trang-thai-diem-giao` | Đồng bộ cột `diem_giao_hang.trang_thai_giao` khi quản trị chuyển đơn qua `PREPARING`, `SHIPPING`, `DELIVERED` và khi đơn bị hủy thủ công hoặc hủy tự động quá hạn. | `DiemGiaoHangRepository`, `AdminOrderService`, `OrderCancellationService`, `AdminOrderServiceTest`, `OrderCancellationServiceTest` | Đã biên dịch sạch mã nguồn và kiểm thử (`mvn test-compile`), chờ chạy `mvn test`. |
 | 2026-12-30 | `fix/UC-18-email-nhac-lich-va-chien-dich` | Bổ sung liên kết UTM và thoát ký tự HTML cho email nhắc sự kiện, nhắc giỏ hàng bỏ quên, nhắc gia hạn Premium qua Brevo; tự động quay về giao diện mặc định khi chiến dịch mùa vụ đã quá hạn `ngay_ket_thuc`. | `ReminderSchedulerService`, `PremiumReminderSender`, `CampaignService`, `ReminderSchedulerServiceTest`, `CampaignServiceTest` | Đã biên dịch sạch mã nguồn và kiểm thử (`mvn clean test-compile`), chờ chạy `mvn test`. |
 | 2026-12-30 | `docs/UC-12-thong-nhat-du-lieu-bi` | Chốt quy chuẩn 6 sự kiện hành vi (`nhat_ky_hanh_vi`), quy ước UTM khớp email Brevo, nguyên tắc chống đếm trùng `purchase` và công thức tách doanh thu đơn quà, Premium, hủy đơn, QR cho BI Dashboard. | `docs/ban-giao.md` | Hoàn tất toàn bộ giai đoạn 12 (`12.1` đến `12.7`), sẵn sàng chuyển sang Bước 13 (kiểm thử tổng hợp MySQL, JUnit và Swagger). |
+| 2026-12-30 | `fix/UC-19-kich-hoat-chien-dich` | Sửa lỗi bấm kích hoạt lần hai làm tắt chiến dịch. Khóa các chiến dịch theo thứ tự mã trong giao dịch. | `AdminCampaignService`, `ChienDichMuaRepository`, `CampaignActivationTest`, `AdminCampaignServiceTest` | JUnit đạt 394/394. Kiểm tra HTTP theo OpenAPI trên H2, kích hoạt lần lượt 1, 1, 2, 2 và mã 999 trả 404, chiến dịch 2 vẫn bật. |
+| 2026-12-30 | `fix/UC-08-kiem-soat-dat-hang-dong-thoi` | Kiểm tra khách tranh mua, gửi lặp, hai thiết kế cùng sản phẩm và hoàn tác khi voucher sai. Giữ nguyên mã nghiệp vụ. | `OrderConcurrencyTest`, `POST /api/v1/orders` | Đạt 6/6 trên H2 và MySQL 9.6.0 riêng (REPEATABLE READ). JUnit toàn Backend đạt 400/400. Swagger UI trả 200, gọi API trên H2 tạo đơn trả 201 và gửi lại trả 400. |
+| 2026-12-30 | `fix/UC-11-voucher-dong-thoi` | Kiểm tra 10 giỏ khác sản phẩm cùng dùng lượt cuối và 5 yêu cầu hủy một đơn. Xác nhận lượt hoàn dùng lại được và hủy lặp không ảnh hưởng đơn khác. | `OrderConcurrencyTest`, `docs/tien-do.csv` | JUnit đạt 402/402. MySQL 9.6 riêng đạt 8/8 ca đồng thời và hoàn tác. Qua HTTP theo OpenAPI trên H2, kiểm tra mã hai lần không mất lượt, hết lượt trả INVALID_VOUCHER và hủy xong dùng lại được. |
+| 2026-12-30 | `test/UC-14-thanh-toan-dong-thoi` | Kiểm tra webhook lặp, sai số tiền, hủy và hết hạn khi nhận tiền. Xác nhận QR, PDF, tồn kho và voucher sau hủy. | `PaymentConcurrencyTest`, `OrderConcurrencyTest` | JUnit đạt 407/407. MySQL riêng đạt 16/16 và 9/9. HTTP trên H2 từ chối sai chữ ký và lệch 1 đồng. Thử riêng bộ sinh mã với đơn 1 và 1001 trong cùng giây cho mã trùng, chưa sửa. Chưa chuyển tiền thật. |
+| 2026-12-30 | `fix/UC-14-tai-su-dung-vietqr` | Cấp mã PayOS theo mã thanh toán, lưu checkout_url và kiểm tra trạng thái trước khi cấp lại QR. | `PaymentService`, `PayOsVietQrGateway`, `UC-14-checkout-url.sql`, `docs/ban-giao.md` | JUnit đạt 413/413, MySQL 9.6 riêng đạt 39/39. Migration giữ 21 bản ghi thử. HTTP trên H2 và PayOS giả lập trả cùng liên kết khi gọi API-26 hai lần. API-27 từ chối sai chữ ký, thiếu hoặc thừa 1 đồng. Chưa nâng cấp MySQL nhóm. |
+| 2026-12-30 | `test/UC-07-gia-han-premium` | Kiểm tra đăng ký đồng thời, quyền sở hữu, hai lần gia hạn, giới hạn 50 mẫu và hết hạn trong lúc đặt hàng. | `PremiumIntegrationTest`, `docs/tien-do.csv` | JUnit đạt 418/418 và Premium đạt 10/10 trên MySQL 9.6 riêng. HTTP trên H2 dùng PayOS giả lập. Gói hết hạn sau khi xem giỏ có thể tăng phí 40.000đ cho 2 hộp mà chưa yêu cầu xác nhận lại. |
+| 2026-12-30 | `fix/UC-08-xac-nhan-tong-tien` | API-22 yêu cầu tongThanhToanDaXem. Nếu tổng tăng hoặc giảm, trả 409 và giữ giỏ, bản nháp, tồn kho, lượt voucher. | `OrderCreateRequest`, `OrderService`, Excel API và UC-08, tài liệu bàn giao | JUnit 419/419, MySQL 9.6 riêng 31/31. HTTP theo OpenAPI trên H2 trả 400 khi thiếu, null hoặc âm, 409 khi lệch 1đ hai chiều và 201 khi đúng. Chưa nối Frontend. |
+| 2026-12-30 | `fix/UC-18-nhac-lich-va-gio-hang` | Nhắc sự kiện đang bật hằng năm, chuyển 29/2 sang 28/2 ở năm thường. Nhắc cả giỏ một lần sau 24 giờ từ thay đổi cuối. | `ReminderSender`, `ReminderSchedulerService`, `CartService`, `BrevoEmailService`, BRD, SRS và Excel | JUnit 424/424, MySQL 9.6 riêng 36/36. Gọi API-60 hai lần trên H2 với Brevo giả lập, lần đầu gửi một thư mỗi loại, lần sau không gửi trùng. |
+| 2026-12-30 | `fix/UC-01-cau-hinh-prod` | Kiểm tra URL HTTPS, danh sách CORS và thời hạn JWT ở prod. | `ProductionConfig`, `SecurityConfig`, `ProductionConfigTest`, README | JUnit 441/441. Swagger UI và đăng nhập trên H2 thành công. CORS trả 200 với hai địa chỉ được phép và 403 với địa chỉ khác. |
+| 2026-12-30 | `fb0e4b9` | Kiểm thử hồi quy Backend và đối chiếu OpenAPI với Excel. | `tests/hoi-quy-backend-2026-12-30.md` | JUnit 441/441. MySQL 86 ca đạt khi chạy chung, 3 ca QR đạt khi chạy riêng. Cần bổ sung shipments vào danh sách bắt buộc của API-22 trên OpenAPI. |
+| 2026-12-30 | `fix/UC-08-hop-dong-dat-hang` | Bổ sung shipments vào danh sách bắt buộc trên Swagger API-22 và kiểm tra cả hai trường khi đặt hàng. | `OrderCreateRequest`, `ShipmentApiContractTest` | JUnit 442/442. HTTP trên H2 trả 400 đúng trường khi thiếu shipments, gửi danh sách rỗng hoặc thiếu tongThanhToanDaXem. |
+| 2026-12-30 | `550e236` | So sánh database tạo mới với bản nâng cấp từ ad0c063, đối chiếu ERD và nạp seed M1.3. | `tests/kiem-tra-migration-2026-12-30.md` | 8 migration chạy được trên MySQL 9.6 thử. Hai bản qua validate nhưng khác ràng buộc. ERD thiếu checkout_url. Dữ liệu mẫu chưa có phân bổ. |
+| 2026-12-30 | `fix/UC-07-rang-buoc-dia-chi-premium` | Bổ sung 5 CHECK cho địa chỉ và Premium, mặc định da_nhac bằng 0 và SQL nâng cấp. | `DiaChiGiaoHang`, `GiaoDichPremium`, `data/migrations/UC-07-kiem-tra-dia-chi-premium.sql` | JUnit 444/444, MySQL 9.6 riêng 15/15. SQL dừng khi dữ liệu sai, chạy lại được trên cả ba schema thử. Swagger UI và hai API đọc trả 200 trên H2. Chưa chạy trên database nhóm. |
+| 2026-12-30 | `fix/UC-08-khoa-ngoai-ban-nhap` | Thống nhất quy tắc xóa bản nháp theo tài khoản. | `BanNhapDatHang`, `CheckoutDraftServiceTest`, `data/migrations/UC-08-khoa-ngoai-ban-nhap.sql` | JUnit 445/445. MySQL riêng giữ nháp khi khóa, xóa nháp khi xóa tài khoản và chặn xóa nếu còn đơn. SQL chạy lại được. Swagger UI và GET /api/v1/checkout/draft trả 200 trên H2. Chưa chạy SQL trên database nhóm. |
+| 2026-12-30 | `ad8e0ad` | Kiểm tra cấu trúc MySQL trước và sau nâng cấp, hướng dẫn chọn từng migration và đối chiếu liên kết PayOS. | `data/kiem-tra-cau-truc.sql`, `data/README.md`, `README.md` | MySQL 9.6 riêng không báo lệch trên hai schema đã cập nhật. Phát hiện 7 sai lệch trên bản cũ, 22 bảng thiếu trên database trống và xác nhận UC-14 bổ sung checkout_url. Chưa chạy trên database nhóm. |
+| 2026-12-30 | `832835d` | Đối chiếu Hibernate tạo mới với nâng cấp từ 18 bảng trống qua 10 migration. | `tests/kiem-tra-migration-2026-12-30.md` | MySQL 9.6 riêng, cả hai bản qua validate, mỗi bản nạp được 4 đơn và 4 QR. Bản nâng cấp còn thêm chỉ mục hỗ trợ hoàn tác UC-10. |
+| 2026-12-30 | UC-14 | Bổ sung checkoutUrl vào ERD và lớp ThanhToan, cập nhật PaymentGateway, PayOsVietQrGateway và luồng xác nhận tổng tiền, tra cứu PayOS. | `docs/diagrams/`, `docs/specs/03-erd-api-spec.md` | Đối chiếu đủ 245 tên cột. Kiểm tra 7 trang không có lỗi hình học. Đã xuất lại 5 PNG bằng trình kết xuất Draw.io cục bộ. |
+| 2026-12-30 | `docs/UC-08-ban-giao-tich-hop` | Cập nhật thứ tự nối giỏ hàng, thanh toán, API-31 và bàn giao dữ liệu Dashboard. | `docs/ban-giao.md`, `docs/phan-cong.md`, `README.md` | Đối chiếu 61 mã API, mã nguồn và tiến độ. Chưa nghiệm thu luồng mua hàng trên giao diện. |
+
+## 30/12/2026. M2.1.1, bước 14.5.1
+
+Đã bổ sung UC-21, API-62 đến 67, SQL và hướng dẫn tích hợp. Kiểm tra quyền chủ đơn, chặn gửi trùng đồng thời, sửa khi bị ẩn và tính điểm công khai. Maven đạt 455/455. Chạy riêng 10/10 ca HTTP trên MySQL 9.6 cổng 33219 sau nâng cấp, gồm kiểm tra Swagger UI và OpenAPI. Chưa áp dụng SQL lên database nhóm. Còn ảnh Cloudinary, sơ đồ và nghiệm thu giao diện.
+
+## 30/12/2026. M2.1.1, bước 14.5.2
+
+Đã thêm API-68 đến 70 và bảng anh_danh_gia. Backend đạt 460/460 kiểm thử. MySQL 9.6 riêng đạt 14/14 ca UC-21, gồm kiểm tra HTTP, Swagger UI, OpenAPI và hai lượt tranh vị trí cuối. Cloudinary được giả lập. Chưa chạy SQL trên dữ liệu nhóm. Phúc cần dùng mã ảnh mới sau khi thay. Kim Cương chỉ đếm ảnh có xoa_luc IS NULL. Còn kiểm tra tích hợp thật và cập nhật sơ đồ.
+
+## 30/12/2026. Bước 14.5.3, sơ đồ UC-21
+
+Đã cập nhật kiến trúc, Use Case, DFD hai mức, ERD và hai trang sơ đồ lớp. ERD có 24 bảng và 30 khóa ngoại. DFD mức 1 bổ sung tiến trình 7.0 và kho D9. Kiểm tra bố cục 7 trang không có lỗi hoặc cảnh báo. Xuất 7 PNG ở tỷ lệ 200% và giữ nguyên tên ảnh để các liên kết trong báo cáo tiếp tục hoạt động.
+
+## 30/12/2026. Bước 14.6.1, M2.1.2
+
+Đã thêm API-71 gợi ý tối đa 3 sản phẩm, tính giá theo tổng ngân sách và quyền lợi Premium. Chặn dùng recommendations làm đường dẫn sản phẩm mới. Maven đạt 466/466. MySQL 9.6 riêng đạt 5/5 ca gợi ý với HTTP, Swagger UI và OpenAPI. Không thay đổi cấu trúc database. Chờ tích hợp giao diện, chưa cá nhân hóa theo lịch sử.
+
+## 30/12/2026. M2.1.2, bước 14.6.2
+
+Bổ sung API-72 đến 75, đọc đơn đã giao và lượt xem gắn với tài khoản. Đạt 472/472 kiểm thử Backend và 11/11 ca UC-22 trên MySQL 9.6 riêng, có kiểm tra HTTP và OpenAPI. Ghi kế hoạch Gemini Free Tier tại docs/ban-giao.md. Chưa tích hợp AI hoặc giao diện. Nhãn người nhận tách sang 14.6.3.
+
+## 30/12/2026. M2.1.2, bước 14.6.3
+
+API-39 quản lý tám nhãn, API-10 trả danh sách nhãn, API-71 lọc đúng một nhóm khi có yêu cầu. Đã thử migration trên bản sao cấu trúc MySQL 9.6 riêng, Hibernate validate và 13/13 ca UC-22 qua HTTP đạt. Toàn bộ Backend đạt 474/474. Chưa chạy trên database nhóm. Còn gắn nhãn dữ liệu mẫu, tích hợp giao diện và cập nhật sơ đồ cho bảng thứ 25.
+
+## 30/12/2026. M2.1.3, bước 14.7.2
+
+Đã tích hợp DeepSeek qua ModelAPI.vn để phân loại câu hỏi và lấy tiêu chí chọn quà. JUnit đạt 495/495, gồm 21 ca chatbot dùng phản hồi giả lập. Chưa có API công khai để thử trên Swagger. Tiếp theo cần nối danh mục và chính sách đã duyệt, kiểm tra dữ liệu gửi đi và giới hạn lượt gọi.
+
+## 30/12/2026. M2.1.3, bước 14.7.3 đến 14.7.6
+
+Đã thêm API-76 trên nhánh feature/UC-23-chatbot-deepseek, commit c565551. Chatbot hỏi thêm số hộp và tổng ngân sách, dùng cùng dịch vụ với API-71. Lưu tiêu chí 30 phút, áp hạn mức theo IP, tài khoản và tiến trình. Backend đạt 505/505 JUnit, trong đó nhóm tích hợp danh mục và chatbot cũng đạt 15/15 khi chạy riêng trên MySQL 9.6, có kiểm tra HTTP, Swagger UI và OpenAPI.
+
+[100 lượt ModelAPI.vn](../../tests/uc23-results.md) có 86 câu khớp, 4 câu sai và 10 lượt không nhận được phản hồi. Ghi nhận 29.392 token, trung vị 6.655 ms trên 90 lượt thành công. Chưa có sao kê chi phí. Cần xử lý câu hỏi hủy đơn, hóa đơn, độ trễ và kiểm tra quyền riêng tư trước khi mở rộng.
+
+Đã cập nhật ba tệp Excel, hợp đồng API, hướng dẫn cho Phúc và Kim Cương, 5 tệp Draw.io và 7 PNG. ERD gồm 25 bảng, 261 cột, 31 khóa ngoại. Chưa nghiệm thu giao diện, đo lường hoặc thay đổi database nhóm.
+
+## 30/12/2026. M2.1.3, bước 14.7.7
+
+Thêm hướng dẫn thường gặp, kiểm tra thông tin cá nhân và tách hạn mức DeepSeek khỏi hạn mức API-76. JUnit đạt 520/520. Phát lại 100 phản hồi cũ, 92 câu đúng loại, 8 câu thiếu phản hồi. Không gọi thêm ModelAPI.vn. Còn xác minh chi phí thực thu và quyền riêng tư trước khi mở rộng.
+
+## 31/12/2026. Bước 15, Backend
+
+Thống nhất điều kiện bán từ danh mục đến đặt hàng. Kiểm tra giá VND và ngưỡng miễn Premium, xử lý ngân sách lớn có đơn vị tiền trong chatbot. Đạt 524/524 JUnit và 29/29 ca tích hợp chọn lọc trên MySQL 9.6 riêng, gồm Swagger UI và OpenAPI. Không gọi DeepSeek thật và không cập nhật dữ liệu nhóm.
+
+## 31/12/2026. Bước 15, giao diện
+
+Đối chiếu cách tính giảm giá và Premium với Backend, chặn số lượng vượt kho, cập nhật kiểu dữ liệu nhãn và tạm khóa liên kết chưa có trang. Đã kiểm tra ESLint, TypeScript và 7 ca tính giá. Giữ nguyên trạng thái nghiệm thu của Phúc và Kim Cương.
+
+## 31/12/2026. Dọn tệp tạm
+
+Đã dọn log JVM, cache, bản kiểm tra 513f9c1 và bốn .gitkeep dư. Giữ dữ liệu thử DeepSeek, ảnh tải lên và cấu hình riêng.
+
+## 31/12/2026. Bước 16, ổn định Backend
+
+Kiểm tra quyền hiện tại, giới hạn số hộp và tiền, đối soát đơn thiếu webhook PayOS và cảnh báo xác nhận Premium muộn. Dùng giờ Việt Nam, sửa nhận diện ngân sách bắt đầu bằng 84 và lưu thời điểm gọi AI trên đĩa. Phiên trò chuyện vẫn ở bộ nhớ.
+
+Maven đạt 535/535 ca. Chạy lại 61 ca trên MySQL 9.6 riêng, gồm kiểm tra Swagger UI và OpenAPI qua HTTP. Nhóm Premium đạt 11/11 khi chạy riêng do giới hạn kết nối. Dùng mô phỏng cho PayOS và DeepSeek. Chưa xác minh trên MySQL 8.0.

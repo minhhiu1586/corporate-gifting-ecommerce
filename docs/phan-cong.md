@@ -20,7 +20,7 @@ SV1 cần hoàn thành sớm ERD/API Spec ở Module 0 và Schema MySQL/Auth ở
 
 | Mã | Module | Công việc | Sản phẩm |
 | :---: | :---: | --- | --- |
-| `M0.1` | Module 0 | Thiết kế sơ đồ ERD MySQL 8.0, Class Diagram và hợp đồng 61 mã API | `docs/specs/03-erd-api-spec.md`, `docs/diagrams/` |
+| `M0.1` | Module 0 | Thiết kế sơ đồ ERD MySQL 8.0, Class Diagram và hợp đồng 76 mã API | `docs/specs/03-erd-api-spec.md`, `docs/diagrams/` |
 | `M1.1` | Module 1 | Cài đặt Spring Boot 3, JPA Entity MySQL, Spring Security (BCrypt, JWT Bearer và cookie HttpOnly cho Refresh Token), phân quyền RBAC, chống SQLi/XSS/CSRF, rate-limit và ghi `nhat_ky_an_toan` | `src/backend/src/main/java/.../model/entity/`, `security/` |
 | `M2.1` | Module 2 | API sản phẩm, danh mục, tìm kiếm lọc đa tiêu chí và quản lý chiến dịch mùa vụ (`chien_dich_mua`) | `src/backend/src/main/java/.../catalog/`, `campaign/` |
 | `M3.1` | Module 3 | API lưu thiết kế Canvas (JSON và upload logo/preview lên Cloudinary), sinh mã QR động và API ghi nhận `luot_quet_qr` có chống spam | `src/backend/src/main/java/.../design/` |
@@ -65,13 +65,17 @@ SV1 cần hoàn thành sớm ERD/API Spec ở Module 0 và Schema MySQL/Auth ở
 
 ## 3. Các điểm bàn giao giữa 3 thành viên
 
+Xem [thứ tự tích hợp và kịch bản nghiệm thu](ban-giao.md#việc-còn-lại-cần-phúc-và-kim-cương-tích-hợp). API-31 đã có ở Backend. Phúc có thể nối M5.2 ngay trong khi Kim Cương làm M1.3.1 và M6.3.
+
+Phúc và Kim Cương dùng [API-62 đến 70](ban-giao.md#uc-21) cho M2.2.1 và M6.3.2. Phúc có thể nối [API-71 đến 75](ban-giao.md#uc-22) cho bộ lọc và các danh sách quà M2.2.2. Phúc nối [API-76](ban-giao.md#uc-23) sau khi kiểm tra quyền riêng tư. Kim Cương và Phúc thống nhất sự kiện đo lường trước khi nối API-31.
+
 | Nội dung bàn giao | Người cung cấp | Người sử dụng | Đường dẫn |
 | --- | :---: | :---: | --- |
 | ERD MySQL và hợp đồng REST API | Minh Hiếu (SV1) | Nhật Phúc (SV2), Kim Cương (SV3) | `docs/specs/03-erd-api-spec.md` |
 | Dữ liệu seed 12 tháng và thống kê mô tả | Kim Cương (SV3) | Minh Hiếu (SV1), Nhật Phúc (SV2) | `data/seeds/`, `data/exports/` |
 | Cấu trúc JSON thiết kế Canvas và QR | Nhật Phúc (SV2) | Minh Hiếu (SV1) | `docs/specs/03-erd-api-spec.md` |
-| Event Tracking SDK và định dạng log UTM | Nhật Phúc (SV2) | Kim Cương (SV3) | `src/frontend/src/lib/tracker.ts` |
-| Bảng `nhat_ky_an_toan` và trạng thái thanh toán | Minh Hiếu (SV1) | Kim Cương (SV3) | `src/backend/src/main/java/.../dashboard/` |
+| Event Tracking SDK và định dạng log UTM | Nhật Phúc (SV2) | Kim Cương (SV3) | [Hợp đồng API-31](specs/05-event-tracking.md), dự kiến triển khai tại `src/frontend/src/lib/tracker.ts` |
+| Bảng `nhat_ky_an_toan` và trạng thái thanh toán | Minh Hiếu (SV1) | Kim Cương (SV3) | [Quy tắc tính số liệu](ban-giao.md#2-công-thức-số-liệu-thanh-toán-và-vận-hành-cho-bi), [ERD](diagrams/erd.drawio) |
 | Bảng đối chiếu yêu cầu môn học | Kim Cương (SV3) | Cả nhóm | `docs/doi-chieu-yeu-cau.md` |
 
 Xem điều kiện nghiệm thu từng mốc tại [docs/ban-giao.md](ban-giao.md) và theo dõi tiến độ tại [docs/tien-do.csv](tien-do.csv).

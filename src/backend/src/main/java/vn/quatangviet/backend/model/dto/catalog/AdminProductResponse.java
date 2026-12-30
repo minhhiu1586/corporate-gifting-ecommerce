@@ -5,5 +5,6 @@ public record AdminProductResponse(
         String maSku,
         String tenHopQua,
         String duongDanSlug,
-        String trangThai) {
+        String trangThai,
+        java.util.List<String> doiTuongNhan) {
 }

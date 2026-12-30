@@ -2,6 +2,7 @@ package vn.quatangviet.backend.model.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Entity
 @Table(name = "muc_gio_hang", indexes = {
@@ -33,14 +34,14 @@ public class MucGioHang {
     private Boolean daGuiNhacBoQuen = false;
 
     @Column(name = "ngay_tao", nullable = false)
-    private LocalDateTime ngayTao = LocalDateTime.now();
+    private LocalDateTime ngayTao = LocalDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh"));
 
     @Column(name = "ngay_cap_nhat", nullable = false)
-    private LocalDateTime ngayCapNhat = LocalDateTime.now();
+    private LocalDateTime ngayCapNhat = LocalDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh"));
 
-    @PreUpdate
-    public void preUpdate() {
-        this.ngayCapNhat = LocalDateTime.now();
+    public void markCartChanged() {
+        daGuiNhacBoQuen = false;
+        this.ngayCapNhat = LocalDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh"));
     }
 
     public Long getMaMucGioHang() { return maMucGioHang; }

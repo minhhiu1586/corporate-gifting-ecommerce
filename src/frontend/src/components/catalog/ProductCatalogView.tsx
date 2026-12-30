@@ -117,19 +117,13 @@ export function ProductCatalogView() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [retryCounter, setRetryCounter] = useState<number>(0);
 
-  // Đồng bộ ô input khi URL thay đổi (ví dụ bấm back trình duyệt hoặc search từ SiteHeader)
-  useEffect(() => {
-    setKeywordInput(filters.q);
-  }, [filters.q]);
-
-  useEffect(() => {
-    setMinPriceInput(
-      filters.minPrice !== undefined ? String(filters.minPrice) : ""
-    );
-    setMaxPriceInput(
-      filters.maxPrice !== undefined ? String(filters.maxPrice) : ""
-    );
-  }, [filters.minPrice, filters.maxPrice]);
+  const [previousFilters, setPreviousFilters] = useState(filters);
+  if (previousFilters !== filters) {
+    setPreviousFilters(filters);
+    if (previousFilters.q !== filters.q) setKeywordInput(filters.q);
+    if (previousFilters.minPrice !== filters.minPrice) setMinPriceInput(String(filters.minPrice ?? ""));
+    if (previousFilters.maxPrice !== filters.maxPrice) setMaxPriceInput(String(filters.maxPrice ?? ""));
+  }
 
   const updateUrlParams = useCallback(
     (

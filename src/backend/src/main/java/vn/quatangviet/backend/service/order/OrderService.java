@@ -100,6 +100,7 @@ public class OrderService {
             throw new AppException(ErrorCode.CART_EMPTY);
         }
 
+        OrderLimits.quantity(userCart, 0);
         validateInvoice(request);
         var plan = ShipmentAllocation.forOrder(userCart, request.shipments());
         reserveStock(userId, userCart);
@@ -141,6 +142,16 @@ public class OrderService {
         BigDecimal grandTotal = priced.tongTamTinhThanhToan()
                 .subtract(voucherDiscount)
                 .add(totalShipping);
+        OrderLimits.check(priced.tamTinh(), priced.giamTheoSoLuong(), priced.tongPhuPhiPremium(),
+                voucherDiscount, totalShipping, grandTotal);
+        for (var line : priced.items()) OrderLimits.check(line.thanhTien(), line.phuPhiPremium());
+        if (request.tongThanhToanDaXem() == null) {
+            throw AppException.forField(ErrorCode.VALIDATION_ERROR, "tongThanhToanDaXem",
+                    "Vui lòng xác nhận tổng tiền đơn hàng");
+        }
+        if (grandTotal.compareTo(request.tongThanhToanDaXem()) != 0) {
+            throw new AppException(ErrorCode.ORDER_TOTAL_CHANGED);
+        }
 
         DonHang order = new DonHang();
         order.setNguoiDung(user);
@@ -209,6 +220,7 @@ public class OrderService {
         for (var item : cart) {
             var product = item.getHopQua();
             var design = item.getThietKeCaNhan();
+            StockValidator.checkAvailable(product);
             DesignValidator.check(userId, product, design);
             quantities.merge(product.getMaHopQua(), item.getSoLuong(), Integer::sum);
             if (design != null) {

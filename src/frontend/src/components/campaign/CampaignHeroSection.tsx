@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { StoreLink as Link } from "@/components/layout/StoreLink";
 import {
   ArrowDown,
   CalendarRange,

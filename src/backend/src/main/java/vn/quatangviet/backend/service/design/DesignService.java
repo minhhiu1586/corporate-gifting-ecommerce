@@ -61,7 +61,7 @@ public class DesignService {
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
 
         HopQua product = products.findById(request.maHopQua())
-                .filter(p -> "ACTIVE".equalsIgnoreCase(p.getTrangThai()))
+                .filter(HopQua::availableForSale)
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
         if (!Boolean.TRUE.equals(product.getChoPhepCaNhanHoa())) {
             throw new AppException(ErrorCode.PRODUCT_NOT_CUSTOMIZABLE);

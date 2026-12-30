@@ -1,10 +1,14 @@
 package vn.quatangviet.backend.model.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.Check;
 
 import java.math.BigDecimal;
 
 @Entity
+@Check(name = "chk_dia_chi_mac_dinh", constraints = "mac_dinh IS NULL OR mac_dinh = TRUE")
+@Check(name = "chk_dia_chi_vi_do", constraints = "vi_do BETWEEN -90 AND 90")
+@Check(name = "chk_dia_chi_kinh_do", constraints = "kinh_do BETWEEN -180 AND 180")
 @Table(name = "dia_chi_giao_hang", uniqueConstraints = @UniqueConstraint(
         name = "uk_dia_chi_mac_dinh", columnNames = {"ma_nguoi_dung", "mac_dinh"}))
 public class DiaChiGiaoHang {

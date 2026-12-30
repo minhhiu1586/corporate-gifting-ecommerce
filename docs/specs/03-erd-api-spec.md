@@ -4,7 +4,7 @@
 
 | Nội dung | Nguồn chính |
 |---|---|
-| Bảng, cột và quan hệ trong MySQL 8 | [ERD 22 bảng, 27 khóa ngoại](../diagrams/erd.drawio), [SQL bổ sung Premium](../../data/migrations/UC-07-goi-premium.sql), [SQL phân bổ quà](../../data/migrations/UC-08-phan-bo-giao-hang.sql) và [22 entity JPA](../../src/backend/src/main/java/vn/quatangviet/backend/model/entity/) |
+| Bảng, cột và quan hệ trong MySQL 8 | [ERD 25 bảng, 261 cột, 31 khóa ngoại](../diagrams/erd.drawio), [SQL liên kết PayOS](../../data/migrations/UC-14-checkout-url.sql), [SQL bổ sung Premium](../../data/migrations/UC-07-goi-premium.sql), [SQL phân bổ quà](../../data/migrations/UC-08-phan-bo-giao-hang.sql), [SQL đánh giá](../../data/migrations/UC-21-danh-gia-hop-qua.sql), [SQL ảnh](../../data/migrations/UC-21-anh-danh-gia.sql), [SQL nhóm người nhận](../../data/migrations/UC-22-doi-tuong-nhan-qua.sql) và [24 entity JPA](../../src/backend/src/main/java/vn/quatangviet/backend/model/entity/) |
 | Lớp thực thể và lớp xử lý nghiệp vụ | [Class Diagram](../diagrams/class-diagram.drawio) |
 | Luồng dữ liệu mức 0, mức 1 và các hệ thống tích hợp | [DFD](../diagrams/dfd.drawio) và [kiến trúc](../diagrams/architecture.drawio) |
 | Đường dẫn, quyền, dữ liệu gửi nhận và trạng thái tích hợp | [Danh sách API](danh-sach-api.xlsx), trang Danh sách API |
@@ -17,7 +17,8 @@ Hồ sơ doanh nghiệp dùng chung bảng `nguoi_dung` với tài khoản cá n
 | Nhóm | Bảng |
 |---|---|
 | Tài khoản và an toàn | `nguoi_dung`, `dia_chi_giao_hang`, `nhat_ky_an_toan` |
-| Sản phẩm và chiến dịch | `danh_muc`, `hop_qua`, `chiet_khau_so_luong`, `chien_dich_mua` |
+| Sản phẩm và chiến dịch | `danh_muc`, `hop_qua`, `hop_qua_doi_tuong`, `chiet_khau_so_luong`, `chien_dich_mua` |
+| Đánh giá | `danh_gia_hop_qua`, `anh_danh_gia` |
 | Thiệp và lời chúc | `mau_thiep`, `thiet_ke_ca_nhan`, `ma_qr_loi_chuc`, `luot_quet_qr` |
 | Thành viên Premium | `giao_dich_premium` liên kết nhiều giao dịch với một `nguoi_dung`. Cờ `yeu_thich` nằm trên thiết kế của chủ tài khoản. |
 | Giỏ hàng và giao dịch | `muc_gio_hang`, `ban_nhap_dat_hang`, `ma_giam_gia`, `don_hang`, `chi_tiet_don`, `diem_giao_hang`, `phan_bo_giao_hang`, `thanh_toan` |
@@ -27,7 +28,7 @@ Lọc sản phẩm theo dịp qua danh mục. Hộp quà không có khóa ngoạ
 
 ## 3. Quy tắc tích hợp
 
-Dùng tiền tố `/api/v1`. Excel có 61 mã API. Backend đã triển khai 58 mã với 59 thao tác vì API-39 gồm cả POST và PATCH. API-31 thuộc M5.3 của Kim Cương đã kiểm chứng backend, chờ tích hợp M5.2; xem [quy ước và minh chứng M5.3](05-event-tracking.md). Ba mã API-34 đến API-36 thuộc M6.3 còn chờ triển khai; Hiếu phối hợp ở API-31 và API-36. [Swagger UI](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
+Dùng tiền tố `/api/v1`. Excel có 76 mã API. Backend đã triển khai 73 mã với 74 thao tác vì API-39 gồm cả POST và PATCH. API-31 thuộc M5.3 của Kim Cương đã kiểm chứng backend, chờ tích hợp M5.2; xem [quy ước và minh chứng M5.3](05-event-tracking.md). Ba mã API-34 đến API-36 thuộc M6.3 còn chờ triển khai; Hiếu phối hợp ở API-31 và API-36. [Swagger UI](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
 
 ### Tra cứu và vận hành
 
@@ -175,9 +176,10 @@ Xem [ví dụ tích hợp](../ban-giao.md#bản-nháp-đặt-hàng) và [hướn
 - API-17 cộng số lượng mới với tất cả các dòng cùng mã hộp quà, kể cả khi khác thiệp. API-18 thay số lượng của dòng đang sửa, giữ nguyên các dòng khác. Ví dụ kho còn 10 hộp, thiệp A đã có 7 hộp thì thiệp B được chọn tối đa 3 hộp.
 - Thêm vào giỏ chưa giữ hàng. API-22 chỉ trừ kho khi hộp quà còn bán và đủ số lượng. Nếu voucher hết lượt, không trừ kho.
 - API-17, API-18 và API-22 trả HTTP 409 khi không đủ hàng (`OUT_OF_STOCK`) hoặc hộp quà đã ngừng bán (`PRODUCT_UNAVAILABLE`). Giỏ hàng giữ nguyên. Frontend hiển thị `error.message`, giữ thông tin khách đã nhập và cho phép sửa số lượng hoặc xóa sản phẩm. Không tách số lượng từ nội dung thông báo.
+- API-22 bắt buộc có `tongThanhToanDaXem` ở cấp ngoài cùng. Gửi số VND không âm mà khách vừa xác nhận, đã tính chiết khấu, Premium, voucher và phí giao hàng. Thiếu hoặc không hợp lệ trả 400 `VALIDATION_ERROR`. Backend tự tính tổng và trả 409 `ORDER_TOTAL_CHANGED` nếu lệch, kể cả chỉ 1đ. Giữ giỏ, bản nháp, tồn kho và lượt voucher. Tính lại bằng API-16, API-20 và API-21 nếu dùng mã, chờ khách xác nhận trước khi gửi lại.
 - Với cùng một tài khoản, thao tác sửa giỏ và đặt hàng được xử lý lần lượt. Chỉ xóa các dòng đã đặt. Khi giỏ đã trống, yêu cầu đặt lần nữa trả HTTP 400 (`CART_EMPTY`). Nếu mất kết nối lúc đặt, kiểm tra lịch sử đơn qua `GET /api/v1/orders` trước khi gửi lại.
 - API-26 chỉ cho tạo QR khi đơn còn chờ và chưa đủ 15 phút từ `ngayTao`. Quá hạn trả HTTP 400 với mã `ORDER_NOT_PAYABLE`. Frontend dùng `ngayTao` từ API-24 để đếm ngược theo múi giờ Backend. Khi hết giờ, tải lại đơn để biết trạng thái thực tế. Nếu đơn vẫn chờ, hiển thị đang xác minh thanh toán.
-- Tác vụ hủy đơn gọi PayOS cho từng giao dịch đã lưu. Chỉ chấp nhận phản hồi hợp lệ, khớp mã và tiền, trạng thái `EXPIRED` hoặc `CANCELLED`, số đã thu bằng 0 và không có giao dịch chuyển tiền. Khi chưa đủ căn cứ, thử lại ở lượt sau. Nếu PayOS báo đã thu tiền nhưng chưa có webhook, cần đối soát và kiểm tra webhook trước khi xử lý tiếp.
+- Tác vụ hủy đơn gọi PayOS cho từng giao dịch đã lưu. Chỉ chấp nhận phản hồi hợp lệ, khớp mã và tiền, trạng thái `EXPIRED` hoặc `CANCELLED`, số đã thu bằng 0 và không có giao dịch chuyển tiền. Khi chưa đủ căn cứ, thử lại ở lượt sau. Nếu thiếu webhook khi đơn quá hạn, Backend ghi nhận PAID qua luồng thanh toán hiện có khi chữ ký, mã, tiền và các giao dịch khớp, không còn dư nợ. Nếu chưa đủ bằng chứng thì giữ đơn chờ đối soát.
 - API-24 giữ thông tin đơn đã hủy. Khi khách chọn Đặt lại, Frontend đọc `items` và dùng `POST /api/v1/cart/items` với `maHopQua`, `maThietKe`, `soLuong` sau khi xác nhận. Thông báo riêng dòng không thêm được, không tự áp dụng voucher cũ.
 - API-26 tạo giao dịch PayOS. API-27 kiểm tra chữ ký, mã giao dịch và số tiền của cả giao dịch lẫn đơn. Mã phải khớp bản ghi đã tạo. Với thông báo thử nghiệm, số đơn cũng phải khớp. Gửi lại thông báo thành công cho cùng mã không tạo thêm hóa đơn, lượt kích hoạt QR hay cảnh báo.
 - Đơn hàng dùng chữ hoa trong Java và MySQL, chữ thường trong JSON. Chỉ đơn `pending` được chuyển sang `paid` khi nhận tiền. Sau khi lưu thành công mới gửi email hóa đơn. API-28 lấy chứng từ của giao dịch đã trả tiền.
@@ -186,3 +188,99 @@ Xem [ví dụ tích hợp](../ban-giao.md#bản-nháp-đặt-hàng) và [hướn
 - API-28 trả PDF khi thành công. Đơn chờ thanh toán hoặc đã hủy trả HTTP 400 (`INVOICE_NOT_AVAILABLE`) dưới dạng JSON.
 - Khi cần hoàn tiền, API-24 trả `thanhToan.trangThai` là `REFUND_PENDING` cho đơn đã hủy. Giao dịch giữ số tiền và thời điểm ghi nhận. Quản trị viên đối chiếu cảnh báo `PAYMENT_REFUND_REQUIRED` mức `HIGH` theo mã đơn và mã giao dịch trước khi hoàn thủ công. Trạng thái này chưa xác nhận đã hoàn tiền.
 - Nếu hai mã giao dịch khác nhau của cùng đơn đều nhận tiền, giữ nguyên giao dịch đã thanh toán cho đơn. Đánh dấu khoản thu thêm để hoàn riêng. Không cộng khoản này vào doanh thu. Sai số tiền ghi `PAYMENT_AMOUNT_MISMATCH`, sai chữ ký ghi `INVALID_PAYMENT_SIGNATURE`.
+
+## UC-21. Đánh giá hộp quà
+
+Dùng tiền tố `/api/v1`. Bảng `danh_gia_hop_qua` có khóa duy nhất gồm `ma_don_hang` và `ma_hop_qua`. Hai cột tham chiếu đơn và hộp quà. Xác định chủ đánh giá qua đơn hàng.
+
+| API | Phương thức và đường dẫn | Quyền và dữ liệu |
+| --- | --- | --- |
+| 62 | GET `/products/{slug}/reviews` | Công khai với sản phẩm đang bán. Trả `items` kiểu ReviewItem[], `diemTrungBinh` một chữ số thập phân hoặc null khi chưa có lượt, `soDanhGia` và `soDanhGiaThap` (1 hoặc 2 sao) trên toàn bộ đánh giá hiện. |
+| 63 | GET `/orders/{code}/reviews` | Chủ đơn. Trả mảng ManagedReview kể cả đánh giá bị ẩn. |
+| 64 | POST `/orders/{code}/reviews/{productId}` | Chủ đơn đã giao. Nhận `{soSao, nhanXet?}`, trả 201 và ManagedReview. |
+| 65 | PUT `/orders/{code}/reviews/{productId}` | Chủ đơn thay điểm và nhận xét, bỏ nhận xét để xóa nội dung cũ. Trả ManagedReview. |
+| 66 | GET `/admin/reviews` | Quản trị viên lọc theo `biAn` nếu cần. Trả mảng ManagedReview. |
+| 67 | PATCH `/admin/reviews/{id}/visibility` | Quản trị viên gửi `{biAn, lyDo}`, lý do bắt buộc, tối đa 300 ký tự. Trả ManagedReview. |
+
+ReviewItem gồm `maDanhGia, maHopQua, soSao, nhanXet, ngayTao, ngayCapNhat, anh`. ManagedReview gồm `danhGia` kiểu ReviewItem, `biAn` và `lyDoKiemDuyet`. API-62 và 66 dùng `page` từ 1, `limit` mặc định 12, tối đa 50 và trả `meta`. Dùng `soDonHang` cho code, `maHopQua` cho productId và `maDanhGia` cho id.
+
+Điểm là số nguyên 1 đến 5, nhận xét tối đa 1.000 ký tự. API-64 trả 400 nếu quà ngoài đơn, 409 nếu chưa giao hoặc đã đánh giá. Khi gặp REVIEW_DUPLICATE, tải lại API-63 để mở bản đã lưu.
+
+### Ảnh đánh giá
+
+API-62 đến 67 bổ sung `anh` trong ReviewItem. Mỗi phần tử có `maAnh` và `url`. Không có ảnh thì trả mảng rỗng. Đường dẫn chung là `/api/v1/orders/{code}/reviews/{productId}/photos`. Chỉ chủ đơn đã giao và đã đánh giá được thao tác.
+
+| API | Thao tác | Kết quả |
+| --- | --- | --- |
+| 68 | POST vào đường dẫn chung | 201 và `{maAnh, url}` |
+| 69 | PUT thêm `/{photoId}` | 200 và `{maAnh, url}` mới. Dùng mã mới cho lần sửa sau. |
+| 70 | DELETE thêm `/{photoId}` | 200 và `data: true` |
+
+POST và PUT dùng multipart/form-data với một trường `file` PNG hoặc JPEG, tối đa 5 MiB và 25 triệu điểm ảnh. Mỗi đánh giá có tối đa 5 ảnh. Trả 400 khi tệp sai, 403 khi sai chủ đơn, 404 khi thiếu đánh giá hoặc ảnh, 409 khi đủ ảnh hoặc chưa giao. Nếu tải thất bại, giữ nhận xét và ảnh cũ.
+
+[Bảng ảnh](../../data/migrations/UC-21-anh-danh-gia.sql) liên kết với đánh giá qua ma_danh_gia. Chỉ hiển thị dòng có xoa_luc bằng NULL. Ảnh đang tải có hạn 30 phút. Ảnh bị thay hoặc gỡ được đánh dấu để xóa ngay ở lần quét tiếp theo. Tác vụ quét tối đa 50 ảnh mỗi 5 phút, giữ bản ghi để thử lại nếu Cloudinary lỗi. URL Cloudinary là công khai, việc ẩn đánh giá chỉ loại nó khỏi danh sách công khai của website.
+
+## UC-22. Gợi ý hộp quà
+
+API-71 công khai, nhận Bearer nếu khách đã đăng nhập. Ví dụ cho tổng ngân sách 10 triệu đồng mua 50 hộp có logo.
+
+```http
+GET /api/v1/products/recommendations?soLuong=50&nganSach=10000000&canLogo=true
+```
+
+- Bắt buộc `soLuong` và `nganSach` là số nguyên dương, ngân sách tính bằng VND cho tất cả hộp. Sai hoặc thiếu trả 400. `dipLe` tùy chọn, tối đa 50 ký tự, so khớp tên dịp của danh mục như API-09. `canLogo` mặc định false.
+- Lọc danh mục đang bật và quà ACTIVE đủ tồn. Logo yêu cầu hỗ trợ cá nhân hóa. Lấy bậc chiết khấu đang bật có ngưỡng cao nhất không vượt số lượng. Tính phụ phí thiết kế số 20.000 đồng mỗi hộp nếu cần logo, miễn khi có gói còn hạn hoặc tiền hàng sau chiết khấu từ 10 triệu đồng. Không cộng giỏ hiện có.
+- Trả 200 với `data` là mảng tối đa 3 phần tử, rỗng nếu không khớp. Xếp giảm dần theo số hộp thuộc đơn delivered từ trước đến nay, điểm trung bình chưa làm tròn và số đánh giá hiện. Quà chưa có điểm đứng sau quà có điểm khi cùng số hộp. Nếu vẫn bằng nhau, lấy mã quà tăng dần.
+- Mỗi phần tử gồm `maHopQua, tenHopQua, duongDanSlug, anhDaiDienUrl, soLuong, donGia, phanTramGiam, giamTheoSoLuong, tongPhuPhiPremium, tongDuKien, diemTrungBinh, soDanhGia, lyDo`. Điểm trả null nếu chưa có đánh giá. Tổng dự kiến bằng đơn giá nhân số hộp, trừ giảm số lượng và cộng phụ phí. Chưa áp dụng voucher, phí giao hoặc in đặc biệt.
+- Trước khi triển khai trên dữ liệu cũ, kiểm tra `SELECT ma_hop_qua FROM hop_qua WHERE duong_dan_slug = 'recommendations'`. Nếu có, đổi đường dẫn sản phẩm và cập nhật liên kết trước khi bật API-71. API quản trị từ chối tạo hoặc đổi sang tên này.
+
+### Danh sách khám phá sản phẩm
+
+Bốn API GET dưới `/api/v1` trả 200 với `data.items` gồm tối đa 8 ProductSummaryResponse như API-09, không phân trang. Chỉ lấy quà ACTIVE còn hàng thuộc danh mục đang bật. Không có kết quả thì trả mảng rỗng.
+
+| Mã | Đường dẫn | Cách chọn |
+| --- | --- | --- |
+| API-72 | `/products/{slug}/similar` | Cùng danh mục, bỏ quà gốc, ưu tiên chênh lệch giá cơ bản nhỏ nhất rồi mã tăng dần. Trả 404 khi quà gốc không tồn tại, ngừng bán hoặc danh mục tắt. Quà gốc hết hàng vẫn xem được lựa chọn thay thế. |
+| API-73 | `/products/recommendations/best-sellers` | Tổng số hộp đã giao từ trước đến nay, chỉ lấy quà có đơn delivered. Khi bằng nhau ưu tiên quà mới, rồi mã lớn hơn. |
+| API-74 | `/me/recommendations` | Gộp tối đa 8 danh mục theo ngày đặt gần nhất của đơn đã giao với danh mục từ API-75. Ưu tiên quà trong nhóm này ngoài danh sách vừa xem, xếp theo số hộp đã giao. Bổ sung từ toàn cửa hàng nếu thiếu, có thể gồm quà đã xem hoặc chưa bán. |
+| API-75 | `/me/recently-viewed` | Mỗi quà xuất hiện một lần, theo lượt product_view gần nhất trong 30 ngày, cùng thời điểm thì mã lớn hơn đứng trước. Không ghép lượt ẩn danh theo IP hay phiên. |
+
+API-72 và 73 công khai. API-74 và 75 lấy chủ tài khoản từ Bearer, trả 401 nếu chưa xác thực và 403 nếu sai vai trò hoặc tài khoản bị khóa. Phản hồi riêng dùng Cache-Control no-store. Cửa sổ 30 ngày chỉ giới hạn truy vấn, không thay đổi việc lưu nhật ký.
+
+### Nhóm người nhận quà
+
+Các mã hỗ trợ gồm `NHAN_VIEN` (nhân viên), `DOI_TAC` (đối tác), `KHACH_HANG` (khách hàng), `CAP_TREN` (cấp trên), `GIA_DINH` (gia đình), `BAN_BE` (bạn bè), `NGUOI_YEU` (người yêu) và `THAY_CO` (thầy cô).
+
+- API-39 nhận `"doiTuongNhan": ["DOI_TAC", "CAP_TREN"]`. POST không gửi hoặc gửi null thì tạo quà chưa gắn nhãn. PATCH bỏ qua hoặc gửi null giữ nguyên, mảng mới thay toàn bộ, mảng rỗng gỡ hết. Trả 400 với mã lạ, trùng, rỗng hoặc phần tử null.
+- API-10 và API-39 trả `data.doiTuongNhan` dạng mảng mã, mặc định rỗng. Bảng hop_qua_doi_tuong lưu từng cặp mã quà và nhãn duy nhất bằng ElementCollection. Không cần thêm lớp thực thể.
+- API-71 nhận một tham số tùy chọn, ví dụ `GET /api/v1/products/recommendations?soLuong=50&nganSach=10000000&doiTuongNhan=DOI_TAC`. Chỉ trả quà đúng nhãn và thỏa các bộ lọc khác. Mã lạ hoặc rỗng trả 400. Nếu không có kết quả, trả 200 với mảng rỗng. Bỏ tham số để xem cả quà chưa gắn nhãn.
+
+
+## API-76
+
+`POST /api/v1/chatbot` cho khách hoặc người dùng có Bearer. Gửi JSON, không đưa câu hỏi vào URL.
+
+```json
+{"cauHoi":"Tư vấn 50 hộp quà cho đối tác, có logo"}
+```
+
+Gửi lượt sau với `cauHoi` là “Tổng 10 triệu” và `maPhien` lấy từ lượt trước. Câu hỏi tối đa 500 ký tự với khách và 1.000 khi đăng nhập. Chỉ câu hiện tại qua bộ lọc được gửi ra ngoài. Backend ghép tiêu chí tại chỗ, ưu tiên giá trị mới, kể cả canLogo=false. Bỏ maPhien để bắt đầu lại.
+
+| Trường trong data | Ý nghĩa |
+|---|---|
+| maPhien | UUID hoặc null. Mỗi lượt GIFT cấp mã mới, lưu tiêu chí 30 phút theo tài khoản hoặc IP khách. |
+| tieuChi | intent và các trường tùy chọn soLuong, nganSach (tổng VND), canLogo, dipLe, doiTuongNhan theo API-71. |
+| traLoi | Câu trả lời do Backend chọn. Thiếu số lượng hoặc ngân sách thì hỏi lại. |
+| goiY | Tối đa 3 GiftRecommendation như API-71. Mảng rỗng nếu chưa tìm hoặc không có quà phù hợp. |
+
+GIFT tìm quà. DESIGN, SHIPPING, PAYMENT và ORDER_GUIDE trả hướng dẫn cố định. OUT_OF_SCOPE từ chối. UNAVAILABLE chuyển sang bộ lọc. Các trường hợp này dùng HTTP 200 và Cache-Control no-store. Không tạo đơn, giữ kho, tra đơn riêng hoặc tự suy ra giá từ AI.
+
+HTTP 400 khi câu hỏi trống, quá dài, phiên sai chủ hoặc hết hạn. HTTP 429 khi hết lượt. Cửa sổ trượt 1 phút và 24 giờ lần lượt là 5 và 20 cho khách theo IP, 10 và 50 mỗi tài khoản, 20 và 100 cho tổng mỗi IP, 30 và AI_DAILY_LIMIT cho cả tiến trình. Tính cả câu bị từ chối sau khi qua bước kiểm tra hạn mức. Thời gian chờ kết nối 2 giây, đọc 12 giây, tối đa 500 token đầu ra.
+
+Bước 14.7.7 giữ nguyên cấu trúc API-76. Sau kiểm tra nội dung, Backend tự xử lý một số câu về hủy đơn, hóa đơn, giao hàng, thanh toán và đặt hàng. Chỉ gửi câu chưa xử lý được và còn hạn mức AI_PROVIDER_DAILY_LIMIT. Khi hết hạn mức này, trả UNAVAILABLE cho câu cần AI. Câu thường gặp vẫn chịu hạn mức chung của API.
+
+## Quy tắc bán hàng ngày 31/12/2026
+
+API-39 nhận giaCoBan và giaNiemYet theo đồng nguyên từ 1 đến 9.999.999.999 khi có giá trị. Giá lẻ hoặc vượt giới hạn trả 400 theo trường. Quà thuộc danh mục đã tắt hoặc có giá bán cũ không hợp lệ sẽ bị ẩn trên danh mục, chiến dịch, gợi ý và chi tiết. Quản trị viên cần kiểm tra giá cũ trước khi mở bán lại. Không tự sửa dữ liệu hay đơn đã tạo.
+
+Nếu danh mục ngừng hoạt động sau khi khách thêm quà, giỏ vẫn giữ dòng để khách xóa. Backend chặn thêm, đổi số lượng và đặt hàng, không trừ tồn. Chiết khấu được tính trên tiền gốc của tổng số hộp cùng mã, làm tròn nửa đồng lên, giới hạn sao cho còn ít nhất 1 đồng mỗi hộp tính theo nhóm. Xét miễn Premium trên tiền hàng sau chiết khấu, trước voucher, phí giao và phụ phí. Quyền lợi gói còn hạn được xét riêng.

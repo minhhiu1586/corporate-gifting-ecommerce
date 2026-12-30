@@ -7,7 +7,7 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import Link from "next/link";
+import { StoreLink as Link } from "@/components/layout/StoreLink";
 import { useRouter } from "next/navigation";
 import {
   Building2,

@@ -57,7 +57,7 @@ public class DraftReviewer {
         var quantities = items.stream().collect(Collectors.groupingBy(
                 MucGioHang::getHopQua, Collectors.summingLong(MucGioHang::getSoLuong)));
         quantities.forEach((product, quantity) -> {
-            if (!"ACTIVE".equalsIgnoreCase(product.getTrangThai())) {
+            if (!product.availableForSale()) {
                 warnings.add(product.getTenHopQua() + " đã ngừng bán");
             } else if (quantity > product.getTonKho()) {
                 warnings.add(product.getTenHopQua() + " chỉ còn " + product.getTonKho() + " hộp");

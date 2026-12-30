@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { StoreLink as Link } from "@/components/layout/StoreLink";
 import { Building2, Gift, Mail, MapPin, Phone } from "lucide-react";
 
 export function SiteFooter() {

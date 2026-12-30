@@ -52,9 +52,9 @@ public class PayOsVietQrGateway implements PaymentGateway {
     }
 
     @Override
-    public PayOsCreateResponse createPayment(DonHang order) {
-        return createPayment(buildNumericOrderCode(order), order.getTongThanhToan(),
-                buildShortDescription(order.getSoDonHang()), order.hanThanhToan().atZone(ZoneId.systemDefault()));
+    public PayOsCreateResponse createPayment(DonHang order, long orderCode) {
+        return createPayment(orderCode, order.getTongThanhToan(),
+                buildShortDescription(order.getSoDonHang()), order.hanThanhToan().atZone(ZoneId.of("Asia/Ho_Chi_Minh")));
     }
 
     @Override
@@ -68,8 +68,16 @@ public class PayOsVietQrGateway implements PaymentGateway {
     }
 
     @Override
-    public boolean isClosedWithoutPayment(ThanhToan payment) {
+    public PaymentLinkState linkState(ThanhToan payment) {
         requireConfiguration();
+        try {
+            return lookupLink(payment);
+        } catch (RestClientException ex) {
+            return PaymentLinkState.UNCONFIRMED;
+        }
+    }
+
+    private PaymentLinkState lookupLink(ThanhToan payment) {
         JsonNode response = restClient.get()
                 .uri(PAYOS_API_URL + "/{code}", payment.getMaGiaoDich())
                 .header("x-client-id", clientId)
@@ -77,18 +85,42 @@ public class PayOsVietQrGateway implements PaymentGateway {
                 .retrieve()
                 .body(JsonNode.class);
         if (response == null || !"00".equals(response.path("code").asText())) {
-            return false;
+            return PaymentLinkState.UNCONFIRMED;
         }
         JsonNode data = response.path("data");
         String status = data.path("status").asText();
-        return ("EXPIRED".equals(status) || "CANCELLED".equals(status))
-                && payment.getMaGiaoDich().equals(data.path("orderCode").asText())
+        boolean verified = payment.getMaGiaoDich().equals(data.path("orderCode").asText())
+                && "VND".equals(data.path("currency").asText("VND"))
                 && data.path("amount").isNumber()
                 && payment.getSoTien().compareTo(data.path("amount").decimalValue()) == 0
                 && data.path("amountPaid").isNumber()
-                && data.path("amountPaid").decimalValue().signum() == 0
-                && data.path("transactions").isArray() && data.path("transactions").isEmpty()
+                && data.path("transactions").isArray()
                 && verifyPayOsV2Signature(data, response.path("signature").asText());
+        if (!verified) return PaymentLinkState.UNCONFIRMED;
+        var received = data.path("amountPaid").decimalValue();
+        var transactions = data.path("transactions");
+        if ("PAID".equals(status) && received.signum() > 0 && received.compareTo(payment.getSoTien()) == 0
+                && data.path("amountRemaining").isNumber() && data.path("amountRemaining").decimalValue().signum() == 0
+                && !transactions.isEmpty()) {
+            BigDecimal total = BigDecimal.ZERO;
+            var references = new java.util.HashSet<String>();
+            for (var entry : transactions) {
+                String reference = entry.path("reference").asText("").strip();
+                if (reference.isEmpty() || !references.add(reference) || !entry.path("amount").isNumber()
+                        || entry.path("amount").decimalValue().signum() <= 0)
+                    return PaymentLinkState.UNCONFIRMED;
+                total = total.add(entry.path("amount").decimalValue());
+            }
+            return total.compareTo(received) == 0 ? PaymentLinkState.PAID : PaymentLinkState.UNCONFIRMED;
+        }
+        if (received.signum() != 0 || !transactions.isEmpty()) {
+            return PaymentLinkState.UNCONFIRMED;
+        }
+        return switch (status) {
+            case "PENDING" -> PaymentLinkState.OPEN;
+            case "EXPIRED", "CANCELLED" -> PaymentLinkState.CLOSED_UNPAID;
+            default -> PaymentLinkState.UNCONFIRMED;
+        };
     }
 
     private void requireConfiguration() {
@@ -182,7 +214,7 @@ public class PayOsVietQrGateway implements PaymentGateway {
         JsonNode data = response.path("data");
         String checkoutUrl = data.path("checkoutUrl").asText("");
         String qrCode = data.path("qrCode").asText("");
-        if (!checkoutUrl.startsWith("https://") || qrCode.isBlank()) {
+        if (!checkoutUrl.startsWith("https://") || checkoutUrl.length() > 1024 || qrCode.isBlank()) {
             throw new AppException(ErrorCode.PAYMENT_UNAVAILABLE);
         }
         return new PayOsCreateResponse(checkoutUrl, qrCode, String.valueOf(orderCode), BigDecimal.valueOf(amount));
@@ -198,12 +230,6 @@ public class PayOsVietQrGateway implements PaymentGateway {
             throw new AppException(ErrorCode.ORDER_NOT_PAYABLE, "Vui lòng kiểm tra lại số tiền thanh toán");
         }
         throw new AppException(ErrorCode.ORDER_NOT_PAYABLE, "Số tiền thanh toán phải lớn hơn 0đ");
-    }
-
-    private long buildNumericOrderCode(DonHang order) {
-        long base = System.currentTimeMillis() / 1000L;
-        long idPart = order.getMaDonHang() != null ? (order.getMaDonHang() % 1000L) : 0L;
-        return base * 1000L + idPart;
     }
 
     private String buildShortDescription(String orderCode) {

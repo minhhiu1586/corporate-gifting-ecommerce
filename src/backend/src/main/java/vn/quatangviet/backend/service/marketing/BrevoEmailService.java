@@ -4,8 +4,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.util.HtmlUtils;
 
 import java.util.Base64;
 import java.util.LinkedHashMap;
@@ -30,7 +32,10 @@ public class BrevoEmailService {
         this.apiKey = apiKey == null ? "" : apiKey.trim();
         this.senderEmail = senderEmail == null ? "" : senderEmail.trim();
         this.senderName = senderName == null ? "Quà Tặng Việt" : senderName.trim();
-        this.restClient = RestClient.create();
+        var requests = new SimpleClientHttpRequestFactory();
+        requests.setConnectTimeout(3000);
+        requests.setReadTimeout(5000);
+        this.restClient = RestClient.builder().requestFactory(requests).build();
     }
 
     public boolean sendHtmlEmail(String toEmail, String toName, String subject, String htmlContent) {
@@ -43,10 +48,9 @@ public class BrevoEmailService {
             String orderCode,
             byte[] pdfBytes) {
         String subject = "Hóa đơn thanh toán đơn hàng " + orderCode + " - Quà Tặng Việt";
-        String html = "<p>Xin chào <b>" + safeName(toName) + "</b>,</p>"
-                + "<p>Đơn hàng <b>" + orderCode + "</b> của bạn đã được thanh toán thành công.</p>"
-                + "<p>Mã QR lời chúc đi kèm đơn hàng đã được kích hoạt. "
-                + "Hóa đơn PDF chi tiết được đính kèm trong email này.</p>"
+        String html = "<p>Xin chào <b>" + HtmlUtils.htmlEscape(safeName(toName)) + "</b>,</p>"
+                + "<p>Đơn hàng <b>" + HtmlUtils.htmlEscape(orderCode) + "</b> của bạn đã được thanh toán thành công.</p>"
+                + "<p>Hóa đơn PDF chi tiết được đính kèm trong email này.</p>"
                 + "<p>Trân trọng,<br/>Đội ngũ Quà Tặng Việt</p>";
         return sendEmail(toEmail, toName, subject, html, "invoice-" + orderCode + ".pdf", pdfBytes);
     }

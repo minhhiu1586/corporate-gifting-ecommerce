@@ -67,8 +67,18 @@ Hệ thống triển khai đủ 5 khâu của chuỗi giá trị giao dịch:
 
 ### Nhóm 3: Tiếp thị số và đo lường
 - `BR-09` Chiến dịch và giao diện động theo lịch sự kiện năm: Admin bật/tắt chiến dịch (Tết, 8/3, 20/11, Trung thu, Noel) để website tự đổi bảng màu, banner và hiệu ứng động tải chậm.
-- `BR-10` Technical SEO, Voucher và Email nhắc sự kiện: chuẩn SEO trên Next.js (URL slug, Meta/OG, `robots.txt`, `sitemap.xml`, JSON-LD, Lighthouse >= 90); quản lý mã giảm giá; khách lưu ngày sự kiện quan trọng để hệ thống tự gửi email nhắc trước hạn gắn `utm_source=email_reminder`.
+- `BR-10` Technical SEO, Voucher và Email nhắc sự kiện: chuẩn SEO trên Next.js (URL slug, Meta/OG, `robots.txt`, `sitemap.xml`, JSON-LD, Lighthouse >= 90); quản lý mã giảm giá; khách lưu ngày sự kiện quan trọng để hệ thống tự gửi email nhắc trước hạn gắn `utm_source=email&utm_medium=reminder&utm_campaign=event_reminder`.
 - `BR-11` Event Tracking tự chủ: ghi nhận chuỗi sự kiện hành vi người dùng từ lúc vào web đến lúc mua hàng kèm `utm_source`, `utm_campaign`, `device_type`.
 
 ### Nhóm 4: Quản trị và Admin BI Dashboard
 - `BR-12` BI Dashboard tương tác và giám sát an toàn: kết nối trực tiếp MySQL (60 đến 80 sản phẩm, 300 đến 500 đơn hàng chuỗi thời gian 6 đến 12 tháng, trên 3.000 log hành vi) để hiển thị ít nhất 5 biểu đồ ECharts có bộ lọc động, lọc chéo (Cross-filtering), xem chi tiết (Drill-down), Tooltip đa chiều và khu vực giám sát an toàn vận hành.
+
+## REQ-031. Đánh giá sau khi nhận quà
+
+Người mua muốn chia sẻ trải nghiệm với từng hộp quà đã nhận. Khách khác xem điểm và nhận xét công khai để chọn quà. Quản trị viên có thể ẩn hoặc khôi phục nhận xét có lý do. Chỉ người mua được sửa điểm.
+
+## REQ-032. Gợi ý hộp quà
+
+Người mua muốn so sánh tối đa ba lựa chọn cho cùng số lượng và tổng ngân sách. Mỗi lựa chọn cần đủ tồn, phù hợp với dịp và nhu cầu logo nếu khách có chọn. Khách vẫn dùng bộ lọc được khi chatbot gián đoạn.
+
+Khách có thể so sánh quà cùng danh mục và xem quà bán chạy. Người mua đăng nhập có thêm gợi ý theo lịch sử mua và xem lại các quà đã quan tâm.

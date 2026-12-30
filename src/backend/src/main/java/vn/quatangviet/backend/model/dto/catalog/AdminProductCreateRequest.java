@@ -34,10 +34,10 @@ public record AdminProductCreateRequest(
         JsonNode thanhPhanCombo,
 
         @NotNull(message = "Vui lòng nhập giá bán")
-        @DecimalMin(value = "0.01", message = "Giá bán phải lớn hơn 0")
+        @DecimalMin(value = "1", message = "Giá bán phải lớn hơn 0")
         BigDecimal giaCoBan,
 
-        @DecimalMin(value = "0.01", message = "Giá niêm yết phải lớn hơn 0")
+        @DecimalMin(value = "1", message = "Giá niêm yết phải lớn hơn 0")
         BigDecimal giaNiemYet,
 
         @NotNull(message = "Vui lòng nhập số lượng tồn kho")
@@ -56,5 +56,8 @@ public record AdminProductCreateRequest(
         String trangThai,
 
         @Valid
-        List<@NotNull(message = "Vui lòng nhập bậc chiết khấu") QuantityDiscountDto> chietKhauSoLuong) {
+        List<@NotNull(message = "Vui lòng nhập bậc chiết khấu") QuantityDiscountDto> chietKhauSoLuong,
+
+        @Size(max = 8, message = "Chỉ chọn tối đa 8 nhóm người nhận")
+        List<@NotBlank(message = "Vui lòng chọn nhóm người nhận") String> doiTuongNhan) {
 }

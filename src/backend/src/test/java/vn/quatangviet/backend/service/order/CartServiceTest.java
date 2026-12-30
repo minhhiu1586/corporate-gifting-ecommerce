@@ -51,6 +51,7 @@ class CartServiceTest {
         user.setMaNguoiDung(1L);
         gift.setMaHopQua(2L);
         gift.setTenHopQua("Hộp quà Tết");
+        gift.setDanhMuc(new vn.quatangviet.backend.model.entity.DanhMuc());
         gift.setGiaCoBan(new BigDecimal("100000"));
         gift.setTonKho(10);
         when(users.findLockedByMaNguoiDung(1L)).thenReturn(Optional.of(user));
@@ -109,6 +110,7 @@ class CartServiceTest {
         var other = line(4, null);
         other.setHopQua(new HopQua());
         other.getHopQua().setMaHopQua(3L);
+        other.getHopQua().setGiaCoBan(BigDecimal.TEN);
         prepareAddition(plain, custom, other);
         when(items.save(plain)).thenReturn(plain);
 

@@ -15,6 +15,8 @@ springdoc:
     enabled: false
 
 app:
+  chatbot:
+    daily-limit: ${AI_DAILY_LIMIT:0}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS}
   cookie:

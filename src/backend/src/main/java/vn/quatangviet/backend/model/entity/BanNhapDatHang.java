@@ -2,6 +2,8 @@ package vn.quatangviet.backend.model.entity;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
@@ -16,8 +18,9 @@ public class BanNhapDatHang {
     private Long maNguoiDung;
 
     @MapsId
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @OneToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "ma_nguoi_dung")
+    @JoinColumn(name = "ma_nguoi_dung", foreignKey = @ForeignKey(name = "fk_ban_nhap_nguoi_dung"))
     private NguoiDung nguoiDung;
 
     @JdbcTypeCode(SqlTypes.JSON)

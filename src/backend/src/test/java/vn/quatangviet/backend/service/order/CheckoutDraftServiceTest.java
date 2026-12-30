@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -47,6 +48,7 @@ class CheckoutDraftServiceTest {
     @Autowired private DanhMucRepository categories;
     @Autowired private HopQuaRepository products;
     @Autowired private TransactionTemplate transactions;
+    @Autowired private JdbcTemplate sql;
 
     private Long owner;
     private Long productId;
@@ -67,6 +69,21 @@ class CheckoutDraftServiceTest {
         productId = products.save(product).getMaHopQua();
         owner = customer();
         cart.addItem(owner, new CartItemAddRequest(productId, null, 2));
+    }
+
+    @Test
+    void deletingAccountRemovesOnlyItsDraftAndLockingKeepsIt() {
+        var first = drafts.save(owner, request(null, "090"));
+        Long other = customer();
+        cart.addItem(other, new CartItemAddRequest(productId, null, 1));
+        var second = drafts.save(other, request(null, "091"));
+
+        sql.update("update nguoi_dung set khoa_den_luc=? where ma_nguoi_dung=?", LocalDateTime.now().plusHours(1), other);
+        assertThat(saved.findById(other).orElseThrow().getPhienBan()).isEqualTo(second.phienBan());
+        sql.update("delete from muc_gio_hang where ma_nguoi_dung=?", other);
+        assertThat(sql.update("delete from nguoi_dung where ma_nguoi_dung=?", other)).isOne();
+        assertThat(saved.existsById(other)).isFalse();
+        assertThat(saved.findById(owner).orElseThrow().getPhienBan()).isEqualTo(first.phienBan());
     }
 
     @Test
