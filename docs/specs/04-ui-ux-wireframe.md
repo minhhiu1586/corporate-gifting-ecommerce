@@ -6,13 +6,13 @@
 | --- | --- | --- |
 | `/` | Trang chủ | Banner động theo dịp, lọc nhanh theo sự kiện, danh sách combo bán chạy, khu giới thiệu Canvas Studio và quy trình đặt quà B2B |
 | `/products` | Danh sách hộp quà | Bộ lọc theo dịp lễ, khoảng giá mỗi hộp, tùy chọn cá nhân hóa, sắp xếp và phân trang |
-| `/products/[slug]` | Chi tiết hộp quà | Ảnh sản phẩm, danh sách thành phần combo, bảng chiết khấu bậc B2B (10, 30, 100 hộp trở lên), bộ chọn số lượng tính tạm tính và nút mở trình thiết kế thiệp và hộp quà |
+| `/products/[slug]` | Chi tiết hộp quà | Ảnh sản phẩm, danh sách thành phần combo, bảng chiết khấu theo số lượng (10, 30, 100 hộp trở lên), bộ chọn số lượng tính tạm tính và nút mở trình thiết kế thiệp và hộp quà |
 | `/studio` | Trình thiết kế hộp quà và thiệp | Cột trái: chọn mẫu (miễn phí và Premium), 7 font chữ tiếng Việt, sticker, tải logo, bảng ký chữ ký điện tử, cài đặt QR video. Cột giữa: vùng Canvas. Cột phải: tóm tắt giá, phụ phí Add-on và nút lưu vào giỏ |
 | `/campaigns/[slug]` | Trang chiến dịch sự kiện năm | Nội dung riêng cho từng dịp (Tết, Noel, 8/3, Trung thu, 20/11), ghi nhận UTM và đồng hồ đếm ngược |
-| `/cart`, `/checkout` | Giỏ hàng và thanh toán nhiều địa chỉ | Xem ảnh preview thiệp đã thiết kế, bật chế độ giao nhiều địa chỉ (nhập tay hoặc tải CSV), bản đồ Leaflet, áp voucher, thanh toán PayOS Sandbox và tải PDF hóa đơn |
+| `/cart`, `/checkout` | Giỏ hàng và thanh toán nhiều địa chỉ | Xem ảnh preview thiệp đã thiết kế, bật chế độ giao nhiều địa chỉ (nhập tay, doanh nghiệp có thể tải CSV), bản đồ Leaflet, áp voucher, thanh toán PayOS Sandbox và tải PDF hóa đơn |
 | `/greeting/[code]` | Trang người nhận quét QR | Mở trực tiếp không cần đăng nhập; hiệu ứng mở phong bì, hiển thị thiệp, logo công ty và lời chúc hoặc video |
-| `/login` | Đăng nhập | Đăng nhập bằng Email/Mật khẩu, ghi nhớ phiên, chuyển hướng lại trang trước đó (ví dụ `/studio` hoặc `/checkout`) và liên kết quên mật khẩu |
-| `/register` | Đăng ký tài khoản | Đăng ký tài khoản Cá nhân hoặc chuyển đổi chọn tài khoản Doanh nghiệp (bắt buộc bổ sung **Tên công ty** và **Mã số thuế** để tự điền thông tin xuất hóa đơn VAT) |
+| `/login` | Đăng nhập | Đăng nhập bằng email và mật khẩu. Dùng API-03 để duy trì phiên. Chức năng quên mật khẩu chưa có trong hợp đồng API. |
+| `/register` | Đăng ký tài khoản | Cả hai loại tài khoản cần họ tên, email, số điện thoại, mật khẩu và xác nhận. Doanh nghiệp nhập thêm tên công ty và mã số thuế. Sau khi tạo tài khoản, gọi API-02 theo [UC-01](02-usecase-srs.md). |
 | `/account/events` | Lịch sự kiện đã lưu | Quản lý ngày kỷ niệm, sinh nhật đối tác để hệ thống gửi email nhắc tự động |
 | `/admin/dashboard` | Admin BI Dashboard | Bộ lọc động và 6 biểu đồ tương tác Apache ECharts (lọc chéo, xem chi tiết) kèm khu vực giám sát an toàn vận hành |
 | `/admin/campaigns` | Quản lý chiến dịch mùa vụ | Nút bật/tắt chiến dịch để chuyển đổi giao diện mùa lễ trực tiếp khi demo |
@@ -145,7 +145,7 @@ body {
 |  * Theme: data-theme="tet" | Effect Canvas (Lottie, tôn trọng reduced-motion)        |
 |  +--------------------------------------------------------------------------------+  |
 |  |  TẾT ĐOÀN VIÊN 2026 - QUÀ TẶNG DOANH NGHIỆP CHUẨN GU                           |  |
-|  |  Chiết khấu B2B đến 18% | In logo & Thiệp QR miễn phí | Còn 12d : 08h : 45m    |  |
+|  |  Giảm đến 15% theo mã | In logo & Thiệp QR miễn phí | Còn 12d : 08h : 45m    |  |
 |  |  [ Khám phá bộ sưu tập ]   [ Thiết kế thiệp ngay -> /studio ]                  |  |
 |  +--------------------------------------------------------------------------------+  |
 +--------------------------------------------------------------------------------------+
@@ -163,7 +163,7 @@ body {
 +--------------------------------------------------------------------------------------+
 | KHU GIỚI THIỆU CANVAS STUDIO & QUY TRÌNH ĐẶT QUÀ B2B                                 |
 | +---------------------------------------+  +--------------------------------------+  |
-| | [Preview Thiệp + Logo + Chữ ký + QR]  |  | 1. Chọn hộp quà & bậc chiết khấu B2B |  |
+| | [Preview Thiệp + Logo + Chữ ký + QR]  |  | 1. Chọn mẫu và số lượng hộp quà       |  |
 | |  * 7 font Việt | Upload Logo <= 5MB   |  | 2. Cá nhân hóa thiệp tại /studio     |  |
 | |  * Ký điện tử | Video QR cá nhân hóa  |  | 3. Upload CSV giao nhiều địa chỉ     |  |
 | |                                       |  | [ Mở Canvas Studio -> /studio ]      |  |
@@ -175,7 +175,7 @@ body {
 - **Mapping Component & API:**
     - `SiteHeader.tsx`, `SeasonalEffectToggle.tsx` (đọc/ghi `sessionStorage.getItem('qtv_effect_enabled')` kết hợp `window.matchMedia('(prefers-reduced-motion: reduce)')`), `SeasonalEffectLayer.tsx`
     - `CampaignHeroBanner.tsx` -> `GET /api/v1/campaigns/active`
-    - `OccasionFilterBar.tsx`, `BestSellerGrid.tsx`, `ProductCard.tsx` -> `GET /api/v1/products?featured=true&occasion={theme_key}&limit=8`
+    - `OccasionFilterBar.tsx`, `ProductGrid.tsx`, `ProductCard.tsx` -> `GET /api/v1/products?dipLe={dipLe}&limit=8`
     - `StudioShowcaseSection.tsx` (CTA chuyển hướng `/studio`)
 - **Trạng thái biên (Loading / Empty / Error):**
     - **Loading:** Skeleton cho Hero Banner (`aspect-[16/7]`) và 6 thẻ `ProductCardSkeleton`; hiệu ứng Lottie chỉ lazy-load sau hydration để tránh chặn LCP.
@@ -195,7 +195,7 @@ body {
 | |                                     |  | Mã SP: QTV-TET-01 | Đánh giá: 4.9(128) |  |
 | |        (Ảnh chính 1:1 / 4:3)        |  | Giá gốc: 500.000đ / hộp                |  |
 | |        priority, sizes responsive   |  |                                        |  |
-| |                                     |  | BẢNG CHIẾT KHẤU BẬC B2B:               |  |
+| |                                     |  | CHIẾT KHẤU THEO SỐ LƯỢNG:               |  |
 | | +------+ +------+ +------+ +------+ |  | +----------+-----------+------------+  |  |
 | | |Thumb1| |Thumb2| |Thumb3| |Thumb4| |  | | Số lượng | Chiết khấu| Giá/hộp    |  |  |
 | | +------+ +------+ +------+ +------+ |  | +----------+-----------+------------+  |  |
@@ -210,16 +210,16 @@ body {
 | | 5. Hộp cứng ép kim + Túi giấy + QR  |  | Tạm tính: 13.500.000đ (Tiết kiệm 1.5M) |  |
 | |                                     |  | (Đủ điều kiện MIỄN PHÍ Premium Studio) |  |
 | | [Xuất hóa đơn VAT] [In logo doanh   |  |                                        |  |
-| |  nghiệp] [Giao nhiều địa chỉ CSV]   |  | [  Cá nhân hóa thiệp & hộp quà -> ]    |  |
+| |  nghiệp] [CSV cho doanh nghiệp  ]   |  | [  Cá nhân hóa thiệp & hộp quà -> ]    |  |
 | +-------------------------------------+  | [  Thêm nhanh vào giỏ hàng        ]    |  |
 |                                          +----------------------------------------+  |
 +--------------------------------------------------------------------------------------+
 ```
 
-- **Responsive Mobile (`< 768px`):** Bố cục 2 cột xếp thành `1 cột`: Gallery ảnh (vuốt ngang thumbnails) -> Tên & Giá -> Bảng chiết khấu bậc B2B -> Bộ chọn số lượng -> Thành phần combo (Accordion mở rộng); ghim thanh CTA cố định dưới đáy màn hình (`sticky bottom-0`) gồm Tạm tính và nút **"Cá nhân hóa thiệp & hộp quà"**.
+- **Responsive Mobile (`< 768px`):** Bố cục 2 cột xếp thành `1 cột`: Gallery ảnh (vuốt ngang thumbnails) -> Tên & Giá -> Bảng chiết khấu theo số lượng -> Bộ chọn số lượng -> Thành phần combo (Accordion mở rộng); ghim thanh CTA cố định dưới đáy màn hình (`sticky bottom-0`) gồm Tạm tính và nút **"Cá nhân hóa thiệp & hộp quà"**.
 - **Mapping Component & API:**
     - `ProductGallery.tsx` (dùng `next/image` với `priority` cho ảnh chính, `sizes` tối ưu)
-    - `ComboItemsList.tsx`, `B2BTierPricingTable.tsx` (tự động highlight bậc `10 / 30 / 100` theo số lượng)
+    - `ComboItemsList.tsx`, `QuantityPricingTable.tsx` (đánh dấu bậc `10 / 30 / 100` theo tổng số hộp cùng mã trong đơn)
     - `QuantityTierCalculator.tsx`, `ProductActionButtons.tsx` -> `GET /api/v1/products/{slug}` và `POST /api/v1/cart/items`
 - **Trạng thái biên (Loading / Empty / Error):**
     - **Loading:** Skeleton 2 cột cho khung ảnh, bảng giá 4 dòng và danh sách 5 thành phần combo.
@@ -245,7 +245,7 @@ body {
 |                        |   |                            |   | = +600.000đ            |
 | 2. 7 Font tiếng Việt:  |   |    Chúc Mừng Năm Mới       |   |                        |
 |  [v] Be Vietnam Pro    |   |    An Khang - Thịnh Vượng  |   | * MIỄN PHÍ phụ phí     |
-|  - Inter, Merriweather |   |                            |   |   Premium cho đơn      |
+|  - Inter, Merriweather |   |                            |   |   Premium sau giảm    |
 |  - Premium: Playfair,  |   |   [Chữ ký]       [Mã QR]   |   |   >= 10.000.000đ!      |
 |    Cormorant, Dancing, |   |   (PNG trong)    (Video)   |   |   -> Giảm: -600.000d   |
 |    Great Vibes         |   +----------------------------+   |                        |
@@ -270,8 +270,8 @@ body {
 - **Mapping Component & API:**
     - `StudioWorkspace.tsx`, `StudioToolbarPanel.tsx` (chứa `TemplateSelector.tsx`, `FontPickerPanel.tsx`, `StickerPickerPanel.tsx`, `LogoUploader.tsx`, `SignaturePadModal.tsx`, `GreetingQrConfig.tsx`)
     - `CanvasStage.tsx`, `CanvasActionToolbar.tsx` (Undo/Redo stack, Zoom, Delete active layer)
-    - `StudioPriceSummary.tsx` (tính phụ phí `+20.000đ/hộp` khi chọn mẫu/font Premium, tự động áp miễn phí khi tổng tiền hàng `>= 10.000.000đ`)
-    - API: `GET /api/v1/studio/assets` (danh sách mẫu thiệp & sticker), `POST /api/v1/studio/uploads` (tải logo PNG/JPG `<= 5MB`), `POST /api/v1/studio/designs` (lưu thiết kế JSON + ảnh preview PNG), `POST /api/v1/cart/items` (gắn `design_id` vào giỏ hàng).
+    - `StudioPriceSummary.tsx` hiển thị phí lẻ 20.000đ/hộp, lựa chọn đăng ký 99.000đ/30 ngày và thời hạn gói. Miễn phụ phí khi còn hạn hoặc tiền hàng sau chiết khấu đạt 10.000.000đ trước voucher và phí giao hàng. Xem [hướng dẫn tích hợp](../ban-giao.md#thành-viên-premium).
+    - API: `GET /api/v1/templates` (danh sách mẫu thiệp), `POST /api/v1/uploads/media` (tải logo PNG/JPG `<= 5MB`), `POST /api/v1/designs` (lưu thiết kế JSON + ảnh preview PNG), `POST /api/v1/cart/items` (gắn `maThietKe` vào giỏ hàng).
 - **Trạng thái biên (Loading / Empty / Error):**
     - **Loading:** Spinner trong vùng Canvas khi đang nạp phôi mẫu/7 Google Fonts; disable nút Lưu thiết kế & Thêm vào giỏ trong lúc export ảnh preview và gọi API.
     - **Empty:** Khi mở trực tiếp `/studio` chưa chọn sản phẩm trước, hiển thị hộp thoại chọn nhanh combo mẫu (hoặc chế độ thiết kế thử nghiệm) trước khi thêm vào giỏ.
@@ -296,7 +296,8 @@ body {
 |                                                    | -> Hợp lệ: -500.000đ            |
 | 2. CHẾ ĐỘ GIAO HÀNG                                |                                 |
 | ( ) Giao 1 địa chỉ    (o) Giao nhiều địa chỉ       | ------------------------------- |
-| [ Tải CSV mẫu ]  [ Upload CSV nhiều điểm giao ]    | Tạm tính hàng hóa:  13.500.000d |
+| [ CSV mẫu (DN) ]  [ Nhập địa chỉ CSV (DN)      ]    | Tiền hàng:          15.000.000đ |
+|                                                    | Giảm theo số lượng: -1.500.000đ |
 |                                                    | Phụ phí Premium:             0đ |
 | BẢNG PHÂN BỔ SỐ HỘP (Đã phân bổ: 30 / 30 hộp):     | Tổng phí vận chuyển:   185.000d |
 | +----+--------------------+------+--------------+  | Giảm giá Voucher:     -500.000d |
@@ -317,18 +318,19 @@ body {
 +----------------------------------------------------+---------------------------------+
 ```
 
-- **Responsive Mobile (`< 1024px`):** Xếp dọc `1 cột` theo thứ tự: Giỏ hàng & Preview thiệp -> Toggle chế độ giao hàng & Tải/Upload CSV -> Danh sách điểm giao dạng Card (thay cho bảng ngang) -> Khung bản đồ Leaflet (`h-[280px]`) -> Ô Voucher & Tóm tắt thanh toán; nút **Thanh toán PayOS Sandbox** cố định ở chân trang.
+- **Responsive Mobile (`< 1024px`):** Xếp dọc `1 cột` theo thứ tự: Giỏ hàng & Preview thiệp -> Toggle chế độ giao hàng & nhập CSV cho doanh nghiệp -> Danh sách điểm giao dạng Card (thay cho bảng ngang) -> Khung bản đồ Leaflet (`h-[280px]`) -> Ô Voucher & Tóm tắt thanh toán; nút **Thanh toán PayOS Sandbox** cố định ở chân trang.
 - **Mapping Component & API:**
     - `CheckoutCartPreview.tsx` (hiển thị ảnh preview thiệp đã thiết kế từ `/studio`)
-    - `DeliveryModeToggle.tsx`, `CsvAddressUploader.tsx` (tải file mẫu CSV & parse/validate cột địa chỉ, SĐT, số hộp)
-    - `AddressAllocationTable.tsx` (tính tổng phân bổ realtime, kiểm tra khớp tổng số hộp giỏ hàng)
+    - `DeliveryModeToggle.tsx`, `CsvAddressUploader.tsx` (chỉ dành cho doanh nghiệp, tải file mẫu CSV & parse/validate cột địa chỉ, SĐT, số hộp)
+    - `AddressAllocationTable.tsx` (kiểm tra số hộp theo từng dòng giỏ và từng điểm giao. Gửi `phanBo` khi có nhiều dòng và nhiều nơi, xem [UC-08](02-usecase-srs.md))
     - `LeafletLocationPicker.tsx` (import động `ssr: false`, ghim tọa độ kho & các điểm giao) -> `POST /api/v1/shipping/quote`
     - `VoucherInputBox.tsx` -> `POST /api/v1/vouchers/validate`
     - `OrderPaymentSummary.tsx`, `PayosCheckoutButton.tsx` -> `POST /api/v1/orders` & `POST /api/v1/payments/payos/create`
 - **Trạng thái biên (Loading / Empty / Error):**
     - **Loading:** Skeleton cho cột phí vận chuyển từng điểm khi đang gọi `POST /api/v1/shipping/quote`; spinner trên nút Áp dụng voucher và nút Thanh toán PayOS Sandbox (chống double-submit).
-    - **Empty:** Nếu giỏ hàng trống, hiển thị trạng thái rỗng kèm nút quay về `/products`; ở chế độ "Giao nhiều địa chỉ" chưa có dòng nào, hiển thị hướng dẫn tải CSV mẫu hoặc bấm **+ Thêm điểm giao**.
+    - **Empty:** Nếu giỏ hàng trống, hiển thị trạng thái rỗng kèm nút quay về `/products`; ở chế độ "Giao nhiều địa chỉ" chưa có dòng nào, doanh nghiệp có thể tải CSV mẫu, mọi khách hàng có thể bấm **+ Thêm điểm giao**.
     - **Error:**
+        - **Chia sai mẫu quà:** Hiện số còn lại cạnh từng mẫu và giữ các địa chỉ đã nhập. Chỉ cho đặt khi tất cả dòng và điểm giao đều khớp.
         - **Lệch tổng số hộp phân bổ:** Khi `tổng hộp đã phân bổ !== tổng hộp trong giỏ hàng` (thiếu hoặc dư), hiển thị khung cảnh báo đỏ rõ số hộp chênh lệch và **vô hiệu hóa (disable) nút Thanh toán PayOS Sandbox** cho đến khi khớp `100%`.
         - **File CSV lỗi định dạng/thiếu cột/số hộp <= 0:** Liệt kê cụ thể số dòng lỗi trong CSV để người dùng sửa lại.
         - **Lỗi Voucher / Shipping Quote / PayOS:** Hiển thị thông báo lỗi cụ thể từ API (hết hạn, không đạt giá trị tối thiểu, tọa độ ngoài vùng giao hoặc timeout cổng thanh toán) kèm nút thử lại.

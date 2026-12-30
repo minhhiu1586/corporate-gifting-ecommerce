@@ -1,0 +1,57 @@
+{
+  "backend_contract_sha256": {
+    "service/marketing/VoucherService.java": "4eb97231829e5fcc883c611e2d56edd6b34b44be16d77a060248981652ef670d",
+    "service/order/OrderService.java": "fa00c302d3f03c9cba70b69a09b4db79d3b0c503be2d03a5de892ead30d29eef",
+    "service/order/PricingCalculator.java": "1c6a0d6cf910779d470d239cc00640da26a97596c2c453b46c6fdebc90ec0645",
+    "service/order/ShippingCalculator.java": "8125105bcd03698d086c68a18fb8cf11e530528a1903804900f434ebb361a53d"
+  },
+  "checks": {
+    "failed": 0,
+    "passed": 353856
+  },
+  "counts": {
+    "chi_tiet_don": 630,
+    "chien_dich_mua": 6,
+    "chiet_khau_so_luong": 210,
+    "danh_muc": 6,
+    "diem_giao_hang": 1600,
+    "don_hang": 450,
+    "hop_qua": 70,
+    "luot_quet_qr": 1000,
+    "ma_giam_gia": 6,
+    "ma_qr_loi_chuc": 462,
+    "mau_thiep": 35,
+    "muc_gio_hang": 0,
+    "nguoi_dung": 150,
+    "nhat_ky_an_toan": 100,
+    "nhat_ky_hanh_vi": 6000,
+    "su_kien_da_luu": 0,
+    "thanh_toan": 450,
+    "thiet_ke_ca_nhan": 462
+  },
+  "demo_login_credential": "M13Demo2026! (local synthetic data only)",
+  "mysql_verified": true,
+  "notes": [
+    "Mọi dữ liệu đều giả lập, không phải doanh thu thực tế.",
+    "Ngày 29–31/12 được mô phỏng theo yêu cầu.",
+    "Tài khoản dùng mật khẩu demo công khai, lưu BCrypt; API bên ngoài không được gọi.",
+    "Thumbnail/ảnh sản phẩm chưa được cung cấp, xem asset_dependencies.csv.",
+    "Cần check_backend.py hoặc --backend-jar để kiểm chứng schema Hibernate và bộ tính tiền thật."
+  ],
+  "pending": [
+    "35 JSON mẫu thiệp mới là bản nháp dữ liệu; chưa đối chiếu với bộ thiết kế/định dạng Studio được bàn giao.",
+    "Ảnh sản phẩm/thumbnail chưa được cung cấp; đây là phụ thuộc tài nguyên, không tự thực hiện giao diện trong M1.3."
+  ],
+  "report_checks": {
+    "failed": 0,
+    "passed": 3799
+  },
+  "simulated_from": "2026-12-29T00:00:00",
+  "snapshot": "2026-12-31T23:59:59",
+  "synthetic": true,
+  "task_status": "IN_PROGRESS",
+  "visual_assets_complete": false,
+  "year": 2026,
+  "backend_verified": true,
+  "fixture_sha256": "a8a667bd8f368804afa9b5604c260e1650cb648538fc5eb29662eefd91b8e0d9"
+}

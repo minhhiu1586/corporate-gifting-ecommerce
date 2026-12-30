@@ -2,6 +2,7 @@ package vn.quatangviet.backend.model.entity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDateTime;
 
 @Entity
@@ -11,6 +12,8 @@ import java.time.LocalDateTime;
     @Index(name = "idx_don_hang_ngay_tao", columnList = "ngay_tao")
 })
 public class DonHang {
+
+    public static final Duration THOI_GIAN_GIU_HANG = Duration.ofMinutes(15);
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -31,8 +34,8 @@ public class DonHang {
     @Column(name = "tam_tinh", nullable = false, precision = 12, scale = 2)
     private BigDecimal tamTinh = BigDecimal.ZERO;
 
-    @Column(name = "giam_b2b", nullable = false, precision = 12, scale = 2)
-    private BigDecimal giamB2B = BigDecimal.ZERO;
+    @Column(name = "giam_theo_so_luong", nullable = false, precision = 12, scale = 2)
+    private BigDecimal giamTheoSoLuong = BigDecimal.ZERO;
 
     @Column(name = "giam_voucher", nullable = false, precision = 12, scale = 2)
     private BigDecimal giamVoucher = BigDecimal.ZERO;
@@ -68,11 +71,21 @@ public class DonHang {
     @Column(name = "ly_do_huy", length = 255)
     private String lyDoHuy;
 
+    @Column(name = "thoi_diem_huy")
+    private LocalDateTime thoiDiemHuy;
+
+    @Column(name = "huy_tu_dong", nullable = false, columnDefinition = "BOOLEAN DEFAULT FALSE")
+    private boolean huyTuDong;
+
     @Column(name = "nguon_utm", length = 80)
     private String nguonUtm;
 
     @Column(name = "ngay_tao", nullable = false)
     private LocalDateTime ngayTao = LocalDateTime.now();
+
+    public LocalDateTime hanThanhToan() {
+        return ngayTao.plus(THOI_GIAN_GIU_HANG);
+    }
 
     public Long getMaDonHang() { return maDonHang; }
     public void setMaDonHang(Long maDonHang) { this.maDonHang = maDonHang; }
@@ -84,8 +97,8 @@ public class DonHang {
     public void setSoDonHang(String soDonHang) { this.soDonHang = soDonHang; }
     public BigDecimal getTamTinh() { return tamTinh; }
     public void setTamTinh(BigDecimal tamTinh) { this.tamTinh = tamTinh; }
-    public BigDecimal getGiamB2B() { return giamB2B; }
-    public void setGiamB2B(BigDecimal giamB2B) { this.giamB2B = giamB2B; }
+    public BigDecimal getGiamTheoSoLuong() { return giamTheoSoLuong; }
+    public void setGiamTheoSoLuong(BigDecimal giamTheoSoLuong) { this.giamTheoSoLuong = giamTheoSoLuong; }
     public BigDecimal getGiamVoucher() { return giamVoucher; }
     public void setGiamVoucher(BigDecimal giamVoucher) { this.giamVoucher = giamVoucher; }
     public BigDecimal getTongPhuPhiPremium() { return tongPhuPhiPremium; }
@@ -108,6 +121,10 @@ public class DonHang {
     public void setTrangThai(TrangThaiDon trangThai) { this.trangThai = trangThai; }
     public String getLyDoHuy() { return lyDoHuy; }
     public void setLyDoHuy(String lyDoHuy) { this.lyDoHuy = lyDoHuy; }
+    public LocalDateTime getThoiDiemHuy() { return thoiDiemHuy; }
+    public void setThoiDiemHuy(LocalDateTime thoiDiemHuy) { this.thoiDiemHuy = thoiDiemHuy; }
+    public boolean isHuyTuDong() { return huyTuDong; }
+    public void setHuyTuDong(boolean huyTuDong) { this.huyTuDong = huyTuDong; }
     public String getNguonUtm() { return nguonUtm; }
     public void setNguonUtm(String nguonUtm) { this.nguonUtm = nguonUtm; }
     public LocalDateTime getNgayTao() { return ngayTao; }

@@ -1,16 +1,119 @@
 # Quản lý dữ liệu nghiệp vụ và dữ liệu hành vi (`data/`)
 
+## Kết quả M1.3 — dữ liệu giả lập năm 2026
+
+**Đang thực hiện, chưa nghiệm thu toàn bộ.** Xem [bảng rà soát](seeds/REVIEW.md).
+
+Đã có [script và hướng dẫn chạy](seeds/README.md), [cấu hình](seeds/config.json) và
+[bộ dữ liệu/thống kê xuất sẵn](exports/m1-3-2026/README.md).
+
+| Dữ liệu | Số lượng |
+| --- | ---: |
+| Hộp quà/combo (Tết 20, năm nhóm còn lại mỗi nhóm 10) | 70 |
+| Bản ghi thiệp và JSON bản nháp | 35 |
+| Khách mẫu: 100 cá nhân, 50 doanh nghiệp | 150 |
+| Đơn năm 2026 | 450 |
+| Đơn đã thanh toán / sự kiện purchase | 415 |
+| Nhật ký hành vi UTM/phễu | 6.000 |
+| Lượt quét QR (950 bình thường, 50 nghi spam) | 1.000 |
+| Nhật ký an toàn | 100 |
+
+450 đơn gồm 405 đã giao, 4 đang giao, 3 chuẩn bị, 3 đã trả tiền chưa chuẩn bị,
+5 chờ thanh toán và 30 hủy trước thanh toán. Chốt trạng thái **31/12/2026 23:59:59**,
+giờ Việt Nam. **Tất cả là dữ liệu mô phỏng; ngày 29–31/12 được giả lập theo yêu cầu.**
+Đơn đặt trong năm không bắt buộc giao hết trong năm; các đơn cuối năm còn xử lý có lịch nhận đầu 2027.
+
+Đã kiểm tra bằng Python và nạp/đọc lại mọi trường trên MySQL 8.0.45 trong instance
+tạm riêng, không sửa database đang dùng. Xem [bằng chứng MySQL](exports/m1-3-2026/mysql_verification.json).
+Đã tạo/validate schema bằng Hibernate thật và đối chiếu bộ tính giá, ship, voucher, BCrypt
+của backend; xem [bằng chứng Java/Hibernate](exports/m1-3-2026/backend_verification.json).
+Không đồng nghĩa đã kiểm thử khởi động toàn bộ Spring Boot, HTTP hoặc E2E.
+
+Ảnh sản phẩm/thumbnail chưa được bàn giao nên để NULL và liệt kê trong
+[asset_dependencies.csv](exports/m1-3-2026/asset_dependencies.csv).
+35 JSON thiệp còn là bản nháp chữ/hình khối; chưa đối chiếu bộ mẫu/định dạng Studio được bàn giao.
+Tài khoản dùng mật khẩu demo công khai lưu BCrypt, không dùng thông tin đăng nhập thật.
+Thanh toán và địa chỉ đều giả lập, không gọi dịch vụ ngoài. Cờ chữ ký của giao dịch thành công
+là kết quả kịch bản mô phỏng, không phải bằng chứng PayOS thật.
+Dữ liệu và báo cáo giữ mã `vai_tro` hiện hành
+`KHACH_HANG`/`DOANH_NGHIEP`; tên diễn giải giúp phân biệt cá nhân và doanh nghiệp.
+
 ## 1. Quy mô dữ liệu theo yêu cầu Mục I.2
 
 Hệ thống lưu dữ liệu trong MySQL 8.0 với quy mô đủ lớn để phục vụ cả Website TMĐT và Admin BI Dashboard:
 
 - Danh mục và sản phẩm: 60 đến 80 hộp quà/combo phân bổ cho 6 nhóm dịp (Tết Nguyên Đán, Giáng sinh, Quốc tế Phụ nữ 8/3, Trung thu, Ngày Nhà giáo 20/11, quà Onboarding và tri ân đối tác) cùng 35 mẫu thiệp Canvas.
-- Dữ liệu giao dịch: trên 400 đơn hàng mô phỏng theo chuỗi thời gian 12 tháng có quy luật mùa vụ rõ (tăng cao vào tháng 1 và 2 dịp Tết, tháng 3 dịp 8/3, tháng 8 và 9 dịp Trung thu, tháng 11 dịp 20/11, tháng 12 dịp Noel), kèm bảng giao nhiều địa chỉ (`order_shipments`) trải rộng nhiều tỉnh thành Việt Nam.
-- Dữ liệu hành vi và tiếp thị số (`event_logs` và `qr_scans`): trên 4.000 sự kiện (`page_view`, `product_view`, `open_editor`, `add_to_cart`, `begin_checkout`, `purchase`) có gắn `utm_source`, `utm_campaign`, `device_type`, kết hợp dữ liệu phát sinh trực tiếp khi người dùng thao tác trên web và quét mã QR lời chúc.
-- Dữ liệu giám sát an toàn (`security_audit_logs`): log lỗi thanh toán, đăng nhập sai bất thường, hủy đơn bất thường và quét QR lặp lại quá ngưỡng để kiểm chứng khu vực giám sát an toàn trên Dashboard.
+- Dữ liệu giao dịch: trên 400 đơn hàng mô phỏng theo chuỗi thời gian 12 tháng có quy luật mùa vụ rõ (tăng cao vào tháng 1 và 2 dịp Tết, tháng 3 dịp 8/3, tháng 8 và 9 dịp Trung thu, tháng 11 dịp 20/11, tháng 12 dịp Noel), kèm bảng giao nhiều địa chỉ (`diem_giao_hang`) trải rộng nhiều tỉnh thành Việt Nam.
+- Dữ liệu hành vi và tiếp thị số (`nhat_ky_hanh_vi` và `luot_quet_qr`): trên 4.000 sự kiện (`page_view`, `product_view`, `open_editor`, `add_to_cart`, `begin_checkout`, `purchase`) có gắn `utm_source`, `utm_campaign`, `device_type`, kết hợp dữ liệu phát sinh trực tiếp khi người dùng thao tác trên web và quét mã QR lời chúc.
+- Dữ liệu giám sát an toàn (`nhat_ky_an_toan`): log lỗi thanh toán, đăng nhập sai bất thường, hủy đơn bất thường và quét QR lặp lại quá ngưỡng để kiểm chứng khu vực giám sát an toàn trên Dashboard.
 
 ## 2. Cấu trúc thư mục
 
 - `seeds/`: script tạo dữ liệu giả lập bằng hạt giống cố định (deterministic seed) và các file CSV/JSON trung gian.
 - `assets/`: file `manifest.csv` ghi nguồn ảnh hộp quà, sticker SVG, font Google Fonts và thông tin bản quyền.
 - `exports/`: bảng thống kê mô tả dữ liệu (số lượng bản ghi, khoảng thời gian, phân bố trạng thái và danh mục) dùng cho Chương 3 báo cáo.
+
+### UC-07. Thành viên Premium
+
+Trên MySQL có sẵn dữ liệu, sao lưu và kiểm tra đúng cơ sở dữ liệu trước khi nâng cấp. Dừng Backend, kiểm tra bảng `nguoi_dung`, `thiet_ke_ca_nhan` đã có. Nếu chưa có bảng `giao_dich_premium` và cột `thiet_ke_ca_nhan.yeu_thich`, chạy [SQL UC-07](migrations/UC-07-goi-premium.sql) một lần trước khi khởi động. Nếu Hibernate đã tạo một phần, đối chiếu `SHOW CREATE TABLE` rồi chỉ bổ sung phần thiếu. Thiết kế cũ mặc định chưa được đánh dấu yêu thích.
+
+Mỗi lần mua hoặc gia hạn có một dòng. `thanh_toan_luc` trống nghĩa là chưa ghi nhận tiền. Sau `han_thanh_toan` khách có thể lấy mã mới. Hạn thành viên là `MAX(het_han_luc)` của tài khoản. Không xóa các dòng cũ vì cần đối chiếu giao dịch và nhận biết thông báo lặp.
+
+### UC-08. Hủy đơn quá hạn
+
+Với MySQL đã có dữ liệu, dừng Backend, sao lưu và kiểm tra đúng database trước khi chạy phiên bản mới.
+
+```sql
+SELECT DATABASE();
+SHOW COLUMNS FROM don_hang WHERE Field IN ('thoi_diem_huy', 'huy_tu_dong');
+SELECT so_don_hang, ngay_tao FROM don_hang
+WHERE trang_thai = 'PENDING' AND ngay_tao <= NOW() - INTERVAL 15 MINUTE;
+```
+
+- Chỉ chạy [SQL thời điểm hủy](migrations/UC-08-thoi-diem-huy-don.sql) nếu còn thiếu `thoi_diem_huy`. Chỉ chạy [SQL hủy tự động](migrations/UC-08-huy-tu-dong.sql) nếu còn thiếu `huy_tu_dong`. Kiểm tra lại hai cột trước khi khởi động. Cột mới mặc định bằng 0 cho dữ liệu cũ.
+- Với database dev mới, Hibernate có thể tạo bảng theo entity. Trên prod, chuẩn bị schema trước vì Hibernate chỉ kiểm tra.
+- Rà soát các đơn chờ cũ, đặc biệt là đơn mẫu chưa từng trừ kho. Khi khởi động, tác vụ có thể hủy các đơn đủ điều kiện và hoàn kho, lượt voucher. Dùng database thử riêng để kiểm tra.
+- Khi hủy tự động, Backend ghi `huy_tu_dong = 1` và thời điểm hủy. Loại các đơn này khỏi thống kê khách chủ động hủy trong 24 giờ.
+
+### UC-08. Bản nháp đặt hàng
+
+Trên MySQL đang có dữ liệu, sao lưu trước khi nâng cấp. Kiểm tra `SELECT DATABASE();` và `SHOW TABLES LIKE 'ban_nhap_dat_hang';`. Nếu có bảng `nguoi_dung` và chưa có bảng nháp, chạy [SQL tạo bảng](migrations/UC-08-ban-nhap-dat-hang.sql) trước khi bật Backend mới. Kiểm tra bằng `SHOW CREATE TABLE ban_nhap_dat_hang;`. API-22 cần bảng này ngay cả khi khách chưa lưu nháp.
+
+Bản nháp hết hạn sau 12 giờ. API ngừng trả dữ liệu ngay khi hết hạn. Tác vụ dọn dữ liệu chạy mỗi 15 phút khi Backend hoạt động ngoài môi trường test. Không dùng thông tin cá nhân trong bản nháp để làm dữ liệu mẫu hoặc báo cáo.
+
+### UC-08. Phân bổ quà theo điểm giao
+
+Dừng Backend và sao lưu trước khi nâng cấp. Kiểm tra `SELECT DATABASE();`, hai bảng `diem_giao_hang`, `chi_tiet_don` và `SHOW TABLES LIKE 'phan_bo_giao_hang';`. Nếu đã có hai bảng cha và thiếu bảng phân bổ, chạy [SQL UC-08](migrations/UC-08-phan-bo-giao-hang.sql) một lần trước khi bật Backend mới. Kiểm tra `SHOW CREATE TABLE phan_bo_giao_hang;` có hai khóa ngoại, cặp điểm và dòng duy nhất, số lượng dương. Dùng MySQL 8.0.16 trở lên để thực thi CHECK. Rà soát đơn chờ thanh toán trước khi khởi động lại.
+
+Script chỉ tạo bảng, không tự chia đơn cũ. Nếu cần quay lại Backend cũ, giữ bảng cùng dữ liệu đã ghi. Đơn tạo bằng phiên bản cũ sẽ thiếu phân bổ chi tiết.
+
+### UC-09. Sổ địa chỉ
+
+Trước khi chạy bản mới trên MySQL có dữ liệu, sao lưu và kiểm tra đúng database bằng `SELECT DATABASE();` và `SHOW TABLES LIKE 'dia_chi_giao_hang';`. Nếu đã có `nguoi_dung` và còn thiếu bảng địa chỉ, chạy [SQL tạo sổ địa chỉ](migrations/UC-09-so-dia-chi-giao-hang.sql) một lần. Đối chiếu bằng `SHOW CREATE TABLE dia_chi_giao_hang;`. Không sao chép người nhận từ đơn cũ.
+
+Môi trường dev mặc định có thể tự tạo bảng qua Hibernate. Dùng SQL trước nếu cần đủ ràng buộc CHECK. Môi trường prod chỉ kiểm tra cấu trúc. Nếu quay về Backend cũ, giữ nguyên bảng để bảo toàn địa chỉ đã lưu.
+
+Giới hạn mặc định là 20 cho cá nhân (`ADDRESS_PERSONAL_LIMIT`) và 100 cho doanh nghiệp (`ADDRESS_BUSINESS_LIMIT`). Nếu giảm giới hạn, các địa chỉ cũ vẫn còn. Chỉ cho thêm khi số lượng đã lưu thấp hơn giới hạn.
+
+### Dữ liệu chiết khấu UC-10
+
+Tính riêng từng cặp mã đơn và mã hộp quà theo [UC-10](../docs/specs/02-usecase-srs.md). Cá nhân và doanh nghiệp dùng chung cấu hình của từng mã. Khi tạo qua API-39, mặc định giảm 5%, 10%, 15% từ 10, 30, 100 hộp. Quản trị viên có thể thay hoặc tắt các bậc. Nhập trực tiếp bằng SQL cần ghi riêng các bậc vào `chiet_khau_so_luong`. Mã chưa có bậc được giảm 0%. Không nhân số lượng theo số điểm giao. Khi tổng hợp doanh thu, chỉ trừ tiền giảm của đơn một lần.
+
+Nếu gói thành viên còn hạn hoặc tiền hàng sau chiết khấu đạt 10.000.000đ thì miễn Premium cho cả hai loại tài khoản. Trường hợp còn lại tính 20.000đ mỗi hộp dùng Premium. Xét ngưỡng trước voucher và phí giao hàng. Khi tạo đơn mẫu mới, ghi `phan_bo_giao_hang` sau dòng đơn và điểm giao. Hai mã phải thuộc cùng đơn. Kiểm tra tổng `so_luong` theo từng dòng đơn và theo từng điểm giao, kể cả đơn chỉ có một người nhận.
+
+### Chuyển dữ liệu UC-10 trên MySQL 8
+
+Với database mới, Hibernate tạo bảng theo entity hiện tại. Với database cũ, dừng Backend trước khi dùng phiên bản mới. Chế độ `ddl-auto=update` có thể tạo thêm bảng và cột thay vì đổi tên.
+
+1. Sao lưu schema và dữ liệu. Xác nhận đúng database, còn bảng `chiet_khau_b2b`, chưa có `chiet_khau_so_luong` và hai cột giảm giá vẫn dùng tên cũ.
+2. Chạy truy vấn bên dưới. Chỉ dùng [SQL chuyển đổi](migrations/UC-10-chiet-khau-so-luong.sql) khi cả ba bảng đều trống. Nếu đã có dữ liệu, cần đối chiếu ngưỡng và giá riêng trước khi bỏ hai cột.
+3. Chạy từng lệnh theo thứ tự, dừng ngay khi có lỗi. Kiểm tra bảng mới, khóa ngoại tới `hop_qua`, cột `don_hang.giam_theo_so_luong` và `chi_tiet_don.phan_tram_giam` trước khi khởi động lại Backend.
+
+```sql
+SELECT DATABASE() AS ten_database,
+       (SELECT COUNT(*) FROM chiet_khau_b2b) AS so_bac,
+       (SELECT COUNT(*) FROM don_hang) AS so_don,
+       (SELECT COUNT(*) FROM chi_tiet_don) AS so_dong_don;
+```
+
+MySQL xác nhận riêng từng lệnh ALTER TABLE. Nếu cần quay lại, dừng Backend và dùng [SQL hoàn tác](migrations/rollback/UC-10-chiet-khau-so-luong.sql) cho đúng những bảng đã đổi, theo thứ tự ngược. Chỉ dùng khi ba bảng vẫn trống và còn chỉ mục `idx_chiet_khau_hop_qua` trên bảng cũ đã đổi tên. Script khôi phục cấu trúc, không phục hồi giá trị cột đã xóa. Dùng bản sao lưu nếu cần phục hồi dữ liệu.

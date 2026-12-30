@@ -1,12 +1,14 @@
 package vn.quatangviet.backend.model.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.ColumnDefault;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "thiet_ke_ca_nhan", indexes = {
-    @Index(name = "idx_thiet_ke_nguoi_dung", columnList = "ma_nguoi_dung")
+    @Index(name = "idx_thiet_ke_nguoi_dung", columnList = "ma_nguoi_dung"),
+    @Index(name = "idx_thiet_ke_yeu_thich", columnList = "ma_nguoi_dung, yeu_thich")
 })
 public class ThietKeCaNhan {
 
@@ -48,6 +50,10 @@ public class ThietKeCaNhan {
     @Column(name = "phu_phi_premium", nullable = false, precision = 12, scale = 2)
     private BigDecimal phuPhiPremium = BigDecimal.ZERO;
 
+    @ColumnDefault("false")
+    @Column(name = "yeu_thich", nullable = false)
+    private boolean yeuThich;
+
     @Column(name = "ngay_tao", nullable = false)
     private LocalDateTime ngayTao = LocalDateTime.now();
 
@@ -57,6 +63,11 @@ public class ThietKeCaNhan {
     @PreUpdate
     public void preUpdate() {
         this.ngayCapNhat = LocalDateTime.now();
+    }
+
+    public boolean usesPremium() {
+        return Boolean.TRUE.equals(dungGoiPremium) || (phuPhiPremium != null && phuPhiPremium.signum() > 0)
+                || (urlLogo != null && !urlLogo.isBlank()) || (urlChuKy != null && !urlChuKy.isBlank());
     }
 
     public Long getMaThietKe() { return maThietKe; }

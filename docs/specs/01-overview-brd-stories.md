@@ -11,15 +11,15 @@
 | --- | --- |
 | Mô hình TMĐT | B2B2C Corporate Gifting kết hợp Mass Customization (cá nhân hóa hàng loạt sản phẩm vật lý gắn kèm nội dung số) |
 | Đối tượng người dùng | Khách hàng doanh nghiệp (HR/Admin/Marketing đặt quà số lượng lớn), Khách lẻ (đặt quà tặng đối tác/thầy cô), Người nhận quà (quét QR xem thiệp và video lời chúc không cần đăng nhập), Quản trị viên hệ thống (Admin/BI) |
-| Dịch vụ TMĐT tích hợp | 1. Thanh toán Sandbox (PayOS VietQR động hoặc VNPay Sandbox) có kiểm tra chữ ký HMAC.<br>2. QR Code động dẫn tới trang lời chúc/video cá nhân hóa và xuất hóa đơn PDF có mã xác thực.<br>3. Bản đồ Leaflet (OpenStreetMap) chọn điểm giao và tính phí vận chuyển cho nhiều địa chỉ.<br>4. Trình thiết kế hộp quà và thiệp trực tuyến (Canvas/SVG) kèm chữ ký điện tử. |
-| Kênh Tiếp thị số | Chiến dịch theo lịch sự kiện năm (Tết, 8/3, 20/11, Trung thu, Noel) kèm giao diện động theo mùa và Landing Page gắn UTM; Technical/On-page SEO từ khóa quà tặng doanh nghiệp; Voucher và chiết khấu bậc B2B; Email nhắc sự kiện khách hàng đã lưu và email nhắc giỏ hàng bỏ quên |
+| Dịch vụ TMĐT tích hợp | 1. Thanh toán Sandbox (PayOS VietQR động) có kiểm tra chữ ký HMAC.<br>2. QR Code động dẫn tới trang lời chúc/video cá nhân hóa và xuất hóa đơn PDF có mã xác thực.<br>3. Bản đồ Leaflet (OpenStreetMap) chọn điểm giao và tính phí vận chuyển cho nhiều địa chỉ.<br>4. Trình thiết kế hộp quà và thiệp trực tuyến (Canvas/SVG) kèm chữ ký điện tử. |
+| Kênh Tiếp thị số | Chiến dịch theo lịch sự kiện năm (Tết, 8/3, 20/11, Trung thu, Noel) kèm giao diện động theo mùa và Landing Page gắn UTM; Technical/On-page SEO từ khóa quà tặng doanh nghiệp; Voucher và chiết khấu theo số lượng; Email nhắc sự kiện khách hàng đã lưu và email nhắc giỏ hàng bỏ quên |
 | Bài toán Trực quan hóa | Biểu đồ xu hướng nhu cầu quà tặng theo mùa vụ (Time-series), tỷ lệ quét QR lời chúc từ người nhận (đo lường độ lan tỏa thương hiệu), phân tích cơ cấu combo quà phổ biến và tỷ lệ nâng cấp cá nhân hóa, bản đồ đơn hàng nhiều địa chỉ theo tỉnh thành (Geo-map), phễu chuyển đổi theo nguồn UTM, giám sát an toàn vận hành |
 
 ## 2. Vận dụng lý thuyết Thương mại điện tử vào hệ thống
 
 ### 2.1. Mô hình kinh doanh TMĐT
 - Định vị giá trị: giúp doanh nghiệp xem trước trực quan hộp quà, thiệp in logo và chữ ký lãnh đạo; đặt số lượng lớn giao nhiều địa chỉ trong một đơn; và đo lường được mức độ tương tác của người nhận qua lượt quét QR.
-- Mô hình doanh thu: kết hợp doanh thu bán hộp quà (Sales Revenue), phụ phí dịch vụ cá nhân hóa nâng cao (Premium Add-on Upsell) và chính sách chiết khấu bậc theo số lượng (Volume Tiered Pricing) nhằm tăng giá trị đơn hàng trung bình (AOV).
+- Doanh thu gồm tiền bán hộp quà sau chiết khấu, phụ phí cá nhân hóa từng hộp và tiền đăng ký hoặc gia hạn thành viên Premium. Theo dõi doanh thu thành viên riêng khi tính giá trị trung bình đơn quà.
 
 ### 2.2. Chuỗi giá trị TMĐT và hành vi khách hàng số
 Hệ thống triển khai đủ 5 khâu của chuỗi giá trị giao dịch:
@@ -32,12 +32,12 @@ Hệ thống triển khai đủ 5 khâu của chuỗi giá trị giao dịch:
 ### 2.3. Khung Tiếp thị số RACE (Reach, Act, Convert, Engage)
 - Reach: tối ưu Technical SEO và On-page SEO (Next.js SSR, Meta/OG, `sitemap.xml`, `robots.txt`, JSON-LD) cùng Landing Page chiến dịch sự kiện gắn UTM.
 - Act: theo dõi hành vi xem sản phẩm và mở trình thiết kế thiệp (`product_view`, `open_editor`).
-- Convert: thúc đẩy chốt đơn bằng Voucher, chiết khấu bậc B2B (10, 30, 100 hộp) và tự động miễn phụ phí Premium khi tổng đơn đạt từ 10.000.000đ.
-- Engage: ghi nhận lượt quét QR lời chúc của người nhận và gửi email tự động nhắc sự kiện khách đã lưu (`saved_events`).
+- Convert: thúc đẩy chốt đơn bằng Voucher, chiết khấu theo số lượng từng mã hộp quà (mặc định từ 10, 30 và 100 hộp, có thể thay đổi hoặc tắt theo mã) và tự động miễn phụ phí Premium khi tiền hàng sau chiết khấu đạt 10.000.000đ.
+- Engage: ghi nhận lượt quét QR lời chúc của người nhận và gửi email tự động nhắc sự kiện khách đã lưu (`su_kien_da_luu`).
 
 ### 2.4. 6 yếu tố xây dựng niềm tin và bảo mật trong TMĐT
 - Toàn vẹn (Integrity): kiểm tra chữ ký HMAC và đối chiếu số tiền ở Webhook thanh toán Sandbox.
-- Chống chối bỏ (Non-repudiation): xuất hóa đơn PDF có mã xác thực duy nhất và lưu nhật ký `security_audit_logs`.
+- Chống chối bỏ (Non-repudiation): xuất hóa đơn PDF có mã xác thực duy nhất và lưu nhật ký `nhat_ky_an_toan`.
 - Xác thực (Authenticity): xác thực bằng JWT Access Token và Refresh Token lưu cookie `HttpOnly`, phân quyền RBAC theo vai trò.
 - Bảo mật (Confidentiality): băm mật khẩu bằng `bcrypt`, truyền tải qua HTTPS.
 - Quyền riêng tư (Privacy): kiểm tra quyền sở hữu khi xem đơn hàng, danh sách địa chỉ người nhận và hóa đơn.
@@ -54,16 +54,16 @@ Hệ thống triển khai đủ 5 khâu của chuỗi giá trị giao dịch:
 ## 3. Yêu cầu nghiệp vụ cốt lõi (BRD)
 
 ### Nhóm 1: Nghiệp vụ TMĐT nền tảng
-- `BR-01` Tài khoản và phân quyền: đăng ký/đăng nhập cho Khách lẻ (`customer`), Khách hàng doanh nghiệp (`corporate`, có tên công ty và mã số thuế) và Quản trị viên (`admin`).
+- `BR-01` Tài khoản và phân quyền. Khách tự đăng ký với vai trò KHACH_HANG hoặc DOANH_NGHIEP. Cả hai phải nhập số điện thoại. Doanh nghiệp nhập thêm tên công ty và mã số thuế. Quản trị viên dùng tài khoản ADMIN đã được cấp.
 - `BR-02` Danh mục hộp quà/combo và tìm kiếm: quản lý 60 đến 80 hộp quà/combo theo dịp lễ, thành phần combo và tồn kho; tìm kiếm và lọc đa tiêu chí theo từ khóa, dịp lễ, mức giá mỗi hộp và khả năng cá nhân hóa.
-- `BR-03` Giỏ hàng, chiết khấu B2B và quản lý trạng thái đơn: hỗ trợ thêm nhiều loại combo (mỗi dòng có thể gắn thiết kế thiệp riêng hoặc dùng thiệp mặc định) trong cùng 1 giỏ hàng; tự áp chiết khấu bậc B2B theo tổng số hộp; quản lý trạng thái đơn gồm Chờ thanh toán (`pending`), Đã thanh toán (`paid`), Đang chuẩn bị quà (`preparing`), Đang giao (`shipping`), Hoàn tất (`delivered`) và Đã hủy (`cancelled`). Khách chỉ được tự hủy đơn trước khi đơn chuyển sang Đang chuẩn bị quà (`preparing`).
+- `BR-03` Giỏ hàng, chiết khấu theo số lượng và quản lý trạng thái đơn: hỗ trợ thêm nhiều loại combo (mỗi dòng có thể gắn thiết kế thiệp riêng hoặc dùng thiệp mặc định) trong cùng 1 giỏ hàng; tính chiết khấu theo từng mã hộp quà cho cả khách cá nhân và doanh nghiệp; quản lý trạng thái đơn gồm Chờ thanh toán (`pending`), Đã thanh toán (`paid`), Đang chuẩn bị quà (`preparing`), Đang giao (`shipping`), Hoàn tất (`delivered`) và Đã hủy (`cancelled`). Khách chỉ được tự hủy đơn trước khi đơn chuyển sang Đang chuẩn bị quà (`preparing`).
 
 ### Nhóm 2: Nghiệp vụ đặc thù (Cá nhân hóa, QR và Giao nhiều địa chỉ)
 - `BR-04` Trình thiết kế hộp quà và thiệp (Canvas/SVG): chọn mẫu thiệp theo dịp, sửa lời chúc, đổi font tiếng Việt và màu chữ, tải logo công ty, chèn sticker/icon và ký chữ ký điện tử trực tiếp trên thiệp.
-- `BR-05` Gói cá nhân hóa Tiêu chuẩn và Premium Add-on: gói Tiêu chuẩn miễn phí; gói Premium Add-on (mẫu Luxury, font thư pháp, chữ ký nhũ vàng, QR dẫn tới video HD) cộng phụ phí +20.000đ mỗi hộp, hoặc tự động miễn phí khi tổng đơn đạt từ 10.000.000đ.
+- `BR-05` Thiệp tiêu chuẩn miễn phí. Khách cá nhân và doanh nghiệp có thể mua Premium 20.000đ/hộp hoặc đăng ký 99.000đ/30 ngày. Thành viên còn hạn được miễn phụ phí thiết kế số không giới hạn số hộp. Đơn có tiền hàng sau chiết khấu đạt 10.000.000đ cũng được miễn, xét trước voucher và phí giao hàng. Xem [UC-07](02-usecase-srs.md#uc-07-cá-nhân-hóa-và-thành-viên-premium).
 - `BR-06` Mã QR lời chúc cá nhân hóa: sinh mã QR động gắn lên thiệp; người nhận quét QR mở trang `/greeting/:code` không cần đăng nhập để xem lời chúc/video; hệ thống ghi nhận lượt quét và tự đánh dấu lượt quét bất thường (spam/click ảo).
-- `BR-07` Đặt hàng giao nhiều địa chỉ và bản đồ tính ship: cho phép giao 1 địa chỉ hoặc nhiều địa chỉ trong cùng 1 đơn (nhập tay hoặc tải file CSV mẫu), xác định vị trí trên bản đồ Leaflet và tính phí vận chuyển theo từng điểm giao.
-- `BR-08` Thanh toán Sandbox và hóa đơn PDF: tích hợp PayOS (VietQR động) hoặc VNPay Sandbox có xác thực chữ ký HMAC; tự xuất hóa đơn/chứng từ PDF có mã xác thực sau khi thanh toán thành công.
+- `BR-07` Đặt hàng giao nhiều địa chỉ và bản đồ tính ship: cho phép giao 1 địa chỉ hoặc nhiều địa chỉ trong cùng 1 đơn (cả hai loại tài khoản nhập tay, doanh nghiệp có thể tải danh sách từ tệp CSV), xác định vị trí trên bản đồ Leaflet và tính phí vận chuyển theo từng điểm giao.
+- `BR-08` Thanh toán Sandbox và hóa đơn PDF: tích hợp PayOS (VietQR động) có xác thực chữ ký HMAC; tự xuất hóa đơn/chứng từ PDF có mã xác thực sau khi thanh toán thành công.
 
 ### Nhóm 3: Tiếp thị số và đo lường
 - `BR-09` Chiến dịch và giao diện động theo lịch sự kiện năm: Admin bật/tắt chiến dịch (Tết, 8/3, 20/11, Trung thu, Noel) để website tự đổi bảng màu, banner và hiệu ứng động tải chậm.
