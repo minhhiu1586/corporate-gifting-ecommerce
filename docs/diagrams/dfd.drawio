@@ -31,7 +31,7 @@
         <mxCell id="e_mail" parent="1" vertex="1" value="Brevo&lt;br&gt;(Dịch vụ Email)" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontStyle=1;fontSize=13;align=center;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;">
           <mxGeometry x="1290" y="620" width="230" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="f_kh_1" parent="1" edge="1" source="e_kh" target="p0" value="Tài khoản, thiệp, đơn, phân bổ quà, gói và lịch" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;endSize=7;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.3;entryX=0.2;entryY=0.08;">
+        <mxCell id="f_kh_1" parent="1" edge="1" source="e_kh" target="p0" value="Tài khoản, thiệp, đơn, chia quà, tổng tiền, gói và lịch" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;endSize=7;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.3;entryX=0.2;entryY=0.08;">
           <mxGeometry relative="1" as="geometry" x="-0.3">
             <Array as="points">
               <mxPoint x="702" y="146" />
@@ -117,7 +117,7 @@
             <mxPoint y="-11" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="f_pa_1" parent="1" edge="1" source="p0" target="e_pay" value="VietQR cho đơn hoặc gói Premium" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;endSize=7;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.96;exitY=0.65;entryX=0;entryY=0.3;">
+        <mxCell id="f_pa_1" parent="1" edge="1" source="p0" target="e_pay" value="Tạo và tra cứu liên kết PayOS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;endSize=7;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.96;exitY=0.65;entryX=0;entryY=0.3;">
           <mxGeometry relative="1" as="geometry" x="0.53">
             <Array as="points">
               <mxPoint x="1080" y="439" />
@@ -126,7 +126,7 @@
             <mxPoint y="-11" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="f_pa_2" parent="1" edge="1" source="e_pay" target="p0" value="VietQR &amp;amp; webhook HMAC" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;endSize=7;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.72;entryX=0.88;entryY=0.8;">
+        <mxCell id="f_pa_2" parent="1" edge="1" source="e_pay" target="p0" value="VietQR, trạng thái, webhook HMAC" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;endSize=7;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.72;entryX=0.88;entryY=0.8;">
           <mxGeometry relative="1" as="geometry" x="-0.25">
             <Array as="points">
               <mxPoint x="1040" y="508" />
@@ -253,7 +253,7 @@
             <mxPoint y="-11" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="l_kh_p3_in" parent="1" edge="1" source="e_kh" target="p3" value="Giỏ, địa chỉ CSV và quà từng nơi" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;endSize=7;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.44;entryX=0.14;entryY=0.14;">
+        <mxCell id="l_kh_p3_in" parent="1" edge="1" source="e_kh" target="p3" value="Giỏ, CSV, phân bổ và tổng đã xác nhận" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;endSize=7;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.44;entryX=0.14;entryY=0.14;">
           <mxGeometry relative="1" as="geometry" x="0.68">
             <Array as="points">
               <mxPoint x="420" y="242" />
@@ -262,7 +262,7 @@
             <mxPoint y="-11" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="l_kh_p3_out" parent="1" edge="1" source="p3" target="e_kh" value="Chi tiết đơn, phí giao và trạng thái" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;endSize=7;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.04;exitY=0.34;entryX=1;entryY=0.53;">
+        <mxCell id="l_kh_p3_out" parent="1" edge="1" source="p3" target="e_kh" value="Đơn, phí giao, tổng tiền và trạng thái" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;endSize=7;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.04;exitY=0.34;entryX=1;entryY=0.53;">
           <mxGeometry relative="1" as="geometry" x="-0.68">
             <Array as="points">
               <mxPoint x="400" y="745" />
@@ -352,7 +352,7 @@
             <mxPoint y="-11" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="l_pa_out" parent="1" edge="1" source="p4" target="e_pay" value="Yêu cầu VietQR cho đơn hoặc gói" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;endSize=7;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.56;entryX=1;entryY=0.3;">
+        <mxCell id="l_pa_out" parent="1" edge="1" source="p4" target="e_pay" value="Tạo và tra cứu liên kết PayOS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;endSize=7;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.56;entryX=1;entryY=0.3;">
           <mxGeometry relative="1" as="geometry" x="-0.25">
             <Array as="points">
               <mxPoint x="540" y="1073" />
@@ -361,7 +361,7 @@
             <mxPoint y="-11" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="l_pa_in" parent="1" edge="1" source="e_pay" target="p4" value="VietQR &amp;amp; webhook HMAC" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;endSize=7;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.78;entryX=0.08;entryY=0.8;">
+        <mxCell id="l_pa_in" parent="1" edge="1" source="e_pay" target="p4" value="VietQR, trạng thái, webhook HMAC" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;endSize=7;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.78;entryX=0.08;entryY=0.8;">
           <mxGeometry relative="1" as="geometry" x="0.35">
             <Array as="points">
               <mxPoint x="540" y="1108" />

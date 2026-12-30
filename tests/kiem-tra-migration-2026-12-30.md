@@ -14,7 +14,7 @@
 
 Đối chiếu trực tiếp tên cột, kiểu, khả năng nhận NULL và giá trị mặc định cho kết quả giống nhau. Hai bản đều có `da_nhac` mặc định 0 và xóa bản nháp theo tài khoản. Khi so sánh các chỉ mục theo bảng, tính duy nhất và thứ tự cột, bản nâng cấp có thêm chỉ mục riêng trên `chiet_khau_so_luong.ma_hop_qua`. Giữ chỉ mục này để hỗ trợ hoàn tác UC-10.
 
-Lần kiểm tra này bắt đầu với bảng trống, không chứng minh việc chuyển dữ liệu B2B cũ có giá riêng. Trước khi áp dụng thật, làm theo [hướng dẫn nâng cấp](../data/README.md#kiểm-tra-trước-khi-chạy-backend). ERD còn thiếu `thanh_toan.checkout_url` và bộ dữ liệu M1.3 còn thiếu phân bổ quà.
+Lần kiểm tra này bắt đầu với bảng trống, không chứng minh việc chuyển dữ liệu B2B cũ có giá riêng. Trước khi áp dụng thật, làm theo [hướng dẫn nâng cấp](../data/README.md#kiểm-tra-trước-khi-chạy-backend). Bước 14.3 đã bổ sung `thanh_toan.checkout_url` vào ERD. Bộ dữ liệu M1.3 còn thiếu phân bổ quà.
 
 ## Kết quả ban đầu trước khi sửa
 
