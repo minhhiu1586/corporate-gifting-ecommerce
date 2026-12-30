@@ -34,6 +34,9 @@ public class ThanhToan {
     @Column(name = "ma_viet_qr", columnDefinition = "TEXT")
     private String maVietQr;
 
+    @Column(name = "checkout_url", length = 1024)
+    private String checkoutUrl;
+
     @Column(name = "trang_thai", nullable = false, length = 20)
     private String trangThai = "PENDING";
 
@@ -66,6 +69,8 @@ public class ThanhToan {
     public void setDonViTienTe(String donViTienTe) { this.donViTienTe = donViTienTe; }
     public String getMaVietQr() { return maVietQr; }
     public void setMaVietQr(String maVietQr) { this.maVietQr = maVietQr; }
+    public String getCheckoutUrl() { return checkoutUrl; }
+    public void setCheckoutUrl(String checkoutUrl) { this.checkoutUrl = checkoutUrl; }
     public String getTrangThai() { return trangThai; }
     public void setTrangThai(String trangThai) { this.trangThai = trangThai; }
     public Boolean getChuKyHmacHopLe() { return chuKyHmacHopLe; }

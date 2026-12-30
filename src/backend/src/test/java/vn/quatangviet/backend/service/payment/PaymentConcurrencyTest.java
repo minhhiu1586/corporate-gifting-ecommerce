@@ -31,6 +31,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -39,6 +40,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.never;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -93,16 +96,65 @@ class PaymentConcurrencyTest {
     }
 
     @Test
-    void duplicatePaymentRequestsWithDistinctLinks_creditOnlyOnePayment() throws Exception {
-        var first = new PayOsCreateResponse("https://example.org/1", "qr1", "A-" + code, amount);
-        var second = new PayOsCreateResponse("https://example.org/2", "qr2", "B-" + code, amount);
-        when(gateway.createPayment(any(DonHang.class))).thenReturn(first, second);
-        Runnable create = () -> paymentService.createPayOsPayment(customerId, code);
+    void concurrentRequestsShareOneLinkAndPreserveDeadline() throws Exception {
+        payments.deleteById(paymentId);
+        var deadline = currentOrder().hanThanhToan();
+        offerLink();
+        when(gateway.linkState(any())).thenReturn(PaymentLinkState.OPEN);
+        var results = new ConcurrentLinkedQueue<PayOsCreateResponse>();
+        Runnable create = () -> results.add(paymentService.createPayOsPayment(customerId, code));
         runTogether(create, create);
+        create.run();
+        assertEquals(3, results.size());
+        var attempts = payments.findByDonHang_MaDonHangOrderByMaThanhToanAsc(currentOrder().getMaDonHang());
+        assertEquals(1, attempts.size());
+        var saved = attempts.get(0);
+        assertEquals(Long.toString(70_000_000_000_000L + saved.getMaThanhToan()), saved.getMaGiaoDich());
+        for (var response : results) {
+            assertEquals(saved.getMaGiaoDich(), response.maGiaoDich());
+            assertEquals("https://example.org/payment", response.checkoutUrl());
+            assertEquals("test-qr", response.qrCode());
+            assertEquals(0, amount.compareTo(response.soTien()));
+        }
+        assertEquals(deadline, currentOrder().hanThanhToan());
+        verify(gateway).createPayment(any(DonHang.class), anyLong());
+    }
 
-        runTogether(() -> notifyPayment(first.maGiaoDich(), amount),
-                () -> notifyPayment(second.maGiaoDich(), amount));
-        notifyPayment(first.maGiaoDich(), amount);
+    private void offerLink() {
+        when(gateway.createPayment(any(DonHang.class), anyLong())).thenAnswer(call ->
+                new PayOsCreateResponse("https://example.org/payment", "test-qr",
+                        call.getArgument(1, Long.class).toString(), amount));
+    }
+
+    @Test
+    void creationFailureRollsBackProvisionalPayment() {
+        payments.deleteById(paymentId);
+        when(gateway.createPayment(any(DonHang.class), anyLong()))
+                .thenThrow(new AppException(ErrorCode.PAYMENT_UNAVAILABLE));
+        assertThrows(AppException.class, () -> paymentService.createPayOsPayment(customerId, code));
+        assertEquals(0, payments.findByDonHang_MaDonHangOrderByMaThanhToanAsc(currentOrder().getMaDonHang()).size());
+    }
+
+    @Test
+    void unknownStatusAndLegacyOpenLinkCannotCreateAnotherPayment() {
+        when(gateway.linkState(any())).thenReturn(PaymentLinkState.UNCONFIRMED, PaymentLinkState.OPEN);
+        for (int i = 0; i < 2; i++) {
+            var error = assertThrows(AppException.class, () -> paymentService.createPayOsPayment(customerId, code));
+            assertEquals(ErrorCode.PAYMENT_UNAVAILABLE, error.getErrorCode());
+        }
+        verify(gateway, never()).createPayment(any(DonHang.class), anyLong());
+        assertEquals("PENDING", currentPayment().getTrangThai());
+    }
+
+    @Test
+    void closedUnpaidAttemptAllowsReplacementAndLatePaymentStillCountsOnce() throws Exception {
+        offerLink();
+        when(gateway.linkState(any())).thenReturn(PaymentLinkState.CLOSED_UNPAID);
+        var second = paymentService.createPayOsPayment(customerId, code);
+        assertEquals("FAILED", currentPayment().getTrangThai());
+
+        runTogether(this::pay, () -> notifyPayment(second.maGiaoDich(), amount));
+        pay();
         notifyPayment(second.maGiaoDich(), amount);
 
         var order = currentOrder();

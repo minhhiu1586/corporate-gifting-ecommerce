@@ -20,6 +20,13 @@ Các mã API-57 đến API-61 ghi nhận đường dẫn đã có trong Backend.
 - **Phúc và Kim Cương** lấy danh sách tại `data.items` và thông tin phân trang tại `meta` cùng cấp với `data` trên API-09, API-23 và API-38. Chỉ chủ đơn được xem, hủy, tạo thanh toán hoặc tải hóa đơn qua API-24, API-25, API-26 và API-28.
 - **Hiếu** kiểm tra Backend bằng API-57. Chỉ gọi API-60 khi chủ động gửi nhắc lịch và nhắc giỏ hàng. Khi kiểm thử, dùng danh sách người nhận thử nghiệm.
 
+## Mở lại VietQR cho đơn quà (UC-14)
+
+- **Hiếu** chạy `data/migrations/UC-14-checkout-url.sql` một lần trước khi bật Backend mới trên cơ sở dữ liệu cũ. Cột `thanh_toan.checkout_url` cho phép NULL. Nên chuyển phiên bản sau khi các đơn đang chờ thanh toán đã được xử lý, vì giao dịch cũ không lưu liên kết.
+- **Phúc** gọi lại API-26 khi khách mở lại đơn chờ thanh toán. Giữ nguyên cách gửi `soDonHang` và đọc `checkoutUrl`, `qrCode`, `maGiaoDich`, `soTien`. HTTP 201 có thể trả lại mã cũ. Không đặt lại đồng hồ 15 phút. Nếu nhận HTTP 503, hiển thị thông báo, tải lại trạng thái đơn và cho khách thử lại sau.
+- Backend chỉ cấp mã thay thế khi PayOS xác nhận các liên kết trước đã hủy hoặc hết hạn và chưa nhận tiền. Nếu liên kết đang mở nhưng thiếu URL cũ, giữ nguyên giao dịch và không cấp mã thứ hai.
+- **Kim Cương** dùng mã giao dịch như chuỗi định danh. Mã mới của đơn quà gồm 14 chữ số bắt đầu bằng 7, mã Premium bắt đầu bằng 8. Dùng thời gian lưu trong bảng để phân tích, không suy ra thời điểm từ mã. Không đưa liên kết thanh toán vào báo cáo.
+
 ## Xử lý lỗi trên giao diện
 
 Phúc phụ trách phần này. Các API giữ nguyên đường dẫn và tên trường. Khi nối xong từng API, cập nhật trạng thái trong [danh sách API](specs/danh-sach-api.xlsx).

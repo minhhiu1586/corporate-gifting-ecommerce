@@ -11,11 +11,15 @@ import java.time.ZonedDateTime;
 
 public interface PaymentGateway {
 
-    PayOsCreateResponse createPayment(DonHang order);
+    PayOsCreateResponse createPayment(DonHang order, long orderCode);
 
     PayOsCreateResponse createPayment(long orderCode, BigDecimal amount, String description, ZonedDateTime expiresAt);
 
-    boolean isClosedWithoutPayment(ThanhToan payment);
+    PaymentLinkState linkState(ThanhToan payment);
+
+    default boolean isClosedWithoutPayment(ThanhToan payment) {
+        return linkState(payment) == PaymentLinkState.CLOSED_UNPAID;
+    }
 
     boolean verifyWebhookSignature(PayOsWebhookRequest webhook);
 

@@ -256,11 +256,11 @@ class OrderConcurrencyTest {
         assertUsage(voucher, 1);
         assertThat(products.findById(gift.getMaHopQua()).orElseThrow().getTonKho()).isOne();
 
-        String transaction = "PAY-" + code;
-        when(gateway.createPayment(any(DonHang.class))).thenReturn(new PayOsCreateResponse(
-                "https://example.org/payment", "qr", transaction, order.getTongThanhToan()));
+        when(gateway.createPayment(any(DonHang.class), org.mockito.ArgumentMatchers.anyLong()))
+                .thenAnswer(call -> new PayOsCreateResponse("https://example.org/payment", "qr",
+                        call.getArgument(1, Long.class).toString(), order.getTongThanhToan()));
         when(gateway.verifyWebhookSignature(any())).thenReturn(true);
-        paymentService.createPayOsPayment(userId, code);
+        String transaction = paymentService.createPayOsPayment(userId, code).maGiaoDich();
         var event = new PayOsWebhookRequest(code, transaction, order.getTongThanhToan(), "PAID", "test");
         paymentService.handlePayOsWebhook(event, "127.0.0.1");
         assertThat(greetings.findById(qrId).orElseThrow().getDaKichHoat()).isTrue();

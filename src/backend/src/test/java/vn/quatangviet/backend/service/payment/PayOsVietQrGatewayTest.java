@@ -62,7 +62,7 @@ class PayOsVietQrGatewayTest {
         order.setTongThanhToan(new BigDecimal(amount));
         var gateway = gateway("test");
 
-        var error = assertThrows(AppException.class, () -> gateway.createPayment(order));
+        var error = assertThrows(AppException.class, () -> gateway.createPayment(order, 70000000000001L));
 
         assertEquals(ErrorCode.ORDER_NOT_PAYABLE, error.getErrorCode());
         server.verify();
@@ -75,12 +75,13 @@ class PayOsVietQrGatewayTest {
         order.setTongThanhToan(BigDecimal.valueOf(amount).setScale(2));
         order.setNgayTao(LocalDateTime.now().minusMinutes(10));
         long deadline = order.getNgayTao().plusMinutes(15).atZone(ZoneId.systemDefault()).toEpochSecond();
-        server.expect(anything()).andExpect(jsonPath("$.amount").value(amount))
+        server.expect(anything()).andExpect(jsonPath("$.orderCode").value(70000000000001L))
+                .andExpect(jsonPath("$.amount").value(amount))
                 .andExpect(jsonPath("$.expiredAt").value(deadline)).andRespond(withSuccess("""
                 {"code":"00","data":{"checkoutUrl":"https://example.com/link","qrCode":"provider-qr"}}
                 """, MediaType.APPLICATION_JSON));
 
-        var result = gateway("test").createPayment(order);
+        var result = gateway("test").createPayment(order, 70000000000001L);
 
         assertEquals("provider-qr", result.qrCode());
         assertEquals("https://example.com/link", result.checkoutUrl());
@@ -89,16 +90,18 @@ class PayOsVietQrGatewayTest {
 
     @ParameterizedTest
     @CsvSource({
-            "EXPIRED,   123, 0,      true,  true",
-            "CANCELLED, 123, 0,      true,  true",
-            "PAID,      123, 100000, true,  false",
-            "PENDING,   123, 0,      true,  false",
-            "EXPIRED,   123, 1000,   true,  false",
-            "EXPIRED,   124, 0,      true,  false",
-            "EXPIRED,   123, 0,      false, false"
+            "EXPIRED,   123, 0,      true,  CLOSED_UNPAID",
+            "CANCELLED, 123, 0,      true,  CLOSED_UNPAID",
+            "PAID,      123, 100000, true,  UNCONFIRMED",
+            "PENDING,   123, 0,      true,  OPEN",
+            "PENDING,   123, 0,      false, UNCONFIRMED",
+            "PENDING,   123, 1000,   true,  UNCONFIRMED",
+            "EXPIRED,   123, 1000,   true,  UNCONFIRMED",
+            "EXPIRED,   124, 0,      true,  UNCONFIRMED",
+            "EXPIRED,   123, 0,      false, UNCONFIRMED"
     })
-    void onlyTrustedUnpaidFinalStatusAllowsExpiry(String status, int code, int paid,
-                                                  boolean signed, boolean expected) {
+    void onlyTrustedUnpaidLinksAllowReuseOrReplacement(String status, int code, int paid,
+                                                        boolean signed, PaymentLinkState expected) {
         var payment = new ThanhToan();
         payment.setMaGiaoDich("123");
         payment.setSoTien(new BigDecimal("100000"));
@@ -113,7 +116,16 @@ class PayOsVietQrGatewayTest {
                 .andExpect(method(HttpMethod.GET))
                 .andRespond(withSuccess(response.toString(), MediaType.APPLICATION_JSON));
 
-        assertEquals(expected, gateway.isClosedWithoutPayment(payment));
+        assertEquals(expected, gateway.linkState(payment));
+        server.verify();
+    }
+
+    @Test
+    void unavailableLookupDoesNotAuthorizeReplacement() {
+        var payment = new ThanhToan();
+        payment.setMaGiaoDich("123");
+        server.expect(anything()).andRespond(withServiceUnavailable());
+        assertEquals(PaymentLinkState.UNCONFIRMED, gateway("test").linkState(payment));
         server.verify();
     }
 
@@ -130,7 +142,7 @@ class PayOsVietQrGatewayTest {
     }
 
     private void assertUnavailable(PayOsVietQrGateway gateway) {
-        AppException ex = assertThrows(AppException.class, () -> gateway.createPayment(order()));
+        AppException ex = assertThrows(AppException.class, () -> gateway.createPayment(order(), 70000000000001L));
         assertEquals(ErrorCode.PAYMENT_UNAVAILABLE, ex.getErrorCode());
         server.verify();
     }
