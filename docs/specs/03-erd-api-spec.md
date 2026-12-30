@@ -278,3 +278,9 @@ GIFT tìm quà. DESIGN, SHIPPING, PAYMENT và ORDER_GUIDE trả hướng dẫn c
 HTTP 400 khi câu hỏi trống, quá dài, phiên sai chủ hoặc hết hạn. HTTP 429 khi hết lượt. Cửa sổ trượt 1 phút và 24 giờ lần lượt là 5 và 20 cho khách theo IP, 10 và 50 mỗi tài khoản, 20 và 100 cho tổng mỗi IP, 30 và AI_DAILY_LIMIT cho cả tiến trình. Tính cả câu bị từ chối sau khi qua bước kiểm tra hạn mức. Thời gian chờ kết nối 2 giây, đọc 12 giây, tối đa 500 token đầu ra.
 
 Bước 14.7.7 giữ nguyên cấu trúc API-76. Sau kiểm tra nội dung, Backend tự xử lý một số câu về hủy đơn, hóa đơn, giao hàng, thanh toán và đặt hàng. Chỉ gửi câu chưa xử lý được và còn hạn mức AI_PROVIDER_DAILY_LIMIT. Khi hết hạn mức này, trả UNAVAILABLE cho câu cần AI. Câu thường gặp vẫn chịu hạn mức chung của API.
+
+## Quy tắc bán hàng ngày 31/12/2026
+
+API-39 nhận giaCoBan và giaNiemYet theo đồng nguyên từ 1 đến 9.999.999.999 khi có giá trị. Giá lẻ hoặc vượt giới hạn trả 400 theo trường. Quà thuộc danh mục đã tắt hoặc có giá bán cũ không hợp lệ sẽ bị ẩn trên danh mục, chiến dịch, gợi ý và chi tiết. Quản trị viên cần kiểm tra giá cũ trước khi mở bán lại. Không tự sửa dữ liệu hay đơn đã tạo.
+
+Nếu danh mục ngừng hoạt động sau khi khách thêm quà, giỏ vẫn giữ dòng để khách xóa. Backend chặn thêm, đổi số lượng và đặt hàng, không trừ tồn. Chiết khấu được tính trên tiền gốc của tổng số hộp cùng mã, làm tròn nửa đồng lên, giới hạn sao cho còn ít nhất 1 đồng mỗi hộp tính theo nhóm. Xét miễn Premium trên tiền hàng sau chiết khấu, trước voucher, phí giao và phụ phí. Quyền lợi gói còn hạn được xét riêng.

@@ -82,6 +82,8 @@ class DesignServiceTest {
         user.setMaNguoiDung(1L);
 
         HopQua product = new HopQua();
+        product.setDanhMuc(new vn.quatangviet.backend.model.entity.DanhMuc());
+        product.setGiaCoBan(BigDecimal.TEN);
         product.setMaHopQua(2L);
         product.setTrangThai("ACTIVE");
         product.setChoPhepCaNhanHoa(true);
@@ -188,6 +190,8 @@ class DesignServiceTest {
         user.setMaNguoiDung(1L);
 
         HopQua product = new HopQua();
+        product.setDanhMuc(new vn.quatangviet.backend.model.entity.DanhMuc());
+        product.setGiaCoBan(BigDecimal.TEN);
         product.setMaHopQua(2L);
         product.setTrangThai("ACTIVE");
         product.setChoPhepCaNhanHoa(false);

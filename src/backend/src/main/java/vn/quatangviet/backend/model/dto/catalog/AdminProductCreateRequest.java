@@ -34,10 +34,10 @@ public record AdminProductCreateRequest(
         JsonNode thanhPhanCombo,
 
         @NotNull(message = "Vui lòng nhập giá bán")
-        @DecimalMin(value = "0.01", message = "Giá bán phải lớn hơn 0")
+        @DecimalMin(value = "1", message = "Giá bán phải lớn hơn 0")
         BigDecimal giaCoBan,
 
-        @DecimalMin(value = "0.01", message = "Giá niêm yết phải lớn hơn 0")
+        @DecimalMin(value = "1", message = "Giá niêm yết phải lớn hơn 0")
         BigDecimal giaNiemYet,
 
         @NotNull(message = "Vui lòng nhập số lượng tồn kho")

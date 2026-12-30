@@ -30,10 +30,10 @@ public record AdminProductUpdateRequest(
 
         JsonNode thanhPhanCombo,
 
-        @DecimalMin(value = "0.01", message = "Giá bán phải lớn hơn 0")
+        @DecimalMin(value = "1", message = "Giá bán phải lớn hơn 0")
         BigDecimal giaCoBan,
 
-        @DecimalMin(value = "0.01", message = "Giá niêm yết phải lớn hơn 0")
+        @DecimalMin(value = "1", message = "Giá niêm yết phải lớn hơn 0")
         BigDecimal giaNiemYet,
 
         @Min(value = 0, message = "Tồn kho không được nhỏ hơn 0")

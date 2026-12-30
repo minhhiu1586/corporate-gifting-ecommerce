@@ -129,3 +129,7 @@ API-39 quản lý tám nhãn, API-10 trả danh sách nhãn, API-71 lọc đúng
 ## 30/12/2026. M2.1.3, bước 14.7.7
 
 Thêm hướng dẫn thường gặp, kiểm tra thông tin cá nhân và tách hạn mức DeepSeek khỏi hạn mức API-76. JUnit đạt 520/520. Phát lại 100 phản hồi cũ, 92 câu đúng loại, 8 câu thiếu phản hồi. Không gọi thêm ModelAPI.vn. Còn xác minh chi phí thực thu và quyền riêng tư trước khi mở rộng.
+
+## 31/12/2026. Bước 15, Backend
+
+Thống nhất điều kiện bán từ danh mục đến đặt hàng. Kiểm tra giá VND và ngưỡng miễn Premium, xử lý ngân sách lớn có đơn vị tiền trong chatbot. Đạt 524/524 JUnit và 29/29 ca tích hợp chọn lọc trên MySQL 9.6 riêng, gồm Swagger UI và OpenAPI. Không gọi DeepSeek thật và không cập nhật dữ liệu nhóm.

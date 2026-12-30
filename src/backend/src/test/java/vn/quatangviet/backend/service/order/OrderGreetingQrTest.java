@@ -162,6 +162,20 @@ class OrderGreetingQrTest {
     }
 
     @Test
+    void disablingCategoryAfterAddingPreservesStockAndCart() {
+        add(null, 1);
+        var gift = products.findById(productId).orElseThrow();
+        var before = gift.getTonKho();
+        gift.getDanhMuc().setTrangThai(false);
+        categories.saveAndFlush(gift.getDanhMuc());
+        assertThat(products.decrementStockIfAvailable(productId, 1, false)).isZero();
+        var error = assertThrows(AppException.class, () -> place(1));
+        assertThat(error.getErrorCode()).isEqualTo(ErrorCode.PRODUCT_UNAVAILABLE);
+        assertThat(cart.getCart(userId).tongSoLuong()).isOne();
+        assertThat(gift.getTonKho()).isEqualTo(before);
+    }
+
+    @Test
     void disablingCustomizationAfterAddingBlocksCheckoutAndKeepsCart() {
         add(design("Chúc mừng!").maThietKe(), 1);
         var gift = products.findById(productId).orElseThrow();

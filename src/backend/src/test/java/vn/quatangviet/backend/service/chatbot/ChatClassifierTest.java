@@ -17,6 +17,18 @@ import static org.mockito.Mockito.*;
 import static vn.quatangviet.backend.service.chatbot.ChatIntent.*;
 
 class ChatClassifierTest {
+    @Test
+    void acceptsFormattedBudgetAndStillFiltersPhoneNumbers() {
+        var provider = mock(IntentProvider.class);
+        var classifier = new ChatClassifier(provider);
+        String input = "Chọn quà tổng 100.000.000đ";
+        when(provider.classify(input)).thenReturn("{\"intent\":\"GIFT\",\"nganSach\":100000000}");
+        assertEquals(100000000L, classifier.classify(input).nganSach());
+        assertEquals(OUT_OF_SCOPE, classifier.classify(input + " 090.123.4567").intent());
+        verify(provider).classify(input);
+        verifyNoMoreInteractions(provider);
+    }
+
     private final String question = "50 hộp quà Tết cho đối tác có logo, tổng 10 triệu";
 
     private ChatClassifier client(RestClient.Builder builder) {

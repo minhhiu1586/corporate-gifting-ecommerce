@@ -72,6 +72,10 @@ public class PricingCalculator {
         return Vnd.round(subtotal.multiply(rate).movePointLeft(2));
     }
 
+    public BigDecimal boxDiscount(BigDecimal gross, BigDecimal rate, int quantity) {
+        return quantityDiscount(gross, rate).min(gross.subtract(BigDecimal.valueOf(quantity)).max(BigDecimal.ZERO));
+    }
+
     public BigDecimal designCharge(boolean premium, int quantity, boolean free) {
         return PremiumPlan.designFee(premium && !free).multiply(BigDecimal.valueOf(quantity));
     }
@@ -84,7 +88,7 @@ public class PricingCalculator {
         int quantity = 0;
         for (var item : items) {
             quantity += item.getSoLuong();
-            BigDecimal cumulative = quantityDiscount(unit.multiply(BigDecimal.valueOf(quantity)), rate);
+            BigDecimal cumulative = boxDiscount(unit.multiply(BigDecimal.valueOf(quantity)), rate, quantity);
             lineDiscounts.put(item, cumulative.subtract(allocated));
             allocated = cumulative;
         }

@@ -216,6 +216,7 @@ public class OrderService {
         for (var item : cart) {
             var product = item.getHopQua();
             var design = item.getThietKeCaNhan();
+            StockValidator.checkAvailable(product);
             DesignValidator.check(userId, product, design);
             quantities.merge(product.getMaHopQua(), item.getSoLuong(), Integer::sum);
             if (design != null) {

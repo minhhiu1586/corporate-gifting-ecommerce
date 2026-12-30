@@ -84,6 +84,13 @@ public class HopQua {
 
     public Long getMaHopQua() { return maHopQua; }
     public void setMaHopQua(Long maHopQua) { this.maHopQua = maHopQua; }
+    public boolean availableForSale() {
+        return "ACTIVE".equalsIgnoreCase(getTrangThai()) && getDanhMuc() != null
+                && Boolean.TRUE.equals(getDanhMuc().getTrangThai())
+                && getGiaCoBan() != null && getGiaCoBan().signum() > 0
+                && getGiaCoBan().stripTrailingZeros().scale() <= 0;
+    }
+
     public DanhMuc getDanhMuc() { return danhMuc; }
     public void setDanhMuc(DanhMuc danhMuc) { this.danhMuc = danhMuc; }
     public String getMaSku() { return maSku; }

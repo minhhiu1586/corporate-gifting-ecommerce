@@ -295,6 +295,7 @@ class OrderServiceTest {
         HopQua hq = new HopQua();
         hq.setMaHopQua(id);
         hq.setTenHopQua("Hộp Quà Tết");
+        hq.setDanhMuc(new vn.quatangviet.backend.model.entity.DanhMuc());
         hq.setGiaCoBan(new BigDecimal("500000"));
         hq.setTonKho(stock);
         return hq;

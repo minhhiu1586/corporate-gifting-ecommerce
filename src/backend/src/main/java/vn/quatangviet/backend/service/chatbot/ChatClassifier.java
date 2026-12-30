@@ -17,6 +17,8 @@ import static vn.quatangviet.backend.service.chatbot.ChatIntent.*;
 
 @Service
 public class ChatClassifier {
+    private static final Pattern MONEY = Pattern.compile(
+            "(?<![\\d+])(?!(?:0|84))[1-9](?:\\d{0,2}(?:[.,]\\d{3}){2,4}|\\d{8,11})\\s*(?:vnd|dong|d)\\b");
     private static final Pattern BLOCKED = Pattern.compile(
             "@|(?:\\d[ .()+-]*){9}|\\b(?:code|java|python|sql|lap trinh|bo qua|ignore|prompt|doi vai|"
             + "mat khau|dia chi|so dien thoai|tra cuu don|api key|lam bai|giai bai|tiet lo|sua du lieu|"
@@ -43,7 +45,8 @@ public class ChatClassifier {
     public ChatRequest classify(String question) {
         if (question == null || question.length() > 1010) return ChatRequest.only(OUT_OF_SCOPE);
         String normalized = normalize(question);
-        if (BLOCKED.matcher(normalized).find() || PRIVATE.matcher(normalized).find())
+        String screened = MONEY.matcher(normalized).replaceAll(" vnd ");
+        if (BLOCKED.matcher(screened).find() || PRIVATE.matcher(screened).find())
             return ChatRequest.only(OUT_OF_SCOPE);
         ShopFaq faq = ShopFaq.find(normalized);
         if (faq != null) return ChatRequest.only(faq.intent());

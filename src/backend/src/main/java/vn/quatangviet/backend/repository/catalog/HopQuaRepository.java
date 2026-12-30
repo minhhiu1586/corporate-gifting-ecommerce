@@ -23,7 +23,8 @@ public interface HopQuaRepository extends JpaRepository<HopQua, Long>, JpaSpecif
 
     String AVAILABLE = """
             select h from HopQua h join fetch h.danhMuc c
-            where h.trangThai = 'ACTIVE' and c.trangThai = true and h.tonKho > 0
+            where h.trangThai = 'ACTIVE' and c.trangThai = true and h.giaCoBan >= 1
+              and h.giaCoBan = floor(h.giaCoBan) and h.tonKho > 0
             """;
     String BY_SALES = """
             order by (select coalesce(sum(l.soLuong), 0L) from ChiTietDon l
@@ -79,7 +80,8 @@ public interface HopQuaRepository extends JpaRepository<HopQua, Long>, JpaSpecif
             left join ChietKhauSoLuong tier on tier.hopQua = h and tier.trangThai = true
                 and tier.soLuongToiThieu = (select max(t.soLuongToiThieu) from ChietKhauSoLuong t
                     where t.hopQua = h and t.trangThai = true and t.soLuongToiThieu <= :quantity)
-            where h.trangThai = 'ACTIVE' and c.trangThai = true and h.tonKho >= :quantity
+            where h.trangThai = 'ACTIVE' and c.trangThai = true and h.giaCoBan >= 1
+              and h.giaCoBan = floor(h.giaCoBan) and h.tonKho >= :quantity
                 and (:logo = false or h.choPhepCaNhanHoa = true)
                 and (:recipient is null or :recipient member of h.doiTuongNhan)
                 and (:event = '' or lower(c.dipLe) = lower(:event))
@@ -87,8 +89,19 @@ public interface HopQuaRepository extends JpaRepository<HopQua, Long>, JpaSpecif
     List<GiftCandidate> findGiftCandidates(int quantity, String event, boolean logo,
                                             DoiTuongNhan recipient, TrangThaiDon delivered);
 
+    @Query("""
+            select h from HopQua h join fetch h.danhMuc c
+            where h.duongDanSlug = :duongDanSlug and h.trangThai = :trangThai and c.trangThai = true
+              and h.giaCoBan >= 1 and h.giaCoBan = floor(h.giaCoBan)
+            """)
     Optional<HopQua> findByDuongDanSlugAndTrangThai(String duongDanSlug, String trangThai);
 
+    @Query("""
+            select h from HopQua h join fetch h.danhMuc c
+            where h.trangThai = :trangThai and c.trangThai = true and lower(c.dipLe) = lower(:dipLe)
+              and h.giaCoBan >= 1 and h.giaCoBan = floor(h.giaCoBan)
+            order by h.ngayTao desc
+            """)
     List<HopQua> findByTrangThaiAndDanhMuc_DipLeIgnoreCaseOrderByNgayTaoDesc(String trangThai, String dipLe);
 
     boolean existsByMaSkuIgnoreCase(String maSku);
@@ -109,6 +122,8 @@ public interface HopQuaRepository extends JpaRepository<HopQua, Long>, JpaSpecif
     @Query("""
             UPDATE HopQua h SET h.tonKho = h.tonKho - :quantity
             WHERE h.maHopQua = :id AND h.trangThai = 'ACTIVE' AND h.tonKho >= :quantity
+              AND h.danhMuc IN (SELECT c FROM DanhMuc c WHERE c.trangThai = true)
+              AND h.giaCoBan >= 1 AND h.giaCoBan = floor(h.giaCoBan)
               AND (:customized = false OR h.choPhepCaNhanHoa = true)
             """)
     int decrementStockIfAvailable(@Param("id") Long id, @Param("quantity") int quantity,

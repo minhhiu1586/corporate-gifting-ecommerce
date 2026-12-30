@@ -427,6 +427,31 @@ class RecommendationIntegrationTest {
         }
     }
 
+    @Test
+    void inactiveCategoryBlocksDetailAndCart() throws Exception {
+        var product = gift(200000, 3, true);
+        category.setTrangThai(false);
+        categories.save(category);
+        get("/api/v1/products/" + product.getDuongDanSlug(), false, 404);
+        writeProduct("POST", "/api/v1/cart/items", "{\"maHopQua\":" + product.getMaHopQua()
+                + ",\"soLuong\":1}", buyer, 409);
+    }
+
+    @Test
+    void validatesWholeVndAndProtectsPremiumThreshold() throws Exception {
+        var admin = user("ADMIN");
+        var product = gift(222222, 50, true);
+        String path = "/api/v1/admin/products/" + product.getMaHopQua();
+        for (String invalid : List.of("0.01", "1.5", "10000000000")) {
+            writeProduct("PATCH", path, "{\"giaCoBan\":" + invalid + "}", admin, 400);
+            writeProduct("PATCH", path, "{\"giaNiemYet\":" + invalid + "}", admin, 400);
+        }
+        tier(product, 30, 10);
+        var quote = items("12000000&canLogo=true", false).get(0);
+        assertThat(quote.get("tongDuKien").asLong()).isEqualTo(10999990L);
+        assertThat(pricing.boxDiscount(BigDecimal.ONE, BigDecimal.valueOf(90), 1)).isEqualByComparingTo("0");
+    }
+
     private HopQua gift(long price, int stock, boolean customizable) {
         var gift = new HopQua();
         String slug = UUID.randomUUID().toString().substring(0, 12);

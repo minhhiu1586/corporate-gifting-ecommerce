@@ -58,7 +58,7 @@ public class RecommendationService {
         BigDecimal unit = Vnd.round(gift.price());
         BigDecimal rate = gift.discount() == null ? BigDecimal.ZERO : gift.discount();
         BigDecimal gross = unit.multiply(BigDecimal.valueOf(quantity));
-        BigDecimal discount = pricing.quantityDiscount(gross, rate);
+        BigDecimal discount = pricing.boxDiscount(gross, rate, quantity);
         BigDecimal goods = gross.subtract(discount);
         BigDecimal fee = pricing.designCharge(logo, quantity, member || pricing.qualifiesForFreePremium(goods));
         BigDecimal stars = gift.rating() == null ? null
