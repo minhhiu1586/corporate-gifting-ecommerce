@@ -20,6 +20,7 @@ import vn.quatangviet.backend.repository.campaign.ChienDichMuaRepository;
 import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -108,15 +109,17 @@ class AdminCampaignServiceTest {
         target.setDuongDanSlug("noel-2026");
         target.setDangKichHoat(false);
 
-        when(campaigns.findById(3L)).thenReturn(Optional.of(target));
-        when(campaigns.save(any(ChienDichMua.class))).thenAnswer(inv -> inv.getArgument(0));
+        ChienDichMua previous = new ChienDichMua();
+        previous.setMaChienDich(2L);
+        previous.setDangKichHoat(true);
+        when(campaigns.findAllForActivation()).thenReturn(List.of(previous, target));
         when(users.findById(1L)).thenReturn(Optional.empty());
 
         CampaignActivationResponse response = adminCampaignService.activateCampaign(3L, 1L, "127.0.0.1");
 
         assertTrue(response.dangKichHoat());
         assertEquals("noel-2026", response.duongDanSlug());
-        verify(campaigns).deactivateAllActive();
+        assertFalse(previous.getDangKichHoat());
         verify(auditService).recordEvent(
                 eq(null), eq("ADMIN_ACTION"), eq("MEDIUM"),
                 eq("/api/v1/admin/campaigns/3/activate"), eq("127.0.0.1"), contains("noel-2026"));
@@ -124,7 +127,7 @@ class AdminCampaignServiceTest {
 
     @Test
     void activateCampaign_missing_throwsNotFound() {
-        when(campaigns.findById(999L)).thenReturn(Optional.empty());
+        when(campaigns.findAllForActivation()).thenReturn(List.of());
 
         AppException ex = assertThrows(AppException.class,
                 () -> adminCampaignService.activateCampaign(999L, 1L, "127.0.0.1"));
