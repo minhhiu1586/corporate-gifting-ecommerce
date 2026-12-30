@@ -15,3 +15,7 @@
 | I.5 | Admin BI Dashboard tương tác (Apache ECharts, từ 4 đến 5 biểu đồ trở lên, bộ lọc động, lọc chéo hoặc xem chi tiết, tooltip đa chiều, KPI TMĐT, giám sát an toàn vận hành) | Kim Cương (SV3) | Chương 6 | `src/frontend/src/app/admin/dashboard/` | Chưa bắt đầu |
 | I.6 | Báo cáo chuẩn khoa học 8 chương (tối thiểu 40 trang), sơ đồ rõ nét, mô tả thuật toán cốt lõi, trích dẫn chuẩn IEEE, không đạo văn | Cả nhóm (SV3 tổng hợp) | Toàn bộ báo cáo | File Word báo cáo riêng + `docs/diagrams/images/` | Chưa bắt đầu |
 | I.7 | Demo trực tiếp đầu cuối, video demo HD dự phòng và bảng đánh giá thực nghiệm (Lighthouse, bảo mật, độ trễ, nhận xét kinh doanh) | Cả nhóm | Chương 7 | `results/demo/`, `results/benchmarks/` | Chưa bắt đầu |
+
+## Minh chứng Backend cho I.3.3 và I.7
+
+Ngày 31/12/2026, Hiếu đã [kiểm tra xác thực và phân quyền](../results/security/README.md) và [đo độ trễ ba API trên máy phát triển](../results/benchmarks/README.md). Xem [kết quả JUnit và MySQL](../results/README.md). Nhóm cần đo lại sau khi triển khai và bổ sung các phần còn thiếu trước khi nghiệm thu.

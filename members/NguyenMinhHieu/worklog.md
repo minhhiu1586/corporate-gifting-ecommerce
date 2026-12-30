@@ -151,3 +151,7 @@ Maven đạt 535/535 ca. Chạy lại 61 ca trên MySQL 9.6 riêng, gồm kiểm
 ## 31/12/2026. Chỉnh cách diễn đạt trong tài liệu
 
 Giải thích cách phân loại hộp quà theo nhóm người nhận, cách dùng bộ lọc và cách tính doanh thu khi một hộp quà thuộc nhiều nhóm. Làm rõ hướng dẫn khởi động Backend và tích hợp chatbot.
+
+## 31/12/2026. Bước 17.1 đến 17.5
+
+Đã lưu [minh chứng Backend](../../results/README.md) cho M7.1. JUnit đạt 535/535. MySQL riêng đạt 61 ca chạy lại và một ca đo bổ sung. Đã kiểm tra quyền truy cập, đo 150 lượt trên ba API và đối chiếu I.3.3, I.7. Còn kiểm tra trên môi trường triển khai và viết báo cáo.
