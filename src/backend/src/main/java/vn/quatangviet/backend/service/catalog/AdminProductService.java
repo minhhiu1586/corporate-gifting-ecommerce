@@ -207,6 +207,10 @@ public class AdminProductService {
     private String resolveSlug(String requestedSlug, String fallbackName) {
         String raw = (requestedSlug != null && !requestedSlug.isBlank()) ? requestedSlug : fallbackName;
         String slug = slugGenerator.toSlug(raw);
+        if ("recommendations".equals(slug)) {
+            throw AppException.forField(ErrorCode.VALIDATION_ERROR, "duongDanSlug",
+                    "Vui lòng chọn đường dẫn sản phẩm khác");
+        }
         if (slug.isBlank()) {
             throw AppException.forField(ErrorCode.VALIDATION_ERROR, "duongDanSlug",
                     "Đường dẫn cần có chữ hoặc số");

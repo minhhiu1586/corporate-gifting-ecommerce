@@ -76,3 +76,7 @@ Hệ thống triển khai đủ 5 khâu của chuỗi giá trị giao dịch:
 ## REQ-031. Đánh giá sau khi nhận quà
 
 Người mua muốn chia sẻ trải nghiệm với từng hộp quà đã nhận. Khách khác xem điểm và nhận xét công khai để chọn quà. Quản trị viên có thể ẩn hoặc khôi phục nhận xét có lý do. Chỉ người mua được sửa điểm.
+
+## REQ-032. Gợi ý hộp quà
+
+Người mua muốn so sánh tối đa ba lựa chọn cho cùng số lượng và tổng ngân sách. Mỗi lựa chọn cần đủ tồn, phù hợp với dịp và nhu cầu logo nếu khách có chọn. Khách vẫn dùng bộ lọc được khi chatbot gián đoạn.

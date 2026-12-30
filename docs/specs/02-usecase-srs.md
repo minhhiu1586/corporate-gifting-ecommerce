@@ -2,7 +2,7 @@
 
 Hệ thống: Quà Tặng Việt (Hệ thống TMĐT Quà tặng doanh nghiệp và Cá nhân hóa thiệp, chữ ký điện tử).
 
-Danh sách 31 yêu cầu (21 Functional và 10 Non-Functional kèm Acceptance Criteria và MoSCoW), bảng 8 Actor, 21 mã Use Case (UC-15 ngoài phạm vi) và 9 bản đặc tả 12 trường Cockburn được lưu trong file trang tính [danh-sach-yeu-cau.xlsx](danh-sach-yeu-cau.xlsx) để nhóm tiện chỉnh sửa và bổ sung.
+Danh sách 32 yêu cầu (22 Functional và 10 Non-Functional kèm Acceptance Criteria và MoSCoW), bảng 8 Actor, 22 mã Use Case (UC-15 ngoài phạm vi) và 10 bản đặc tả 12 trường Cockburn được lưu trong file trang tính [danh-sach-yeu-cau.xlsx](danh-sach-yeu-cau.xlsx) để nhóm tiện chỉnh sửa và bổ sung.
 
 Sơ đồ Use Case chuẩn UML 2.5 (có đủ quan hệ `<<include>>`, `<<extend>>`, Generalization và đánh dấu viền đậm 8 Use Case ưu tiên) nằm tại [../diagrams/use-case-diagram.drawio](../diagrams/use-case-diagram.drawio).
 
@@ -10,7 +10,7 @@ Sơ đồ Use Case chuẩn UML 2.5 (có đủ quan hệ `<<include>>`, `<<extend
 
 Hệ thống gồm 4 Primary Actor (Khách hàng, Khách hàng doanh nghiệp kế thừa Khách hàng, Người nhận quà, Quản trị viên) và 4 Secondary Actor (Cổng thanh toán PayOS, Dịch vụ bản đồ Leaflet/OSM, Dịch vụ lưu trữ Cloudinary, Hệ thống Email Brevo).
 
-Trang `Đặc tả Use Case` trong Excel có 9 bản đặc tả, mỗi bản gồm 12 trường. UC-02 và UC-05 có trong danh sách Use Case nhưng chưa có bản chi tiết riêng.
+Trang `Đặc tả Use Case` trong Excel có 10 bản đặc tả, mỗi bản gồm 12 trường. UC-02 và UC-05 có trong danh sách Use Case nhưng chưa có bản chi tiết riêng.
 1. `UC-01`: Đăng ký và đăng nhập hệ thống (Access Token qua Bearer, Refresh Token qua cookie HttpOnly, phân quyền theo vai trò).
 2. `UC-04`: Thiết kế hộp quà và thiệp trên Canvas/SVG. Khách có thể nâng cấp Premium (`UC-07`). Chỉ tạo QR (`UC-05`) khi khách nhập lời chúc hoặc liên kết video hợp lệ.
 3. `UC-08`: Tạo đơn hàng 1 hoặc nhiều địa chỉ dành cho mọi Khách hàng (bao gồm `UC-09` tính phí ship qua bản đồ và `UC-10` tính chiết khấu theo số lượng; mở rộng bởi `UC-11` áp Voucher và `UC-12` nhập địa chỉ từ tệp CSV cho doanh nghiệp).
@@ -152,3 +152,9 @@ Cá nhân hoặc doanh nghiệp mở đơn đã giao, chọn sản phẩm, chấ
 Chủ đơn có thể sửa đánh giá. Nếu quản trị viên đã ẩn, bản sửa vẫn bị ẩn đến khi được khôi phục. Cả hai thao tác kiểm duyệt đều phải có lý do. Điểm và số lượt công khai chỉ tính các đánh giá đang hiển thị.
 
 Chủ đánh giá có thể thêm, thay hoặc gỡ tối đa 5 ảnh PNG/JPEG, mỗi ảnh tối đa 5 MiB và 25 triệu điểm ảnh. Khi thay ảnh thất bại, giữ ảnh trước đó. Việc sửa ảnh giữ nguyên trạng thái kiểm duyệt.
+
+## UC-22. Gợi ý hộp quà theo ngân sách
+
+Khách nhập số hộp và ngân sách cho cả đơn. Nếu chọn dịp hoặc logo, chỉ hiển thị quà khớp điều kiện. Mỗi phương án giả định khách mua toàn bộ số lượng của một sản phẩm. Không tự tăng ngân sách hoặc giảm số lượng. Khi không có kết quả, cho khách tự sửa bộ lọc.
+
+Ưu tiên số hộp đã giao, sau đó đến điểm trung bình và số lượt đánh giá công khai. Không giữ hàng khi xem gợi ý. Giỏ hàng và đơn hàng kiểm tra lại giá và tồn kho.

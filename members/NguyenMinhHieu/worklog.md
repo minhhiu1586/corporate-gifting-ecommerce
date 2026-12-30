@@ -101,3 +101,7 @@ Cập nhật sau mỗi phiên làm việc hoặc sau khi merge Pull Request.
 ## 30/12/2026. Bước 14.5.3, sơ đồ UC-21
 
 Đã cập nhật kiến trúc, Use Case, DFD hai mức, ERD và hai trang sơ đồ lớp. ERD có 24 bảng và 30 khóa ngoại. DFD mức 1 bổ sung tiến trình 7.0 và kho D9. Kiểm tra bố cục 7 trang không có lỗi hoặc cảnh báo. Xuất 7 PNG ở tỷ lệ 200% và giữ nguyên tên ảnh để các liên kết trong báo cáo tiếp tục hoạt động.
+
+## 30/12/2026. Bước 14.6.1, M2.1.2
+
+Đã thêm API-71 gợi ý tối đa 3 sản phẩm, tính giá theo tổng ngân sách và quyền lợi Premium. Chặn dùng recommendations làm đường dẫn sản phẩm mới. Maven đạt 466/466. MySQL 9.6 riêng đạt 5/5 ca gợi ý với HTTP, Swagger UI và OpenAPI. Không thay đổi cấu trúc database. Chờ tích hợp giao diện, chưa cá nhân hóa theo lịch sử.

@@ -27,7 +27,7 @@ Lọc sản phẩm theo dịp qua danh mục. Hộp quà không có khóa ngoạ
 
 ## 3. Quy tắc tích hợp
 
-Dùng tiền tố `/api/v1`. Excel có 70 mã API. Backend đã triển khai 67 mã với 68 thao tác vì API-39 gồm cả POST và PATCH. API-31 thuộc M5.3 của Kim Cương đã kiểm chứng backend, chờ tích hợp M5.2; xem [quy ước và minh chứng M5.3](05-event-tracking.md). Ba mã API-34 đến API-36 thuộc M6.3 còn chờ triển khai; Hiếu phối hợp ở API-31 và API-36. [Swagger UI](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
+Dùng tiền tố `/api/v1`. Excel có 71 mã API. Backend đã triển khai 68 mã với 69 thao tác vì API-39 gồm cả POST và PATCH. API-31 thuộc M5.3 của Kim Cương đã kiểm chứng backend, chờ tích hợp M5.2; xem [quy ước và minh chứng M5.3](05-event-tracking.md). Ba mã API-34 đến API-36 thuộc M6.3 còn chờ triển khai; Hiếu phối hợp ở API-31 và API-36. [Swagger UI](http://localhost:8080/swagger-ui.html) phản ánh phiên bản Backend đang chạy.
 
 ### Tra cứu và vận hành
 
@@ -218,3 +218,17 @@ API-62 đến 67 bổ sung `anh` trong ReviewItem. Mỗi phần tử có `maAnh`
 POST và PUT dùng multipart/form-data với một trường `file` PNG hoặc JPEG, tối đa 5 MiB và 25 triệu điểm ảnh. Mỗi đánh giá có tối đa 5 ảnh. Trả 400 khi tệp sai, 403 khi sai chủ đơn, 404 khi thiếu đánh giá hoặc ảnh, 409 khi đủ ảnh hoặc chưa giao. Nếu tải thất bại, giữ nhận xét và ảnh cũ.
 
 [Bảng ảnh](../../data/migrations/UC-21-anh-danh-gia.sql) liên kết với đánh giá qua ma_danh_gia. Chỉ hiển thị dòng có xoa_luc bằng NULL. Ảnh đang tải có hạn 30 phút. Ảnh bị thay hoặc gỡ được đánh dấu để xóa ngay ở lần quét tiếp theo. Tác vụ quét tối đa 50 ảnh mỗi 5 phút, giữ bản ghi để thử lại nếu Cloudinary lỗi. URL Cloudinary là công khai, việc ẩn đánh giá chỉ loại nó khỏi danh sách công khai của website.
+
+## UC-22. Gợi ý hộp quà
+
+API-71 công khai, nhận Bearer nếu khách đã đăng nhập. Ví dụ cho tổng ngân sách 10 triệu đồng mua 50 hộp có logo.
+
+```http
+GET /api/v1/products/recommendations?soLuong=50&nganSach=10000000&canLogo=true
+```
+
+- Bắt buộc `soLuong` và `nganSach` là số nguyên dương, ngân sách tính bằng VND cho tất cả hộp. Sai hoặc thiếu trả 400. `dipLe` tùy chọn, tối đa 50 ký tự, so khớp tên dịp của danh mục như API-09. `canLogo` mặc định false.
+- Lọc danh mục đang bật và quà ACTIVE đủ tồn. Logo yêu cầu hỗ trợ cá nhân hóa. Lấy bậc chiết khấu đang bật có ngưỡng cao nhất không vượt số lượng. Tính phụ phí thiết kế số 20.000 đồng mỗi hộp nếu cần logo, miễn khi có gói còn hạn hoặc tiền hàng sau chiết khấu từ 10 triệu đồng. Không cộng giỏ hiện có.
+- Trả 200 với `data` là mảng tối đa 3 phần tử, rỗng nếu không khớp. Xếp giảm dần theo số hộp thuộc đơn delivered từ trước đến nay, điểm trung bình chưa làm tròn và số đánh giá hiện. Quà chưa có điểm đứng sau quà có điểm khi cùng số hộp. Nếu vẫn bằng nhau, lấy mã quà tăng dần.
+- Mỗi phần tử gồm `maHopQua, tenHopQua, duongDanSlug, anhDaiDienUrl, soLuong, donGia, phanTramGiam, giamTheoSoLuong, tongPhuPhiPremium, tongDuKien, diemTrungBinh, soDanhGia, lyDo`. Điểm trả null nếu chưa có đánh giá. Tổng dự kiến bằng đơn giá nhân số hộp, trừ giảm số lượng và cộng phụ phí. Chưa áp dụng voucher, phí giao hoặc in đặc biệt.
+- Trước khi triển khai trên dữ liệu cũ, kiểm tra `SELECT ma_hop_qua FROM hop_qua WHERE duong_dan_slug = 'recommendations'`. Nếu có, đổi đường dẫn sản phẩm và cập nhật liên kết trước khi bật API-71. API quản trị từ chối tạo hoặc đổi sang tên này.

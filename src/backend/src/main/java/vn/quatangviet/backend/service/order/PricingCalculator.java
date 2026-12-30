@@ -50,7 +50,7 @@ public class PricingCalculator {
         }
 
         BigDecimal merchandise = subtotal.subtract(totalDiscount);
-        boolean freePremium = merchandise.compareTo(FREE_PREMIUM_THRESHOLD) >= 0
+        boolean freePremium = qualifiesForFreePremium(merchandise)
                 || (!cartItems.isEmpty() && membership.isActive(userId));
         BigDecimal totalPremium = BigDecimal.ZERO;
         List<CartItemDto> lines = new ArrayList<>();
@@ -64,15 +64,27 @@ public class PricingCalculator {
                 freePremium, merchandise.add(totalPremium));
     }
 
+    public boolean qualifiesForFreePremium(BigDecimal merchandise) {
+        return merchandise.compareTo(FREE_PREMIUM_THRESHOLD) >= 0;
+    }
+
+    public BigDecimal quantityDiscount(BigDecimal subtotal, BigDecimal rate) {
+        return Vnd.round(subtotal.multiply(rate).movePointLeft(2));
+    }
+
+    public BigDecimal designCharge(boolean premium, int quantity, boolean free) {
+        return PremiumPlan.designFee(premium && !free).multiply(BigDecimal.valueOf(quantity));
+    }
+
     private BigDecimal allocateDiscount(List<MucGioHang> items, BigDecimal rate,
                                         Map<MucGioHang, BigDecimal> lineDiscounts) {
         items.sort(Comparator.comparing(MucGioHang::getMaMucGioHang, Comparator.nullsLast(Long::compareTo)));
-        BigDecimal discountPerBox = unitPrice(items.get(0)).multiply(rate).movePointLeft(2);
+        BigDecimal unit = unitPrice(items.get(0));
         BigDecimal allocated = BigDecimal.ZERO;
         int quantity = 0;
         for (var item : items) {
             quantity += item.getSoLuong();
-            BigDecimal cumulative = Vnd.round(discountPerBox.multiply(BigDecimal.valueOf(quantity)));
+            BigDecimal cumulative = quantityDiscount(unit.multiply(BigDecimal.valueOf(quantity)), rate);
             lineDiscounts.put(item, cumulative.subtract(allocated));
             allocated = cumulative;
         }
@@ -84,10 +96,7 @@ public class PricingCalculator {
         var design = item.getThietKeCaNhan();
         BigDecimal price = unitPrice(item);
         BigDecimal quantity = BigDecimal.valueOf(item.getSoLuong());
-        BigDecimal premium = BigDecimal.ZERO;
-        if (!freePremium && design != null) {
-            premium = PremiumPlan.designFee(design.usesPremium()).multiply(quantity);
-        }
+        BigDecimal premium = designCharge(design != null && design.usesPremium(), item.getSoLuong(), freePremium);
         BigDecimal amount = price.multiply(quantity).subtract(discount).add(premium);
         return new CartItemDto(item.getMaMucGioHang(), product.getMaHopQua(), product.getTenHopQua(),
                 product.getDuongDanSlug(), product.getAnhDaiDienUrl(),
