@@ -204,14 +204,11 @@
     @apply border-border outline-ring/50;
   }
 
-  html {
-    @apply font-sans;
-  }
-
   html,
   body {
     background-color: var(--bg-page);
     color: var(--text-primary);
+    font-family: var(--font-sans);
     transition: background-color 220ms ease, color 220ms ease;
   }
 }

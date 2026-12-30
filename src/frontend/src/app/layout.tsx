@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro, Inter, Merriweather, Geist } from "next/font/google";
+import { Be_Vietnam_Pro, Inter, Merriweather } from "next/font/google";
 import type { ReactNode } from "react";
 import { AppProviders } from "@/components/AppProviders";
-import "./globals.css";
+import { DEFAULT_SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
 import { cn } from "@/lib/utils";
-
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+import "./globals.css";
 
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["vietnamese", "latin"],
@@ -29,9 +28,39 @@ const merriweather = Merriweather({
 });
 
 export const metadata: Metadata = {
-  title: "Quà Tặng Việt — Quà tặng doanh nghiệp & Cá nhân hóa thiệp",
-  description:
-    "Hệ thống thương mại điện tử quà tặng doanh nghiệp B2B, cá nhân hóa thiệp Canvas Studio và giao nhiều địa chỉ.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Quà Tặng Việt — Quà tặng doanh nghiệp & Cá nhân hóa thiệp",
+    template: "%s | Quà Tặng Việt",
+  },
+  description: DEFAULT_SITE_DESCRIPTION,
+  keywords: [
+    "quà tặng doanh nghiệp",
+    "hộp quà Tết B2B",
+    "quà Trung thu doanh nghiệp",
+    "quà Giáng sinh công ty",
+    "cá nhân hóa thiệp QR",
+    "in logo hộp quà",
+    "giao quà nhiều địa chỉ CSV",
+    "Quà Tặng Việt",
+  ],
+  openGraph: {
+    type: "website",
+    locale: "vi_VN",
+    siteName: SITE_NAME,
+    title: "Quà Tặng Việt — Quà tặng doanh nghiệp & Cá nhân hóa thiệp",
+    description: DEFAULT_SITE_DESCRIPTION,
+    url: SITE_URL,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Quà Tặng Việt — Quà tặng doanh nghiệp & Cá nhân hóa thiệp",
+    description: DEFAULT_SITE_DESCRIPTION,
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 interface RootLayoutProps {
@@ -43,7 +72,12 @@ export default function RootLayout({ children }: RootLayoutProps) {
     <html
       lang="vi"
       data-theme="default"
-      className={cn(beVietnamPro.variable, inter.variable, merriweather.variable, "font-sans", geist.variable)}
+      className={cn(
+        beVietnamPro.variable,
+        inter.variable,
+        merriweather.variable,
+        "font-sans"
+      )}
     >
       <body className="min-h-screen antialiased">
         <AppProviders>{children}</AppProviders>

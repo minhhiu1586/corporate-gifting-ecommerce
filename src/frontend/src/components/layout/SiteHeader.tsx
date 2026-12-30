@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type FormEvent,
@@ -24,6 +25,7 @@ import {
 } from "lucide-react";
 import { SeasonalEffectToggle } from "@/components/seasonal/SeasonalEffectToggle";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTheme } from "@/contexts/ThemeContext";
 import { VAI_TRO } from "@/types/auth";
 
 interface NavItem {
@@ -31,16 +33,10 @@ interface NavItem {
   href: string;
 }
 
-const NAV_ITEMS: ReadonlyArray<NavItem> = [
-  { label: "Sản phẩm", href: "/products" },
-  { label: "Chiến dịch", href: "/campaigns/tet-2027" },
-  { label: "Canvas Studio", href: "/studio" },
-  { label: "Đặt quà B2B", href: "/#b2b-process" },
-];
-
 export function SiteHeader() {
   const router = useRouter();
   const { user, isLoading, isAuthenticated, logout } = useAuth();
+  const { campaign } = useTheme();
 
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState<boolean>(false);
@@ -50,6 +46,19 @@ export function SiteHeader() {
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const cartCount = 0;
 
+  const navItems = useMemo<ReadonlyArray<NavItem>>(() => {
+      const campaignSlug = campaign?.duongDanSlug?.trim();
+      const campaignHref = campaignSlug
+        ? `/campaigns/${encodeURIComponent(campaignSlug)}`
+        : "/products";
+
+      return [
+        { label: "Sản phẩm", href: "/products" },
+        { label: "Chiến dịch", href: campaignHref },
+        { label: "Canvas Studio", href: "/studio" },
+        { label: "Đặt quà B2B", href: "/#b2b-process" },
+      ];
+    }, [campaign?.duongDanSlug]);
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -116,7 +125,7 @@ export function SiteHeader() {
               Quà Tặng Việt
             </span>
             <span className="hidden text-[11px] font-medium text-muted-foreground sm:block">
-              Quà Doanh Nghiệp & Thiệp QR
+              Quà Doanh Nghiệp &amp; Thiệp QR
             </span>
           </div>
         </Link>
@@ -126,9 +135,9 @@ export function SiteHeader() {
           aria-label="Điều hướng chính"
           className="hidden items-center gap-1 lg:flex"
         >
-          {NAV_ITEMS.map((item) => (
+          {navItems.map((item) => (
             <Link
-              key={item.href}
+              key={item.label}
               href={item.href}
               className="rounded-lg px-3 py-2 text-sm font-medium text-ink transition hover:bg-page hover:text-primary"
             >
@@ -225,7 +234,9 @@ export function SiteHeader() {
                     <p className="truncate text-sm font-bold text-ink">
                       {user.hoTen}
                     </p>
-                    <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {user.email}
+                    </p>
                   </div>
 
                   <Link
@@ -258,7 +269,9 @@ export function SiteHeader() {
                     className="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-60"
                   >
                     <LogOut className="h-4 w-4" />
-                    <span>{isLoggingOut ? "Đang đăng xuất..." : "Đăng xuất"}</span>
+                    <span>
+                      {isLoggingOut ? "Đang đăng xuất..." : "Đăng xuất"}
+                    </span>
                   </button>
                 </div>
               ) : null}
@@ -293,7 +306,11 @@ export function SiteHeader() {
 
       {/* Mobile Drawer */}
       {isMobileDrawerOpen ? (
-        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true">
+        <div
+          className="fixed inset-0 z-50 md:hidden"
+          role="dialog"
+          aria-modal="true"
+        >
           <div
             className="fixed inset-0 bg-black/40"
             onClick={() => setIsMobileDrawerOpen(false)}
@@ -315,7 +332,11 @@ export function SiteHeader() {
 
             <div className="flex-1 space-y-5 overflow-y-auto p-4">
               {/* Mobile Search */}
-              <form onSubmit={handleSearchSubmit} className="relative" role="search">
+              <form
+                onSubmit={handleSearchSubmit}
+                className="relative"
+                role="search"
+              >
                 <input
                   type="search"
                   value={searchQuery}
@@ -335,9 +356,9 @@ export function SiteHeader() {
 
               {/* Mobile Nav Links */}
               <nav aria-label="Menu di động" className="space-y-1">
-                {NAV_ITEMS.map((item) => (
+                {navItems.map((item) => (
                   <Link
-                    key={item.href}
+                    key={item.label}
                     href={item.href}
                     onClick={() => setIsMobileDrawerOpen(false)}
                     className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-ink transition hover:bg-page"
@@ -349,7 +370,10 @@ export function SiteHeader() {
 
               {/* Seasonal Effect Toggle */}
               <div className="border-t border-border pt-4">
-                <SeasonalEffectToggle showDefaultNote className="w-full justify-center" />
+                <SeasonalEffectToggle
+                  showDefaultNote
+                  className="w-full justify-center"
+                />
               </div>
 
               {/* Mobile Auth Area */}
@@ -379,7 +403,9 @@ export function SiteHeader() {
                   <div className="space-y-2">
                     <div className="rounded-xl border border-border bg-page p-3">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-sm font-bold text-ink">{user.hoTen}</p>
+                        <p className="text-sm font-bold text-ink">
+                          {user.hoTen}
+                        </p>
                         {isBusinessAccount ? (
                           <span className="inline-flex items-center gap-1 rounded-full border border-accent bg-surface px-2 py-0.5 text-[11px] font-semibold text-ink">
                             <Building2 className="h-3 w-3" />

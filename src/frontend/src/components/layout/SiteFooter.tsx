@@ -23,25 +23,25 @@ export function SiteFooter() {
             </p>
           </div>
 
-          {/* Cột 2: Danh mục dịp lễ */}
+          {/* Cột 2: Danh mục dịp lễ (đồng bộ param dipLe với /products) */}
           <div>
-            <h2 className="text-sm font-bold uppercase tracking-wider text-ink">
+            <h2 className="text-sm font-bold tracking-wider text-ink uppercase">
               Danh mục dịp lễ
             </h2>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
               <li>
-                <Link href="/products?occasion=tet" className="hover:text-primary">
+                <Link href="/products?dipLe=tet" className="hover:text-primary">
                   Quà Tết Nguyên Đán
                 </Link>
               </li>
               <li>
-                <Link href="/products?occasion=noel" className="hover:text-primary">
+                <Link href="/products?dipLe=noel" className="hover:text-primary">
                   Quà Giáng sinh (Noel)
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/products?occasion=womens_day"
+                  href="/products?dipLe=womens_day"
                   className="hover:text-primary"
                 >
                   Quà Quốc tế Phụ nữ 8/3
@@ -49,7 +49,7 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link
-                  href="/products?occasion=mid_autumn"
+                  href="/products?dipLe=mid_autumn"
                   className="hover:text-primary"
                 >
                   Quà Tết Trung thu
@@ -57,7 +57,7 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link
-                  href="/products?occasion=teachers_day"
+                  href="/products?dipLe=teachers_day"
                   className="hover:text-primary"
                 >
                   Quà Ngày Nhà giáo 20/11
@@ -68,7 +68,7 @@ export function SiteFooter() {
 
           {/* Cột 3: Hỗ trợ B2B */}
           <div>
-            <h2 className="text-sm font-bold uppercase tracking-wider text-ink">
+            <h2 className="text-sm font-bold tracking-wider text-ink uppercase">
               Hỗ trợ doanh nghiệp B2B
             </h2>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
@@ -77,7 +77,7 @@ export function SiteFooter() {
               <li>Giao nhiều địa chỉ qua file CSV</li>
               <li>
                 <Link href="/studio" className="hover:text-primary">
-                  Thiết kế thiệp & in logo Canvas Studio
+                  Thiết kế thiệp &amp; in logo Canvas Studio
                 </Link>
               </li>
               <li>Miễn phí phụ phí Premium cho đơn từ 10.000.000đ</li>
@@ -86,7 +86,7 @@ export function SiteFooter() {
 
           {/* Cột 4: Thông tin liên hệ TP.HCM */}
           <div>
-            <h2 className="text-sm font-bold uppercase tracking-wider text-ink">
+            <h2 className="text-sm font-bold tracking-wider text-ink uppercase">
               Liên hệ TP.HCM
             </h2>
             <ul className="mt-3 space-y-2.5 text-sm text-muted-foreground">
@@ -112,7 +112,7 @@ export function SiteFooter() {
 
         <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row">
           <p>© 2026 Quà Tặng Việt. Bảo lưu mọi quyền.</p>
-          <p>Hỗ trợ thanh toán PayOS Sandbox & xuất chứng từ VAT doanh nghiệp.</p>
+          <p>Hỗ trợ thanh toán PayOS Sandbox &amp; xuất chứng từ VAT doanh nghiệp.</p>
         </div>
       </div>
     </footer>

@@ -14,14 +14,6 @@ interface ParticleSpec {
   variant: 0 | 1;
 }
 
-interface IdleCallbackWindow extends Window {
-  requestIdleCallback?: (
-    callback: () => void,
-    options?: { timeout: number }
-  ) => number;
-  cancelIdleCallback?: (handle: number) => void;
-}
-
 // 18 phần tử định sẵn cố định (không dùng Math.random khi render để tối ưu hiệu năng)
 const PARTICLES: ReadonlyArray<ParticleSpec> = [
   { id: 1, leftPercent: 4, sizePx: 14, durationSec: 11, delaySec: -1.2, driftPx: 26, variant: 0 },
@@ -185,26 +177,25 @@ export function SeasonalEffectLayer() {
 
   // Trì hoãn render hiệu ứng đến khi trình duyệt rảnh để không ảnh hưởng LCP
   useEffect(() => {
-    const idleWin = window as IdleCallbackWindow;
-    if (typeof idleWin.requestIdleCallback === "function") {
-      const idleId = idleWin.requestIdleCallback(
-        () => {
-          setIsReadyAfterIdle(true);
-        },
-        { timeout: 600 }
-      );
-      return () => {
-        idleWin.cancelIdleCallback?.(idleId);
-      };
-    }
+      if (typeof window.requestIdleCallback === "function") {
+        const idleId = window.requestIdleCallback(
+          () => {
+            setIsReadyAfterIdle(true);
+          },
+          { timeout: 600 }
+        );
+        return () => {
+          window.cancelIdleCallback(idleId);
+        };
+      }
 
-    const timerId = window.setTimeout(() => {
-      setIsReadyAfterIdle(true);
-    }, 300);
-    return () => {
-      window.clearTimeout(timerId);
-    };
-  }, []);
+      const timerId = window.setTimeout(() => {
+        setIsReadyAfterIdle(true);
+      }, 300);
+      return () => {
+        window.clearTimeout(timerId);
+      };
+    }, []);
 
   if (
     !isReadyAfterIdle ||
