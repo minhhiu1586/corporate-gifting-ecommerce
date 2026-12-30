@@ -165,7 +165,7 @@ API-72 đến 75 trả tối đa 8 quà còn hàng mỗi danh sách. Khách có 
 
 ### Chọn người nhận
 
-Quản trị viên gắn nhiều nhãn cho một hộp quà. Nếu khách chọn nhóm người nhận, chỉ gợi ý quà đã gắn đúng nhãn. Nếu không có kết quả, cho khách chủ động bỏ bộ lọc. Không suy đoán nhóm người nhận từ dữ liệu cá nhân.
+Quản trị viên có thể chọn nhiều nhóm người nhận cho mỗi hộp quà. Ví dụ, một hộp quà có thể phù hợp với cả đối tác và khách hàng. Khi khách chọn “Đối tác”, chỉ gợi ý những hộp quà thuộc nhóm này. Nếu không tìm thấy quà phù hợp, khách có thể bỏ bộ lọc để xem thêm lựa chọn. Không suy đoán nhóm người nhận từ dữ liệu cá nhân.
 
 ### UC-23. Tư vấn chọn quà
 

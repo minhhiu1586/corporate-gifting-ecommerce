@@ -20,4 +20,5 @@ ERD dùng tên thuộc tính theo Java. Ví dụ, `maDanhGia` tương ứng vớ
 
 ## UC-22 và UC-23
 
-Hộp quà có thể mang nhiều nhãn người nhận. ERD thể hiện bảng hop_qua_doi_tuong và sơ đồ lớp thể hiện DoiTuongNhan. Trong DFD mức 1, tiến trình 8.0 lấy giá và tồn kho từ D2. ModelAPI.vn chỉ nhận câu hỏi sau khi lọc và trả ý định cùng tiêu chí. Phiên tư vấn lưu tạm trong bộ nhớ Backend.
+Một hộp quà có thể phù hợp với nhiều nhóm người nhận, chẳng hạn như đối tác và khách hàng. Trong ERD, mỗi dòng của bảng hop_qua_doi_tuong liên kết một hộp quà với một nhóm người nhận. Trên sơ đồ lớp, các nhóm này được định nghĩa trong DoiTuongNhan.
+ Trong DFD mức 1, tiến trình 8.0 lấy giá và tồn kho từ D2. ModelAPI.vn chỉ nhận câu hỏi sau khi lọc và trả về loại yêu cầu và tiêu chí chọn quà. Phiên tư vấn lưu tạm trong bộ nhớ Backend.

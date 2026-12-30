@@ -85,7 +85,7 @@ SQL chỉ đọc metadata của database đang chọn. Mốc đối chiếu là 
 | 10 | Khóa ngoại của bản nháp đang dùng NO ACTION hoặc RESTRICT | [Xóa nháp theo tài khoản](migrations/UC-08-khoa-ngoai-ban-nhap.sql) |
 | 11 | Có don_hang và hop_qua, chưa có danh_gia_hop_qua | [Đánh giá hộp quà](migrations/UC-21-danh-gia-hop-qua.sql). Nếu bảng đã có, bỏ qua và kiểm tra cấu trúc. |
 | 12 | Có danh_gia_hop_qua, chưa có anh_danh_gia | [Ảnh đánh giá](migrations/UC-21-anh-danh-gia.sql). Kiểm tra lại trước khi chạy Backend. |
-| 13 | Có hop_qua, chưa có hop_qua_doi_tuong | [Nhãn người nhận](migrations/UC-22-doi-tuong-nhan-qua.sql). Chạy trước khi bật Backend rồi kiểm tra cấu trúc. Không tự gán nhãn cho quà cũ. |
+| 13 | Đã có bảng hop_qua nhưng chưa có bảng hop_qua_doi_tuong | [Tạo bảng phân loại hộp quà theo đối tượng nhận](migrations/UC-22-doi-tuong-nhan-qua.sql). Chạy tệp SQL và kiểm tra cấu trúc trước khi khởi động Backend. Tệp này không tự phân loại các hộp quà đã có. |
 
 **Nếu có lỗi**, dừng tại lệnh đầu tiên thất bại. Ghi lại tên tệp, mã lỗi và lệnh đã chạy. Dùng `SHOW CREATE TABLE` và chạy lại SQL kiểm tra để xác định phần đã áp dụng. MySQL có thể đã xác nhận từng lệnh DDL. Không chạy lại toàn bộ tệp, tắt khóa ngoại hay xóa bảng để vượt lỗi. Nếu chỉ có một phần cấu trúc hoặc tồn tại song song bảng cũ và mới, gửi kết quả kiểm tra cho Hiếu để lập phương án riêng. Khi cần khôi phục, kiểm tra bản sao lưu trong database riêng trước khi chuyển kết nối.
 

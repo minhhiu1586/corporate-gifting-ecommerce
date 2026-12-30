@@ -251,9 +251,10 @@ API-72 và 73 công khai. API-74 và 75 lấy chủ tài khoản từ Bearer, tr
 
 Các mã hỗ trợ gồm `NHAN_VIEN` (nhân viên), `DOI_TAC` (đối tác), `KHACH_HANG` (khách hàng), `CAP_TREN` (cấp trên), `GIA_DINH` (gia đình), `BAN_BE` (bạn bè), `NGUOI_YEU` (người yêu) và `THAY_CO` (thầy cô).
 
-- API-39 nhận `"doiTuongNhan": ["DOI_TAC", "CAP_TREN"]`. POST không gửi hoặc gửi null thì tạo quà chưa gắn nhãn. PATCH bỏ qua hoặc gửi null giữ nguyên, mảng mới thay toàn bộ, mảng rỗng gỡ hết. Trả 400 với mã lạ, trùng, rỗng hoặc phần tử null.
-- API-10 và API-39 trả `data.doiTuongNhan` dạng mảng mã, mặc định rỗng. Bảng hop_qua_doi_tuong lưu từng cặp mã quà và nhãn duy nhất bằng ElementCollection. Không cần thêm lớp thực thể.
-- API-71 nhận một tham số tùy chọn, ví dụ `GET /api/v1/products/recommendations?soLuong=50&nganSach=10000000&doiTuongNhan=DOI_TAC`. Chỉ trả quà đúng nhãn và thỏa các bộ lọc khác. Mã lạ hoặc rỗng trả 400. Nếu không có kết quả, trả 200 với mảng rỗng. Bỏ tham số để xem cả quà chưa gắn nhãn.
+- API-39 nhận `"doiTuongNhan": ["DOI_TAC", "CAP_TREN"]`. Nếu bỏ qua trường doiTuongNhan hoặc gửi null, POST tạo hộp quà chưa phân nhóm, còn PATCH giữ nguyên các nhóm hiện có.
+- Khi cập nhật bằng PATCH, mảng mới thay thế toàn bộ danh sách nhóm người nhận. Gửi mảng rỗng để bỏ tất cả các nhóm của hộp quà. API trả 400 nếu mảng có mã không hợp lệ, mã trùng, chuỗi rỗng hoặc phần tử null.
+- API-10 và API-39 trả `data.doiTuongNhan` dưới dạng danh sách mã nhóm người nhận. Hộp quà chưa phân nhóm có danh sách rỗng. Mỗi cặp mã hộp quà và mã nhóm chỉ xuất hiện một lần trong bảng hop_qua_doi_tuong. Backend dùng ElementCollection để ánh xạ danh sách này mà không cần tạo lớp thực thể riêng.
+- API-71 nhận một tham số tùy chọn, ví dụ `GET /api/v1/products/recommendations?soLuong=50&nganSach=10000000&doiTuongNhan=DOI_TAC`. Trong ví dụ này, API chỉ trả về quà dành cho đối tác đáp ứng cả yêu cầu về số lượng và ngân sách. Nếu mã nhóm không hợp lệ hoặc là chuỗi rỗng, API trả 400. Nếu không tìm thấy quà phù hợp, API trả 200 với mảng rỗng. Bỏ tham số doiTuongNhan để xem cả quà chưa phân nhóm.
 
 
 ## API-76
