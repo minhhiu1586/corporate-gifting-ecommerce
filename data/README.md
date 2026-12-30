@@ -79,6 +79,10 @@ WHERE trang_thai = 'PENDING' AND ngay_tao <= NOW() - INTERVAL 15 MINUTE;
 
 Trên MySQL đang có dữ liệu, sao lưu trước khi nâng cấp. Kiểm tra `SELECT DATABASE();` và `SHOW TABLES LIKE 'ban_nhap_dat_hang';`. Nếu có bảng `nguoi_dung` và chưa có bảng nháp, chạy [SQL tạo bảng](migrations/UC-08-ban-nhap-dat-hang.sql) trước khi bật Backend mới. Kiểm tra bằng `SHOW CREATE TABLE ban_nhap_dat_hang;`. API-22 cần bảng này ngay cả khi khách chưa lưu nháp.
 
+Nếu bảng đã có, kiểm tra khóa ngoại từ `ban_nhap_dat_hang.ma_nguoi_dung` tới `nguoi_dung.ma_nguoi_dung`. Nếu đã có `ON DELETE CASCADE`, bỏ qua bước này. Với `NO ACTION` hoặc `RESTRICT`, dừng Backend, sao lưu rồi chạy [SQL đổi khóa ngoại](migrations/UC-08-khoa-ngoai-ban-nhap.sql) bằng MySQL CLI hoặc Workbench. Cần quyền sửa bảng, tạo, gọi và xóa thủ tục. Tên `qtv_uc08_draft_owner_fk` dành riêng cho tệp này. Giữ kiểm tra khóa ngoại bật và kiểm tra lại bằng `SHOW CREATE TABLE ban_nhap_dat_hang;`.
+
+Chỉ khi xóa thành công bản ghi người dùng thì MySQL mới xóa bản nháp của tài khoản đó. Khóa tài khoản không xóa bản nháp. Thời hạn 12 giờ vẫn áp dụng. Giữ nguyên các khóa bảo vệ đơn hàng và thanh toán.
+
 Bản nháp hết hạn sau 12 giờ. API ngừng trả dữ liệu ngay khi hết hạn. Tác vụ dọn dữ liệu chạy mỗi 15 phút khi Backend hoạt động ngoài môi trường test. Không dùng thông tin cá nhân trong bản nháp để làm dữ liệu mẫu hoặc báo cáo.
 
 ### UC-08. Phân bổ quà theo điểm giao
