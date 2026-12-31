@@ -1,0 +1,9 @@
+services:
+  backend:
+    networks: [outbound]
+    environment:
+      PAYOS_CLIENT_ID: ${PAYOS_CLIENT_ID:?}
+      PAYOS_API_KEY: ${PAYOS_API_KEY:?}
+      PAYOS_CHECKSUM_KEY: ${PAYOS_CHECKSUM_KEY:?}
+networks:
+  outbound: {}

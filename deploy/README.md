@@ -1,5 +1,7 @@
 # Cập nhật bản demo Quà Tặng Việt trên Azure
 
+Xem [cách thay khóa và bật từng dịch vụ](dich-vu.md) trước khi kết nối Cloudinary, Brevo, PayOS hoặc DeepSeek. Bản mặc định không gọi các dịch vụ này.
+
 Đặt `SITE=quatangviet.tech` trong `~/qtv-demo/.env`. Caddy chuyển www và địa chỉ sslip.io cũ về tên miền chính, giữ nguyên đường dẫn. Nếu chuyển VPS, kiểm tra lại địa chỉ sslip.io trong Caddyfile trước khi phát hành.
 
 Bộ cấu hình này dùng cho VPS đã có MySQL và Docker Compose. Khi cập nhật, giữ nguyên dự án Compose `qtv-demo`, volume `qtv-demo_mysql` và tệp `~/qtv-demo/.env`. Không chạy trên database trống. Hibernate chỉ kiểm tra cấu trúc. Nếu cần đổi bảng, sao lưu và chạy migration đã kiểm thử trước khi phát hành.

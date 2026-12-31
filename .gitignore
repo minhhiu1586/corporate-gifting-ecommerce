@@ -12,6 +12,7 @@ coverage/
 
 # Environment & Secrets
 /qtv-release.tar.gz
+/deploy/private/
 .env
 .env.local
 .env.*.local

@@ -1,7 +1,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 test -s .env
-compose=(sudo -n docker compose -p qtv-demo)
+compose=(bash compose.sh)
 "${compose[@]}" config -q
 sudo -n docker volume inspect qtv-demo_mysql >/dev/null
 "${compose[@]}" build frontend

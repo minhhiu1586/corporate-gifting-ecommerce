@@ -165,3 +165,7 @@ Giải thích cách phân loại hộp quà theo nhóm người nhận, cách d�
 ## 01/01/2027. Đổi tên miền Azure
 
 Đã chuyển website sang https://quatangviet.tech. Trang chủ, đăng nhập, Studio và API sản phẩm trả HTTP 200. Đã kiểm tra HTTPS, CORS và chuyển hướng 308 từ www và sslip.io. Giữ nguyên MySQL. Chưa thử tạo và quét QR mới.
+
+## 01/01/2027. Bước 18.2, chuẩn bị kết nối dịch vụ
+
+Đã thử cấu hình Compose với khóa giả trên VPS cho sáu trường hợp và kiểm tra lỗi thiếu khóa Brevo. Xem [hướng dẫn thay khóa](../../deploy/dich-vu.md). Chưa phát hành cấu hình mới hoặc gọi dịch vụ thật.

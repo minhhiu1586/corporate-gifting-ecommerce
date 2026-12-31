@@ -1,0 +1,17 @@
+services:
+  backend:
+    networks: [outbound]
+    environment:
+      AI_MODEL: ${AI_MODEL:?}
+      AI_API_KEY: ${AI_API_KEY:?}
+      APP_CHATBOT_DAILYLIMIT: ${AI_DAILY_LIMIT:?}
+      AI_PROVIDER_DAILY_LIMIT: ${AI_PROVIDER_DAILY_LIMIT:?}
+      AI_PROVIDER: modelapi
+      AI_BASE_URL: https://modelapi.vn/v1
+      AI_PROVIDER_QUOTA_FILE: /quota/provider.calls
+    volumes:
+      - quota:/quota
+volumes:
+  quota:
+networks:
+  outbound: {}

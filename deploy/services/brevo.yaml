@@ -1,0 +1,8 @@
+services:
+  backend:
+    networks: [outbound]
+    environment:
+      BREVO_API_KEY: ${BREVO_API_KEY:?}
+      BREVO_SENDER_EMAIL: ${BREVO_SENDER_EMAIL:?}
+networks:
+  outbound: {}
