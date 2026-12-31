@@ -3,7 +3,8 @@ import type { TokenResponse } from "@/types/auth";
 
 const RAW_API_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api/v1";
-const API_BASE_URL = RAW_API_URL.replace(/\/+$/, "");
+export const API_BASE_URL = RAW_API_URL.replace(/\/+$/, "");
+const API_ORIGIN = API_BASE_URL.replace(/\/api\/v1$/i, "").replace(/\/+$/, "");
 
 const NO_REFRESH_PATHS: ReadonlyArray<string> = [
   "/auth/login",
@@ -327,4 +328,92 @@ export async function apiGetWithMeta<T, M = Record<string, unknown>>(
     meta: (response.meta as M | undefined) ?? null,
     message: response.message,
   };
+}
+
+async function apiUploadInternal<T>(
+  path: string,
+  formData: FormData,
+  hasRetriedAfterRefresh: boolean
+): Promise<T> {
+  // Không tự set Content-Type để trình duyệt tự gắn boundary cho multipart/form-data
+  const headers: Record<string, string> = {};
+
+  if (accessTokenMemory) {
+    headers["Authorization"] = `Bearer ${accessTokenMemory}`;
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(buildUrl(path), {
+      method: "POST",
+      headers,
+      credentials: "include",
+      body: formData,
+    });
+  } catch {
+    throw new ApiClientError(
+      0,
+      "NETWORK_ERROR",
+      "Không thể kết nối tới máy chủ để tải tệp lên. Vui lòng kiểm tra kết nối mạng."
+    );
+  }
+
+  if (
+    response.status === 401 &&
+    !hasRetriedAfterRefresh &&
+    !shouldSkipAutoRefresh(path)
+  ) {
+    await refreshAccessTokenSingleFlight({ notifyOnFailure: true });
+    return apiUploadInternal<T>(path, formData, true);
+  }
+
+  const payload = await parseJsonSafely(response);
+
+  if (!response.ok) {
+    throw createErrorFromResponse(response.status, payload);
+  }
+
+  if (!isApiSuccessResponse<T>(payload)) {
+    throw new ApiClientError(
+      response.status,
+      "INVALID_RESPONSE_FORMAT",
+      "Định dạng phản hồi từ máy chủ không hợp lệ."
+    );
+  }
+
+  return payload.data;
+}
+
+export async function apiUpload<T>(
+  path: string,
+  formData: FormData
+): Promise<T> {
+  return apiUploadInternal<T>(path, formData, false);
+}
+
+export function resolveMediaUrl(
+  url: string | null | undefined
+): string | null {
+  if (!url) {
+    return null;
+  }
+
+  const trimmed = url.trim();
+  if (trimmed.length === 0) {
+    return null;
+  }
+
+  if (/^(https?:\/\/|data:|blob:)/i.test(trimmed)) {
+    return trimmed;
+  }
+
+  if (trimmed.startsWith("//")) {
+    return trimmed;
+  }
+
+  if (trimmed.startsWith("/")) {
+    return `${API_ORIGIN}${trimmed}`;
+  }
+
+  return trimmed;
 }
