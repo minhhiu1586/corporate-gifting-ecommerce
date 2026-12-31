@@ -67,6 +67,27 @@ function buildProductsQueryString(params: ProductQueryParams): string {
   return query ? `?${query}` : "";
 }
 
+function extractProductItems(data: unknown): ProductListResponse["items"] {
+  if (Array.isArray(data)) {
+    return data as ProductListResponse["items"];
+  }
+  if (typeof data === "object" && data !== null) {
+    const record = data as Record<string, unknown>;
+    if (Array.isArray(record.items)) {
+      return record.items as ProductListResponse["items"];
+    }
+    if (
+      typeof record.data === "object" &&
+      record.data !== null &&
+      Array.isArray((record.data as Record<string, unknown>).items)
+    ) {
+      return (record.data as Record<string, unknown>)
+        .items as ProductListResponse["items"];
+    }
+  }
+  return [];
+}
+
 function normalizePaginationMeta(
   rawMeta: Partial<PaginationMeta> | null,
   fallbackPage: number,
@@ -138,7 +159,7 @@ export const catalogService = {
       Partial<PaginationMeta>
     >(`/products${query}`, { includeAuth: false });
 
-    const items = Array.isArray(result.data?.items) ? result.data.items : [];
+    const items = extractProductItems(result.data);
     const meta = normalizePaginationMeta(result.meta, page, limit, items.length);
 
     return { items, meta };
