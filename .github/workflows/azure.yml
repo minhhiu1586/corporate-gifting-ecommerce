@@ -1,0 +1,64 @@
+name: Kiểm thử và triển khai Azure
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main, 'feature/**', 'fix/**']
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Cập nhật VPS demo
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -B -f src/backend/pom.xml clean verify
+      - run: bash deploy/package.sh
+      - name: Kiểm tra Compose và build Next.js
+        env:
+          SITE: example.org
+          DB_PASS: placeholder
+          ROOT_PASS: placeholder
+          JWT_SECRET: placeholder
+        run: |
+          mkdir release
+          tar xzf qtv-release.tar.gz -C release
+          cd release
+          docker compose config -q
+          docker compose build frontend
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: qtv-release
+          path: qtv-release.tar.gz
+          retention-days: 3
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
+    needs: build
+    environment: azure-demo
+    concurrency: qtv-azure-demo
+    runs-on: [self-hosted, linux, qtv-deploy]
+    timeout-minutes: 25
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: qtv-release
+          path: ${{ runner.temp }}/qtv-${{ github.run_id }}
+      - name: Cập nhật VPS và kiểm tra HTTPS
+        env:
+          RELEASE: ${{ runner.temp }}/qtv-${{ github.run_id }}/qtv-release.tar.gz
+        run: |
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes qtv-server 'set -eu; cd ~/qtv-demo; test -s .env; mkdir -p releases; cd "$(mktemp -d releases/build.XXXXXXXX)"; tar xzf -; ln -s ../../.env .env; bash release.sh' < "$RELEASE"

@@ -155,3 +155,6 @@ Giải thích cách phân loại hộp quà theo nhóm người nhận, cách d�
 ## 31/12/2026. Bước 17.1 đến 17.5
 
 Đã lưu [minh chứng Backend](../../results/README.md) cho M7.1. JUnit đạt 535/535. MySQL riêng đạt 61 ca chạy lại và một ca đo bổ sung. Đã kiểm tra quyền truy cập, đo 150 lượt trên ba API và đối chiếu I.3.3, I.7. Còn kiểm tra trên môi trường triển khai và viết báo cáo.
+## 31/12/2026. Triển khai Azure
+
+Đã kiểm tra bản demo sau khi bật lại VPS. Thêm cấu hình Docker và [hướng dẫn cập nhật](../../deploy/README.md). JUnit đạt 535/535. Đã kiểm tra gói phát hành, Bash, YAML và Compose tại máy cá nhân. Chưa chạy workflow trên GitHub hoặc thay bản đang phục vụ.
