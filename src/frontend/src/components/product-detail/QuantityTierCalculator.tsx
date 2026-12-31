@@ -3,8 +3,12 @@
 import { useMemo, useState } from "react";
 import { StoreLink as Link } from "@/components/layout/StoreLink";
 import {
+  AlertCircle,
   AlertTriangle,
+  ArrowRight,
   CheckCircle2,
+  Loader2,
+  LogIn,
   Minus,
   Palette,
   Plus,
@@ -12,12 +16,16 @@ import {
 } from "lucide-react";
 import { QuantityDiscountTable } from "@/components/product-detail/QuantityDiscountTable";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
+import { ApiClientError, getFriendlyErrorMessage } from "@/lib/api-client";
+import { dispatchCartUpdated } from "@/lib/cart-events";
 import {
   calculateTierPricing,
   formatVnd,
   FREE_PREMIUM_THRESHOLD_VND,
 } from "@/lib/catalog-utils";
 import { cn } from "@/lib/utils";
+import { addCartItem } from "@/services/cart-service";
 import type {
   ProductSummaryResponse,
   QuantityDiscountDto,
@@ -29,17 +37,27 @@ interface QuantityTierCalculatorProps {
   onQuickAddToCart?: (product: ProductSummaryResponse, quantity: number) => void;
 }
 
+type AddToCartFeedback =
+  | { kind: "success"; message: string }
+  | { kind: "auth_required"; message: string }
+  | { kind: "error"; message: string };
+
 export function QuantityTierCalculator({
   product,
   tiers,
   onQuickAddToCart,
 }: QuantityTierCalculatorProps) {
+  const { user, isAuthenticated, isLoading: isAuthLoading } = useAuth();
+
   const [quantity, setQuantity] = useState<number>(1);
   const [quantityText, setQuantityText] = useState<string>("1");
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [feedback, setFeedback] = useState<AddToCartFeedback | null>(null);
 
   const isOutOfStock = product.tonKho <= 0;
   const exceedsStock = !isOutOfStock && quantity > product.tonKho;
-  const invalidQuantity = !/^[1-9]\d*$/.test(quantityText) ||
+  const invalidQuantity =
+    !/^[1-9]\d*$/.test(quantityText) ||
     !Number.isSafeInteger(Number(quantityText) * product.giaCoBan);
   const blocked = isOutOfStock || exceedsStock || invalidQuantity;
 
@@ -63,6 +81,7 @@ export function QuantityTierCalculator({
       Number.isFinite(nextQty) && nextQty >= 1 ? Math.floor(nextQty) : 1;
     setQuantity(normalized);
     setQuantityText(String(normalized));
+    setFeedback(null);
   };
 
   const handleInputChange = (raw: string) => {
@@ -70,13 +89,57 @@ export function QuantityTierCalculator({
     const parsed = Number(raw);
     if (!Number.isSafeInteger(parsed * product.giaCoBan)) return;
     setQuantityText(raw);
+    setFeedback(null);
     if (parsed >= 1) setQuantity(parsed);
   };
 
   const handleInputBlur = () => applyQuantity(Number(quantityText));
 
-  const handleQuickAddClick = () => {
-    if (!blocked) onQuickAddToCart?.(product, quantity);
+  const handleAddToCart = async () => {
+    if (blocked || isSubmitting) {
+      return;
+    }
+
+    setFeedback(null);
+
+    if (!isAuthLoading && (!isAuthenticated || !user)) {
+      setFeedback({
+        kind: "auth_required",
+        message: "Vui lòng đăng nhập để thêm hộp quà vào giỏ hàng.",
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const res = await addCartItem({
+        maHopQua: product.maHopQua,
+        maThietKe: null,
+        soLuong: quantity,
+      });
+
+      dispatchCartUpdated(res.tongSoLuongGio);
+      onQuickAddToCart?.(product, quantity);
+
+      setFeedback({
+        kind: "success",
+        message: `Đã thêm ${quantity.toLocaleString("vi-VN")} hộp vào giỏ hàng (tổng ${res.tongSoLuongGio.toLocaleString("vi-VN")} hộp trong giỏ).`,
+      });
+    } catch (error: unknown) {
+      if (error instanceof ApiClientError && error.status === 401) {
+        setFeedback({
+          kind: "auth_required",
+          message: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập để tiếp tục.",
+        });
+      } else {
+        setFeedback({
+          kind: "error",
+          message: getFriendlyErrorMessage(error),
+        });
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const studioHref = `/studio?product=${encodeURIComponent(product.duongDanSlug)}&qty=${quantity}`;
@@ -111,7 +174,7 @@ export function QuantityTierCalculator({
             <button
               type="button"
               onClick={() => applyQuantity(quantity - 1)}
-              disabled={quantity <= 1 || isOutOfStock}
+              disabled={quantity <= 1 || isOutOfStock || isSubmitting}
               aria-label="Giảm số lượng"
               className="flex h-10 w-10 items-center justify-center rounded-l-xl text-ink transition hover:bg-page disabled:cursor-not-allowed disabled:opacity-40"
             >
@@ -123,7 +186,7 @@ export function QuantityTierCalculator({
               type="text"
               inputMode="numeric"
               value={quantityText}
-              disabled={isOutOfStock}
+              disabled={isOutOfStock || isSubmitting}
               onChange={(event) => handleInputChange(event.target.value)}
               onBlur={handleInputBlur}
               aria-label="Số lượng hộp quà"
@@ -133,7 +196,7 @@ export function QuantityTierCalculator({
             <button
               type="button"
               onClick={() => applyQuantity(quantity + 1)}
-              disabled={isOutOfStock || quantity >= product.tonKho}
+              disabled={isOutOfStock || quantity >= product.tonKho || isSubmitting}
               aria-label="Tăng số lượng"
               className="flex h-10 w-10 items-center justify-center rounded-r-xl text-ink transition hover:bg-page disabled:cursor-not-allowed disabled:opacity-40"
             >
@@ -148,7 +211,9 @@ export function QuantityTierCalculator({
                 <button
                   key={milestone}
                   type="button"
-                  disabled={isOutOfStock || milestone > product.tonKho}
+                  disabled={
+                    isOutOfStock || milestone > product.tonKho || isSubmitting
+                  }
                   onClick={() => applyQuantity(milestone)}
                   className={cn(
                     "rounded-lg border px-2.5 py-1 text-xs font-semibold transition disabled:opacity-40",
@@ -198,7 +263,9 @@ export function QuantityTierCalculator({
           </div>
 
           <div className="flex items-baseline justify-between">
-            <span className="font-semibold text-ink">Tạm tính ({quantity} hộp):</span>
+            <span className="font-semibold text-ink">
+              Tạm tính ({quantity} hộp):
+            </span>
             <span className="font-mono text-2xl font-bold text-primary">
               {formatVnd(pricing.subtotal)}
             </span>
@@ -232,7 +299,9 @@ export function QuantityTierCalculator({
           blocked ? (
             <Button type="button" size="lg" disabled className="w-full">
               <Palette className="h-4 w-4" aria-hidden="true" />
-              <span>{isOutOfStock ? "Tạm hết hàng" : "Vui lòng chỉnh lại số lượng"}</span>
+              <span>
+                {isOutOfStock ? "Tạm hết hàng" : "Vui lòng chỉnh lại số lượng"}
+              </span>
             </Button>
           ) : (
             <Link
@@ -257,14 +326,87 @@ export function QuantityTierCalculator({
           type="button"
           variant="outline"
           size="lg"
-          disabled={blocked || !onQuickAddToCart}
-          onClick={handleQuickAddClick}
+          disabled={blocked || isSubmitting}
+          onClick={() => void handleAddToCart()}
           className="w-full border-border bg-surface font-semibold text-ink hover:border-primary hover:bg-page"
         >
-          <ShoppingCart className="h-4 w-4" aria-hidden="true" />
-          <span>{onQuickAddToCart ? "Thêm nhanh vào giỏ hàng" : "Giỏ hàng sắp ra mắt"}</span>
+          {isSubmitting ? (
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <ShoppingCart className="h-4 w-4" aria-hidden="true" />
+          )}
+          <span>
+            {isSubmitting
+              ? "Đang thêm vào giỏ hàng..."
+              : isOutOfStock
+                ? "Tạm hết hàng"
+                : "Thêm vào giỏ hàng"}
+          </span>
         </Button>
 
+        {/* Thông báo inline sau khi bấm Thêm vào giỏ hàng */}
+        {feedback?.kind === "success" ? (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-900"
+          >
+            <div className="flex items-center gap-2 font-medium">
+              <CheckCircle2
+                className="h-4 w-4 shrink-0 text-emerald-600"
+                aria-hidden="true"
+              />
+              <span>{feedback.message}</span>
+            </div>
+            <Link
+              href="/cart"
+              className={cn(
+                buttonVariants({ size: "sm" }),
+                "h-8 bg-primary px-3 text-xs font-semibold text-white hover:opacity-95"
+              )}
+            >
+              <span>Xem giỏ hàng</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        ) : null}
+
+        {feedback?.kind === "auth_required" ? (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950"
+          >
+            <div className="flex items-center gap-2 font-medium">
+              <AlertTriangle
+                className="h-4 w-4 shrink-0 text-amber-700"
+                aria-hidden="true"
+              />
+              <span>{feedback.message}</span>
+            </div>
+            <Link
+              href="/login"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "h-8 border-amber-400 bg-white px-3 text-xs font-semibold text-amber-950 hover:bg-amber-100"
+              )}
+            >
+              <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Đăng nhập</span>
+            </Link>
+          </div>
+        ) : null}
+
+        {feedback?.kind === "error" ? (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800"
+          >
+            <AlertCircle
+              className="mt-0.5 h-4 w-4 shrink-0 text-red-600"
+              aria-hidden="true"
+            />
+            <span>{feedback.message}</span>
+          </div>
+        ) : null}
       </div>
 
       {/* Thanh CTA cố định dưới đáy trên Mobile (< 768px) */}
@@ -294,12 +436,22 @@ export function QuantityTierCalculator({
             <Button
               type="button"
               size="default"
-              disabled={blocked || !onQuickAddToCart}
-              onClick={handleQuickAddClick}
+              disabled={blocked || isSubmitting}
+              onClick={() => void handleAddToCart()}
               className="shrink-0 bg-primary text-white"
             >
-              <ShoppingCart className="h-4 w-4" aria-hidden="true" />
-              <span>{isOutOfStock ? "Hết hàng" : onQuickAddToCart ? "Thêm vào giỏ" : "Sắp ra mắt"}</span>
+              {isSubmitting ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <ShoppingCart className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>
+                {isOutOfStock
+                  ? "Hết hàng"
+                  : isSubmitting
+                    ? "Đang thêm..."
+                    : "Thêm vào giỏ"}
+              </span>
             </Button>
           )}
         </div>

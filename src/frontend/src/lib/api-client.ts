@@ -19,12 +19,19 @@ let onUnauthorizedCallback: (() => void) | null = null;
 export class ApiClientError extends Error {
   public readonly status: number;
   public readonly code: string;
+  public readonly fields?: Record<string, string>;
 
-  constructor(status: number, code: string, message: string) {
+  constructor(
+    status: number,
+    code: string,
+    message: string,
+    fields?: Record<string, string>
+  ) {
     super(message);
     this.name = "ApiClientError";
     this.status = status;
     this.code = code;
+    this.fields = fields;
     Object.setPrototypeOf(this, ApiClientError.prototype);
   }
 }
@@ -65,6 +72,26 @@ function shouldSkipAutoRefresh(endpoint: string): boolean {
 
 function isObjectRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
+}
+
+function extractErrorFields(
+  value: unknown
+): Record<string, string> | undefined {
+  if (!isObjectRecord(value) || !isObjectRecord(value.fields)) {
+    return undefined;
+  }
+
+  const fields: Record<string, string> = {};
+  let hasEntry = false;
+
+  for (const [key, fieldValue] of Object.entries(value.fields)) {
+    if (typeof fieldValue === "string" && fieldValue.trim().length > 0) {
+      fields[key] = fieldValue.trim();
+      hasEntry = true;
+    }
+  }
+
+  return hasEntry ? fields : undefined;
 }
 
 function isApiErrorResponse(value: unknown): value is ApiErrorResponse {
@@ -170,7 +197,13 @@ function createErrorFromResponse(
       payload.error.code,
       payload.error.message
     );
-    return new ApiClientError(status, payload.error.code, friendlyMessage);
+    const fields = extractErrorFields(payload.error);
+    return new ApiClientError(
+      status,
+      payload.error.code,
+      friendlyMessage,
+      fields
+    );
   }
 
   const fallbackCode = `HTTP_${status}`;

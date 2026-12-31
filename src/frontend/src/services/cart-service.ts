@@ -1,4 +1,5 @@
 import { apiRequest } from "@/lib/api-client";
+import { dispatchCartUpdated } from "@/lib/cart-events";
 import type {
   CartItemAddRequest,
   CartItemMutationResponse,
@@ -28,6 +29,7 @@ export async function addCartItem(
     includeAuth: true,
   });
 
+  dispatchCartUpdated(response.data.tongSoLuongGio);
   return response.data;
 }
 
@@ -44,6 +46,7 @@ export async function updateCartItem(
     }
   );
 
+  dispatchCartUpdated();
   return response.data;
 }
 
@@ -53,6 +56,7 @@ export async function deleteCartItem(id: number): Promise<DeleteResponse> {
     includeAuth: true,
   });
 
+  dispatchCartUpdated();
   return response.data;
 }
 
