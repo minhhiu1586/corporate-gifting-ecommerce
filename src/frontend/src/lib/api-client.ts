@@ -391,6 +391,52 @@ export async function apiUpload<T>(
   return apiUploadInternal<T>(path, formData, false);
 }
 
+async function apiDownloadBlobInternal(
+  path: string,
+  hasRetriedAfterRefresh: boolean
+): Promise<Blob> {
+  const headers: Record<string, string> = {};
+
+  if (accessTokenMemory) {
+    headers["Authorization"] = `Bearer ${accessTokenMemory}`;
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(buildUrl(path), {
+      method: "GET",
+      headers,
+      credentials: "include",
+    });
+  } catch {
+    throw new ApiClientError(
+      0,
+      "NETWORK_ERROR",
+      "Không thể kết nối tới máy chủ để tải tệp. Vui lòng kiểm tra kết nối mạng."
+    );
+  }
+
+  if (
+    response.status === 401 &&
+    !hasRetriedAfterRefresh &&
+    !shouldSkipAutoRefresh(path)
+  ) {
+    await refreshAccessTokenSingleFlight({ notifyOnFailure: true });
+    return apiDownloadBlobInternal(path, true);
+  }
+
+  if (!response.ok) {
+    const payload = await parseJsonSafely(response);
+    throw createErrorFromResponse(response.status, payload);
+  }
+
+  return await response.blob();
+}
+
+export async function apiDownloadBlob(path: string): Promise<Blob> {
+  return apiDownloadBlobInternal(path, false);
+}
+
 export function resolveMediaUrl(
   url: string | null | undefined
 ): string | null {

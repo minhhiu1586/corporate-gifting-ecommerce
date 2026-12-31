@@ -1,19 +1,13 @@
-import { apiRequest } from "@/lib/api-client";
+import { addCartItem } from "@/services/cart-service";
+import type {
+  CartItemAddRequest,
+  CartItemMutationResponse,
+} from "@/types/cart";
 
-export interface CartItemAddRequest {
-  maHopQua: number;
-  maThietKe?: number | null;
-  soLuong: number;
-}
+export type { CartItemAddRequest, CartItemMutationResponse };
 
 export async function addItemToCart(
   payload: CartItemAddRequest
-): Promise<unknown> {
-  const response = await apiRequest<unknown>("/cart", {
-    method: "POST",
-    body: payload,
-    includeAuth: true,
-  });
-
-  return response.data;
+): Promise<CartItemMutationResponse> {
+  return addCartItem(payload);
 }
