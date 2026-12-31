@@ -1,0 +1,67 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: qtv
+      MYSQL_USER: qtv
+      MYSQL_PASSWORD: ${DB_PASS:?}
+      MYSQL_ROOT_PASSWORD: ${ROOT_PASS:?}
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - mysql:/var/lib/mysql
+    networks: [private]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+      retries: 30
+  backend:
+    image: eclipse-temurin:21-jre
+    restart: unless-stopped
+    networks: [private]
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./backend.jar:/app.jar:ro
+    command: java -Xmx512m -jar /app.jar
+    environment:
+      TZ: Asia/Ho_Chi_Minh
+      SPRING_PROFILES_ACTIVE: demo
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/qtv?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh
+      SPRING_DATASOURCE_USERNAME: qtv
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASS:?}
+      JWT_SECRET: ${JWT_SECRET:?}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: ${DDL:-validate}
+      SPRINGDOC_API_DOCS_ENABLED: "false"
+      SPRINGDOC_SWAGGER_UI_ENABLED: "false"
+      APP_COOKIE_SECURE: "true"
+      APP_CHATBOT_DAILYLIMIT: "0"
+      AI_PROVIDER_DAILY_LIMIT: "0"
+      APP_CORS_ALLOWEDORIGINS: https://${SITE}
+      APP_FRONTEND_BASEURL: https://${SITE}
+      APP_PAYOS_RETURNURL: https://${SITE}/
+      APP_PAYOS_CANCELURL: https://${SITE}/
+  frontend:
+    build:
+      context: ./src/frontend
+      args:
+        SITE: ${SITE}
+    networks: [private]
+    restart: unless-stopped
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    networks: [private, default]
+    ports: ["80:80", "443:443"]
+    environment:
+      SITE: ${SITE}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+networks:
+  private:
+    internal: true
+volumes:
+  mysql:
+  certificates:
