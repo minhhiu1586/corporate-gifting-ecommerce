@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Button, buttonVariants } from "@/components/ui/button";
 import {
   useCallback,
   useEffect,
@@ -22,6 +21,7 @@ import {
   Loader2,
   PenTool,
   Redo2,
+  RefreshCw,
   RotateCcw,
   Save,
   ShoppingCart,
@@ -33,7 +33,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -50,6 +50,8 @@ import {
   type StudioZoomLevel,
 } from "@/components/studio/CardCanvasStage";
 import { DesignResultModal } from "@/components/studio/DesignResultModal";
+import { PremiumUpgradeModal } from "@/components/studio/PremiumUpgradeModal";
+import { SavedDesignsTab } from "@/components/studio/SavedDesignsTab";
 import { SignaturePadModal } from "@/components/studio/SignaturePadModal";
 import { useAuth } from "@/contexts/AuthContext";
 import {
@@ -98,10 +100,11 @@ export interface StudioWorkbenchProps {
 
 interface StudioGiftBoxOption {
   maHopQua: number;
-  slug: string;
+  duongDanSlug: string;
   tenHopQua: string;
   giaBan: number | null;
   choPhepCaNhanHoa: boolean;
+  trangThai: string | null;
   dipLe: string | null;
 }
 
@@ -145,29 +148,63 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function readPositiveNumber(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value) && value > 0) {
+    return value;
+  }
+  if (typeof value === "string" && value.trim().length > 0) {
+    const parsed = Number(value.trim());
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return parsed;
+    }
+  }
+  return null;
+}
+
+function readNonEmptyString(
+  record: Record<string, unknown>,
+  keys: ReadonlyArray<string>
+): string | null {
+  for (const key of keys) {
+    const value = record[key];
+    if (typeof value === "string" && value.trim().length > 0) {
+      return value.trim();
+    }
+  }
+  return null;
+}
+
 function normalizeGiftBoxOption(raw: unknown): StudioGiftBoxOption | null {
   if (!isPlainRecord(raw)) {
     return null;
   }
 
-  const maHopQua =
-    typeof raw.maHopQua === "number" && Number.isFinite(raw.maHopQua)
-      ? raw.maHopQua
-      : null;
-  const slug =
-    typeof raw.slug === "string" && raw.slug.trim().length > 0
-      ? raw.slug.trim()
-      : null;
-  const tenHopQua =
-    typeof raw.tenHopQua === "string" && raw.tenHopQua.trim().length > 0
-      ? raw.tenHopQua.trim()
-      : null;
+  // Hỗ trợ cả đối tượng hộp quà phẳng lẫn DTO chi tiết có bọc { hopQua: { ... } }
+  const target: Record<string, unknown> = isPlainRecord(raw.hopQua)
+    ? raw.hopQua
+    : raw;
 
-  if (maHopQua === null || slug === null || tenHopQua === null) {
+  const maHopQua = readPositiveNumber(target.maHopQua);
+  const tenHopQua = readNonEmptyString(target, ["tenHopQua", "ten"]);
+
+  if (maHopQua === null || tenHopQua === null) {
     return null;
   }
 
-  const priceCandidates = [raw.giaBan, raw.giaCoBan, raw.giaGoc, raw.gia];
+  const duongDanSlug =
+    readNonEmptyString(target, ["duongDanSlug", "slug"]) ??
+    readNonEmptyString(raw, ["duongDanSlug", "slug"]) ??
+    "";
+
+  const priceCandidates = [
+    target.giaBan,
+    target.giaCoBan,
+    target.giaNiemYet,
+    target.giaGoc,
+    target.gia,
+    raw.giaBan,
+    raw.giaCoBan,
+  ];
   let giaBan: number | null = null;
   for (const candidate of priceCandidates) {
     if (typeof candidate === "number" && Number.isFinite(candidate)) {
@@ -176,22 +213,31 @@ function normalizeGiftBoxOption(raw: unknown): StudioGiftBoxOption | null {
     }
   }
 
-  const choPhepCaNhanHoa =
-    typeof raw.choPhepCaNhanHoa === "boolean" ? raw.choPhepCaNhanHoa : true;
+  const choPhepCaNhanHoa = target.choPhepCaNhanHoa === true;
 
+  const trangThai = readNonEmptyString(target, ["trangThai", "status"]);
   const dipLe =
-    typeof raw.dipLe === "string" && raw.dipLe.trim().length > 0
-      ? raw.dipLe.trim()
-      : null;
+    readNonEmptyString(target, ["dipLe"]) ?? readNonEmptyString(raw, ["dipLe"]);
 
   return {
     maHopQua,
-    slug,
+    duongDanSlug,
     tenHopQua,
     giaBan,
     choPhepCaNhanHoa,
+    trangThai,
     dipLe,
   };
+}
+
+function isEligibleCustomizableGiftBox(item: StudioGiftBoxOption): boolean {
+  if (item.choPhepCaNhanHoa !== true) {
+    return false;
+  }
+  if (item.trangThai !== null) {
+    return item.trangThai.trim().toUpperCase() === "ACTIVE";
+  }
+  return true;
 }
 
 function cloneCanvasState(state: StudioCanvasState): StudioCanvasState {
@@ -241,6 +287,9 @@ export function StudioWorkbench({
   const [premiumStatus, setPremiumStatus] = useState<PremiumStatus | null>(null);
   const [isLoadingInitial, setIsLoadingInitial] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [productsFetchError, setProductsFetchError] = useState<string | null>(
+    null
+  );
 
   // Bộ lọc mẫu thiệp
   const [occasionFilter, setOccasionFilter] = useState<string>("all");
@@ -270,10 +319,13 @@ export function StudioWorkbench({
   const [duongDanVideo, setDuongDanVideo] = useState<string>("");
   const [nhacNenUrl, setNhacNenUrl] = useState<string>("");
 
-  // Upload logo & Modal chữ ký
+  // Upload logo & Modal chữ ký / Premium
   const [isUploadingLogo, setIsUploadingLogo] = useState<boolean>(false);
   const [logoError, setLogoError] = useState<string | null>(null);
   const [signatureModalOpen, setSignatureModalOpen] = useState<boolean>(false);
+  const [premiumModalOpen, setPremiumModalOpen] = useState<boolean>(false);
+  const [savedDesignsRefreshKey, setSavedDesignsRefreshKey] =
+    useState<number>(0);
 
   // Lưu thiết kế & Modal kết quả
   const [isSaving, setIsSaving] = useState<boolean>(false);
@@ -284,7 +336,6 @@ export function StudioWorkbench({
     null
   );
   const [authWarningVisible, setAuthWarningVisible] = useState<boolean>(false);
-  const [premiumSlotHint, setPremiumSlotHint] = useState<boolean>(false);
 
   const [resultModalOpen, setResultModalOpen] = useState<boolean>(false);
   const [savedResult, setSavedResult] = useState<DesignCreateResponse | null>(
@@ -293,87 +344,162 @@ export function StudioWorkbench({
   const [resultAddedToCart, setResultAddedToCart] = useState<boolean>(false);
   const [resultCartError, setResultCartError] = useState<string | null>(null);
 
-  // Nạp danh sách hộp quà cá nhân hóa, mẫu thiệp và sản phẩm theo slug
-  useEffect(() => {
-    let active = true;
+  const loadStudioBootstrap = useCallback(async () => {
+    setIsLoadingInitial(true);
+    setLoadError(null);
+    setProductsFetchError(null);
+    setNonCustomizableWarning(null);
 
-    async function loadStudioBootstrap(): Promise<void> {
-      setIsLoadingInitial(true);
-      setLoadError(null);
+    const normalizedSlugParam = initialProductSlug?.trim().toLowerCase() ?? "";
 
-      try {
-        const [productsPage, templateList] = await Promise.all([
-          catalogService.getProducts({ customizable: true, limit: 24 }),
-          getCardTemplates(),
-        ]);
+    const fetchCustomizableBoxes = async (): Promise<StudioGiftBoxOption[]> => {
+      const primaryPage = await catalogService.getProducts({
+        customizable: true,
+        limit: 12,
+      });
 
-        if (!active) {
-          return;
-        }
+      let eligibleBoxes = primaryPage.items
+        .map((item) => normalizeGiftBoxOption(item))
+        .filter((item): item is StudioGiftBoxOption => item !== null)
+        .filter(isEligibleCustomizableGiftBox);
 
-        const normalizedBoxes = productsPage.items
+      if (eligibleBoxes.length === 0) {
+        const fallbackPage = await catalogService.getProducts({ limit: 12 });
+        eligibleBoxes = fallbackPage.items
           .map((item) => normalizeGiftBoxOption(item))
-          .filter((item): item is StudioGiftBoxOption => item !== null);
+          .filter((item): item is StudioGiftBoxOption => item !== null)
+          .filter(isEligibleCustomizableGiftBox);
+      }
 
-        let initialSelectedId: number | null =
-          normalizedBoxes.length > 0 ? normalizedBoxes[0].maHopQua : null;
+      return eligibleBoxes;
+    };
 
-        if (initialProductSlug && initialProductSlug.trim().length > 0) {
-          try {
-            const productDetail = await catalogService.getProductBySlug(
-              initialProductSlug.trim()
-            );
-            if (!active) {
-              return;
-            }
-            const parsedDetail = normalizeGiftBoxOption(productDetail);
-            if (parsedDetail) {
-              if (!parsedDetail.choPhepCaNhanHoa) {
-                setNonCustomizableWarning(parsedDetail);
-              } else {
-                setNonCustomizableWarning(null);
-                const exists = normalizedBoxes.some(
-                  (box) => box.maHopQua === parsedDetail.maHopQua
-                );
-                if (!exists) {
-                  normalizedBoxes.unshift(parsedDetail);
-                }
-                initialSelectedId = parsedDetail.maHopQua;
-              }
-            }
-          } catch {
-            // Không chặn studio nếu slug không tồn tại, giữ fallback hộp quà đầu tiên
-          }
+    const fetchProductBySlugTask =
+      async (): Promise<StudioGiftBoxOption | null> => {
+        if (normalizedSlugParam.length === 0 || !initialProductSlug) {
+          return null;
         }
+        const detail = await catalogService.getProductBySlug(
+          initialProductSlug.trim()
+        );
+        return normalizeGiftBoxOption(detail);
+      };
 
-        setGiftBoxes(normalizedBoxes);
-        setSelectedGiftBoxId(initialSelectedId);
-        setTemplates(templateList);
+    // Tách độc lập 3 request để 1 request lỗi không làm rỗng các phần còn lại
+    const [boxesResult, slugDetailResult, templatesResult] =
+      await Promise.allSettled([
+        fetchCustomizableBoxes(),
+        fetchProductBySlugTask(),
+        getCardTemplates(),
+      ]);
 
-        if (templateList.length > 0) {
-          const initialTemplate =
-            templateList.find((tpl) => !tpl.goiPremium) ?? templateList[0];
-          setSelectedTemplateId(initialTemplate.maMauThiep);
-          setDungGoiPremium(initialTemplate.goiPremium);
-          setCanvasState(parseTemplateCanvas(initialTemplate));
+    const errors: string[] = [];
+
+    const normalizedBoxes: StudioGiftBoxOption[] =
+      boxesResult.status === "fulfilled" ? boxesResult.value.slice() : [];
+
+    if (boxesResult.status === "rejected") {
+      const message = getFriendlyErrorMessage(boxesResult.reason);
+      setProductsFetchError(message);
+      errors.push(`Không thể tải danh sách hộp quà: ${message}`);
+    }
+
+    let targetBoxId: number | null = null;
+
+    // Kiểm tra chi tiết sản phẩm theo ?product=
+    if (slugDetailResult.status === "fulfilled" && slugDetailResult.value) {
+      const detailBox = slugDetailResult.value;
+      if (!detailBox.choPhepCaNhanHoa) {
+        setNonCustomizableWarning(detailBox);
+      } else if (isEligibleCustomizableGiftBox(detailBox)) {
+        const existingIndex = normalizedBoxes.findIndex(
+          (box) => box.maHopQua === detailBox.maHopQua
+        );
+        if (existingIndex === -1) {
+          normalizedBoxes.unshift(detailBox);
         }
-      } catch (error: unknown) {
-        if (active) {
-          setLoadError(getFriendlyErrorMessage(error));
-        }
-      } finally {
-        if (active) {
-          setIsLoadingInitial(false);
-        }
+        targetBoxId = detailBox.maHopQua;
       }
     }
 
-    void loadStudioBootstrap();
+    // Nếu chưa chọn từ detail, tìm khớp initialProductSlug ngay trong danh sách products
+    if (targetBoxId === null && normalizedSlugParam.length > 0) {
+      const matchedBySlug = normalizedBoxes.find(
+        (box) => box.duongDanSlug.toLowerCase() === normalizedSlugParam
+      );
+      if (matchedBySlug) {
+        targetBoxId = matchedBySlug.maHopQua;
+      }
+    }
 
-    return () => {
-      active = false;
-    };
+    // Nếu vẫn chưa khớp nhưng danh sách có phần tử -> chọn ngay phần tử đầu tiên
+    if (targetBoxId === null && normalizedBoxes.length > 0) {
+      targetBoxId = normalizedBoxes[0].maHopQua;
+    }
+
+    setGiftBoxes(normalizedBoxes);
+    setSelectedGiftBoxId(targetBoxId);
+
+    if (templatesResult.status === "fulfilled") {
+      const templateList = Array.isArray(templatesResult.value)
+        ? templatesResult.value
+        : [];
+      setTemplates(templateList);
+
+      if (templateList.length > 0) {
+        const defaultTemplate =
+          templateList.find((tpl) => !tpl.goiPremium) ?? templateList[0];
+        setSelectedTemplateId((prev) => {
+          if (
+            prev !== null &&
+            templateList.some((tpl) => tpl.maMauThiep === prev)
+          ) {
+            return prev;
+          }
+          setDungGoiPremium(defaultTemplate.goiPremium);
+          setCanvasState(parseTemplateCanvas(defaultTemplate));
+          return defaultTemplate.maMauThiep;
+        });
+      }
+    } else {
+      const message = getFriendlyErrorMessage(templatesResult.reason);
+      errors.push(`Không thể tải thư viện mẫu thiệp: ${message}`);
+    }
+
+    if (errors.length > 0) {
+      setLoadError(errors.join(" "));
+    }
+
+    setIsLoadingInitial(false);
   }, [initialProductSlug]);
+
+  useEffect(() => {
+    void loadStudioBootstrap();
+  }, [loadStudioBootstrap]);
+
+  // Bảo đảm luôn chọn hộp quà hợp lệ khi danh sách hộp quà có phần tử
+  useEffect(() => {
+    if (giftBoxes.length === 0) {
+      return;
+    }
+    const stillValid =
+      selectedGiftBoxId !== null &&
+      giftBoxes.some((box) => box.maHopQua === selectedGiftBoxId);
+    if (!stillValid) {
+      setSelectedGiftBoxId(giftBoxes[0].maHopQua);
+    }
+  }, [giftBoxes, selectedGiftBoxId]);
+
+  // Bảo đảm luôn tự chọn mẫu thiệp đầu tiên nếu danh sách templates đã có nhưng chưa chọn mẫu
+  useEffect(() => {
+    if (templates.length > 0 && selectedTemplateId === null) {
+      const firstTemplate =
+        templates.find((tpl) => !tpl.goiPremium) ?? templates[0];
+      setSelectedTemplateId(firstTemplate.maMauThiep);
+      setDungGoiPremium(firstTemplate.goiPremium);
+      setCanvasState(parseTemplateCanvas(firstTemplate));
+    }
+  }, [templates, selectedTemplateId]);
 
   // Chỉ gọi GET /premium khi người dùng đã đăng nhập
   useEffect(() => {
@@ -403,6 +529,11 @@ export function StudioWorkbench({
       active = false;
     };
   }, [authLoading, isAuthenticated]);
+
+  const handleOpenPremiumUpgrade = useCallback(() => {
+    setPremiumModalOpen(true);
+    onRequestPremiumUpgrade?.();
+  }, [onRequestPremiumUpgrade]);
 
   // Lịch sử Undo / Redo (tối đa 20 trạng thái)
   const commitCanvasChange = useCallback(
@@ -586,9 +717,7 @@ export function StudioWorkbench({
       }
 
       if (!isAuthenticated) {
-        setLogoError(
-          "Vui lòng đăng nhập trước khi tải logo lên máy chủ."
-        );
+        setLogoError("Vui lòng đăng nhập trước khi tải logo lên máy chủ.");
         return;
       }
 
@@ -638,6 +767,36 @@ export function StudioWorkbench({
   const effectiveUnitSurcharge =
     !dungGoiPremium || isPremiumActive ? 0 : templateUnitSurcharge;
   const estimatedTotalSurcharge = effectiveUnitSurcharge * qty;
+
+  const isSaveDisabled = isSaving || !selectedGiftBox || !selectedTemplate;
+
+  const saveActionHint = useMemo(() => {
+    if (isSaving) {
+      return "Đang lưu thiết kế lên máy chủ...";
+    }
+    if (!selectedGiftBox && !selectedTemplate) {
+      return "Vui lòng chọn hộp quà và mẫu thiệp để lưu thiết kế.";
+    }
+    if (!selectedGiftBox) {
+      return productsFetchError
+        ? "Chưa tải được hộp quà hỗ trợ cá nhân hóa. Nhấn 'Thử tải lại' phía trên."
+        : "Vui lòng chọn hộp quà hỗ trợ cá nhân hóa trước khi lưu.";
+    }
+    if (!selectedTemplate) {
+      return "Vui lòng chọn một mẫu thiệp trước khi lưu.";
+    }
+    if (!authLoading && !isAuthenticated) {
+      return "Đăng nhập để lưu thiết kế và tạo mã QR lời chúc.";
+    }
+    return null;
+  }, [
+    authLoading,
+    isAuthenticated,
+    isSaving,
+    productsFetchError,
+    selectedGiftBox,
+    selectedTemplate,
+  ]);
 
   const handleSaveDesign = useCallback(
     async (alsoAddToCart: boolean) => {
@@ -722,39 +881,50 @@ export function StudioWorkbench({
       setSavingMode(alsoAddToCart ? "save-cart" : "save");
 
       try {
-        // 1. Xuất ảnh PNG sạch từ Canvas (không dính khung chọn/bleed guide)
+        let previewUrl: string | null = null;
         const previewBlob = await stageRef.current?.exportPreviewBlob();
-        if (!previewBlob) {
-          setSaveFeedbackError(
-            "Không thể tạo ảnh xem trước từ khung thiết kế. Vui lòng thử lại."
-          );
-          return;
-        }
 
-        // 2. Upload ảnh preview lên folder=preview
-        const previewFile = new File([previewBlob], "thiep-xem-truoc.png", {
-          type: "image/png",
-        });
-        const uploadedPreview = await uploadDesignMedia(previewFile, "preview");
+        if (previewBlob) {
+            try {
+                const previewFile = new File([previewBlob], "thiep-xem-truoc.png", {
+                    type: "image/png",
+                });
+                const uploadedPreview = await uploadDesignMedia(
+                    previewFile,
+                    "preview"
+                );
+                previewUrl = uploadedPreview.url;
+            } catch (uploadError: unknown) {
+                const isUploadUnavailable =
+                    uploadError instanceof ApiClientError &&
+                    (uploadError.status === 503 ||
+                        uploadError.code === "UPLOAD_UNAVAILABLE");
 
-        // 3. Tạo bản ghi thiết kế ở Backend
-        const payload: DesignCreateRequest = {
-          maHopQua: selectedGiftBox.maHopQua,
-          maMauThiep: selectedTemplate.maMauThiep,
-          tenThietKe: trimmedName.length > 0 ? trimmedName : null,
-          duLieuCanvas: serializeCanvasState(canvasState),
-          urlLogo: canvasState.logo.url,
-          urlChuKy: canvasState.signature.url,
-          anhXemTruocUrl: uploadedPreview.url,
-          dungGoiPremium,
-          tenNguoiGui: trimmedSender.length > 0 ? trimmedSender : null,
-          tenNguoiNhan: trimmedReceiver.length > 0 ? trimmedReceiver : null,
-          loiChuc: trimmedGreeting.length > 0 ? trimmedGreeting : null,
-          duongDanVideo: trimmedVideo.length > 0 ? trimmedVideo : null,
-          nhacNenUrl: trimmedMusic.length > 0 ? trimmedMusic : null,
-        };
+                if (!isUploadUnavailable) {
+                    throw uploadError;
+                }
+                previewUrl = null;
+             }
+         }
+
+         const payload: DesignCreateRequest = {
+             maHopQua: selectedGiftBox.maHopQua,
+             maMauThiep: selectedTemplate.maMauThiep,
+             tenThietKe: trimmedName.length > 0 ? trimmedName : null,
+             duLieuCanvas: serializeCanvasState(canvasState),
+             urlLogo: canvasState.logo.url,
+             urlChuKy: canvasState.signature.url,
+             anhXemTruocUrl: previewUrl,
+             dungGoiPremium,
+             tenNguoiGui: trimmedSender.length > 0 ? trimmedSender : null,
+             tenNguoiNhan: trimmedReceiver.length > 0 ? trimmedReceiver : null,
+             loiChuc: trimmedGreeting.length > 0 ? trimmedGreeting : null,
+             duongDanVideo: trimmedVideo.length > 0 ? trimmedVideo : null,
+             nhacNenUrl: trimmedMusic.length > 0 ? trimmedMusic : null,
+         };
 
         const createdDesign = await createDesign(payload);
+        setSavedDesignsRefreshKey((prev) => prev + 1);
 
         let addedToCart = false;
         let cartErr: string | null = null;
@@ -832,15 +1002,18 @@ export function StudioWorkbench({
     <Card className="h-fit border-border">
       <CardContent className="p-3 sm:p-4">
         <Tabs defaultValue="templates" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="templates" className="text-xs">
-              Mẫu thiệp
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="templates" className="px-1.5 text-[11px]">
+              Mẫu
             </TabsTrigger>
-            <TabsTrigger value="text" className="text-xs">
-              Chữ &amp; Font
+            <TabsTrigger value="text" className="px-1.5 text-[11px]">
+              Chữ
             </TabsTrigger>
-            <TabsTrigger value="media" className="text-xs">
-              Logo &amp; Ký
+            <TabsTrigger value="media" className="px-1.5 text-[11px]">
+              Logo/Ký
+            </TabsTrigger>
+            <TabsTrigger value="saved" className="px-1.5 text-[11px]">
+              Đã lưu
             </TabsTrigger>
           </TabsList>
 
@@ -1064,7 +1237,7 @@ export function StudioWorkbench({
                     }
                     className="h-9 w-11 cursor-pointer rounded-md border border-input bg-background p-0.5"
                   />
-                  <span className="text-xs font-mono text-muted-foreground">
+                  <span className="font-mono text-xs text-muted-foreground">
                     {activeTextLayer.color.toUpperCase()}
                   </span>
                 </div>
@@ -1355,6 +1528,17 @@ export function StudioWorkbench({
               )}
             </div>
           </TabsContent>
+
+          {/* TAB 4: ĐÃ LƯU & YÊU THÍCH */}
+          <TabsContent value="saved" className="mt-4">
+            <SavedDesignsTab
+              isAuthenticated={isAuthenticated}
+              refreshKey={savedDesignsRefreshKey}
+              premiumStatus={premiumStatus}
+              onPremiumStatusUpdated={setPremiumStatus}
+              onRequestPremiumUpgrade={handleOpenPremiumUpgrade}
+            />
+          </TabsContent>
         </Tabs>
       </CardContent>
     </Card>
@@ -1372,7 +1556,11 @@ export function StudioWorkbench({
             [
               { id: "title", label: "Tiêu đề", visible: true },
               { id: "body", label: "Nội dung", visible: true },
-              { id: "logo", label: "Logo", visible: Boolean(canvasState.logo.url) },
+              {
+                id: "logo",
+                label: "Logo",
+                visible: Boolean(canvasState.logo.url),
+              },
               {
                 id: "signature",
                 label: "Chữ ký",
@@ -1681,12 +1869,22 @@ export function StudioWorkbench({
         </div>
       )}
 
+      {/* Banner lỗi nạp dữ liệu kèm nút Thử tải lại */}
       {loadError && (
         <div
           role="alert"
-          className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
         >
-          {loadError}
+          <span>{loadError}</span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void loadStudioBootstrap()}
+          >
+            <RefreshCw className="mr-1.5 h-4 w-4" />
+            Thử tải lại
+          </Button>
         </div>
       )}
 
@@ -1712,7 +1910,11 @@ export function StudioWorkbench({
                 className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {giftBoxes.length === 0 && (
-                  <option value="">Chưa có hộp quà hỗ trợ cá nhân hóa</option>
+                  <option value="">
+                    {productsFetchError
+                      ? "Lỗi tải hộp quà — bấm Thử tải lại"
+                      : "Không có hộp quà hỗ trợ cá nhân hóa"}
+                  </option>
                 )}
                 {giftBoxes.map((box) => (
                   <option key={box.maHopQua} value={box.maHopQua}>
@@ -1804,13 +2006,7 @@ export function StudioWorkbench({
                 variant="outline"
                 size="sm"
                 className="h-9 gap-1.5 border-amber-500/50 text-xs text-amber-700 hover:bg-amber-500/10 dark:text-amber-300"
-                onClick={() => {
-                  if (onRequestPremiumUpgrade) {
-                    onRequestPremiumUpgrade();
-                  } else {
-                    setPremiumSlotHint((prev) => !prev);
-                  }
-                }}
+                onClick={handleOpenPremiumUpgrade}
               >
                 <Crown className="h-3.5 w-3.5" />
                 Nâng cấp Premium
@@ -1822,7 +2018,8 @@ export function StudioWorkbench({
               variant="outline"
               size="sm"
               className="h-9"
-              disabled={isSaving || !selectedGiftBox || !selectedTemplate}
+              disabled={isSaveDisabled}
+              title={saveActionHint ?? "Lưu thiết kế hiện tại"}
               onClick={() => void handleSaveDesign(false)}
             >
               {isSaving && savingMode === "save" ? (
@@ -1837,7 +2034,8 @@ export function StudioWorkbench({
               type="button"
               size="sm"
               className="h-9"
-              disabled={isSaving || !selectedGiftBox || !selectedTemplate}
+              disabled={isSaveDisabled}
+              title={saveActionHint ?? "Lưu thiết kế và thêm hộp quà vào giỏ hàng"}
               onClick={() => void handleSaveDesign(true)}
             >
               {isSaving && savingMode === "save-cart" ? (
@@ -1850,13 +2048,11 @@ export function StudioWorkbench({
           </div>
         </div>
 
-        {premiumSlotHint && !isPremiumActive && (
-          <div className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-foreground">
-            Cổng nâng cấp gói Premium 30 ngày (mở khóa không giới hạn mẫu thiệp
-            Premium &amp; lưu yêu thích) sẽ kết nối trực tiếp tại vị trí này ở
-            bước tiếp theo. Hiện bạn vẫn có thể chọn mẫu Premium và thanh toán
-            phụ phí theo từng hộp quà.
-          </div>
+        {/* Dòng gợi ý trạng thái nút Lưu */}
+        {saveActionHint && (
+          <p className="mt-2 text-xs text-muted-foreground xl:text-right">
+            {saveActionHint}
+          </p>
         )}
 
         {authWarningVisible && (
@@ -1891,7 +2087,7 @@ export function StudioWorkbench({
           className="w-full"
         >
           <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="tools">Mẫu &amp; Chữ</TabsTrigger>
+            <TabsTrigger value="tools">Mẫu &amp; Đã lưu</TabsTrigger>
             <TabsTrigger value="canvas">Khung thiệp</TabsTrigger>
             <TabsTrigger value="greeting">Lời chúc QR</TabsTrigger>
           </TabsList>
@@ -1920,6 +2116,14 @@ export function StudioWorkbench({
         onClose={() => setSignatureModalOpen(false)}
         onApplySignature={handleApplySignature}
         isAuthenticated={isAuthenticated}
+      />
+
+      {/* Modal nâng cấp gói Premium 30 ngày */}
+      <PremiumUpgradeModal
+        open={premiumModalOpen}
+        onClose={() => setPremiumModalOpen(false)}
+        premiumStatus={premiumStatus}
+        onStatusRefreshed={setPremiumStatus}
       />
 
       {/* Modal kết quả sau khi lưu thiết kế */}
