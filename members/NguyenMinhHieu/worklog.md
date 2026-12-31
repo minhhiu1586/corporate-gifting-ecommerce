@@ -158,3 +158,6 @@ Giải thích cách phân loại hộp quà theo nhóm người nhận, cách d�
 ## 31/12/2026. Triển khai Azure
 
 Đã kiểm tra bản demo sau khi bật lại VPS. Thêm cấu hình Docker và [hướng dẫn cập nhật](../../deploy/README.md). JUnit đạt 535/535. Đã kiểm tra gói phát hành, Bash, YAML và Compose tại máy cá nhân. Chưa chạy workflow trên GitHub hoặc thay bản đang phục vụ.
+## 31/12/2026. Kiểm tra dữ liệu M1.3 trên Azure
+
+Đã nhập thử seed.sql trên MySQL 8.0.46 cách ly với cấu trúc 25 bảng của VPS. Số dòng của 18 bảng khớp dataset.json. Không thấy chênh lệch tổng tiền hoặc tổng số hộp giao khi đối chiếu các đơn có đủ chi tiết và điểm giao. Bảy bảng mới trống. Danh sách tài nguyên ghi thiếu 70 ảnh hộp quà và 35 ảnh mẫu thiệp. Bộ kiểm thử Python cũ dừng khi đọc BanNhapDatHang. Đã dọn container tạm, chưa nhập vào database demo.
