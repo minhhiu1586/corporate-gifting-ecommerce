@@ -1,0 +1,1938 @@
+"use client";
+
+import Link from "next/link";
+import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+} from "react";
+import {
+  AlertTriangle,
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
+  Crown,
+  Eye,
+  ImagePlus,
+  Layers,
+  Loader2,
+  PenTool,
+  Redo2,
+  RotateCcw,
+  Save,
+  ShoppingCart,
+  Sparkles,
+  Trash2,
+  Type,
+  Undo2,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  CardCanvasStage,
+  type CardCanvasStageHandle,
+  type StudioZoomLevel,
+} from "@/components/studio/CardCanvasStage";
+import { DesignResultModal } from "@/components/studio/DesignResultModal";
+import { SignaturePadModal } from "@/components/studio/SignaturePadModal";
+import { useAuth } from "@/contexts/AuthContext";
+import {
+  ApiClientError,
+  getFriendlyErrorMessage,
+  resolveMediaUrl,
+} from "@/lib/api-client";
+import {
+  FREE_PREMIUM_THRESHOLD_VND,
+  formatOccasionLabel,
+  formatVnd,
+} from "@/lib/catalog-utils";
+import {
+  STUDIO_FONTS,
+  createDefaultCanvasState,
+  formatIsoDateOnly,
+  parseTemplateCanvas,
+  serializeCanvasState,
+  type StudioBorderStyle,
+  type StudioCanvasState,
+  type StudioFontFamily,
+  type StudioLayerId,
+  type StudioTextAlign,
+} from "@/lib/studio-canvas";
+import { cn } from "@/lib/utils";
+import { addItemToCart } from "@/services/cart-quick-service";
+import { catalogService } from "@/services/catalog-service";
+import {
+  createDesign,
+  getCardTemplates,
+  uploadDesignMedia,
+} from "@/services/design-service";
+import { getPremiumStatus } from "@/services/premium-service";
+import type {
+  CardTemplateResponse,
+  DesignCreateRequest,
+  DesignCreateResponse,
+} from "@/types/design";
+import type { PremiumStatus } from "@/types/premium";
+
+export interface StudioWorkbenchProps {
+  initialProductSlug: string | null;
+  initialQty: number;
+  onRequestPremiumUpgrade?: () => void;
+}
+
+interface StudioGiftBoxOption {
+  maHopQua: number;
+  slug: string;
+  tenHopQua: string;
+  giaBan: number | null;
+  choPhepCaNhanHoa: boolean;
+  dipLe: string | null;
+}
+
+type TemplateTierFilter = "all" | "free" | "premium";
+type TextTargetKey = "title" | "body";
+type MobileSectionTab = "tools" | "canvas" | "greeting";
+
+const MAX_HISTORY_STACK = 20;
+const MAX_LOGO_SIZE_BYTES = 5 * 1024 * 1024;
+const ALLOWED_LOGO_TYPES: ReadonlyArray<string> = [
+  "image/png",
+  "image/jpeg",
+];
+const ZOOM_LEVELS: ReadonlyArray<StudioZoomLevel> = [75, 100, 125];
+
+const BACKGROUND_SWATCHES: ReadonlyArray<{
+  label: string;
+  bg: string;
+  grad: string | null;
+  border: string;
+}> = [
+  { label: "Kem cổ điển", bg: "#FFF9F0", grad: "#F6E7CF", border: "#B68942" },
+  { label: "Đỏ Tết", bg: "#7F1416", grad: "#520A0D", border: "#E6C173" },
+  { label: "Xanh Ngọc", bg: "#123828", grad: "#0A2118", border: "#DFC07C" },
+  { label: "Xanh Đêm", bg: "#1D2847", grad: "#10182E", border: "#E8BA61" },
+  { label: "Hồng Phấn", bg: "#FFF5F7", grad: "#FCE4EC", border: "#C97A8E" },
+  { label: "Trắng Tối Giản", bg: "#FFFFFF", grad: null, border: "#CBD5E1" },
+];
+
+const BORDER_STYLE_OPTIONS: ReadonlyArray<{
+  value: StudioBorderStyle;
+  label: string;
+}> = [
+  { value: "double", label: "Viền đôi" },
+  { value: "classic", label: "Cổ điển" },
+  { value: "minimal", label: "Tối giản" },
+  { value: "none", label: "Không viền" },
+];
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function normalizeGiftBoxOption(raw: unknown): StudioGiftBoxOption | null {
+  if (!isPlainRecord(raw)) {
+    return null;
+  }
+
+  const maHopQua =
+    typeof raw.maHopQua === "number" && Number.isFinite(raw.maHopQua)
+      ? raw.maHopQua
+      : null;
+  const slug =
+    typeof raw.slug === "string" && raw.slug.trim().length > 0
+      ? raw.slug.trim()
+      : null;
+  const tenHopQua =
+    typeof raw.tenHopQua === "string" && raw.tenHopQua.trim().length > 0
+      ? raw.tenHopQua.trim()
+      : null;
+
+  if (maHopQua === null || slug === null || tenHopQua === null) {
+    return null;
+  }
+
+  const priceCandidates = [raw.giaBan, raw.giaCoBan, raw.giaGoc, raw.gia];
+  let giaBan: number | null = null;
+  for (const candidate of priceCandidates) {
+    if (typeof candidate === "number" && Number.isFinite(candidate)) {
+      giaBan = candidate;
+      break;
+    }
+  }
+
+  const choPhepCaNhanHoa =
+    typeof raw.choPhepCaNhanHoa === "boolean" ? raw.choPhepCaNhanHoa : true;
+
+  const dipLe =
+    typeof raw.dipLe === "string" && raw.dipLe.trim().length > 0
+      ? raw.dipLe.trim()
+      : null;
+
+  return {
+    maHopQua,
+    slug,
+    tenHopQua,
+    giaBan,
+    choPhepCaNhanHoa,
+    dipLe,
+  };
+}
+
+function cloneCanvasState(state: StudioCanvasState): StudioCanvasState {
+  return {
+    ...state,
+    title: { ...state.title },
+    body: { ...state.body },
+    logo: { ...state.logo },
+    signature: { ...state.signature },
+  };
+}
+
+function isValidHttpsUrl(raw: string): boolean {
+  if (!raw.startsWith("https://")) {
+    return false;
+  }
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === "https:" && parsed.hostname.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+export function StudioWorkbench({
+  initialProductSlug,
+  initialQty,
+  onRequestPremiumUpgrade,
+}: StudioWorkbenchProps) {
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
+
+  const stageRef = useRef<CardCanvasStageHandle | null>(null);
+  const logoInputRef = useRef<HTMLInputElement | null>(null);
+  const dragBeforeStateRef = useRef<StudioCanvasState | null>(null);
+
+  // Dữ liệu từ Backend
+  const [giftBoxes, setGiftBoxes] = useState<StudioGiftBoxOption[]>([]);
+  const [selectedGiftBoxId, setSelectedGiftBoxId] = useState<number | null>(
+    null
+  );
+  const [nonCustomizableWarning, setNonCustomizableWarning] =
+    useState<StudioGiftBoxOption | null>(null);
+  const [templates, setTemplates] = useState<CardTemplateResponse[]>([]);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<number | null>(
+    null
+  );
+  const [premiumStatus, setPremiumStatus] = useState<PremiumStatus | null>(null);
+  const [isLoadingInitial, setIsLoadingInitial] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  // Bộ lọc mẫu thiệp
+  const [occasionFilter, setOccasionFilter] = useState<string>("all");
+  const [tierFilter, setTierFilter] = useState<TemplateTierFilter>("all");
+
+  // Trạng thái thiết kế & lịch sử Undo/Redo
+  const [canvasState, setCanvasState] = useState<StudioCanvasState>(
+    createDefaultCanvasState
+  );
+  const [pastHistory, setPastHistory] = useState<StudioCanvasState[]>([]);
+  const [futureHistory, setFutureHistory] = useState<StudioCanvasState[]>([]);
+  const [selectedLayer, setSelectedLayer] = useState<StudioLayerId | null>(
+    "title"
+  );
+  const [textTarget, setTextTarget] = useState<TextTargetKey>("title");
+  const [zoom, setZoom] = useState<StudioZoomLevel>(100);
+  const [showBleedGuide, setShowBleedGuide] = useState<boolean>(true);
+  const [mobileTab, setMobileTab] = useState<MobileSectionTab>("canvas");
+
+  // Form metadata & lời chúc QR
+  const [qty, setQty] = useState<number>(initialQty >= 1 ? initialQty : 1);
+  const [tenThietKe, setTenThietKe] = useState<string>("");
+  const [dungGoiPremium, setDungGoiPremium] = useState<boolean>(false);
+  const [tenNguoiGui, setTenNguoiGui] = useState<string>("");
+  const [tenNguoiNhan, setTenNguoiNhan] = useState<string>("");
+  const [loiChuc, setLoiChuc] = useState<string>("");
+  const [duongDanVideo, setDuongDanVideo] = useState<string>("");
+  const [nhacNenUrl, setNhacNenUrl] = useState<string>("");
+
+  // Upload logo & Modal chữ ký
+  const [isUploadingLogo, setIsUploadingLogo] = useState<boolean>(false);
+  const [logoError, setLogoError] = useState<string | null>(null);
+  const [signatureModalOpen, setSignatureModalOpen] = useState<boolean>(false);
+
+  // Lưu thiết kế & Modal kết quả
+  const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [savingMode, setSavingMode] = useState<"save" | "save-cart" | null>(
+    null
+  );
+  const [saveFeedbackError, setSaveFeedbackError] = useState<string | null>(
+    null
+  );
+  const [authWarningVisible, setAuthWarningVisible] = useState<boolean>(false);
+  const [premiumSlotHint, setPremiumSlotHint] = useState<boolean>(false);
+
+  const [resultModalOpen, setResultModalOpen] = useState<boolean>(false);
+  const [savedResult, setSavedResult] = useState<DesignCreateResponse | null>(
+    null
+  );
+  const [resultAddedToCart, setResultAddedToCart] = useState<boolean>(false);
+  const [resultCartError, setResultCartError] = useState<string | null>(null);
+
+  // Nạp danh sách hộp quà cá nhân hóa, mẫu thiệp và sản phẩm theo slug
+  useEffect(() => {
+    let active = true;
+
+    async function loadStudioBootstrap(): Promise<void> {
+      setIsLoadingInitial(true);
+      setLoadError(null);
+
+      try {
+        const [productsPage, templateList] = await Promise.all([
+          catalogService.getProducts({ customizable: true, limit: 24 }),
+          getCardTemplates(),
+        ]);
+
+        if (!active) {
+          return;
+        }
+
+        const normalizedBoxes = productsPage.items
+          .map((item) => normalizeGiftBoxOption(item))
+          .filter((item): item is StudioGiftBoxOption => item !== null);
+
+        let initialSelectedId: number | null =
+          normalizedBoxes.length > 0 ? normalizedBoxes[0].maHopQua : null;
+
+        if (initialProductSlug && initialProductSlug.trim().length > 0) {
+          try {
+            const productDetail = await catalogService.getProductBySlug(
+              initialProductSlug.trim()
+            );
+            if (!active) {
+              return;
+            }
+            const parsedDetail = normalizeGiftBoxOption(productDetail);
+            if (parsedDetail) {
+              if (!parsedDetail.choPhepCaNhanHoa) {
+                setNonCustomizableWarning(parsedDetail);
+              } else {
+                setNonCustomizableWarning(null);
+                const exists = normalizedBoxes.some(
+                  (box) => box.maHopQua === parsedDetail.maHopQua
+                );
+                if (!exists) {
+                  normalizedBoxes.unshift(parsedDetail);
+                }
+                initialSelectedId = parsedDetail.maHopQua;
+              }
+            }
+          } catch {
+            // Không chặn studio nếu slug không tồn tại, giữ fallback hộp quà đầu tiên
+          }
+        }
+
+        setGiftBoxes(normalizedBoxes);
+        setSelectedGiftBoxId(initialSelectedId);
+        setTemplates(templateList);
+
+        if (templateList.length > 0) {
+          const initialTemplate =
+            templateList.find((tpl) => !tpl.goiPremium) ?? templateList[0];
+          setSelectedTemplateId(initialTemplate.maMauThiep);
+          setDungGoiPremium(initialTemplate.goiPremium);
+          setCanvasState(parseTemplateCanvas(initialTemplate));
+        }
+      } catch (error: unknown) {
+        if (active) {
+          setLoadError(getFriendlyErrorMessage(error));
+        }
+      } finally {
+        if (active) {
+          setIsLoadingInitial(false);
+        }
+      }
+    }
+
+    void loadStudioBootstrap();
+
+    return () => {
+      active = false;
+    };
+  }, [initialProductSlug]);
+
+  // Chỉ gọi GET /premium khi người dùng đã đăng nhập
+  useEffect(() => {
+    if (authLoading) {
+      return;
+    }
+
+    if (!isAuthenticated) {
+      setPremiumStatus(null);
+      return;
+    }
+
+    let active = true;
+    void getPremiumStatus()
+      .then((status) => {
+        if (active) {
+          setPremiumStatus(status);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setPremiumStatus(null);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [authLoading, isAuthenticated]);
+
+  // Lịch sử Undo / Redo (tối đa 20 trạng thái)
+  const commitCanvasChange = useCallback(
+    (updater: (prev: StudioCanvasState) => StudioCanvasState) => {
+      setCanvasState((prev) => {
+        const next = updater(prev);
+        setPastHistory((history) => {
+          const trimmed =
+            history.length >= MAX_HISTORY_STACK
+              ? history.slice(history.length - MAX_HISTORY_STACK + 1)
+              : history;
+          return [...trimmed, cloneCanvasState(prev)];
+        });
+        setFutureHistory([]);
+        return next;
+      });
+    },
+    []
+  );
+
+  const handleUndo = useCallback(() => {
+    setPastHistory((history) => {
+      if (history.length === 0) {
+        return history;
+      }
+      const previous = history[history.length - 1];
+      setCanvasState((current) => {
+        setFutureHistory((future) =>
+          [cloneCanvasState(current), ...future].slice(0, MAX_HISTORY_STACK)
+        );
+        return previous;
+      });
+      return history.slice(0, -1);
+    });
+  }, []);
+
+  const handleRedo = useCallback(() => {
+    setFutureHistory((future) => {
+      if (future.length === 0) {
+        return future;
+      }
+      const nextState = future[0];
+      setCanvasState((current) => {
+        setPastHistory((history) =>
+          [...history, cloneCanvasState(current)].slice(-MAX_HISTORY_STACK)
+        );
+        return nextState;
+      });
+      return future.slice(1);
+    });
+  }, []);
+
+  const handleLayerDragStart = useCallback(() => {
+    dragBeforeStateRef.current = cloneCanvasState(canvasState);
+  }, [canvasState]);
+
+  const handleMoveLayer = useCallback(
+    (layer: StudioLayerId, x: number, y: number) => {
+      setCanvasState((prev) => {
+        if (layer === "title") {
+          return { ...prev, title: { ...prev.title, x, y } };
+        }
+        if (layer === "body") {
+          return { ...prev, body: { ...prev.body, x, y } };
+        }
+        if (layer === "logo") {
+          return { ...prev, logo: { ...prev.logo, x, y } };
+        }
+        return { ...prev, signature: { ...prev.signature, x, y } };
+      });
+    },
+    []
+  );
+
+  const handleLayerDragEnd = useCallback(() => {
+    const snapshot = dragBeforeStateRef.current;
+    dragBeforeStateRef.current = null;
+    if (!snapshot) {
+      return;
+    }
+    setPastHistory((history) => {
+      const trimmed =
+        history.length >= MAX_HISTORY_STACK
+          ? history.slice(history.length - MAX_HISTORY_STACK + 1)
+          : history;
+      return [...trimmed, snapshot];
+    });
+    setFutureHistory([]);
+  }, []);
+
+  const handleSelectLayer = useCallback((layer: StudioLayerId | null) => {
+    setSelectedLayer(layer);
+    if (layer === "title" || layer === "body") {
+      setTextTarget(layer);
+    }
+  }, []);
+
+  const selectedTemplate = useMemo(
+    () =>
+      templates.find((tpl) => tpl.maMauThiep === selectedTemplateId) ?? null,
+    [templates, selectedTemplateId]
+  );
+
+  const selectedGiftBox = useMemo(
+    () =>
+      giftBoxes.find((box) => box.maHopQua === selectedGiftBoxId) ?? null,
+    [giftBoxes, selectedGiftBoxId]
+  );
+
+  const availableOccasions = useMemo(() => {
+    const set = new Set<string>();
+    for (const tpl of templates) {
+      if (tpl.dipLe && tpl.dipLe.trim().length > 0) {
+        set.add(tpl.dipLe.trim());
+      }
+    }
+    return Array.from(set);
+  }, [templates]);
+
+  const filteredTemplates = useMemo(() => {
+    return templates.filter((tpl) => {
+      if (occasionFilter !== "all") {
+        const tplDipLe = tpl.dipLe?.trim() ?? "";
+        if (tplDipLe !== occasionFilter) {
+          return false;
+        }
+      }
+      if (tierFilter === "free" && tpl.goiPremium) {
+        return false;
+      }
+      if (tierFilter === "premium" && !tpl.goiPremium) {
+        return false;
+      }
+      return true;
+    });
+  }, [templates, occasionFilter, tierFilter]);
+
+  const handleSelectTemplate = useCallback(
+    (template: CardTemplateResponse) => {
+      setSelectedTemplateId(template.maMauThiep);
+      setDungGoiPremium(template.goiPremium);
+      commitCanvasChange((prev) => {
+        const parsed = parseTemplateCanvas(template);
+        return {
+          ...parsed,
+          logo: prev.logo.url ? { ...prev.logo } : parsed.logo,
+          signature: prev.signature.url ? { ...prev.signature } : parsed.signature,
+        };
+      });
+    },
+    [commitCanvasChange]
+  );
+
+  const handleResetLayout = useCallback(() => {
+    if (selectedTemplate) {
+      commitCanvasChange(() => parseTemplateCanvas(selectedTemplate));
+    } else {
+      commitCanvasChange(() => createDefaultCanvasState());
+    }
+    setSelectedLayer("title");
+  }, [commitCanvasChange, selectedTemplate]);
+
+  const handleLogoFileChange = useCallback(
+    async (event: ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+      event.target.value = "";
+      if (!file) {
+        return;
+      }
+
+      setLogoError(null);
+
+      if (!ALLOWED_LOGO_TYPES.includes(file.type)) {
+        setLogoError("Chỉ hỗ trợ ảnh logo định dạng PNG hoặc JPG.");
+        return;
+      }
+
+      if (file.size > MAX_LOGO_SIZE_BYTES) {
+        setLogoError("Dung lượng ảnh logo không được vượt quá 5MB.");
+        return;
+      }
+
+      if (!isAuthenticated) {
+        setLogoError(
+          "Vui lòng đăng nhập trước khi tải logo lên máy chủ."
+        );
+        return;
+      }
+
+      setIsUploadingLogo(true);
+      try {
+        const uploaded = await uploadDesignMedia(file, "logo");
+        commitCanvasChange((prev) => ({
+          ...prev,
+          logo: {
+            ...prev.logo,
+            url: uploaded.url,
+          },
+        }));
+        setSelectedLayer("logo");
+      } catch (error: unknown) {
+        if (error instanceof ApiClientError) {
+          setLogoError(error.message);
+        } else {
+          setLogoError(getFriendlyErrorMessage(error));
+        }
+      } finally {
+        setIsUploadingLogo(false);
+      }
+    },
+    [commitCanvasChange, isAuthenticated]
+  );
+
+  const handleApplySignature = useCallback(
+    (uploadedUrl: string) => {
+      commitCanvasChange((prev) => ({
+        ...prev,
+        signature: {
+          ...prev.signature,
+          url: uploadedUrl,
+        },
+      }));
+      setSelectedLayer("signature");
+    },
+    [commitCanvasChange]
+  );
+
+  const isMusicDisabled =
+    loiChuc.trim().length === 0 && duongDanVideo.trim().length === 0;
+
+  const isPremiumActive = premiumStatus?.conHieuLuc === true;
+  const templateUnitSurcharge = selectedTemplate?.phuPhiPremium ?? 0;
+  const effectiveUnitSurcharge =
+    !dungGoiPremium || isPremiumActive ? 0 : templateUnitSurcharge;
+  const estimatedTotalSurcharge = effectiveUnitSurcharge * qty;
+
+  const handleSaveDesign = useCallback(
+    async (alsoAddToCart: boolean) => {
+      setSaveFeedbackError(null);
+      setAuthWarningVisible(false);
+
+      if (!isAuthenticated) {
+        setAuthWarningVisible(true);
+        return;
+      }
+
+      if (!selectedGiftBox) {
+        setSaveFeedbackError(
+          "Vui lòng chọn một hộp quà hỗ trợ cá nhân hóa trước khi lưu."
+        );
+        return;
+      }
+
+      if (!selectedTemplate) {
+        setSaveFeedbackError("Vui lòng chọn một mẫu thiệp trước khi lưu.");
+        return;
+      }
+
+      const trimmedName = tenThietKe.trim();
+      const trimmedSender = tenNguoiGui.trim();
+      const trimmedReceiver = tenNguoiNhan.trim();
+      const trimmedGreeting = loiChuc.trim();
+      const trimmedVideo = duongDanVideo.trim();
+      const trimmedMusic = isMusicDisabled ? "" : nhacNenUrl.trim();
+
+      if (trimmedName.length > 150) {
+        setSaveFeedbackError("Tên thiết kế không được vượt quá 150 ký tự.");
+        return;
+      }
+
+      if (trimmedSender.length > 120) {
+        setSaveFeedbackError("Tên người gửi không được vượt quá 120 ký tự.");
+        return;
+      }
+
+      if (trimmedReceiver.length > 120) {
+        setSaveFeedbackError("Tên người nhận không được vượt quá 120 ký tự.");
+        return;
+      }
+
+      if (trimmedGreeting.length > 2000) {
+        setSaveFeedbackError("Lời chúc QR không được vượt quá 2.000 ký tự.");
+        return;
+      }
+
+      if (trimmedVideo.length > 0) {
+        if (trimmedVideo.length > 255) {
+          setSaveFeedbackError(
+            "Liên kết video không được vượt quá 255 ký tự."
+          );
+          return;
+        }
+        if (!isValidHttpsUrl(trimmedVideo)) {
+          setSaveFeedbackError(
+            "Liên kết video phải là đường dẫn HTTPS hợp lệ (bắt đầu bằng https://)."
+          );
+          return;
+        }
+      }
+
+      if (trimmedMusic.length > 0) {
+        if (trimmedMusic.length > 255) {
+          setSaveFeedbackError(
+            "Đường dẫn nhạc nền không được vượt quá 255 ký tự."
+          );
+          return;
+        }
+        if (!isValidHttpsUrl(trimmedMusic)) {
+          setSaveFeedbackError(
+            "Đường dẫn nhạc nền phải là liên kết HTTPS hợp lệ (bắt đầu bằng https://)."
+          );
+          return;
+        }
+      }
+
+      setIsSaving(true);
+      setSavingMode(alsoAddToCart ? "save-cart" : "save");
+
+      try {
+        // 1. Xuất ảnh PNG sạch từ Canvas (không dính khung chọn/bleed guide)
+        const previewBlob = await stageRef.current?.exportPreviewBlob();
+        if (!previewBlob) {
+          setSaveFeedbackError(
+            "Không thể tạo ảnh xem trước từ khung thiết kế. Vui lòng thử lại."
+          );
+          return;
+        }
+
+        // 2. Upload ảnh preview lên folder=preview
+        const previewFile = new File([previewBlob], "thiep-xem-truoc.png", {
+          type: "image/png",
+        });
+        const uploadedPreview = await uploadDesignMedia(previewFile, "preview");
+
+        // 3. Tạo bản ghi thiết kế ở Backend
+        const payload: DesignCreateRequest = {
+          maHopQua: selectedGiftBox.maHopQua,
+          maMauThiep: selectedTemplate.maMauThiep,
+          tenThietKe: trimmedName.length > 0 ? trimmedName : null,
+          duLieuCanvas: serializeCanvasState(canvasState),
+          urlLogo: canvasState.logo.url,
+          urlChuKy: canvasState.signature.url,
+          anhXemTruocUrl: uploadedPreview.url,
+          dungGoiPremium,
+          tenNguoiGui: trimmedSender.length > 0 ? trimmedSender : null,
+          tenNguoiNhan: trimmedReceiver.length > 0 ? trimmedReceiver : null,
+          loiChuc: trimmedGreeting.length > 0 ? trimmedGreeting : null,
+          duongDanVideo: trimmedVideo.length > 0 ? trimmedVideo : null,
+          nhacNenUrl: trimmedMusic.length > 0 ? trimmedMusic : null,
+        };
+
+        const createdDesign = await createDesign(payload);
+
+        let addedToCart = false;
+        let cartErr: string | null = null;
+
+        if (alsoAddToCart) {
+          try {
+            await addItemToCart({
+              maHopQua: selectedGiftBox.maHopQua,
+              maThietKe: createdDesign.maThietKe,
+              soLuong: qty,
+            });
+            addedToCart = true;
+          } catch (cartErrorUnknown: unknown) {
+            if (cartErrorUnknown instanceof ApiClientError) {
+              cartErr = cartErrorUnknown.message;
+            } else {
+              cartErr = getFriendlyErrorMessage(cartErrorUnknown);
+            }
+          }
+        }
+
+        setSavedResult(createdDesign);
+        setResultAddedToCart(addedToCart);
+        setResultCartError(cartErr);
+        setResultModalOpen(true);
+      } catch (error: unknown) {
+        if (error instanceof ApiClientError) {
+          if (error.status === 401) {
+            setAuthWarningVisible(true);
+          } else {
+            setSaveFeedbackError(error.message);
+          }
+        } else {
+          setSaveFeedbackError(getFriendlyErrorMessage(error));
+        }
+      } finally {
+        setIsSaving(false);
+        setSavingMode(null);
+      }
+    },
+    [
+      canvasState,
+      dungGoiPremium,
+      duongDanVideo,
+      isAuthenticated,
+      isMusicDisabled,
+      loiChuc,
+      nhacNenUrl,
+      qty,
+      selectedGiftBox,
+      selectedTemplate,
+      tenNguoiGui,
+      tenNguoiNhan,
+      tenThietKe,
+    ]
+  );
+
+  const activeTextLayer = canvasState[textTarget];
+  const premiumExpiryLabel = formatIsoDateOnly(premiumStatus?.hetHanLuc ?? null);
+
+  const updateActiveTextLayer = useCallback(
+    (patch: Partial<StudioCanvasState["title"]>) => {
+      commitCanvasChange((prev) => ({
+        ...prev,
+        [textTarget]: {
+          ...prev[textTarget],
+          ...patch,
+        },
+      }));
+    },
+    [commitCanvasChange, textTarget]
+  );
+
+  const leftPanelContent = (
+    <Card className="h-fit border-border">
+      <CardContent className="p-3 sm:p-4">
+        <Tabs defaultValue="templates" className="w-full">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="templates" className="text-xs">
+              Mẫu thiệp
+            </TabsTrigger>
+            <TabsTrigger value="text" className="text-xs">
+              Chữ &amp; Font
+            </TabsTrigger>
+            <TabsTrigger value="media" className="text-xs">
+              Logo &amp; Ký
+            </TabsTrigger>
+          </TabsList>
+
+          {/* TAB 1: MẪU THIỆP */}
+          <TabsContent value="templates" className="mt-4 space-y-3">
+            <div className="space-y-2">
+              <Label htmlFor="studio-occasion-filter" className="text-xs">
+                Lọc theo dịp lễ
+              </Label>
+              <select
+                id="studio-occasion-filter"
+                value={occasionFilter}
+                onChange={(e) => setOccasionFilter(e.target.value)}
+                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <option value="all">Tất cả dịp lễ</option>
+                {availableOccasions.map((dipLe) => (
+                  <option key={dipLe} value={dipLe}>
+                    {formatOccasionLabel(dipLe)}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5">
+              {(
+                [
+                  { id: "all", label: "Tất cả" },
+                  { id: "free", label: "Miễn phí" },
+                  { id: "premium", label: "Premium" },
+                ] as const
+              ).map((option) => (
+                <Button
+                  key={option.id}
+                  type="button"
+                  size="sm"
+                  variant={tierFilter === option.id ? "default" : "outline"}
+                  onClick={() => setTierFilter(option.id)}
+                  className="h-8 text-xs"
+                >
+                  {option.label}
+                </Button>
+              ))}
+            </div>
+
+            <div className="max-h-[480px] space-y-2.5 overflow-y-auto pr-1">
+              {filteredTemplates.length === 0 ? (
+                <p className="rounded-lg border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+                  Không có mẫu thiệp phù hợp với bộ lọc hiện tại.
+                </p>
+              ) : (
+                filteredTemplates.map((template) => {
+                  const isSelected = template.maMauThiep === selectedTemplateId;
+                  const previewSrc = resolveMediaUrl(template.anhXemTruocUrl);
+
+                  return (
+                    <button
+                      key={template.maMauThiep}
+                      type="button"
+                      onClick={() => handleSelectTemplate(template)}
+                      className={cn(
+                        "group w-full rounded-lg border p-2.5 text-left transition-all",
+                        isSelected
+                          ? "border-primary bg-primary/5 ring-1 ring-primary"
+                          : "border-border bg-card hover:border-primary/50"
+                      )}
+                    >
+                      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-md bg-muted">
+                        {previewSrc ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={previewSrc}
+                            alt={template.tenMauThiep}
+                            className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
+                            Mẫu #{template.maMauThiep}
+                          </div>
+                        )}
+
+                        {template.goiPremium && (
+                          <Badge className="absolute top-1.5 right-1.5 gap-1 bg-amber-500 text-[10px] text-white hover:bg-amber-600">
+                            <Crown className="h-3 w-3" />
+                            Premium
+                          </Badge>
+                        )}
+                      </div>
+
+                      <div className="mt-2">
+                        <p className="line-clamp-1 text-sm font-medium text-foreground">
+                          {template.tenMauThiep}
+                        </p>
+                        <div className="mt-1 flex items-center justify-between gap-2 text-xs">
+                          <span className="text-muted-foreground">
+                            {formatOccasionLabel(template.dipLe)}
+                          </span>
+                          {template.goiPremium ? (
+                            isPremiumActive ? (
+                              <span className="font-semibold text-emerald-600">
+                                0₫ với gói Premium
+                              </span>
+                            ) : (
+                              <span className="font-semibold text-amber-600">
+                                +{formatVnd(template.phuPhiPremium)}/hộp
+                              </span>
+                            )
+                          ) : (
+                            <span className="font-medium text-emerald-600">
+                              Miễn phí
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </TabsContent>
+
+          {/* TAB 2: CHỮ & FONT */}
+          <TabsContent value="text" className="mt-4 space-y-4">
+            <div className="grid grid-cols-2 gap-1.5">
+              <Button
+                type="button"
+                size="sm"
+                variant={textTarget === "title" ? "default" : "outline"}
+                onClick={() => {
+                  setTextTarget("title");
+                  setSelectedLayer("title");
+                }}
+              >
+                <Type className="mr-1.5 h-3.5 w-3.5" />
+                Tiêu đề
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={textTarget === "body" ? "default" : "outline"}
+                onClick={() => {
+                  setTextTarget("body");
+                  setSelectedLayer("body");
+                }}
+              >
+                <Layers className="mr-1.5 h-3.5 w-3.5" />
+                Nội dung thiệp
+              </Button>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="studio-text-content" className="text-xs">
+                {textTarget === "title"
+                  ? "Nội dung tiêu đề trên thiệp"
+                  : "Nội dung lời chúc trên mặt thiệp"}
+              </Label>
+              <textarea
+                id="studio-text-content"
+                rows={textTarget === "title" ? 2 : 4}
+                value={activeTextLayer.text}
+                onChange={(e) => updateActiveTextLayer({ text: e.target.value })}
+                className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                placeholder="Nhập nội dung hiển thị trên mặt thiệp..."
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="studio-font-family" className="text-xs">
+                Phông chữ tiếng Việt (7 font)
+              </Label>
+              <select
+                id="studio-font-family"
+                value={activeTextLayer.fontFamily}
+                onChange={(e) =>
+                  updateActiveTextLayer({
+                    fontFamily: e.target.value as StudioFontFamily,
+                  })
+                }
+                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {STUDIO_FONTS.map((font) => (
+                  <option key={font.family} value={font.family}>
+                    {font.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <Label htmlFor="studio-font-size">Cỡ chữ</Label>
+                <span className="font-medium text-muted-foreground">
+                  {activeTextLayer.fontSize}px
+                </span>
+              </div>
+              <input
+                id="studio-font-size"
+                type="range"
+                min={textTarget === "title" ? 24 : 16}
+                max={textTarget === "title" ? 96 : 56}
+                value={activeTextLayer.fontSize}
+                onChange={(e) =>
+                  updateActiveTextLayer({ fontSize: Number(e.target.value) })
+                }
+                className="w-full accent-primary"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="studio-text-color" className="text-xs">
+                  Màu chữ
+                </Label>
+                <div className="flex items-center gap-2">
+                  <input
+                    id="studio-text-color"
+                    type="color"
+                    value={activeTextLayer.color}
+                    onChange={(e) =>
+                      updateActiveTextLayer({ color: e.target.value })
+                    }
+                    className="h-9 w-11 cursor-pointer rounded-md border border-input bg-background p-0.5"
+                  />
+                  <span className="text-xs font-mono text-muted-foreground">
+                    {activeTextLayer.color.toUpperCase()}
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs">Căn lề</Label>
+                <div className="grid grid-cols-3 gap-1">
+                  {(
+                    [
+                      { value: "left", icon: AlignLeft, label: "Trái" },
+                      { value: "center", icon: AlignCenter, label: "Giữa" },
+                      { value: "right", icon: AlignRight, label: "Phải" },
+                    ] as ReadonlyArray<{
+                      value: StudioTextAlign;
+                      icon: typeof AlignLeft;
+                      label: string;
+                    }>
+                  ).map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <Button
+                        key={item.value}
+                        type="button"
+                        size="icon"
+                        variant={
+                          activeTextLayer.align === item.value
+                            ? "default"
+                            : "outline"
+                        }
+                        onClick={() =>
+                          updateActiveTextLayer({ align: item.value })
+                        }
+                        aria-label={`Căn lề ${item.label}`}
+                        className="h-9 w-full"
+                      >
+                        <Icon className="h-4 w-4" />
+                      </Button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2 border-t border-border pt-3">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="studio-bg-color" className="text-xs">
+                  Màu nền thiệp
+                </Label>
+                <input
+                  id="studio-bg-color"
+                  type="color"
+                  value={canvasState.backgroundColor}
+                  onChange={(e) =>
+                    commitCanvasChange((prev) => ({
+                      ...prev,
+                      backgroundColor: e.target.value,
+                      backgroundGradientTo: null,
+                    }))
+                  }
+                  className="h-7 w-9 cursor-pointer rounded border border-input bg-background p-0.5"
+                />
+              </div>
+              <div className="grid grid-cols-3 gap-1.5">
+                {BACKGROUND_SWATCHES.map((swatch) => (
+                  <button
+                    key={swatch.label}
+                    type="button"
+                    onClick={() =>
+                      commitCanvasChange((prev) => ({
+                        ...prev,
+                        backgroundColor: swatch.bg,
+                        backgroundGradientTo: swatch.grad,
+                        borderColor: swatch.border,
+                      }))
+                    }
+                    className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1.5 text-[11px] text-foreground hover:border-primary"
+                  >
+                    <span
+                      className="h-3.5 w-3.5 shrink-0 rounded-full border border-black/15"
+                      style={{ backgroundColor: swatch.bg }}
+                    />
+                    <span className="truncate">{swatch.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs">Kiểu khung viền</Label>
+              <div className="grid grid-cols-2 gap-1.5">
+                {BORDER_STYLE_OPTIONS.map((opt) => (
+                  <Button
+                    key={opt.value}
+                    type="button"
+                    size="sm"
+                    variant={
+                      canvasState.borderStyle === opt.value
+                        ? "default"
+                        : "outline"
+                    }
+                    onClick={() =>
+                      commitCanvasChange((prev) => ({
+                        ...prev,
+                        borderStyle: opt.value,
+                      }))
+                    }
+                    className="h-8 text-xs"
+                  >
+                    {opt.label}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          </TabsContent>
+
+          {/* TAB 3: LOGO & CHỮ KÝ */}
+          <TabsContent value="media" className="mt-4 space-y-5">
+            {/* Logo doanh nghiệp */}
+            <div className="space-y-2.5 rounded-lg border border-border p-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-foreground">
+                  Logo doanh nghiệp
+                </span>
+                {canvasState.logo.url && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() =>
+                      commitCanvasChange((prev) => ({
+                        ...prev,
+                        logo: { ...prev.logo, url: null },
+                      }))
+                    }
+                    className="h-7 px-2 text-xs text-destructive hover:text-destructive"
+                  >
+                    <Trash2 className="mr-1 h-3.5 w-3.5" />
+                    Gỡ logo
+                  </Button>
+                )}
+              </div>
+
+              <p className="text-xs text-muted-foreground">
+                Hỗ trợ PNG, JPG tối đa 5MB. Kéo trực tiếp logo trên thiệp để đổi
+                vị trí.
+              </p>
+
+              <input
+                ref={logoInputRef}
+                type="file"
+                accept="image/png,image/jpeg"
+                onChange={(e) => void handleLogoFileChange(e)}
+                className="hidden"
+              />
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="w-full"
+                disabled={isUploadingLogo}
+                onClick={() => logoInputRef.current?.click()}
+              >
+                {isUploadingLogo ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Đang tải logo...
+                  </>
+                ) : (
+                  <>
+                    <ImagePlus className="mr-2 h-4 w-4" />
+                    {canvasState.logo.url ? "Đổi ảnh logo" : "Tải lên logo"}
+                  </>
+                )}
+              </Button>
+
+              {logoError && (
+                <p role="alert" className="text-xs text-destructive">
+                  {logoError}
+                </p>
+              )}
+
+              {canvasState.logo.url && (
+                <div className="space-y-1 pt-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <Label htmlFor="studio-logo-size">Kích thước logo</Label>
+                    <span className="text-muted-foreground">
+                      {canvasState.logo.width}px
+                    </span>
+                  </div>
+                  <input
+                    id="studio-logo-size"
+                    type="range"
+                    min={64}
+                    max={380}
+                    value={canvasState.logo.width}
+                    onChange={(e) => {
+                      const nextWidth = Number(e.target.value);
+                      const nextHeight = Math.round(nextWidth * 0.7);
+                      commitCanvasChange((prev) => ({
+                        ...prev,
+                        logo: {
+                          ...prev.logo,
+                          width: nextWidth,
+                          height: nextHeight,
+                        },
+                      }));
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Chữ ký điện tử */}
+            <div className="space-y-2.5 rounded-lg border border-border p-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-foreground">
+                  Chữ ký điện tử
+                </span>
+                {canvasState.signature.url && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() =>
+                      commitCanvasChange((prev) => ({
+                        ...prev,
+                        signature: { ...prev.signature, url: null },
+                      }))
+                    }
+                    className="h-7 px-2 text-xs text-destructive hover:text-destructive"
+                  >
+                    <Trash2 className="mr-1 h-3.5 w-3.5" />
+                    Gỡ chữ ký
+                  </Button>
+                )}
+              </div>
+
+              <p className="text-xs text-muted-foreground">
+                Ký trực tiếp trên bảng ký điện tử và gắn lên thiệp với nền trong
+                suốt.
+              </p>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="w-full"
+                onClick={() => setSignatureModalOpen(true)}
+              >
+                <PenTool className="mr-2 h-4 w-4" />
+                {canvasState.signature.url ? "Ký lại chữ ký" : "Mở bảng ký tên"}
+              </Button>
+
+              {canvasState.signature.url && (
+                <div className="space-y-1 pt-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <Label htmlFor="studio-signature-size">
+                      Kích thước chữ ký
+                    </Label>
+                    <span className="text-muted-foreground">
+                      {canvasState.signature.width}px
+                    </span>
+                  </div>
+                  <input
+                    id="studio-signature-size"
+                    type="range"
+                    min={100}
+                    max={440}
+                    value={canvasState.signature.width}
+                    onChange={(e) => {
+                      const nextWidth = Number(e.target.value);
+                      const nextHeight = Math.round(nextWidth * 0.52);
+                      commitCanvasChange((prev) => ({
+                        ...prev,
+                        signature: {
+                          ...prev.signature,
+                          width: nextWidth,
+                          height: nextHeight,
+                        },
+                      }));
+                    }}
+                    className="w-full accent-primary"
+                  />
+                </div>
+              )}
+            </div>
+          </TabsContent>
+        </Tabs>
+      </CardContent>
+    </Card>
+  );
+
+  const centerPanelContent = (
+    <div className="space-y-3">
+      {/* Thanh điều khiển sân khấu Canvas */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 text-xs font-medium text-muted-foreground">
+            Lớp:
+          </span>
+          {(
+            [
+              { id: "title", label: "Tiêu đề", visible: true },
+              { id: "body", label: "Nội dung", visible: true },
+              { id: "logo", label: "Logo", visible: Boolean(canvasState.logo.url) },
+              {
+                id: "signature",
+                label: "Chữ ký",
+                visible: Boolean(canvasState.signature.url),
+              },
+            ] as ReadonlyArray<{
+              id: StudioLayerId;
+              label: string;
+              visible: boolean;
+            }>
+          )
+            .filter((item) => item.visible)
+            .map((item) => (
+              <Button
+                key={item.id}
+                type="button"
+                size="sm"
+                variant={selectedLayer === item.id ? "default" : "ghost"}
+                onClick={() => handleSelectLayer(item.id)}
+                className="h-7 px-2.5 text-xs"
+              >
+                {item.label}
+              </Button>
+            ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex items-center rounded-md border border-border bg-background p-0.5">
+            <ZoomOut className="ml-1.5 h-3.5 w-3.5 text-muted-foreground" />
+            {ZOOM_LEVELS.map((level) => (
+              <button
+                key={level}
+                type="button"
+                onClick={() => setZoom(level)}
+                className={cn(
+                  "rounded px-2 py-0.5 text-xs font-medium transition-colors",
+                  zoom === level
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {level}%
+              </button>
+            ))}
+            <ZoomIn className="mr-1.5 h-3.5 w-3.5 text-muted-foreground" />
+          </div>
+
+          <Button
+            type="button"
+            size="sm"
+            variant={showBleedGuide ? "secondary" : "outline"}
+            onClick={() => setShowBleedGuide((prev) => !prev)}
+            className="h-7 px-2.5 text-xs"
+          >
+            <Eye className="mr-1.5 h-3.5 w-3.5" />
+            Khung an toàn
+          </Button>
+
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={handleResetLayout}
+            className="h-7 px-2.5 text-xs"
+          >
+            <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+            Đặt lại bố cục
+          </Button>
+        </div>
+      </div>
+
+      <CardCanvasStage
+        ref={stageRef}
+        state={canvasState}
+        selectedLayer={selectedLayer}
+        onSelectLayer={handleSelectLayer}
+        onMoveLayer={handleMoveLayer}
+        onDragStart={handleLayerDragStart}
+        onDragEnd={handleLayerDragEnd}
+        zoom={zoom}
+        showBleedGuide={showBleedGuide}
+      />
+
+      <p className="text-center text-xs text-muted-foreground">
+        Mẹo: Chạm hoặc nhấp chuột vào tiêu đề, lời chúc, logo hay chữ ký trên
+        thiệp để kéo thả tự do theo ý muốn. Kích thước in chuẩn 1200 × 750 px.
+      </p>
+    </div>
+  );
+
+  const rightPanelContent = (
+    <div className="space-y-4">
+      <Card className="border-border">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Sparkles className="h-4 w-4 text-primary" />
+            Lời chúc QR điện tử
+          </CardTitle>
+          <CardDescription className="text-xs">
+            Nhập lời chúc hoặc liên kết video HTTPS để hệ thống tự sinh mã QR in
+            kèm hộp quà.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3.5">
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <Label htmlFor="studio-sender">Tên người gửi</Label>
+              <span className="text-muted-foreground">
+                {tenNguoiGui.length}/120
+              </span>
+            </div>
+            <Input
+              id="studio-sender"
+              value={tenNguoiGui}
+              maxLength={120}
+              onChange={(e) => setTenNguoiGui(e.target.value)}
+              placeholder="VD: Công ty TNHH Minh An"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <Label htmlFor="studio-receiver">Tên người nhận</Label>
+              <span className="text-muted-foreground">
+                {tenNguoiNhan.length}/120
+              </span>
+            </div>
+            <Input
+              id="studio-receiver"
+              value={tenNguoiNhan}
+              maxLength={120}
+              onChange={(e) => setTenNguoiNhan(e.target.value)}
+              placeholder="VD: Quý đối tác & Anh/Chị..."
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <Label htmlFor="studio-greeting">Lời chúc trên trang QR</Label>
+              <span className="text-muted-foreground">
+                {loiChuc.length}/2000
+              </span>
+            </div>
+            <textarea
+              id="studio-greeting"
+              rows={4}
+              maxLength={2000}
+              value={loiChuc}
+              onChange={(e) => setLoiChuc(e.target.value)}
+              placeholder="Viết lời chúc dài gửi người nhận khi quét mã QR..."
+              className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <Label htmlFor="studio-video-url">Liên kết video (HTTPS)</Label>
+              <span className="text-muted-foreground">
+                {duongDanVideo.length}/255
+              </span>
+            </div>
+            <Input
+              id="studio-video-url"
+              type="url"
+              maxLength={255}
+              value={duongDanVideo}
+              onChange={(e) => setDuongDanVideo(e.target.value)}
+              placeholder="https://youtube.com/watch?v=..."
+            />
+            {duongDanVideo.trim().length > 0 &&
+              !isValidHttpsUrl(duongDanVideo.trim()) && (
+                <p className="text-xs text-destructive">
+                  Đường dẫn video phải bắt đầu bằng https://
+                </p>
+              )}
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <Label htmlFor="studio-music-url">Nhạc nền QR (HTTPS)</Label>
+              <span className="text-muted-foreground">
+                {nhacNenUrl.length}/255
+              </span>
+            </div>
+            <Input
+              id="studio-music-url"
+              type="url"
+              maxLength={255}
+              value={nhacNenUrl}
+              disabled={isMusicDisabled}
+              onChange={(e) => setNhacNenUrl(e.target.value)}
+              placeholder="https://..."
+            />
+            {isMusicDisabled ? (
+              <p className="text-xs text-muted-foreground">
+                Nhập lời chúc hoặc liên kết video HTTPS trước để bật tùy chọn
+                nhạc nền cho trang QR.
+              </p>
+            ) : (
+              nhacNenUrl.trim().length > 0 &&
+              !isValidHttpsUrl(nhacNenUrl.trim()) && (
+                <p className="text-xs text-destructive">
+                  Đường dẫn nhạc nền phải bắt đầu bằng https://
+                </p>
+              )
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Tóm tắt phụ phí Premium */}
+      <Card className="border-border">
+        <CardHeader className="pb-2">
+          <CardTitle className="flex items-center justify-between text-base">
+            <span>Tóm tắt phụ phí Premium</span>
+            {dungGoiPremium ? (
+              <Badge variant="secondary" className="gap-1">
+                <Crown className="h-3 w-3 text-amber-500" />
+                Mẫu Premium
+              </Badge>
+            ) : (
+              <Badge variant="outline">Mẫu Miễn phí</Badge>
+            )}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2.5 text-sm">
+          <div className="flex items-center justify-between">
+            <span className="text-muted-foreground">Phụ phí / hộp quà</span>
+            <span className="font-semibold text-foreground">
+              {effectiveUnitSurcharge === 0
+                ? "0₫"
+                : `${formatVnd(effectiveUnitSurcharge)}/hộp`}
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <span className="text-muted-foreground">
+              Tạm tính ({qty} hộp)
+            </span>
+            <span className="text-base font-bold text-primary">
+              {formatVnd(estimatedTotalSurcharge)}
+            </span>
+          </div>
+
+          {isPremiumActive && dungGoiPremium && (
+            <p className="rounded-md bg-emerald-500/10 px-2.5 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+              Bạn đang có gói Premium hiệu lực
+              {premiumExpiryLabel ? ` đến ${premiumExpiryLabel}` : ""} — miễn
+              phí toàn bộ mẫu thiệp Premium.
+            </p>
+          )}
+
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Miễn phí phụ phí Premium khi tổng đơn đạt từ{" "}
+            {formatVnd(FREE_PREMIUM_THRESHOLD_VND)} hoặc khi đăng ký gói Premium
+            30 ngày.
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+
+  if (isLoadingInitial) {
+    return (
+      <div className="container mx-auto flex min-h-[60vh] flex-col items-center justify-center gap-3 px-4 py-12">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="text-sm text-muted-foreground">
+          Đang tải không gian thiết kế thiệp Quà Tặng Việt...
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto space-y-4 px-4 py-6">
+      {/* Banner cảnh báo hộp quà không hỗ trợ cá nhân hóa */}
+      {nonCustomizableWarning && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/50 bg-amber-500/10 px-4 py-3 text-sm"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+            <div>
+              <p className="font-semibold text-foreground">
+                Hộp quà &ldquo;{nonCustomizableWarning.tenHopQua}&rdquo; chưa hỗ
+                trợ cá nhân hóa thiệp.
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Hệ thống đã gợi ý sẵn danh sách hộp quà hỗ trợ thiết kế thiệp
+                riêng ở thanh chọn bên dưới, hoặc bạn có thể xem thêm sản phẩm
+                phù hợp.
+              </p>
+            </div>
+          </div>
+          <Link
+            href={
+              nonCustomizableWarning.dipLe
+                ? `/products?dipLe=${encodeURIComponent(nonCustomizableWarning.dipLe)}`
+                : "/products"
+            }
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            Xem hộp quà hỗ trợ thiệp
+          </Link>
+        </div>
+      )}
+
+      {loadError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+        >
+          {loadError}
+        </div>
+      )}
+
+      {/* Thanh công cụ trên cùng (Toolbar) */}
+      <div className="rounded-xl border border-border bg-card p-3.5 shadow-xs">
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+          {/* Chọn hộp quà + Số lượng + Tên thiết kế */}
+          <div className="grid flex-1 grid-cols-1 gap-2.5 sm:grid-cols-12">
+            <div className="sm:col-span-5">
+              <Label
+                htmlFor="studio-giftbox-select"
+                className="mb-1 block text-xs text-muted-foreground"
+              >
+                Hộp quà cá nhân hóa
+              </Label>
+              <select
+                id="studio-giftbox-select"
+                value={selectedGiftBoxId ?? ""}
+                onChange={(e) => {
+                  const parsed = Number(e.target.value);
+                  setSelectedGiftBoxId(Number.isFinite(parsed) ? parsed : null);
+                }}
+                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {giftBoxes.length === 0 && (
+                  <option value="">Chưa có hộp quà hỗ trợ cá nhân hóa</option>
+                )}
+                {giftBoxes.map((box) => (
+                  <option key={box.maHopQua} value={box.maHopQua}>
+                    {box.tenHopQua}
+                    {box.giaBan !== null ? ` — ${formatVnd(box.giaBan)}` : ""}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="sm:col-span-2">
+              <Label
+                htmlFor="studio-qty-input"
+                className="mb-1 block text-xs text-muted-foreground"
+              >
+                Số lượng
+              </Label>
+              <Input
+                id="studio-qty-input"
+                type="number"
+                min={1}
+                step={1}
+                value={qty}
+                onChange={(e) => {
+                  const parsed = Number.parseInt(e.target.value, 10);
+                  setQty(Number.isFinite(parsed) && parsed >= 1 ? parsed : 1);
+                }}
+                className="h-9"
+              />
+            </div>
+
+            <div className="sm:col-span-5">
+              <Label
+                htmlFor="studio-design-name"
+                className="mb-1 block text-xs text-muted-foreground"
+              >
+                Tên thiết kế ({tenThietKe.length}/150)
+              </Label>
+              <Input
+                id="studio-design-name"
+                maxLength={150}
+                value={tenThietKe}
+                onChange={(e) => setTenThietKe(e.target.value)}
+                placeholder="VD: Thiệp Tết tri ân đối tác 2026"
+                className="h-9"
+              />
+            </div>
+          </div>
+
+          {/* Undo/Redo + Trạng thái Premium + Nút Lưu */}
+          <div className="flex flex-wrap items-center gap-2 xl:pt-5">
+            <div className="flex items-center gap-1">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={handleUndo}
+                disabled={pastHistory.length === 0 || isSaving}
+                aria-label="Hoàn tác"
+                title="Hoàn tác"
+                className="h-9 w-9"
+              >
+                <Undo2 className="h-4 w-4" />
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={handleRedo}
+                disabled={futureHistory.length === 0 || isSaving}
+                aria-label="Làm lại"
+                title="Làm lại"
+                className="h-9 w-9"
+              >
+                <Redo2 className="h-4 w-4" />
+              </Button>
+            </div>
+
+            {isPremiumActive ? (
+              <Badge className="h-9 gap-1.5 bg-amber-500/15 px-3 text-xs font-semibold text-amber-700 hover:bg-amber-500/20 dark:text-amber-300">
+                <Crown className="h-3.5 w-3.5" />
+                {premiumExpiryLabel
+                  ? `Premium đến ${premiumExpiryLabel}`
+                  : "Đang dùng gói Premium"}
+              </Badge>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-9 gap-1.5 border-amber-500/50 text-xs text-amber-700 hover:bg-amber-500/10 dark:text-amber-300"
+                onClick={() => {
+                  if (onRequestPremiumUpgrade) {
+                    onRequestPremiumUpgrade();
+                  } else {
+                    setPremiumSlotHint((prev) => !prev);
+                  }
+                }}
+              >
+                <Crown className="h-3.5 w-3.5" />
+                Nâng cấp Premium
+              </Button>
+            )}
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-9"
+              disabled={isSaving || !selectedGiftBox || !selectedTemplate}
+              onClick={() => void handleSaveDesign(false)}
+            >
+              {isSaving && savingMode === "save" ? (
+                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+              ) : (
+                <Save className="mr-1.5 h-4 w-4" />
+              )}
+              Lưu thiết kế
+            </Button>
+
+            <Button
+              type="button"
+              size="sm"
+              className="h-9"
+              disabled={isSaving || !selectedGiftBox || !selectedTemplate}
+              onClick={() => void handleSaveDesign(true)}
+            >
+              {isSaving && savingMode === "save-cart" ? (
+                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+              ) : (
+                <ShoppingCart className="mr-1.5 h-4 w-4" />
+              )}
+              Lưu &amp; Thêm vào giỏ
+            </Button>
+          </div>
+        </div>
+
+        {premiumSlotHint && !isPremiumActive && (
+          <div className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-foreground">
+            Cổng nâng cấp gói Premium 30 ngày (mở khóa không giới hạn mẫu thiệp
+            Premium &amp; lưu yêu thích) sẽ kết nối trực tiếp tại vị trí này ở
+            bước tiếp theo. Hiện bạn vẫn có thể chọn mẫu Premium và thanh toán
+            phụ phí theo từng hộp quà.
+          </div>
+        )}
+
+        {authWarningVisible && (
+          <div
+            role="alert"
+            className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-sm text-foreground"
+          >
+            <span>
+              Vui lòng đăng nhập để lưu thiết kế thiệp và tạo mã QR lời chúc.
+            </span>
+            <Link href="/login" className={buttonVariants({ size: "sm" })}>
+              Đăng nhập ngay
+            </Link>
+          </div>
+        )}
+
+        {saveFeedbackError && (
+          <div
+            role="alert"
+            className="mt-3 rounded-lg border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+          >
+            {saveFeedbackError}
+          </div>
+        )}
+      </div>
+
+      {/* Bố cục Mobile theo Tabs */}
+      <div className="lg:hidden">
+        <Tabs
+          value={mobileTab}
+          onValueChange={(value) => setMobileTab(value as MobileSectionTab)}
+          className="w-full"
+        >
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="tools">Mẫu &amp; Chữ</TabsTrigger>
+            <TabsTrigger value="canvas">Khung thiệp</TabsTrigger>
+            <TabsTrigger value="greeting">Lời chúc QR</TabsTrigger>
+          </TabsList>
+          <TabsContent value="tools" className="mt-3">
+            {leftPanelContent}
+          </TabsContent>
+          <TabsContent value="canvas" className="mt-3">
+            {centerPanelContent}
+          </TabsContent>
+          <TabsContent value="greeting" className="mt-3">
+            {rightPanelContent}
+          </TabsContent>
+        </Tabs>
+      </div>
+
+      {/* Bố cục Desktop 3 cột chuẩn */}
+      <div className="hidden lg:grid lg:grid-cols-[300px_1fr_340px] lg:items-start lg:gap-4">
+        <div>{leftPanelContent}</div>
+        <div className="min-w-0">{centerPanelContent}</div>
+        <div>{rightPanelContent}</div>
+      </div>
+
+      {/* Modal bảng ký điện tử */}
+      <SignaturePadModal
+        open={signatureModalOpen}
+        onClose={() => setSignatureModalOpen(false)}
+        onApplySignature={handleApplySignature}
+        isAuthenticated={isAuthenticated}
+      />
+
+      {/* Modal kết quả sau khi lưu thiết kế */}
+      <DesignResultModal
+        open={resultModalOpen}
+        onClose={() => setResultModalOpen(false)}
+        result={savedResult}
+        maHopQua={selectedGiftBox?.maHopQua ?? 0}
+        tenHopQua={selectedGiftBox?.tenHopQua ?? "Hộp quà tặng"}
+        soLuong={qty}
+        initialAddedToCart={resultAddedToCart}
+        initialCartError={resultCartError}
+      />
+    </div>
+  );
+}

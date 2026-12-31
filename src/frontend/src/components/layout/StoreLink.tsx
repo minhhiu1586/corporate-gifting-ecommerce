@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
 
-const pendingPages = new Set(["/studio", "/cart", "/account/events", "/admin/dashboard"]);
+const pendingPages = new Set([ "/cart", "/account/events", "/admin/dashboard"]);
 
 export function StoreLink(props: ComponentProps<typeof Link>) {
   const path = typeof props.href === "string" ? props.href.split(/[?#]/, 1)[0] : props.href.pathname;
