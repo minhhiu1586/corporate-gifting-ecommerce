@@ -107,6 +107,8 @@ export function CheckoutWorkspace() {
   const [isValidatingVoucher, setIsValidatingVoucher] =
     useState<boolean>(false);
 
+  const [invoiceEmail, setInvoiceEmail] = useState<string | null>(null);
+  const emailHoaDon = invoiceEmail ?? user?.email ?? "";
   const [xuatHoaDonVat, setXuatHoaDonVat] = useState<boolean>(false);
   const [tenCongTyVat, setTenCongTyVat] = useState<string>("");
   const [maSoThueVat, setMaSoThueVat] = useState<string>("");
@@ -414,6 +416,7 @@ export function CheckoutWorkspace() {
     }
 
     setShipments(restoredShipments);
+    setInvoiceEmail(data.emailHoaDon ?? null);
     setXuatHoaDonVat(Boolean(data.xuatHoaDonVat));
     setTenCongTyVat(data.tenCongTyVat ?? "");
     setMaSoThueVat(data.maSoThueVat ?? "");
@@ -482,7 +485,7 @@ export function CheckoutWorkspace() {
       });
       const saved = await saveCheckoutDraft({
         phienBan: draftVersion,
-        duLieu,
+        duLieu: { ...duLieu, emailHoaDon: invoiceEmail?.trim() || null },
       });
       setDraft(saved);
       setDraftVersion(saved.phienBan ?? null);
@@ -510,6 +513,10 @@ export function CheckoutWorkspace() {
     if (cart.items.some((item) => item.soLuong > item.tonKho)) {
       return { message: "Có sản phẩm vượt quá số lượng còn lại." };
     }
+    const validEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+    if (!validEmail(emailHoaDon)) {
+      return { message: "Email nhận hóa đơn chưa đúng.", focusId: "invoice-email" };
+    }
     if (shipments.length === 0) {
       return { message: "Vui lòng thêm địa chỉ nhận hàng." };
     }
@@ -518,6 +525,9 @@ export function CheckoutWorkspace() {
       const s = shipments[i];
       const prefix = shipments.length > 1 ? `Địa chỉ #${i + 1}: ` : "";
       const idPrefix = `shipment-${s.clientId}`;
+      if (s.emailNhanThiep?.trim() && !validEmail(s.emailNhanThiep)) {
+        return { message: prefix + "Email nhận thiệp chưa đúng.", focusId: idPrefix + "-email" };
+      }
       if (s.tenNguoiNhan.trim().length < 2) {
         return {
           message: `${prefix}Vui lòng nhập tên người nhận.`,
@@ -610,6 +620,7 @@ export function CheckoutWorkspace() {
     setIsSubmittingOrder(true);
     try {
       const res = await createOrder({
+        emailHoaDon: emailHoaDon.trim(),
         shipments: buildOrderShipmentsFromState(shipments, cart),
         maVoucher: appliedVoucherCode,
         xuatHoaDonVat,
@@ -862,6 +873,17 @@ export function CheckoutWorkspace() {
 
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-8">
+          <section className="space-y-3 rounded-xl border border-border bg-white p-5">
+            <h2 className="font-semibold text-ink">Người đặt hàng</h2>
+            <p className="text-sm">{[user?.hoTen, user?.soDienThoai].filter(Boolean).join(" · ")}</p>
+            <label className="block text-sm font-medium" htmlFor="invoice-email">Email nhận hóa đơn</label>
+            <input id="invoice-email" type="email" autoComplete="billing email" required maxLength={254}
+              className="h-11 w-full rounded-lg border border-border px-3 text-sm focus:border-primary"
+              value={emailHoaDon} onChange={e => setInvoiceEmail(e.target.value)} />
+            {emailHoaDon.trim().toLowerCase().endsWith(".local") && (
+              <p className="text-xs text-amber-800">Đổi sang email thật để nhận hóa đơn.</p>
+            )}
+          </section>
           {shipments.map((shipment, index) => (
             <ShipmentCard
               key={shipment.clientId}

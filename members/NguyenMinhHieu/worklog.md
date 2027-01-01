@@ -307,3 +307,7 @@ Gom 30 commit thành 8 nhóm và giữ nhánh gốc tại ef38c53. Đã đối c
 ### 02/01/2027 | Tích hợp develop 1805bbf
 
 Giữ một trang quản trị, thêm mục Báo cáo BI, dùng lịch sự kiện của nhóm và bỏ phần đánh giá trùng. Bộ lọc đơn dùng trạng thái chờ thanh toán. Maven verify trên bản sao riêng đạt 652 bài và đóng gói JAR. Frontend đạt 24 bài và build Webpack thành công. Dữ liệu mẫu đạt 20 bài. Chưa kiểm thử trực tiếp trên Azure.
+
+### 02/01/2027 | Email hóa đơn và thiệp
+
+API-22 và dữ liệu bản nháp nhận thêm emailHoaDon và shipments[].emailNhanThiep (tùy chọn). Khi bỏ trống email hóa đơn, Backend dùng email tài khoản. Thiệp gửi theo phân bổ sau thanh toán khi địa chỉ cửa hàng dùng HTTPS. Cần chạy data/migrations/UC-08-email-hoa-don-va-thiep.sql một lần trước khi nâng cấp MySQL cũ. Phúc và Kim Cương cần đồng bộ hợp đồng trong docs/specs/danh-sach-api.xlsx. Đã kiểm tra bằng email giả lập.

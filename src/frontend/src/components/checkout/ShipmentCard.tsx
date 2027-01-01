@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BookUser,
   ChevronDown,
@@ -74,11 +74,11 @@ export function ShipmentCard({
   onRemove,
 }: ShipmentCardProps) {
   const [collapsed, setCollapsed] = useState(false);
-  const [pendingWardHint, setPendingWardHint] = useState<string | null>(null);
+  const pendingWardHint = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!pendingWardHint || wards.length === 0) return;
-    const normalizedHint = normalizeVietnamese(pendingWardHint);
+    if (!pendingWardHint.current || wards.length === 0) return;
+    const normalizedHint = normalizeVietnamese(pendingWardHint.current);
     const matchedWard = wards.find((w) => {
       const normalizedName = normalizeVietnamese(w.tenPhuongXa);
       return (
@@ -94,8 +94,8 @@ export function ShipmentCard({
         phuongXa: matchedWard.tenPhuongXa,
       });
     }
-    setPendingWardHint(null);
-  }, [pendingWardHint, wards, shipment, onChange]);
+    pendingWardHint.current = null;
+  }, [wards, shipment, onChange]);
 
   const requiresLineAllocation = cart.items.length > 1 && totalShipments > 1;
   const effectiveBoxes = getEffectiveShipmentBoxes(
@@ -175,10 +175,10 @@ export function ShipmentCard({
           nextMaPhuongXa = matchedWard.maPhuongXa;
           nextPhuongXa = matchedWard.tenPhuongXa;
         } else {
-          setPendingWardHint(location.phuongXaGoiY);
+          pendingWardHint.current = location.phuongXaGoiY;
         }
       } else {
-        setPendingWardHint(location.phuongXaGoiY);
+        pendingWardHint.current = location.phuongXaGoiY;
       }
     }
 
@@ -375,6 +375,17 @@ export function ShipmentCard({
                 className="h-10 w-full rounded-[8px] border border-border bg-white px-3 text-sm text-ink placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
               />
             </div>
+
+            {cart.items.some(item => item.maThietKe != null) && (
+              <label className="space-y-1 sm:col-span-2">
+                <span className="block text-xs font-semibold text-ink">Email nhận thiệp (không bắt buộc)</span>
+                <input id={idPrefix + "-email"} type="email" maxLength={254} autoComplete="off"
+                  className="h-10 w-full rounded-lg border border-border px-3 text-sm focus:border-primary"
+                  value={shipment.emailNhanThiep ?? ""}
+                  onChange={e => onChange({ ...shipment, emailNhanThiep: e.target.value })} />
+                <span className="block text-xs text-muted-foreground">Sau khi thanh toán, người nhận sẽ nhận liên kết nếu quà có thiệp lời chúc.</span>
+              </label>
+            )}
 
             <div className="space-y-1">
               <label

@@ -124,6 +124,7 @@ public class OrderService {
             totalShipping = totalShipping.add(fee);
 
             DiemGiaoHang entity = new DiemGiaoHang();
+            entity.setEmailNhanThiep(trimToNull(shipReq.emailNhanThiep()));
             entity.setTenNguoiNhan(shipReq.tenNguoiNhan());
             entity.setSdtNguoiNhan(shipReq.sdtNguoiNhan());
             entity.setDiaChiChiTiet(shipReq.diaChiChiTiet());
@@ -170,6 +171,7 @@ public class OrderService {
         order.setNguonUtm(trimToNull(request.nguonUtm()));
         order.setTrangThai(TrangThaiDon.PENDING);
 
+        order.setEmailHoaDon(trimToNull(request.emailHoaDon()));
         DonHang savedOrder = orders.save(order);
 
         var linkedDesignIds = new HashSet<Long>();

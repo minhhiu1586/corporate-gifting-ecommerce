@@ -55,7 +55,14 @@ public record OrderShipmentRequest(
 
         @Schema(description = "Bắt buộc khi giỏ có nhiều dòng và giao nhiều nơi")
         @Valid
-        List<@NotNull(message = "Vui lòng kiểm tra dòng quà") ShipmentLineRequest> phanBo) {
+        List<@NotNull(message = "Vui lòng kiểm tra dòng quà") ShipmentLineRequest> phanBo,
+
+        @jakarta.validation.constraints.Email(message = "Địa chỉ email không hợp lệ")
+        @Size(max = 254, message = "Email tối đa 254 ký tự")
+        String emailNhanThiep) {
+    public OrderShipmentRequest(String tenNguoiNhan, String sdtNguoiNhan, String diaChiChiTiet, String phuongXa, String quanHuyen, String tinhThanh, BigDecimal viDo, BigDecimal kinhDo, Integer soHopGiao, List<ShipmentLineRequest> phanBo) {
+        this(tenNguoiNhan, sdtNguoiNhan, diaChiChiTiet, phuongXa, quanHuyen, tinhThanh, viDo, kinhDo, soHopGiao, phanBo, null);
+    }
 
     public OrderShipmentRequest {
         tenNguoiNhan = tenNguoiNhan == null ? null : tenNguoiNhan.strip();

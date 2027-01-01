@@ -171,6 +171,7 @@ export function buildOpenStreetMapEmbedUrl(
 export interface CheckoutShipmentForm {
   clientId: string;
   tenNguoiNhan: string;
+  emailNhanThiep?: string;
   sdtNguoiNhan: string;
   diaChiChiTiet: string;
   maTinh: string;
@@ -301,6 +302,7 @@ export function mapDraftShipmentToForm(
   return {
     clientId,
     tenNguoiNhan: draft.tenNguoiNhan?.trim() ?? "",
+    emailNhanThiep: draft.emailNhanThiep ?? "",
     sdtNguoiNhan: draft.sdtNguoiNhan?.trim() ?? "",
     diaChiChiTiet: draft.diaChiChiTiet?.trim() ?? "",
     maTinh,
@@ -467,6 +469,7 @@ export function buildDraftDataFromState(
 
     return {
       tenNguoiNhan: shipment.tenNguoiNhan.trim() || null,
+      emailNhanThiep: shipment.emailNhanThiep?.trim() || null,
       sdtNguoiNhan: shipment.sdtNguoiNhan.trim() || null,
       diaChiChiTiet: shipment.diaChiChiTiet.trim() || null,
       maTinh: shipment.maTinh.trim() || null,
@@ -521,6 +524,7 @@ export function buildOrderShipmentsFromState(
 
     return {
       tenNguoiNhan: shipment.tenNguoiNhan.trim(),
+      emailNhanThiep: shipment.emailNhanThiep?.trim() || null,
       sdtNguoiNhan: shipment.sdtNguoiNhan.trim(),
       diaChiChiTiet: shipment.diaChiChiTiet.trim(),
       phuongXa: shipment.phuongXa.trim() || null,

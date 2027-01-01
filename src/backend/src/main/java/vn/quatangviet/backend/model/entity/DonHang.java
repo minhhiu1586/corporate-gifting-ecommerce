@@ -15,6 +15,12 @@ public class DonHang {
 
     public static final Duration THOI_GIAN_GIU_HANG = Duration.ofMinutes(15);
 
+    @Column(name = "email_hoa_don", length = 254)
+    private String emailHoaDon;
+
+    public String getEmailHoaDon() { return emailHoaDon; }
+    public void setEmailHoaDon(String value) { emailHoaDon = value; }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "ma_don_hang")
