@@ -222,7 +222,7 @@ export function PayOsPaymentPanel({
               Thanh toán chuyển khoản PayOS VietQR
             </CardTitle>
             <p className="text-xs text-muted-foreground">
-              Đơn hàng được xác nhận khi PayOS báo đã nhận tiền.
+              Chuyển khoản qua PayOS sẽ trừ tiền thật.
             </p>
           </div>
         </div>

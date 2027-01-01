@@ -323,3 +323,7 @@ Nút kiểm tra gọi POST /api/v1/payments/payos/check với soDonHang trước
 ### 02/01/2027 | Dữ liệu minh họa trên Azure
 
 Đã thử khôi phục và nhập trên MySQL riêng trước khi bổ sung 450 đơn QTV-M13-2026, 470 đánh giá, 6.000 hành vi và 1.000 lượt quét. 144 khách mẫu bị khóa. Bảy tài khoản có mật khẩu riêng ngoài Git. Dữ liệu từ bộ mẫu dùng mã từ 20001, tránh xóa theo khoảng mã vì đơn thật có thể phát sinh sau đó. Báo cáo demo tính 415 thanh toán DEMO, giữ nguyên xác minh PayOS. Chrome hiện 4 hộp quà bán chạy và 6 nhận xét. Kiểm tra lại API báo cáo khi tài khoản quản trị hết khóa.
+
+### 02/01/2027 | Đồng bộ nhận xét trên Azure
+
+Đã thay lịch sử M13 mô phỏng theo bản local, khớp 474 nhận xét và 62 ảnh đính kèm. Mã kiểm tra nội dung hai bên trùng nhau. Giữ tài khoản Azure, không sao chép giao dịch thật. Chrome hiển thị 4 hộp quà bán chạy và 6 đánh giá đầu tiên. Ghi chú minh họa ở chân trang và cảnh báo chuyển tiền tại PayOS.

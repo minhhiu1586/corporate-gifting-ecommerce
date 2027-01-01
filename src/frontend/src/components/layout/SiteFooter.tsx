@@ -63,7 +63,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-6 pr-16 text-xs text-white/75">
-          <p>© 2026 Quà Tặng Việt. Giao hàng toàn quốc, xuất hóa đơn VAT điện tử.</p>
+          <p>© 2027 Quà Tặng Việt. Đồ án học tập sử dụng đơn hàng và đánh giá minh họa.</p>
           <a href="#dau-trang" className="inline-flex items-center gap-1.5 font-medium text-white">
             Lên đầu trang
             <ArrowUp size={15} aria-hidden="true" />
