@@ -126,6 +126,23 @@ class AdminCampaignServiceTest {
     }
 
     @Test
+    void expiredCampaignCannotReplaceActiveCampaign() {
+        ChienDichMua current = new ChienDichMua();
+        current.setMaChienDich(1L);
+        current.setDangKichHoat(true);
+        ChienDichMua expired = new ChienDichMua();
+        expired.setMaChienDich(2L);
+        expired.setNgayKetThuc(LocalDate.now().minusDays(1));
+        expired.setDangKichHoat(false);
+        when(campaigns.findAllForActivation()).thenReturn(List.of(current, expired));
+        AppException ex = assertThrows(AppException.class,
+                () -> adminCampaignService.activateCampaign(2L, 1L, "127.0.0.1"));
+        assertEquals(ErrorCode.INVALID_DATE_RANGE, ex.getErrorCode());
+        assertTrue(current.getDangKichHoat());
+        assertFalse(expired.getDangKichHoat());
+    }
+
+    @Test
     void activateCampaign_missing_throwsNotFound() {
         when(campaigns.findAllForActivation()).thenReturn(List.of());
 

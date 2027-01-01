@@ -1,0 +1,48 @@
+.list {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.heading, .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 1fr) 132px;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+}
+.heading {
+  background: #f6f7fa;
+  font-weight: 600;
+  font-size: 13px;
+  color: #536074;
+}
+.heading span:last-child {text-align: center}
+.row {
+  min-height: 72px;
+  border-top: 1px solid var(--border);
+}
+.row:hover {background: #fffbfc}
+.row p {color: #526076; font-variant-numeric: tabular-nums; font-size: 14px}
+.action {display: grid; place-items: center}
+.action :is(b,span,button) {
+  width: 124px;
+  text-align: center;
+  justify-self: center;
+}
+.action :is(b,span) {
+  padding: 7px 4px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  background: #eff1f5;
+  color: #515969;
+}
+.action b {background: #def6ed; color: #096449}
+@media(max-width: 680px) {
+  .heading {display: none}
+  .row {grid-template-columns: 1fr auto; min-height: 124px; padding: 14px; gap: 6px 10px}
+  .row:first-of-type {border: 0}
+  .row p {grid-column: 1/-1; font-size: 13px}
+  .action :is(b,span,button) {width: 108px}
+}
