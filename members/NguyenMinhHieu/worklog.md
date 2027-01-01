@@ -163,3 +163,7 @@ Giải thích cách phân loại hộp quà theo nhóm người nhận, cách d�
 ## 01/01/2027. Kiểm tra dịch vụ và đặt hàng trên Azure
 
 Đăng ký và đăng nhập bằng tài khoản thử thành công. Đã thêm một hộp, tính phí, tạo đơn, kiểm tra tổng tiền và hủy. Giỏ trống, tồn kho trở về 150, không phát sinh thanh toán. Cloudinary nhận một ảnh và trả ảnh qua HTTPS. Brevo báo delivered cho một thư gửi trực tiếp từ VPS. Chatbot dùng một lượt, nhận ra dịp Tết và đối tác, cần hỏi số lượng vì khách chỉ đưa đơn giá. Webhook từ chối chữ ký sai. Chưa đổi địa chỉ webhook hoặc thanh toán thật. Kiểm tra bằng API, chưa thao tác toàn bộ qua giao diện.
+
+## 01/01/2027. Bước 18.3, kết nối Frontend tới Azure
+
+Đã thêm npm run dev:azure và hướng dẫn tại src/frontend/README.md. Kiểm tra qua HTTP trên localhost cổng 3100 đạt đăng ký, đăng nhập, làm mới phiên, đọc giỏ hàng và đăng xuất. Đã kiểm tra từ chối nguồn khác, TypeScript, ESLint và 7 ca tính giá. Cần nhóm kiểm tra giao diện trên trình duyệt của từng máy.
