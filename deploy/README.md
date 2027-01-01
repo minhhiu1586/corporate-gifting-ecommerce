@@ -42,8 +42,23 @@ Lệnh check-restore.sh nhập dữ liệu vào MySQL tạm, tắt mạng và l�
 
 ## Kiểm tra và khôi phục
 
-Trong thư mục bản phát hành trên VPS, chạy `sudo docker compose -p qtv-demo ps` và `sudo docker compose -p qtv-demo logs --tail=80 backend`. Nếu lỗi, chuyển về thư mục bản tốt trước đó và chạy `bash release.sh`. Để quay về bản demo ban đầu, vào ~/qtv-demo và chạy `sudo docker compose -p qtv-demo up -d --build --force-recreate --no-deps backend frontend web`. Kiểm tra lại HTTPS. Các lệnh này không hoàn tác migration. Không xóa volume MySQL.
+Trong thư mục bản phát hành trên VPS, chạy `sudo docker compose -p qtv-demo ps` và `sudo docker compose -p qtv-demo logs --tail=80 backend`. Nếu lỗi, chuyển về thư mục bản tốt trước đó và chạy `bash release.sh`. Nếu cần quay lại bản gốc, kiểm tra đúng ảnh Frontend và bản sao MySQL trước. Trong ~/qtv-demo, dùng `bash compose.sh up -d --force-recreate --no-deps backend frontend web` để giữ các cấu hình dịch vụ và Swagger. Kiểm tra lại HTTPS. Các lệnh này không hoàn tác migration. Không xóa volume MySQL.
 
 ## Tài liệu API cho nhóm
 
 Xem [hướng dẫn Swagger](swagger.md) để đăng nhập và quản lý quyền xem tài liệu trên VPS.
+
+
+## Kiểm tra trước buổi báo cáo
+
+Bản ngày 01/01/2027 được phát hành qua SSH sau khi [CI đạt](https://github.com/minhhiu1586/corporate-gifting-ecommerce/actions/runs/53120146180). Nhánh tích hợp chưa được gộp vào main hoặc develop. Nút triển khai trên GitHub cần workflow trên nhánh mặc định và runner riêng đã giới hạn quyền.
+
+1. Mở https://quatangviet.tech/api/v1/health và kiểm tra trạng thái UP. Dùng cửa sổ riêng tư kiểm tra Swagger yêu cầu đăng nhập.
+2. Đăng nhập tài khoản khách thử. Chọn Xuân An Khang, một hộp, mẫu thiệp Tết thường. Nhập lời chúc rồi lưu vào giỏ. Kiểm tra số lượng và tên thiết kế.
+3. Chọn địa chỉ thử. Đối chiếu tiền hàng và phí giao trước khi đặt. Phí thay đổi theo tọa độ. Không đưa thông tin thật của người nhận lên màn hình.
+4. Mở /orders, kiểm tra đơn chờ thanh toán. Phân biệt QR lời chúc với VietQR thanh toán. Chưa có xác nhận giao dịch thật. Không chuyển tiền khi diễn thử.
+5. Hủy đơn thử ngay và kiểm tra tồn kho. Nếu cần trình bày thanh toán thành công, dùng kết quả PaymentServiceTest và PaymentConcurrencyTest trên dữ liệu giả lập.
+
+Website có 3 hộp quà và 35 mẫu thiệp từ bộ dữ liệu nhóm. Chỉ nhập mẫu thiệp vào bảng trống, bỏ năm cũ và chuyển nội dung sang các trường title, body của Studio. Ảnh xem trước còn thiếu. Chưa áp dụng voucher và chiết khấu số lượng trên website. Dùng VoucherServiceTest, PricingCalculatorTest và ProductDiscountIntegrationTest để minh họa riêng.
+
+Sau khi phát hành, kiểm tra lại bằng trình duyệt cả hai luồng mua có thiệp và không có thiệp. Kết quả HTTP 200 chỉ cho biết trang phản hồi.

@@ -199,3 +199,7 @@ Bước 18.5. Maven verify đạt 535 bài kiểm thử. Đã đóng gói thử 
 ## 01/01/2027. Kiểm tra quy trình GitHub Actions
 
 Lần đầu chạy trên GitHub dừng ở bước Maven. Đã đặt thư mục Backend và múi giờ Việt Nam, thêm báo cáo lỗi và kiểm thử giá trên Node 24. Đã lưu bản sao MySQL mã hóa bằng tài khoản Windows ngoài Git.
+
+## 01/01/2027. Phát hành và kiểm tra đơn có thiệp trên Azure
+
+Đã đẩy nhánh tích hợp. CI đạt ở c2fe303. Website dùng gói a92c0af có cùng mã ứng dụng. Kiểm tra HTTP trang chính và quyền Swagger đạt. Đã thêm 35 mẫu vào bảng trống. Đơn thử có QR đúng tên miền, tổng 303.625đ. Hủy thành công, giỏ trống và tồn kho trở lại như cũ. Bản sao sau nghiệm thu đã được mã hóa ngoài VPS và thử khôi phục 25 bảng. Chưa thử thanh toán thật hoặc nghiệm thu giao diện.
