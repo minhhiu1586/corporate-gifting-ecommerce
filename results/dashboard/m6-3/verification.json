@@ -1,0 +1,196 @@
+{
+  "verified_at_utc": "2027-01-01T18:29:42.478111+00:00",
+  "baseline_commit": "5a0643ce9b4e34eb6faf115334857c9662af9290",
+  "working_tree_changes_included": true,
+  "backend": {
+    "command": "mvn -o -B test",
+    "tests": 547,
+    "dashboard_tests": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "java_version": "21.0.9",
+    "finished_at": "2027-01-02T00:49:44+07:00"
+  },
+  "frontend": {
+    "commands": [
+      {
+        "command": "npx tsc --noEmit",
+        "exit_code": 0
+      },
+      {
+        "command": "npx eslint src/components/dashboard src/components/admin/AdminDashboardWorkspace.tsx src/services/dashboard-service.ts src/types/dashboard.ts",
+        "exit_code": 0
+      },
+      {
+        "command": "npm run build",
+        "exit_code": 0
+      }
+    ],
+    "route": "/admin/dashboard",
+    "build_tls_environment": {
+      "NODE_USE_SYSTEM_CA": "1",
+      "NEXT_TURBOPACK_EXPERIMENTAL_USE_SYSTEM_TLS_CERTS": "1"
+    },
+    "browser_interactions_verified": false,
+    "screenshots_captured": false,
+    "route_source": "src/frontend/src/app/(store)/admin/dashboard/page.tsx",
+    "native_browser_login_gate_observed": true,
+    "charts_count": 8,
+    "month_label_update": {
+      "verified_at_utc": "2027-01-01T18:19:17.352700+00:00",
+      "format": "MM/YYYY",
+      "examples": [
+        "01/2026",
+        "12/2026",
+        "01/2027"
+      ],
+      "all_twelve_months_and_year_boundary_checked": true,
+      "cross_filter_keys_unchanged": true,
+      "typescript_exit_code": 0,
+      "scoped_eslint_exit_code": 0,
+      "production_build_exit_code": 0,
+      "browser_visual_verification": false
+    },
+    "acceptance_pending": "Full interaction, PNG export, responsive layout and end-to-end performance results have not been recorded."
+  },
+  "http_mysql_proof": "mysql_verification.json",
+  "http_mysql_tests": 5,
+  "api_workbook": {
+    "authored_cells": [
+      "Danh sách API!G37:G38",
+      "Danh sách API!H38",
+      "Danh sách API!I37:I39",
+      "Danh sách API!L37:L39"
+    ],
+    "derived_cache_cells": [
+      "sheet1!B6",
+      "sheet1!B7"
+    ],
+    "independent_cell_comparison": true,
+    "cell_style_changes": 0,
+    "column_merge_freeze_filter_changes": 0,
+    "reimport_verified": true,
+    "png_preview_inspected": true,
+    "sha256": "b3284e66826ad3f04e1fe4a2c7bb06383bf830189442c2940f74a7e56a01b475",
+    "authored_value_changes_compared_with_develop": 9
+  },
+  "text_hash_normalization": "UTF-8 bytes, CRLF normalized to LF",
+  "text_source_sha256": {
+    "src/backend/src/main/java/vn/quatangviet/backend/controller/dashboard/DashboardController.java": "969b6754f8406749ff4f76ad16f232543aabaef2e860fbbb960b15a040e45268",
+    "src/backend/src/main/java/vn/quatangviet/backend/model/dto/dashboard/DashboardData.java": "a6015e7eedf23646401b0c2d1a47064a3bcedcf62dfbf551df868f73b3d0104b",
+    "src/backend/src/main/java/vn/quatangviet/backend/model/dto/dashboard/DashboardFilter.java": "85733d6546840e782a6bef3f26ffc745b6c65342d83b9c633ae63c2377fdb891",
+    "src/backend/src/main/java/vn/quatangviet/backend/repository/dashboard/DashboardRepository.java": "9df7560576f32ac5fdcd7d83f3cd9b9c69c98ab1b93e2296c291f8aa20e094ac",
+    "src/backend/src/main/java/vn/quatangviet/backend/service/analytics/BehaviorAnalyticsService.java": "5b4cda17b1a1c43b96b53871608051c88006ef6dda8c30ecd62cee324cb69f7e",
+    "src/backend/src/main/java/vn/quatangviet/backend/service/dashboard/DashboardService.java": "11551fdc3ec27750af5573777ade878ff71c9dd6757ee437fb2e07e6404c3f65",
+    "src/backend/src/test/java/vn/quatangviet/backend/controller/AbstractWebContractTest.java": "3f7ae238426ebbc4364fd3c79b2d841e9d9a81e7096af2a76c8d70aa2ecad644",
+    "src/backend/src/test/java/vn/quatangviet/backend/service/analytics/BehaviorAnalyticsServiceTest.java": "6d5bbcad02013428b5cf1c67645db77f8c8e086ae86a32a44d5db30eee04387d",
+    "src/backend/src/test/java/vn/quatangviet/backend/service/dashboard/DashboardIntegrationTest.java": "75321d014e8f64d02d851fab5d2bcf968b27fd84b220f90424370a9e4fe8dee1",
+    "src/backend/src/test/java/vn/quatangviet/dashboardcheck/DashboardMySqlIT.java": "25b9c885e4645dd086ca1e327b7467b0b48ab335d29b9f320a517308b6d5d1cd",
+    "src/frontend/package-lock.json": "014cbde979ca42aa73b73f98fb6c8b06546701fd37a5faa360b3b0d6c3203982",
+    "src/frontend/package.json": "086f2b5a9ae8261526c26b61a6cb5b404023f433e6fe07b277c5d524951f177a",
+    "src/frontend/src/app/(store)/admin/dashboard/page.tsx": "033605fc2428f96fe57776f9ff43a9b9b916d8623aad1a31d4db070eb1f8d0a6",
+    "src/frontend/src/components/admin/AdminDashboardWorkspace.tsx": "1d8b7ee53f667c8add7b782ae5594d8f3ccf0620157c1d1c530931c09158b236",
+    "src/frontend/src/components/admin/AdminGuard.tsx": "63106c9a0e3a5884315cea41f1f9596cf6a2b9392f2cc9e8d1109071aa5af98d",
+    "src/frontend/src/components/dashboard/DashboardChart.tsx": "bdda4c35ac500ca36a23dea7e3f4a803b635a151c7940a128465ef65eadf9d4e",
+    "src/frontend/src/components/dashboard/DashboardClient.tsx": "ed3c32d2cb7a1c16ab44dcc8fc009493853815766a3a27329d4fdd6551df2e6d",
+    "src/frontend/src/components/dashboard/chart-options.ts": "1b07cd63b0cc42ac902472fb14c3444a84bc46edb12f706b51539754a0f172f4",
+    "src/frontend/src/components/dashboard/dashboard.module.css": "e5a139a3d127f1d447e010a0d53e1859c24c9dfbd2165c32478d55dc09d01487",
+    "src/frontend/src/data/dashboard/README.md": "ae1050936fc1bd78bb7f52b07d7bce827dbf9639dc6924378acc18605e3c819f",
+    "src/frontend/src/data/dashboard/vietnam-outline.json": "901bc5f4d7972531320b1081dcd4a38f4bc40482eaff0bec63f80b89671a4d8c",
+    "src/frontend/src/services/dashboard-service.ts": "e5043ae417f26ba96b37a2046b13b41a0530e5d557be19141b32de80bc707a4a",
+    "src/frontend/src/types/dashboard.ts": "52383f944ebbf02d59126047584480a93c6785ada5b050d5e8dee2c30a8bf866",
+    "tests/dashboard/verify_mysql.py": "33f9d8f7b6ad527c73164263ae4c5682d3f4a46063c12b68877e703488ea2573"
+  },
+  "admin_integration": {
+    "tab_label": "Phân tích BI",
+    "workspace": "src/frontend/src/components/admin/AdminDashboardWorkspace.tsx",
+    "uses_existing_admin_guard": true,
+    "single_normalized_dashboard_route": true,
+    "uses_shared_refresh_key": true,
+    "teammate_business_tabs_unchanged": true,
+    "shared_refresh_browser_tested": false
+  },
+  "project_runtime_checks": {
+    "checks": [
+      {
+        "path": "/admin/ping",
+        "http_status": 200
+      },
+      {
+        "path": "/admin/orders",
+        "http_status": 200
+      },
+      {
+        "path": "/admin/orders",
+        "http_status": 200
+      },
+      {
+        "path": "/admin/reviews",
+        "http_status": 200
+      },
+      {
+        "path": "/admin/campaigns",
+        "http_status": 200
+      },
+      {
+        "path": "/products",
+        "http_status": 200
+      },
+      {
+        "path": "/admin/dashboard/overview",
+        "http_status": 200,
+        "paid_orders": 415,
+        "value": 5143531450.0
+      },
+      {
+        "path": "/admin/dashboard/charts",
+        "http_status": 200,
+        "orders": 450,
+        "products": 70
+      },
+      {
+        "path": "/admin/dashboard/security-monitor",
+        "http_status": 200
+      }
+    ],
+    "known_upstream_issues": [
+      {
+        "path": "/admin/orders?status=refund_pending&page=1&limit=1",
+        "http_status": 400,
+        "message": null,
+        "code": "INVALID_ORDER_STATUS"
+      }
+    ],
+    "guest_denied": true,
+    "customer_denied": true,
+    "frontend_routes_http_ok": true,
+    "browser_interactions_verified": false,
+    "checked_at_utc": "2027-01-01T17:51:08.111907+00:00",
+    "frontend_http_200_does_not_prove_browser_interactions": true
+  },
+  "seed_product_totals": {
+    "paid_orders": 415,
+    "payment_value": 5143531450.0,
+    "orders": 450,
+    "products_with_sales": 70,
+    "boxes": 10260,
+    "premium_boxes": 1579,
+    "category_filter_verified": true,
+    "schema_changed": false,
+    "browser_verified": false
+  },
+  "pending_acceptance": [
+    "Admin chart interactions, shared refresh, tooltip and all eight PNG exports",
+    "Desktop/mobile layout and end-to-end rendering performance",
+    "M5.2 frontend tracking integration and real browser-to-log-to-BI workflow"
+  ],
+  "test_harness_cleanup": {
+    "optional_browser_hold_removed": true,
+    "http_mysql_checks_rerun": 5,
+    "rerun_verified_at_utc": "2027-01-01T18:28:23.335352+00:00",
+    "production_code_unchanged_during_cleanup": true,
+    "default_backend_tests_reused_from_existing_proof": 547,
+    "frontend_checks_reused_from_existing_proof": true
+  }
+}

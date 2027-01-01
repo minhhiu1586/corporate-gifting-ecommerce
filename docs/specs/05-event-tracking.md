@@ -1,8 +1,15 @@
 # M5.3 — Event Tracking, phễu và nguồn UTM
 
 Trạng thái: Đang thực hiện — **backend đã kiểm chứng, chờ tích hợp M5.2**.
-Đã đồng bộ nền `develop` tại `aefe226` (25 bảng, 76 mã API), rà soát ngày 01/01/2027.
-Đạt 535 test backend (gồm 34 test M5.3) và 5 test HTTP/MySQL biệt lập trên nền mới bằng JDK 21/MySQL 8.
+Đã kiểm tra hồi quy trên nhánh M6.3, nền `develop` tại `5a0643c` (25 bảng, 76 mã API), ngày 02/01/2027.
+Số test và hash nguồn mới nhất nằm trong `results/analytics/m5-3/unit_verification.json`
+và `mysql_verification.json`; dùng JDK 21/MySQL 8.
+M6.3 tái sử dụng service tổng hợp qua overload lọc nguồn; lời gọi hai tham số cũ vẫn giữ hành vi.
+Overload xác định UTM đầu phiên và loại purchase trùng trên toàn khoảng ngày trước khi lọc nguồn;
+lọc không được chuyển một đơn từ nguồn đầu sang nguồn của log purchase trùng. `eventCounts`,
+các bộ đếm lỗi/trùng và số phiên sau đó chỉ tính những phiên có nguồn đầu khớp bộ lọc.
+CR của attribution là phiên có purchase hợp lệ / tổng phiên nguồn; CR hoàn tất chuỗi năm bước
+trên Dashboard là chỉ số khác, được hiển thị nhãn và mẫu số riêng.
 Chưa nghiệm thu tracking frontend M5.2 hoặc toàn bộ ứng dụng.
 
 ## 1. Phạm vi và hợp đồng
