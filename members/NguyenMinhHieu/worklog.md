@@ -195,3 +195,7 @@ Bước 18.5. Maven verify đạt 535 bài kiểm thử. Đã đóng gói thử 
 ## 01/01/2027. Tích hợp Frontend và cấu hình Azure
 
 Đã hợp nhất bản sửa /orders và dev:azure với cấu hình Swagger, dịch vụ và sao lưu. Maven verify đạt 535 ca, kiểm thử giá đạt 7 ca. Brevo xác nhận đã chuyển một thư từ BrevoEmailService với tiêu đề tiếng Việt đúng. PayOS chỉ kiểm thử giả lập, giữ nguyên webhook.
+
+## 01/01/2027. Kiểm tra quy trình GitHub Actions
+
+Lần đầu chạy trên GitHub dừng ở bước Maven. Đã đặt thư mục Backend và múi giờ Việt Nam, thêm báo cáo lỗi và kiểm thử giá trên Node 24. Đã lưu bản sao MySQL mã hóa bằng tài khoản Windows ngoài Git.

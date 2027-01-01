@@ -16,16 +16,43 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Ho_Chi_Minh
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - run: mvn -B -f src/backend/pom.xml clean verify
+      - name: Kiểm thử Backend
+        working-directory: src/backend
+        run: |
+          mvn -B clean verify | tee "$RUNNER_TEMP/maven.log"
+        shell: bash
+      - name: Báo tên các bài kiểm thử lỗi
+        if: failure()
+        working-directory: src/backend
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, os, xml.etree.ElementTree as xml
+          for path in pathlib.Path("target/surefire-reports").glob("TEST-*.xml"):
+              for test in xml.parse(path).iter("testcase"):
+                  for issue in list(test):
+                      if issue.tag in {"failure", "error"}:
+                          print(f"::error::{test.get('classname')}.{test.get('name')} ({issue.get('type')})")
+          log = pathlib.Path(os.environ["RUNNER_TEMP"], "maven.log")
+          if log.exists():
+              for line in log.read_text().splitlines():
+                  if line.startswith("[ERROR]") and re.search(r"\.java:\[|Failed to execute goal|Tests run:", line):
+                      print("::error::" + line[:260])
+          PY
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: node --test src/frontend/tests/catalog-pricing.test.mjs
       - run: bash deploy/package.sh
       - name: Kiểm tra Compose và build Next.js
         env:
