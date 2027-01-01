@@ -214,10 +214,16 @@ public class PayOsVietQrGateway implements PaymentGateway {
         JsonNode data = response.path("data");
         String checkoutUrl = data.path("checkoutUrl").asText("");
         String qrCode = data.path("qrCode").asText("");
+        String accountName = data.path("accountName").asText("").trim();
         if (!checkoutUrl.startsWith("https://") || checkoutUrl.length() > 1024 || qrCode.isBlank()) {
             throw new AppException(ErrorCode.PAYMENT_UNAVAILABLE);
         }
-        return new PayOsCreateResponse(checkoutUrl, qrCode, String.valueOf(orderCode), BigDecimal.valueOf(amount));
+        return new PayOsCreateResponse(
+                checkoutUrl,
+                qrCode,
+                String.valueOf(orderCode),
+                BigDecimal.valueOf(amount),
+                accountName.isEmpty() ? null : accountName);
     }
 
     private long paymentAmount(BigDecimal total) {

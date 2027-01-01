@@ -1,3 +1,4 @@
+import { waitForPayment } from "@/lib/tracker";
 import {
   apiDownloadBlob,
   apiGetWithMeta,
@@ -72,6 +73,7 @@ export async function createOrder(
     body: payload,
     includeAuth: true,
   });
+  waitForPayment(response.data.maDonHang);
 
   return response.data;
 }

@@ -117,7 +117,9 @@ export function AddressBookModal({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [open, onClose]);
 
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
     if (!open) {
       setMode("list");
       setEditingId(null);
@@ -126,7 +128,8 @@ export function AddressBookModal({
       setListError(null);
       setGeoError(null);
     }
-  }, [open]);
+  }
+
 
   const loadWardsForProvince = async (maTinh: string) => {
     if (!maTinh) {

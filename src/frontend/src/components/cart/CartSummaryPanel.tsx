@@ -4,18 +4,12 @@ import type { FormEvent } from "react";
 import { StoreLink as Link } from "@/components/layout/StoreLink";
 import {
   AlertCircle,
-  ArrowRight,
   CheckCircle2,
   Loader2,
   Sparkles,
   Tag,
   X,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { formatVnd, FREE_PREMIUM_THRESHOLD_VND } from "@/lib/catalog-utils";
 import { cn } from "@/lib/utils";
 import type { CartResponse, VoucherValidateResponse } from "@/types/cart";
@@ -75,32 +69,29 @@ export function CartSummaryPanel({
   };
 
   return (
-    <Card className="sticky top-20 rounded-2xl border-border bg-surface shadow-xs">
-      <CardHeader className="border-b border-border pb-4">
-        <CardTitle className="text-lg font-bold text-ink">
-          Tóm tắt đơn hàng
-        </CardTitle>
-      </CardHeader>
+    <div className="rounded-[12px] border border-border bg-white shadow-[0_2px_12px_rgba(50,32,43,0.04)] lg:sticky lg:top-32">
+      <div className="border-b border-border px-5 py-4">
+        <h2 className="text-base font-bold text-ink">Tóm tắt đơn hàng</h2>
+      </div>
 
-      <CardContent className="space-y-5 pt-5">
-        {/* Khối tiến trình miễn phí phụ phí Premium (mốc 10.000.000₫) */}
+      <div className="space-y-5 p-5">
         {cart.mienPhiPremium ? (
-          <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-900">
+          <div className="flex items-start gap-2 rounded-[8px] border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-medium text-emerald-900">
             <CheckCircle2
               className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
               aria-hidden="true"
             />
-            <span>Đã được miễn toàn bộ phụ phí thiết kế Premium</span>
+            <span>Đơn hàng được miễn toàn bộ phụ phí thiết kế.</span>
           </div>
         ) : cart.tongPhuPhiPremium > 0 ? (
-          <div className="space-y-2 rounded-xl border border-border bg-page p-3.5">
+          <div className="space-y-2 rounded-[8px] border border-border bg-[#faf6f3] p-3.5">
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
                 <Sparkles
                   className="h-3.5 w-3.5 text-primary"
                   aria-hidden="true"
                 />
-                Ưu đãi miễn phí Premium
+                Miễn phụ phí thiết kế
               </span>
               <span className="font-mono font-semibold text-primary">
                 {progressPercent}%
@@ -108,12 +99,12 @@ export function CartSummaryPanel({
             </div>
 
             <div
-              className="h-2 w-full overflow-hidden rounded-full bg-border/60"
+              className="h-1.5 w-full overflow-hidden rounded-full bg-border"
               role="progressbar"
               aria-valuenow={progressPercent}
               aria-valuemin={0}
               aria-valuemax={100}
-              aria-label="Tiến trình đạt mốc miễn phí phụ phí Premium 10 triệu đồng"
+              aria-label="Tiến trình đạt mốc miễn phụ phí thiết kế"
             >
               <div
                 className="h-full rounded-full bg-primary transition-all duration-300"
@@ -122,35 +113,30 @@ export function CartSummaryPanel({
             </div>
 
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Thêm{" "}
+              Mua thêm{" "}
               <span className="font-mono font-semibold text-ink">
                 {formatVnd(remainingForFreePremium)}
               </span>{" "}
-              tiền hàng (sau chiết khấu số lượng) để đạt mốc{" "}
-              <span className="font-mono font-semibold text-ink">
-                {formatVnd(FREE_PREMIUM_THRESHOLD_VND)}
-              </span>{" "}
-              và được miễn{" "}
+              để được miễn{" "}
               <span className="font-mono font-semibold text-ink">
                 {formatVnd(cart.tongPhuPhiPremium)}
               </span>{" "}
-              phụ phí Premium.
+              phụ phí thiết kế.
             </p>
           </div>
         ) : null}
 
-        {/* Ô áp mã giảm giá */}
-        <div className="space-y-2.5">
-          <Label
+        <div className="space-y-2">
+          <label
             htmlFor="cart-voucher-input"
-            className="flex items-center gap-1.5 text-sm font-semibold text-ink"
+            className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
           >
-            <Tag className="h-4 w-4 text-primary" aria-hidden="true" />
+            <Tag className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             <span>Mã giảm giá</span>
-          </Label>
+          </label>
 
           <form onSubmit={handleVoucherSubmit} className="flex gap-2">
-            <Input
+            <input
               id="cart-voucher-input"
               type="text"
               maxLength={30}
@@ -161,63 +147,57 @@ export function CartSummaryPanel({
                   event.target.value.slice(0, 30).toUpperCase()
                 )
               }
-              placeholder="Nhập mã khuyến mãi..."
+              placeholder="Nhập mã giảm giá"
               autoComplete="off"
-              className="font-mono uppercase"
+              className="h-10 min-w-0 flex-1 rounded-[8px] border border-border bg-white px-3 text-sm text-ink placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none disabled:opacity-50"
             />
-            <Button
+            <button
               type="submit"
-              variant="outline"
               disabled={
                 isValidatingVoucher ||
                 isMutatingCart ||
                 voucherCodeInput.trim().length === 0
               }
-              className="shrink-0 font-semibold"
+              className="h-10 shrink-0 rounded-[8px] border border-ink/20 bg-[#faf6f3] px-4 text-sm font-semibold text-ink transition hover:border-ink hover:bg-ink hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
             >
               {isValidatingVoucher ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : (
                 "Áp dụng"
               )}
-            </Button>
+            </button>
           </form>
 
           {appliedVoucherCode && voucherResult?.hopLe ? (
-            <div className="flex items-start justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
+            <div className="flex items-start justify-between gap-2 rounded-[8px] border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
               <div className="space-y-0.5">
                 <div className="flex items-center gap-1.5 font-semibold">
                   <CheckCircle2
                     className="h-3.5 w-3.5 shrink-0 text-emerald-600"
                     aria-hidden="true"
                   />
-                  <Badge
-                    variant="outline"
-                    className="border-emerald-300 bg-white font-mono text-[11px] font-bold text-emerald-900"
-                  >
+                  <span className="font-mono font-bold">
                     {appliedVoucherCode}
-                  </Badge>
+                  </span>
                 </div>
                 <p className="text-emerald-800">{voucherResult.thongBao}</p>
               </div>
-              <Button
+              <button
                 type="button"
-                variant="ghost"
-                size="sm"
                 onClick={onRemoveVoucher}
                 disabled={isValidatingVoucher || isMutatingCart}
-                className="h-7 shrink-0 px-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
+                className="inline-flex shrink-0 items-center gap-0.5 rounded-[6px] px-1.5 py-0.5 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Gỡ mã</span>
-              </Button>
+                <span>Gỡ</span>
+              </button>
             </div>
           ) : null}
 
           {voucherError ? (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800"
+              className="flex items-start gap-2 rounded-[8px] border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800"
             >
               <AlertCircle
                 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-600"
@@ -228,7 +208,6 @@ export function CartSummaryPanel({
           ) : null}
         </div>
 
-        {/* Bảng tổng kết tiền */}
         <div className="space-y-2.5 border-t border-border pt-4 text-sm">
           <div className="flex items-center justify-between gap-2">
             <span className="text-muted-foreground">
@@ -239,85 +218,77 @@ export function CartSummaryPanel({
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-muted-foreground">Chiết khấu số lượng</span>
-            <span
-              className={cn(
-                "font-mono font-semibold",
-                cart.giamTheoSoLuong > 0
-                  ? "text-emerald-700"
-                  : "text-muted-foreground"
-              )}
-            >
-              {cart.giamTheoSoLuong > 0
-                ? `-${formatVnd(cart.giamTheoSoLuong)}`
-                : formatVnd(0)}
-            </span>
-          </div>
+          {cart.giamTheoSoLuong > 0 ? (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground">Chiết khấu số lượng</span>
+              <span className="font-mono font-semibold text-emerald-700">
+                -{formatVnd(cart.giamTheoSoLuong)}
+              </span>
+            </div>
+          ) : null}
 
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-muted-foreground">Phụ phí Premium</span>
-            <span
-              className={cn(
-                "font-mono font-semibold",
-                cart.mienPhiPremium ? "text-emerald-700" : "text-ink"
-              )}
-            >
-              {cart.mienPhiPremium
-                ? "Miễn phí"
-                : formatVnd(cart.tongPhuPhiPremium)}
-            </span>
-          </div>
+          {cart.tongPhuPhiPremium > 0 || cart.mienPhiPremium ? (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground">Phụ phí thiết kế</span>
+              <span
+                className={cn(
+                  "font-mono font-semibold",
+                  cart.mienPhiPremium ? "text-emerald-700" : "text-ink"
+                )}
+              >
+                {cart.mienPhiPremium
+                  ? "Miễn phí"
+                  : formatVnd(cart.tongPhuPhiPremium)}
+              </span>
+            </div>
+          ) : null}
 
           {voucherDiscount > 0 ? (
             <div className="flex items-center justify-between gap-2">
-              <span className="text-muted-foreground">Giảm mã khuyến mãi</span>
+              <span className="text-muted-foreground">Mã giảm giá</span>
               <span className="font-mono font-semibold text-emerald-700">
                 -{formatVnd(voucherDiscount)}
               </span>
             </div>
           ) : null}
 
-          <div className="flex items-baseline justify-between gap-2 border-t border-border pt-3">
-            <span className="text-base font-bold text-ink">Tổng tạm tính</span>
+          <div className="flex items-baseline justify-between gap-2 border-t border-border pt-3.5">
+            <span className="text-sm font-bold text-ink">Tổng tạm tính</span>
             <span className="font-mono text-2xl font-bold text-primary">
               {formatVnd(estimatedPayable)}
             </span>
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Phí vận chuyển nhiều địa chỉ sẽ được tính ở bước đặt hàng
+            Phí giao hàng sẽ được tính ở bước đặt hàng.
           </p>
         </div>
 
-        {/* Nút chính Tiến hành đặt hàng */}
         <div className="space-y-2 pt-1">
           {canCheckout ? (
             <Link
               href="/checkout"
-              className={cn(
-                buttonVariants({ size: "lg" }),
-                "w-full bg-primary font-semibold text-white hover:opacity-95"
-              )}
+              className="flex h-11 w-full items-center justify-center rounded-[8px] bg-primary text-sm font-semibold text-white transition hover:opacity-95"
             >
-              <span>Tiến hành đặt hàng</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              Tiến hành đặt hàng
             </Link>
           ) : (
-            <Button type="button" size="lg" disabled className="w-full">
-              <span>Tiến hành đặt hàng</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Button>
+            <button
+              type="button"
+              disabled
+              className="flex h-11 w-full cursor-not-allowed items-center justify-center rounded-[8px] bg-primary/45 text-sm font-semibold text-white"
+            >
+              Tiến hành đặt hàng
+            </button>
           )}
 
           {hasStockIssue ? (
             <p className="text-center text-xs font-medium text-amber-800">
-              Vui lòng điều chỉnh hoặc xóa sản phẩm vượt tồn kho trước khi đặt
-              hàng.
+              Vui lòng điều chỉnh sản phẩm vượt tồn kho trước khi đặt hàng.
             </p>
           ) : null}
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

@@ -4,8 +4,7 @@ export type OrderStatusKey =
   | "preparing"
   | "shipping"
   | "delivered"
-  | "cancelled"
-  | "refund_pending";
+  | "cancelled";
 
 export interface StatusBadgeMeta {
   key: string;
@@ -28,7 +27,6 @@ export const ORDER_STATUS_FILTERS: ReadonlyArray<OrderStatusFilterOption> = [
   { value: "shipping", label: "Đang giao hàng" },
   { value: "delivered", label: "Đã giao hàng" },
   { value: "cancelled", label: "Đã hủy" },
-  { value: "refund_pending", label: "Chờ hoàn tiền" },
 ];
 
 export function normalizeStatus(status?: string | null): string {
@@ -65,11 +63,6 @@ const ORDER_STATUS_MAP: Record<OrderStatusKey, StatusBadgeMeta> = {
     key: "cancelled",
     label: "Đã hủy",
     badgeClassName: "border-red-200 bg-red-50 text-red-800",
-  },
-  refund_pending: {
-    key: "refund_pending",
-    label: "Chờ hoàn tiền",
-    badgeClassName: "border-orange-300 bg-orange-50 text-orange-900",
   },
 };
 

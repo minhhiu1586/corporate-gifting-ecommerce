@@ -221,4 +221,5 @@ export interface PayOsCreateResponse {
   qrCode: string | null;
   maGiaoDich: string;
   soTien: number;
+  tenChuTaiKhoan?: string | null;
 }

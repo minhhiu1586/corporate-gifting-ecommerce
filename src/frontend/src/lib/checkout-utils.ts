@@ -129,74 +129,15 @@ export function isValidVietnameseTaxCode(mst: string): boolean {
   return /^\d{10}(-\d{3})?$/.test(trimmed);
 }
 
-function extractUtmFromStorageValue(raw: string | null): string | null {
-  if (!raw) {
-    return null;
-  }
-  const trimmed = raw.trim();
-  if (trimmed.length === 0) {
-    return null;
-  }
-
-  if (trimmed.startsWith("{")) {
-    try {
-      const parsed: unknown = JSON.parse(trimmed);
-      if (typeof parsed === "object" && parsed !== null) {
-        const record = parsed as Record<string, unknown>;
-        const keys = ["utm_source", "utmSource", "nguonUtm", "source"];
-        for (const key of keys) {
-          const val = record[key];
-          if (typeof val === "string" && val.trim().length > 0) {
-            return val.trim().slice(0, 80);
-          }
-        }
-      }
-    } catch {
-      return trimmed.slice(0, 80);
-    }
-  }
-
-  return trimmed.slice(0, 80);
-}
-
 export function getStoredUtmSource(): string | null {
-  if (typeof window === "undefined") {
+  try {
+    const time = Number(sessionStorage.getItem("qtv_activity_time"));
+    if (Date.now() - time > 30 * 60 * 1000) return null;
+    const source = JSON.parse(sessionStorage.getItem("qtv_utm_attribution") || "{}").utm_source;
+    return typeof source === "string" && source.length <= 50 ? source : null;
+  } catch {
     return null;
   }
-
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const queryUtm = params.get("utm_source");
-    if (queryUtm && queryUtm.trim().length > 0) {
-      return queryUtm.trim().slice(0, 80);
-    }
-  } catch {
-    // Bỏ qua nếu URL không đọc được
-  }
-
-  try {
-    const sessionVal = extractUtmFromStorageValue(
-      window.sessionStorage.getItem("qtv_utm_attribution")
-    );
-    if (sessionVal) {
-      return sessionVal;
-    }
-  } catch {
-    // Bỏ qua nếu sessionStorage bị chặn
-  }
-
-  try {
-    const localVal = extractUtmFromStorageValue(
-      window.localStorage.getItem("qtv_utm_attribution")
-    );
-    if (localVal) {
-      return localVal;
-    }
-  } catch {
-    // Bỏ qua nếu localStorage bị chặn
-  }
-
-  return null;
 }
 
 export function isValidLatitude(value: number): boolean {
