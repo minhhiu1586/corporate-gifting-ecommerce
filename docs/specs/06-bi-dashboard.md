@@ -1,6 +1,6 @@
 # M6.3 — Admin BI Dashboard
 
-Phạm vi: API-34/35/36 và tab **Phân tích BI** tại `/admin/dashboard`, Apache ECharts;
+Phạm vi: API-34/35/36 và tab **Báo cáo** tại `/admin/store?tab=analytics`, Apache ECharts;
 đã đồng bộ develop `5a0643c` ngày 02/01/2027.
 Đã triển khai backend và giao diện; chưa nghiệm thu tương tác trình duyệt. Không sửa entity, tính tiền,
 thanh toán, SDK của Phúc hoặc README tổng. M6.3.2 (đánh giá) và M5.3.1 (chatbot) là việc riêng.
@@ -51,10 +51,7 @@ quy mô đồ án; chưa tuyên bố benchmark trên dữ liệu vận hành l�
 
 ## Giao diện và phân quyền
 
-- Dùng route duy nhất `src/frontend/src/app/(store)/admin/dashboard/page.tsx` và khung
-  `AdminDashboardWorkspace` của Phúc. Giữ các tab vận hành, thêm tab **Phân tích BI**;
-  bỏ page/side bar BI độc lập để tránh trùng URL và chồng bố cục. Chỉ điểm gắn tab trong
-  `AdminDashboardWorkspace.tsx` được thay đổi, không sửa nghiệp vụ các tab có sẵn.
+- Đường dẫn cũ `/admin/dashboard` chuyển tới mục Báo cáo tại `/admin/store?tab=analytics`.
 - Nút **Làm mới dữ liệu** của khung Admin truyền `refreshKey` xuống BI, tải lại KPI/biểu đồ/log
   trong khi giữ bộ lọc và trang đang xem. Chuyển khỏi tab BI hủy nhận kết quả request cũ và dispose chart.
 - Chỉ ADMIN; backend trả 401/403 trước khi gọi pipeline. Frontend tái sử dụng AuthContext,
@@ -79,7 +76,7 @@ Natural Earth public domain, đường nét quốc gia 1:110m; vị trí điểm
 - Kết quả backend và frontend mới nhất được ghi trong `results/dashboard/m6-3/verification.json`.
   Các test hồi quy bao gồm purchase trùng khác nguồn, first-touch, Premium miễn phí và phân bổ nhiều dòng.
   TypeScript, lint các file
-  Dashboard và production build đạt; route `/admin/dashboard` được tạo.
+  Dashboard và production build đạt; route `/admin/store?tab=analytics` được tạo.
 - HTTP/MySQL được chạy riêng với 25 bảng và đăng nhập JWT thật. Số liệu, bộ lọc và phạm vi
   đối chiếu ghi tại [minh chứng](../../results/dashboard/m6-3/README.md);
   hướng dẫn chạy lại tại [tests/dashboard](../../tests/dashboard/README.md).

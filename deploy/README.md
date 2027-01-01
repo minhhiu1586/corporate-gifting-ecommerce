@@ -1,5 +1,8 @@
 # Cập nhật bản demo Quà Tặng Việt trên Azure
 
+Đóng gói toàn bộ src/frontend từ cùng một commit. Kiểm tra Báo cáo sau khi thay phiên bản. Xem [bản tích hợp ngày 02/01/2027](../docs/ban-giao.md).
+
+
 Xem [cách thay khóa và bật từng dịch vụ](dich-vu.md) trước khi kết nối Cloudinary, Brevo, PayOS hoặc DeepSeek. Bản mặc định không gọi các dịch vụ này.
 
 Đặt `SITE=quatangviet.tech` trong `~/qtv-demo/.env`. Caddy chuyển www và địa chỉ sslip.io cũ về tên miền chính, giữ nguyên đường dẫn. Nếu chuyển VPS, kiểm tra lại địa chỉ sslip.io trong Caddyfile trước khi phát hành.

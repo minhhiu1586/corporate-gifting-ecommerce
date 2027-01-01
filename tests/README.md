@@ -1,5 +1,8 @@
 # Bộ kiểm thử và đánh giá thực nghiệm (`tests/`)
 
+Kiểm tra bộ lọc báo cáo năm 2026 trên điện thoại và máy tính. Tránh chuyển tiền thật khi thử PayOS. Xem [bản tích hợp ngày 02/01/2027](../docs/ban-giao.md).
+
+
 Thư mục này lưu kịch bản và mã kiểm thử phục vụ Chương 7 (Kiểm thử, đánh giá và demo hệ thống):
 
 - `api/`: kiểm thử API nghiệp vụ (đăng ký, đăng nhập, lọc sản phẩm, lưu thiết kế Canvas, tạo đơn nhiều địa chỉ, tính chiết khấu theo số lượng và xuất hóa đơn PDF).

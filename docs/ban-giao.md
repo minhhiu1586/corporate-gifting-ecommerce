@@ -1,5 +1,13 @@
 # Bảng bàn giao và nghiệm thu giữa các module
 
+## Bản tích hợp ngày 02/01/2027
+
+- Đơn hàng dùng `emailHoaDon` cho hóa đơn và `shipments[].emailNhanThiep` cho từng điểm giao. Kiểm tra cả khi tải lại bản nháp.
+- Nút kiểm tra thanh toán gọi `/api/v1/payments/payos/check`. Mở trang PayOS thành công chưa chứng minh đã nhận tiền.
+- `GET /api/v1/reviews` hỗ trợ `page`, `limit` và `stars`. Đối chiếu tổng số nhận xét với thống kê theo sao trước khi lọc.
+- Azure có 74 hộp quà và 474 nhận xét tại lần đối chiếu. Bộ M1.3 có 70 sản phẩm riêng. Báo cáo mặc định hiển thị năm 2026 với 450 đơn mô phỏng. PayOS có thể thu tiền thật.
+
+
 | Mốc | Chiều bàn giao | Điều kiện nghiệm thu |
 | --- | :---: | --- |
 | BG-01: Khóa đặc tả Module 0 | Cả nhóm | Hoàn thiện `01-overview-brd-stories.md`, `danh-sach-yeu-cau.xlsx`, `use-case-diagram.drawio`, sau đó chốt `03-erd-api-spec.md`, ERD và Class Diagram. |
@@ -207,7 +215,7 @@ Khi kiểm tra giao diện, thử lọc theo trạng thái chưa có đơn. Nế
 |---|---|---|
 | M1.3 và M1.3.1 | Nhánh `data/m1-3-m5-3-sync-schema` đã đồng bộ [seed 25 bảng](../data/seeds/REVIEW.md): 450 đơn, 1.789 dòng phân bổ, 78 đơn vừa nhiều dòng vừa nhiều điểm; có địa chỉ, giỏ/nháp và Premium. MySQL/Hibernate, bộ tính Java và SQL chống cộng lặp đã kiểm chứng; còn nghiệm thu nội dung/hiển thị thiệp và tài nguyên ảnh. | Kiểm tra một đơn tạo từ giao diện. Tổng phân bổ phải khớp từng dòng và từng điểm. Chỉ ghép dòng và điểm cùng đơn. Không suy diễn cách chia đơn cũ từ tổng số hộp. |
 | M5.3 | API-31 đã có [Controller](../src/backend/src/main/java/vn/quatangviet/backend/controller/analytics/EventTrackingController.java) và kiểm thử. Tiếp tục đối chiếu dữ liệu phễu, thiết bị và UTM. | Dùng một phiên đi từ chiến dịch đến thanh toán. So sánh sự kiện gửi từ trình duyệt với log theo `maPhien`. |
-| M6.3 | API-34/35/36 và 8 biểu đồ ECharts trong tab **Phân tích BI** tại `/admin/dashboard`, dùng khung Admin và nút làm mới chung. Đã bổ sung sản phẩm/Add-on, sửa chống purchase trùng khi lọc nguồn, phân biệt hai công thức CR. Đạt 547 test backend (10 Dashboard), 5 test HTTP/MySQL Dashboard và TypeScript/lint/build. [Công thức và giới hạn](specs/06-bi-dashboard.md), [bảng nghiệm thu](../results/dashboard/m6-3/README.md). | Chrome đã mở được trang thật nhưng chưa có phiên Admin; tương tác biểu đồ vẫn chưa nghiệm thu. Cần bấm tháng/danh mục/tỉnh/nguồn, mở chi tiết đơn, tooltip, PNG, responsive và luồng web thật sau khi tích hợp M5.2. |
+| M6.3 | API-34/35/36 và 8 biểu đồ ECharts trong tab **Báo cáo** tại `/admin/store?tab=analytics`, dùng khung Admin và nút làm mới chung. Đã bổ sung sản phẩm/Add-on, sửa chống purchase trùng khi lọc nguồn, phân biệt hai công thức CR. Đạt 547 test backend (10 Dashboard), 5 test HTTP/MySQL Dashboard và TypeScript/lint/build. [Công thức và giới hạn](specs/06-bi-dashboard.md), [bảng nghiệm thu](../results/dashboard/m6-3/README.md). | Chrome đã mở được trang thật nhưng chưa có phiên Admin; tương tác biểu đồ vẫn chưa nghiệm thu. Cần bấm tháng/danh mục/tỉnh/nguồn, mở chi tiết đơn, tooltip, PNG, responsive và luồng web thật sau khi tích hợp M5.2. |
 | M6.3.1 và M6.3.3 | Đã có phần hủy tự động/khách hủy, loại chờ hoàn, tách thu/gia hạn Premium và QR nghi spam. Tổng đơn dùng EXISTS tránh cộng lặp; Premium không vào AOV. | Backend đã kiểm chứng; giữ Đang thực hiện đến khi nghiệm thu hiển thị/tương tác. Không bao gồm phân tích đánh giá M6.3.2. |
 
 Điểm phối hợp ngoài BI: `AdminOverviewTab` đang gọi `/admin/orders?status=refund_pending`
@@ -299,7 +307,7 @@ Mặc định, mỗi tiến trình Backend được gọi DeepSeek tối đa 100
 
 Phúc dùng calculateTierPricing trong catalog-utils.ts. Đơn giá hiển thị là giá tham khảo. Không nhân lại đơn giá đã làm tròn để tính tổng. Với 50 hộp giá 222.222đ và mức giảm 10%, tiền hàng là 9.999.990đ. Nếu khách chưa có gói và dùng thiết kế Premium, cộng 1.000.000đ. Khi đặt đơn phải lấy số liệu của giỏ, tính thêm giao hàng và voucher rồi xác nhận tổng đã xem. Chạy node --test tests/catalog-pricing.test.mjs từ src/frontend bằng Node 24.
 
-Trong src/frontend/src/components/layout/StoreLink.tsx, bỏ từng đường dẫn khỏi pendingPages khi trang tương ứng đã sẵn sàng. Hiện có /studio, /cart, /account/events và /admin/dashboard. Nút thêm nhanh chỉ hoạt động khi truyền onQuickAddToCart. Chưa nghiệm thu giỏ hàng, Studio, theo dõi hành vi hoặc Dashboard.
+Khi nghiệm thu, kiểm tra liên kết từ cửa hàng tới Studio, giỏ hàng và lịch nhắc.
 
 ### Kiểm tra sau khi cập nhật Backend bước 16
 

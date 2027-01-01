@@ -331,3 +331,7 @@ Nút kiểm tra gọi POST /api/v1/payments/payos/check với soDonHang trước
 ### 02/01/2027 | Đánh giá toàn cửa hàng
 
 GET /api/v1/reviews nhận page, limit, stars tùy chọn. Tổng và điểm trung bình tính trên mọi đánh giá công khai của sản phẩm đang bán. Meta phân trang theo bộ lọc. Đã đối chiếu 474 bản ghi giữa local và Azure, kiểm tra Chrome và triển khai review03. Cần bổ sung dòng API trạng thái DONE trong danh-sach-api.xlsx.
+
+## 02/01/2027 | Báo cáo quản trị trên Azure
+
+Đã dọn 7 bản dựng và gói tạm, cập nhật tiến độ đơn hàng, PayOS và báo cáo. Phát hành toàn bộ Frontend từ de76dab. Đạt 24 kiểm thử, TypeScript, ESLint và Docker. Chrome hiển thị 8 biểu đồ ở 390 và 1420 px, cả ba API trả 200. Chưa nghiệm thu lọc chéo và xuất ảnh.

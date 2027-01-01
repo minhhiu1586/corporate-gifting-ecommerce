@@ -1,5 +1,8 @@
 # Chạy Frontend với Backend Azure của nhóm
 
+Quản trị viên mở Báo cáo tại `/admin/store?tab=analytics`. Bộ lọc mặc định dùng năm 2026. Xem [bản tích hợp ngày 02/01/2027](../../docs/ban-giao.md).
+
+
 Phúc và Kim Cương chỉ cần Node.js và npm. Đã kiểm tra trên Node.js 24. Từ thư mục gốc dự án, chạy các lệnh sau. Nếu đã cài đúng thư viện, có thể bỏ qua bước npm ci.
 
 ```bash
