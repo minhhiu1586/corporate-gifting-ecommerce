@@ -169,3 +169,7 @@ Giải thích cách phân loại hộp quà theo nhóm người nhận, cách d�
 ## 01/01/2027. Bước 18.2, chuẩn bị kết nối dịch vụ
 
 Đã thử cấu hình Compose với khóa giả trên VPS cho sáu trường hợp và kiểm tra lỗi thiếu khóa Brevo. Xem [hướng dẫn thay khóa](../../deploy/dich-vu.md). Chưa phát hành cấu hình mới hoặc gọi dịch vụ thật.
+
+## 01/01/2027. Bước 18.4, Swagger trên Azure
+
+Đã kiểm tra 62 đường dẫn OpenAPI trên database thử tách biệt. Cả ba tài khoản đọc được tài liệu qua HTTPS. Khách nhận 401 trên giao diện, tài nguyên, JSON và YAML. Giỏ hàng vẫn yêu cầu phiên đăng nhập của ứng dụng. Chưa bàn giao mật khẩu cho thành viên.

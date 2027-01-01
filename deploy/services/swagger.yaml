@@ -1,0 +1,10 @@
+services:
+  backend:
+    environment:
+      SPRINGDOC_API_DOCS_ENABLED: "true"
+      SPRINGDOC_SWAGGER_UI_ENABLED: "true"
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+  web:
+    volumes:
+      - ./services/swagger.caddy:/etc/qtv/docs/swagger.caddy:ro
+      - ${QTV_SWAGGER_USERS:?}:/etc/qtv/swagger.users:ro

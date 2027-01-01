@@ -31,3 +31,7 @@ Bật VPS, chọn Actions, chọn workflow Azure, chọn Run workflow trên deve
 ## Kiểm tra và khôi phục
 
 Trong thư mục bản phát hành trên VPS, chạy `sudo docker compose -p qtv-demo ps` và `sudo docker compose -p qtv-demo logs --tail=80 backend`. Nếu lỗi, chuyển về thư mục bản tốt trước đó và chạy `bash release.sh`. Để quay về bản demo ban đầu, vào ~/qtv-demo và chạy `sudo docker compose -p qtv-demo up -d --build --force-recreate --no-deps backend frontend web`. Kiểm tra lại HTTPS. Các lệnh này không hoàn tác migration. Không xóa volume MySQL.
+
+## Tài liệu API cho nhóm
+
+Xem [hướng dẫn Swagger](swagger.md) để đăng nhập và quản lý quyền xem tài liệu trên VPS.

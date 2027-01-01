@@ -22,4 +22,9 @@ for service in cloudinary brevo payos deepseek; do
     args+=(--env-file "$file" -f "services/$service.yaml")
   fi
 done
-sudo -n docker compose "${args[@]}" "$@"
+if [[ -s "$base/private/swagger.users" ]]; then
+  test "$(stat -c %a "$base/private/swagger.users")" == 600
+  QTV_SWAGGER_USERS="$base/private/swagger.users"
+  args+=(-f services/swagger.yaml)
+fi
+sudo -n env QTV_SWAGGER_USERS="${QTV_SWAGGER_USERS:-}" docker compose "${args[@]}" "$@"
