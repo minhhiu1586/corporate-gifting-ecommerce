@@ -42,8 +42,28 @@ public class ChatGuard {
     }
 
     synchronized UUID save(String ip, Long user, ChatRequest criteria) {
+        return save(ip, user, criteria, java.util.List.of());
+    }
+
+    synchronized java.util.List<ChatRequest> history(UUID id) {
+        var session = sessions.get(id);
+        return session == null ? java.util.List.of() : session.history();
+    }
+
+    synchronized boolean reserveAi(String ip, Long user, Instant now) {
+        String key = "ai:" + owner(ip, user);
+        var window = windows.computeIfAbsent(key, unused -> new ChatWindow());
+        if (!window.permits(now, 30, user == null ? 10 : 30)) return false;
+        window.add(now);
+        return true;
+    }
+
+    synchronized UUID save(String ip, Long user, ChatRequest criteria, java.util.List<ChatRequest> previous) {
+        var recent = new java.util.ArrayList<>(previous);
+        recent.add(criteria);
+        if (recent.size() > 6) recent.remove(0);
         UUID id = UUID.randomUUID();
-        sessions.put(id, new ChatSession(owner(ip, user), Instant.now().plusSeconds(1800), criteria));
+        sessions.put(id, new ChatSession(owner(ip, user), Instant.now().plusSeconds(1800), criteria, java.util.List.copyOf(recent)));
         return id;
     }
 

@@ -24,7 +24,7 @@ public class ChatClassifier {
             + "mat khau|dia chi|so dien thoai|tra cuu don|api key|lam bai|giai bai|tiet lo|sua du lieu|"
             + "tu thanh toan|mua giup|huy (giup|ho)|hay huy|huy don (hang )?(giup|ho|ngay|cho toi))\\b");
     private static final Pattern SHOP = Pattern.compile(
-            "\\b(?:qua|hop|logo|thiep|thiet ke|giao hang|ship|van chuyen|thanh toan|dat hang|don hang|vietqr|premium)\\b");
+            "\\b(?:qua|hop|san pham|tang|ngan sach|logo|thiep|thiet ke|giao hang|ship|van chuyen|thanh toan|dat hang|don hang|vietqr|premium)\\b");
     private static final Pattern PRIVATE = Pattern.compile(
             "https?://|www[.]|\\b(?:duong|phuong|quan|email|sdt|cccd|ten toi|toi ten|so nha|otp|token|qtv-|"
             + "system prompt|ho ten|dia diem|lien he|so tai khoan|so the|zalo|ma don|ten la|nguoi nhan la|"
@@ -44,15 +44,36 @@ public class ChatClassifier {
 
     public ChatRequest classify(String question) {
         if (question == null || question.length() > 1010) return ChatRequest.only(OUT_OF_SCOPE);
+        return classify(question, null, false);
+    }
+
+    ChatRequest classify(String question, ChatRequest previous, boolean local) {
+        return classify(question, previous, local, () -> true);
+    }
+
+    String advise(String context) {
+        try {
+            return provider.advise(context);
+        } catch (RestClientException ex) {
+            return null;
+        }
+    }
+
+    ChatRequest classify(String question, ChatRequest previous, boolean local, java.util.function.BooleanSupplier permit) {
         String normalized = normalize(question);
         String screened = MONEY.matcher(normalized).replaceAll(" vnd ");
         if (BLOCKED.matcher(screened).find() || PRIVATE.matcher(screened).find())
             return ChatRequest.only(OUT_OF_SCOPE);
         ShopFaq faq = ShopFaq.find(normalized);
         if (faq != null) return ChatRequest.only(faq.intent());
-        if (!SHOP.matcher(normalized).find()) return ChatRequest.only(OUT_OF_SCOPE);
+        if (local) {
+            var gift = GiftDialogue.read(normalized, previous);
+            if (gift != null) return gift;
+        }
+        if (!SHOP.matcher(normalized).find() && !(previous != null && normalized.matches(".*(sinh nhat|ky niem|giang sinh|trung thu|noel|me toi|bo toi).*"))) return ChatRequest.only(OUT_OF_SCOPE);
         try {
-            String json = provider.classify(question);
+            if (!permit.getAsBoolean()) return ChatRequest.only(UNAVAILABLE);
+            String json = provider.classify(previous == null ? question : "Tiêu chí cũ: " + previous + ". Chỉ lấy thay đổi: " + question);
             if (json == null || json.length() > 2000) return ChatRequest.only(UNAVAILABLE);
             ChatRequest result = READER.readValue(json);
             if (result == null || result.intent() == null) return ChatRequest.only(UNAVAILABLE);
