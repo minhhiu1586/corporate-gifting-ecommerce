@@ -70,7 +70,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/chatbot").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/v1/locations/provinces",
+                .requestMatchers(HttpMethod.GET, "/api/v1/reviews", "/api/v1/locations/provinces",
                         "/api/v1/locations/provinces/{code}/wards").permitAll()
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/premium", "/api/v1/premium/**").hasAnyRole("KHACH_HANG", "DOANH_NGHIEP")

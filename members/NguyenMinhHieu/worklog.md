@@ -327,3 +327,7 @@ Nút kiểm tra gọi POST /api/v1/payments/payos/check với soDonHang trước
 ### 02/01/2027 | Đồng bộ nhận xét trên Azure
 
 Đã thay lịch sử M13 mô phỏng theo bản local, khớp 474 nhận xét và 62 ảnh đính kèm. Mã kiểm tra nội dung hai bên trùng nhau. Giữ tài khoản Azure, không sao chép giao dịch thật. Chrome hiển thị 4 hộp quà bán chạy và 6 đánh giá đầu tiên. Ghi chú minh họa ở chân trang và cảnh báo chuyển tiền tại PayOS.
+
+### 02/01/2027 | Đánh giá toàn cửa hàng
+
+GET /api/v1/reviews nhận page, limit, stars tùy chọn. Tổng và điểm trung bình tính trên mọi đánh giá công khai của sản phẩm đang bán. Meta phân trang theo bộ lọc. Đã đối chiếu 474 bản ghi giữa local và Azure, kiểm tra Chrome và triển khai review03. Cần bổ sung dòng API trạng thái DONE trong danh-sach-api.xlsx.

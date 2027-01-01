@@ -14,6 +14,15 @@ import java.util.Optional;
 
 public interface DanhGiaHopQuaRepository extends JpaRepository<DanhGiaHopQua, Long> {
 
+    String PUBLIC_REVIEWS = " from DanhGiaHopQua r where r.biAn = false and r.hopQua.trangThai = 'ACTIVE' ";
+
+    @Query("select r.soSao as stars, count(r) as total" + PUBLIC_REVIEWS + "group by r.soSao")
+    List<vn.quatangviet.backend.model.dto.review.StarCount> countByStars();
+
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"hopQua", "donHang.nguoiDung"})
+    @Query("select r" + PUBLIC_REVIEWS + "and (:stars is null or r.soSao = :stars)")
+    List<DanhGiaHopQua> publicReviews(Integer stars, Pageable page);
+
     boolean existsByDonHang_MaDonHangAndHopQua_MaHopQua(Long orderId, Long productId);
 
     List<DanhGiaHopQua> findByDonHang_MaDonHangOrderByMaDanhGiaAsc(Long orderId);

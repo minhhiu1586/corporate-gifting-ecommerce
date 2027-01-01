@@ -29,6 +29,15 @@ public class ReviewController {
         this.ips = ips;
     }
 
+    @GetMapping("/reviews")
+    @Operation(summary = "Xem đánh giá công khai của cửa hàng")
+    public ApiResponse<StoreReviews> storefront(@RequestParam(required = false) Integer stars,
+            @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "6") int limit) {
+        var data = reviews.storefront(stars, page, limit);
+        long total = stars == null ? data.soDanhGia() : data.theoSao().getOrDefault(stars, 0L);
+        return ApiResponse.ok(data, new PaginationMeta(page, limit, total, (int) Math.ceil((double) total / limit)));
+    }
+
     @GetMapping("/products/{slug}/reviews")
     @Operation(summary = "Xem đánh giá và điểm trung bình")
     public ApiResponse<ProductReviews> product(@PathVariable String slug,

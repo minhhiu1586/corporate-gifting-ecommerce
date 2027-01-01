@@ -1,21 +1,21 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, CheckCircle2, ChevronDown, Star } from "lucide-react";
 import { ProductImage } from "@/components/catalog/ProductImage";
 import { apiRequest, resolveMediaUrl } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
-import { catalogService } from "@/services/catalog-service";
-import type { ProductSummaryResponse } from "@/types/catalog";
-
 interface ReviewPhoto {
   maAnh: number;
   url: string;
 }
 
 interface ReviewItem {
+  tenHopQua: string;
+  duongDanSlug: string;
+  anhDaiDienUrl: string | null;
   maDanhGia: number;
   maHopQua: number;
   tenNguoiDanhGia?: string | null;
@@ -29,10 +29,7 @@ interface ReviewSummaryResponse {
   items: ReviewItem[];
   soDanhGia: number;
   diemTrungBinh: number | null;
-}
-
-interface EnrichedReview extends ReviewItem {
-  product: ProductSummaryResponse;
+  theoSao: Record<number, number>;
 }
 
 const PAGE_SIZE = 6;
@@ -45,108 +42,52 @@ function getInitial(name?: string | null): string {
 }
 
 export function CustomerReviewsSection() {
-  const [reviews, setReviews] = useState<EnrichedReview[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [data, setData] = useState<ReviewSummaryResponse>();
   const [selectedStar, setSelectedStar] = useState<number | null>(null);
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [page, setPage] = useState(1);
+  const [retry, setRetry] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let mounted = true;
+    let live = true;
+    const filter = selectedStar === null ? "" : "&stars=" + selectedStar;
+    apiRequest<ReviewSummaryResponse>(`/reviews?page=${page}&limit=${PAGE_SIZE}${filter}`, { includeAuth: false })
+      .then(({ data: next }) => {
+        if (!live) return;
+        setData(previous => {
+          if (page === 1 || !previous) return next;
+          const merged = new Map([...previous.items, ...next.items].map(item => [item.maDanhGia, item]));
+          return { ...next, items: Array.from(merged.values()) };
+        });
+      })
+      .catch(() => { if (live) setFailed(true); })
+      .finally(() => { if (live) setLoading(false); });
+    return () => { live = false; };
+  }, [page, selectedStar, retry]);
 
-    async function load() {
-      setIsLoading(true);
-      try {
-        const [bestRes, newestRes] = await Promise.all([
-          catalogService
-            .discover("/products/recommendations/best-sellers?limit=8")
-            .catch(() => ({ items: [] as ProductSummaryResponse[] })),
-          catalogService
-            .getProducts({ sort: "newest", page: 1, limit: 12 })
-            .catch(() => ({ items: [] as ProductSummaryResponse[] })),
-        ]);
-
-        const uniqueProducts = new Map<number, ProductSummaryResponse>();
-        if (!mounted) return;
-        for (const product of [...bestRes.items, ...newestRes.items]) {
-          if (!uniqueProducts.has(product.maHopQua)) {
-            uniqueProducts.set(product.maHopQua, product);
-          }
-        }
-
-        const candidates = Array.from(uniqueProducts.values()).slice(0, 16);
-        const summaries = await Promise.all(
-          candidates.map(async (product) => {
-            try {
-              const res = await apiRequest<ReviewSummaryResponse>(
-                `/products/${encodeURIComponent(product.duongDanSlug)}/reviews?page=1&limit=6`
-              );
-              return { product, summary: res.data };
-            } catch {
-              return { product, summary: null };
-            }
-          })
-        );
-
-        if (!mounted) return;
-
-        const collected: EnrichedReview[] = [];
-
-        for (const { product, summary } of summaries) {
-          if (!summary || summary.soDanhGia <= 0) continue;
-          for (const item of summary.items) {
-            if (item.nhanXet && item.nhanXet.trim().length > 0) {
-              collected.push({ ...item, product });
-            }
-          }
-        }
-
-        collected.sort((a, b) => Date.parse(b.ngayTao) - Date.parse(a.ngayTao));
-        const seen = new Set<string>();
-        const distinct: EnrichedReview[] = [];
-        const repeated: EnrichedReview[] = [];
-        for (const review of collected) {
-          const content = review.nhanXet?.trim().toLowerCase() ?? "";
-          (seen.has(content) ? repeated : distinct).push(review);
-          seen.add(content);
-        }
-        setReviews([...distinct, ...repeated]);
-      } catch {
-        if (mounted) setReviews([]);
-      } finally {
-        if (mounted) setIsLoading(false);
-      }
-    }
-
-    void load();
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  const starCounts = useMemo(() => {
-    const counts: Record<number, number> = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
-    for (const review of reviews) {
-      if (counts[review.soSao] !== undefined) {
-        counts[review.soSao] += 1;
-      }
-    }
-    return counts;
-  }, [reviews]);
-
-  const filteredReviews = useMemo(() => {
-    if (selectedStar === null) return reviews;
-    return reviews.filter((review) => review.soSao === selectedStar);
-  }, [reviews, selectedStar]);
-
-  const displayedReviews = filteredReviews.slice(0, visibleCount);
-  const remainingCount = Math.max(0, filteredReviews.length - visibleCount);
-
-  if (isLoading || reviews.length === 0) {
-    return null;
+  function changeFilter(star: number | null) {
+    if (selectedStar === star && page === 1 && !failed) return;
+    setLoading(true);
+    setFailed(false);
+    setSelectedStar(star);
+    setPage(1);
+    setRetry(value => value + 1);
+    setData(previous => previous && { ...previous, items: [] });
   }
 
-  const totalCount = reviews.length;
-  const averageScore = reviews.reduce((sum, review) => sum + review.soSao, 0) / totalCount;
+  const retryButton = failed && (
+    <button type="button" className="text-sm font-semibold text-primary" onClick={() => {
+      setFailed(false);
+      setLoading(true);
+      setRetry(value => value + 1);
+    }}>Tải lại đánh giá</button>
+  );
+  if (!data || !data.soDanhGia) return retryButton || null;
+  const { soDanhGia: totalCount, theoSao: starCounts, items: displayedReviews } = data;
+  const averageScore = data.diemTrungBinh ?? 0;
+  const filteredTotal = selectedStar === null ? totalCount : starCounts[selectedStar] ?? 0;
+  const remainingCount = Math.max(0, filteredTotal - page * PAGE_SIZE);
 
   return (
     <section id="danh-gia" aria-label="Đánh giá từ khách hàng" className="scroll-mt-32 space-y-5">
@@ -163,7 +104,7 @@ export function CustomerReviewsSection() {
               </span>
               <span>·</span>
               <span>
-                {totalCount.toLocaleString("vi-VN")} nhận xét gần đây
+                {totalCount.toLocaleString("vi-VN")} đánh giá
               </span>
             </div>
         </div>
@@ -181,8 +122,7 @@ export function CustomerReviewsSection() {
         <button
           type="button"
           onClick={() => {
-            setSelectedStar(null);
-            setVisibleCount(PAGE_SIZE);
+            changeFilter(null);
           }}
           className={cn(
             "rounded-[8px] border px-3 py-1.5 text-xs font-semibold transition",
@@ -191,20 +131,19 @@ export function CustomerReviewsSection() {
               : "border-border bg-white text-ink hover:bg-[#faf6f3]"
           )}
         >
-          Tất cả ({reviews.length})
+          Tất cả ({totalCount})
         </button>
 
         {[5, 4, 3, 2, 1].map((star) => {
           const count = starCounts[star];
-          if (count === 0) return null;
+          if (!count) return null;
           const active = selectedStar === star;
           return (
             <button
               key={star}
               type="button"
               onClick={() => {
-                setSelectedStar(active ? null : star);
-                setVisibleCount(PAGE_SIZE);
+                changeFilter(active ? null : star);
               }}
               className={cn(
                 "inline-flex items-center gap-1 rounded-[8px] border px-3 py-1.5 text-xs font-semibold transition",
@@ -291,9 +230,9 @@ export function CustomerReviewsSection() {
                   ))}
                 </div>
 
-                <p className="line-clamp-4 text-sm leading-relaxed text-ink">
+                {review.nhanXet?.trim() && <p className="line-clamp-4 text-sm leading-relaxed text-ink">
                   &ldquo;{review.nhanXet}&rdquo;
-                </p>
+                </p>}
 
                 {validPhotos.length > 0 ? (
                   <div className="flex flex-wrap gap-2 pt-1">
@@ -318,20 +257,20 @@ export function CustomerReviewsSection() {
 
               <div className="border-t border-border/80 pt-3">
                 <Link
-                  href={`/products/${encodeURIComponent(review.product.duongDanSlug)}`}
+                  href={`/products/${encodeURIComponent(review.duongDanSlug)}`}
                   className="group flex items-center gap-3 rounded-[8px] bg-[#faf6f3] p-2 transition hover:bg-[#f4ece7]"
                 >
                   <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-[6px] border border-border/60 bg-white">
                     <ProductImage
-                      productId={review.product.maHopQua}
-                      src={review.product.anhDaiDienUrl}
-                      alt={review.product.tenHopQua}
+                      productId={review.maHopQua}
+                      src={review.anhDaiDienUrl}
+                      alt={review.tenHopQua}
                       sizes="40px"
                       aspectRatio="1/1"
                     />
                   </div>
                   <span className="min-w-0 flex-1 truncate text-xs font-semibold text-ink group-hover:text-primary">
-                    {review.product.tenHopQua}
+                    {review.tenHopQua}
                   </span>
                   <ArrowRight
                     size={14}
@@ -345,12 +284,14 @@ export function CustomerReviewsSection() {
         })}
       </div>
 
-      {filteredReviews.length > PAGE_SIZE ? (
+      {retryButton}
+      {loading && <p role="status">Đang tải đánh giá…</p>}
+      {!failed && !loading && filteredTotal > PAGE_SIZE ? (
         <div className="flex justify-center pt-1">
           {remainingCount > 0 ? (
             <button
               type="button"
-              onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+              onClick={() => { setLoading(true); setPage(value => value + 1); }}
               className="inline-flex h-10 items-center gap-2 rounded-[8px] border border-border bg-white px-5 text-sm font-semibold text-ink transition hover:border-primary/40 hover:text-primary"
             >
               <span>
@@ -362,7 +303,7 @@ export function CustomerReviewsSection() {
           ) : (
             <button
               type="button"
-              onClick={() => setVisibleCount(PAGE_SIZE)}
+              onClick={() => changeFilter(selectedStar)}
               className="inline-flex h-10 items-center gap-1.5 rounded-[8px] border border-border bg-white px-5 text-sm font-semibold text-muted-foreground transition hover:text-ink"
             >
               <span>Thu gọn</span>
