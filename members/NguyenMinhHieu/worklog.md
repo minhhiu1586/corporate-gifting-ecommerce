@@ -315,3 +315,7 @@ API-22 và dữ liệu bản nháp nhận thêm emailHoaDon và shipments[].emai
 ### 02/01/2027 | Kiểm tra thanh toán PayOS
 
 Nút kiểm tra gọi POST /api/v1/payments/payos/check với soDonHang trước khi tải lại đơn. Chỉ chủ đơn được đối soát. Kết quả true yêu cầu đọc lại trạng thái đơn, kể cả đơn đã hủy. Đã kiểm tra 59 bài thanh toán, TypeScript và ESLint. Cần bổ sung dòng API trong danh-sach-api.xlsx.
+
+### 02/01/2027 | Danh mục trên Azure
+
+Đã sao lưu MySQL và thêm 71 hộp quà, 7 danh mục, 140 liên kết người nhận, 212 mức chiết khấu, 8 chiến dịch và 2 voucher còn hạn. API trả về tổng cộng 74 hộp quà. Giữ nguyên 3 tài khoản và 2 đơn hàng. Không nhập lịch sử, đánh giá hay tài khoản mẫu.
