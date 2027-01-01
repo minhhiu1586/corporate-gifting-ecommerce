@@ -1,15 +1,15 @@
 # M5.3 — Event Tracking, phễu và nguồn UTM
 
 Trạng thái: Đang thực hiện — **backend đã kiểm chứng, chờ tích hợp M5.2**.
-Đã đồng bộ nền `develop` tại `dce52d7` (22 bảng, 61 mã API).
-Đạt 393 test backend (359 test nền + 34 test M5.3) và 5 test HTTP/MySQL biệt lập trên nền mới.
+Đã đồng bộ nền `develop` tại `aefe226` (25 bảng, 76 mã API), rà soát ngày 01/01/2027.
+Đạt 535 test backend (gồm 34 test M5.3) và 5 test HTTP/MySQL biệt lập trên nền mới bằng JDK 21/MySQL 8.
 Chưa nghiệm thu tracking frontend M5.2 hoặc toàn bộ ứng dụng.
 
 ## 1. Phạm vi và hợp đồng
 
 - Cương phụ trách API-31 và kiểm tra/tổng hợp `nhat_ky_hanh_vi` trong package `analytics`.
 - Phúc phụ trách SDK `src/frontend/src/lib/tracker.ts` và gắn sự kiện vào giao diện M5.2.
-- Tái sử dụng schema 22 bảng, JWT, sản phẩm, đơn và thanh toán hiện có. Không đổi entity,
+- Tái sử dụng schema 25 bảng, JWT, sản phẩm, đơn và thanh toán hiện có. Không đổi entity,
   ERD, chính sách tính tiền, webhook hoặc dịch vụ của các thành viên khác.
 - `API-34`, `API-35`, `API-36` và giao diện Dashboard thuộc M6.3; chưa triển khai trong M5.3.
 - Bộ test Controller dùng chung được bổ sung mock repository analytics mới để các test cũ
@@ -177,8 +177,10 @@ ghi chú về `DonHang.ngayCapNhat` ở nền cũ không còn là vấn đề đ
 M5.3 không chỉnh sửa repository hoặc entity của module đơn hàng.
 
 Ca đọc lại seed M1.3 chỉ tải các bảng cần cho analytics. Đây là kiểm chứng phễu/UTM trên dữ liệu
-lịch sử, không phải nghiệm thu seed đầy đủ cho 22 bảng hoặc các chính sách giá mới.
-Nâng cấp bộ seed/phân bổ giao hàng thuộc M1.3/M1.3.1; chatbot thuộc M5.3.1, không triển khai trong nhánh này.
+lịch sử, không phải nghiệm thu toàn bộ seed. Kiểm chứng seed đủ 25 bảng và chính sách giá
+nằm riêng tại data/exports/m1-3-2026, trong phạm vi đồng bộ M1.3/M1.3.1 của nhánh này.
+Context test đã bổ sung AccountAccess theo bộ lọc JWT hiện tại; runner kiểm tra 25 bảng.
+Chatbot thuộc M5.3.1, không triển khai trong nhánh này.
 
 Để nghiệm thu M5.3 cuối cùng, phối hợp Phúc chạy trên storefront thật:
 

@@ -83,9 +83,10 @@ def main():
         info=ds.schema[table]
         pairs=[]
         for name,c in info["columns"].items():
-            expr=f"CAST(`{name}` AS UNSIGNED)" if c["kind"]=="Boolean" else f"`{name}`"
+            expr=f"CAST(`{name}` AS UNSIGNED)" if c["kind"] in {"Boolean","boolean"} else f"`{name}`"
             pairs.extend([f"'{name}'",expr])
-        query=f"SELECT JSON_OBJECT({','.join(pairs)}) FROM `{table}` ORDER BY `{info['pk']}`;"
+        sort=','.join(f'`{key}`' for key in info['key'])
+        query=f"SELECT JSON_OBJECT({','.join(pairs)}) FROM `{table}` ORDER BY {sort};"
         data=execute(query).stdout.decode("utf-8").splitlines()
         rows=[json.loads(line,parse_float=Decimal) for line in data]
         for row in rows:
@@ -93,15 +94,27 @@ def main():
                 value=row[name]
                 if value is None: continue
                 if c["kind"]=="BigDecimal": row[name]=Decimal(str(value))
+                elif c["definition"]=="JSON":
+                    # Currency columns stay Decimal; JSON fractions use the fixture's JSON number model.
+                    row[name]=json.loads(json.dumps(value,default=lambda n:float(n)))
                 elif c["kind"]=="LocalDateTime": row[name]=datetime.fromisoformat(value)
                 elif c["kind"]=="LocalDate": row[name]=date.fromisoformat(value)
-                elif c["kind"]=="Boolean": row[name]=bool(value)
+                elif c["kind"] in {"Boolean","boolean"}: row[name]=bool(value)
         if rows!=ds.rows[table]:
             raise ValueError(f"Round-trip mismatch in {table}")
         imported[table]=rows
     ds.rows=imported
     checks=validate(ds)
     report_checks=validate_reports(ds,args.output)
+    paid_filter="d.trang_thai IN ('PAID','PREPARING','SHIPPING','DELIVERED')"
+    original=execute(f"SELECT COUNT(*),SUM(d.tong_thanh_toan) FROM don_hang d WHERE {paid_filter};").stdout
+    joined=execute(f"""SELECT COUNT(*),SUM(d.tong_thanh_toan) FROM don_hang d
+        JOIN (SELECT DISTINCT c.ma_don_hang FROM phan_bo_giao_hang p
+              JOIN chi_tiet_don c ON c.ma_dong_don=p.ma_dong_don
+              JOIN diem_giao_hang s ON s.ma_diem_giao=p.ma_diem_giao AND s.ma_don_hang=c.ma_don_hang) a
+        ON a.ma_don_hang=d.ma_don_hang WHERE {paid_filter};""").stdout
+    if original != joined:
+        raise ValueError("Allocated paid-order count/value differs from the original order aggregate")
     # Reimport must fail without deleting/updating any existing records.
     rejected=execute(seed,expect_success=False)
     if rejected.returncode==0 or b"requires empty tables" not in rejected.stderr:
@@ -114,6 +127,7 @@ def main():
     report={"verified_at_utc":datetime.now(timezone.utc).isoformat(),"mysql_version":version,
             "database":database,"host":args.host,"port":args.port,"counts":counts,"checks":checks,"report_checks":report_checks,
             "every_field_round_tripped":True,"reimport_rejected_without_data_loss":True,
+            "allocation_sql_verified":True,
             "fixture_sha256":hashlib.sha256(seed.encode()).hexdigest(),
             "dataset_sha256":hashlib.sha256((args.output/"fixture/dataset.json").read_bytes()).hexdigest(),
             "schema_source":"Hibernate mappings from actual compiled backend" if backend_result else "Existing MySQL schema; origin not verified",

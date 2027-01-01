@@ -10,16 +10,18 @@ Các mã công việc: `M0.3`, `M1.3`, `M5.3`, `M6.3`, `M7.3`.
 4. Thiết kế pipeline truy vấn phân tích trên MySQL và xây dựng Admin BI Dashboard tương tác (Apache ECharts) gồm 5 biểu đồ trở lên (lọc động, lọc chéo, xem chi tiết), thẻ KPI TMĐT (AOV, CR, tỷ lệ bỏ giỏ) và khu vực giám sát an toàn hệ thống.
 5. Chạy kiểm thử bảo mật, kịch bản E2E, tổng hợp báo cáo Word 8 chương (tối thiểu 40 trang), tài liệu tham khảo IEEE và rà soát `docs/doi-chieu-yeu-cau.md`.
 
-## Cập nhật bàn giao từ Backend (SV1 - 30/12/2026)
+## Đồng bộ theo develop aefe226 — 01/01/2027
 
-PR #18 (`M1.3`) của Kim Cương đã được gộp cùng toàn bộ Backend **22 bảng / 58 thao tác API** lên nhánh `develop` (PR #19). Sau khi chạy `git pull origin develop`, Kim Cương ưu tiên xử lý 2 nhóm việc sau:
+Dự án hiện có **25 bảng / 76 mã API**. M5.3 đã merge qua PR #22; ba API Dashboard còn chờ M6.3.
 
-1. **Nâng cấp script `M1.3` và `M1.3.1` từ 18 bảng lên 22 bảng:**
-   - Tệp [data/seeds/schema.py](../../data/seeds/schema.py) hiện đang kiểm tra cứng `len(result) != 18`, nên khi chạy trên `develop` hiện tại (22 bảng) sẽ báo lỗi.
-   - Cập nhật `schema.py`, `generate.py` và `seed.sql` để hỗ trợ đủ 4 bảng mới (`dia_chi_giao_hang`, `ban_nhap_dat_hang`, `giao_dich_premium`, `phan_bo_giao_hang`) và 2 cột mới của `don_hang` (`thoi_diem_huy`, `huy_tu_dong`). Xem hướng dẫn chi tiết tại [data/README.md](../../data/README.md).
-   - Bổ sung dữ liệu phân bổ cho đơn mẫu (`M1.3.1`) và kiểm tra không cộng lặp doanh thu khi nối với điểm giao.
-2. **Triển khai 4 API Analytics/BI (`M5.3`, `M6.3`) và Admin BI Dashboard ECharts:**
-   - Cài đặt 4 endpoint còn lại: `API-31` (`POST /api/v1/events/track`), `API-34`, `API-35`, `API-36`.
+1. **Đồng bộ `M1.3` và `M1.3.1` trên nhánh `data/m1-3-m5-3-sync-schema`:**
+   - Đã cập nhật script/schema/helper lên 25 bảng, 261 cột; có địa chỉ, giỏ/bản nháp, Premium và phân bổ từng dòng/điểm.
+   - Nạp/đọc lại MySQL 8.0.45, đối chiếu bộ tính Java và SQL không nhân giá trị đơn theo điểm giao.
+   - 35 JSON theo cấu trúc Studio v1 đã đối chiếu parser thật, còn nghiệm thu nội dung/hiển thị và tài nguyên ảnh.
+   - Xem [rà soát M1.3](../../data/seeds/REVIEW.md).
+2. **M5.3 và bước tiếp theo M6.3:**
+   - API-31 đã có. Bộ kiểm thử đã cập nhật AccountAccess và schema 25 bảng; đạt 535 test backend và 5 test HTTP/MySQL. Còn nghiệm thu cùng SDK M5.2 của Phúc.
+   - API-34, API-35, API-36 và Admin BI Dashboard ECharts chưa triển khai.
    - Áp dụng đúng quy chuẩn 6 sự kiện hành vi (`nhat_ky_hanh_vi`), 3 mã UTM email nhắc lịch (`event_reminder`, `abandoned_cart`, `premium_renewal`) và công thức tách số liệu đã chốt ở cuối [docs/ban-giao.md](../../docs/ban-giao.md):
      - Doanh thu đơn quà chỉ tính `trang_thai IN ('PAID', 'PREPARING', 'SHIPPING', 'DELIVERED')`, không cộng `REFUND_PENDING`.
      - Tách doanh thu gói Premium (`giao_dich_premium`) khỏi AOV đơn quà.

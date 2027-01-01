@@ -1,11 +1,12 @@
 {
   "mode": "verify",
   "hibernate_version": "6.6.13.Final",
-  "mapped_tables": 18,
-  "checks_passed": 5322,
+  "mapped_entities": 24,
+  "mapped_tables": 25,
+  "checks_passed": 6682,
   "spring_boot_context_started": false,
   "external_services_called": false,
-  "backend_jar_sha256": "b8d662276fe5cb9ecab3bf545e0e95297921ef329f7e32f255275e837c4916e1",
-  "dataset_sha256": "b3134784da595d040deb38b3996262fb4386e62caeb35cd3c1f289b16643523d",
+  "backend_jar_sha256": "6d68aec4546da26b86a0b15f90b8c9b18dae9476a65d279dce11f13deadeeaf7",
+  "dataset_sha256": "b498fd9593cdb28416f025601896d4e7d01e0591dfe42acc9414319727a74338",
   "schema_creator": "actual Hibernate mappings from compiled backend jar"
 }

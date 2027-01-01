@@ -10,7 +10,7 @@
 | Dữ liệu | Số lượng |
 | --- | ---: |
 | Hộp quà/combo (Tết 20, năm nhóm còn lại mỗi nhóm 10) | 70 |
-| Bản ghi thiệp và JSON bản nháp | 35 |
+| Bản ghi thiệp và JSON cấu trúc Studio v1 | 35 |
 | Khách mẫu: 100 cá nhân, 50 doanh nghiệp | 150 |
 | Đơn năm 2026 | 450 |
 | Đơn đã thanh toán / sự kiện purchase | 415 |
@@ -31,7 +31,11 @@ Không đồng nghĩa đã kiểm thử khởi động toàn bộ Spring Boot, H
 
 Ảnh sản phẩm/thumbnail chưa được bàn giao nên để NULL và liệt kê trong
 [asset_dependencies.csv](exports/m1-3-2026/asset_dependencies.csv).
-35 JSON thiệp còn là bản nháp chữ/hình khối; chưa đối chiếu bộ mẫu/định dạng Studio được bàn giao.
+35 JSON thiệp đã đối chiếu parser/serializer Studio hiện tại bằng
+[check_studio.mjs](seeds/check_studio.mjs); chưa nghiệm thu nội dung và hiển thị trình duyệt.
+Seed đã cập nhật schema 25 bảng/261 cột: thêm địa chỉ, bản nháp/giỏ, Premium,
+phân bổ từng dòng tới điểm giao và nhóm người nhận. Hai bảng đánh giá/ảnh còn trống,
+thuộc task M6.3.2. Xem [thống kê phân bổ](exports/m1-3-2026/allocation_summary.csv).
 Tài khoản dùng mật khẩu demo công khai lưu BCrypt, không dùng thông tin đăng nhập thật.
 Thanh toán và địa chỉ đều giả lập, không gọi dịch vụ ngoài. Cờ chữ ký của giao dịch thành công
 là kết quả kịch bản mô phỏng, không phải bằng chứng PayOS thật.
