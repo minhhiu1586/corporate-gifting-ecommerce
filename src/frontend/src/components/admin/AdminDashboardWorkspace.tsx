@@ -2,6 +2,7 @@
 
 import { useCallback, useState, type ComponentType } from "react";
 import {
+  ChartNoAxesCombined,
   Gift,
   LayoutDashboard,
   MessageSquare,
@@ -21,12 +22,13 @@ import {
 import { AdminProductsTab } from "@/components/admin/AdminProductsTab";
 import { AdminReviewsTab } from "@/components/admin/AdminReviewsTab";
 import { AdminVouchersTab } from "@/components/admin/AdminVouchersTab";
+import { DashboardClient } from "@/components/dashboard/DashboardClient";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { OrderStatusKey } from "@/lib/order-status";
 import { cn } from "@/lib/utils";
 
-export type AdminTabKey = OverviewTargetTab;
+export type AdminTabKey = OverviewTargetTab | "bi";
 
 interface AdminTabDefinition {
   key: AdminTabKey;
@@ -36,6 +38,7 @@ interface AdminTabDefinition {
 
 const ADMIN_TABS: ReadonlyArray<AdminTabDefinition> = [
   { key: "overview", label: "Tổng quan & Nhắc lịch", icon: LayoutDashboard },
+  { key: "bi", label: "Phân tích BI", icon: ChartNoAxesCombined },
   { key: "orders", label: "Đơn hàng", icon: ShoppingBag },
   { key: "reviews", label: "Kiểm duyệt đánh giá", icon: MessageSquare },
   { key: "campaigns", label: "Chiến dịch mùa vụ", icon: Sparkles },
@@ -98,6 +101,8 @@ export function AdminDashboardWorkspace() {
             onOrderStatusChanged={handleOrderStatusChanged}
           />
         );
+      case "bi":
+        return <DashboardClient refreshKey={refreshVersion} />;
       case "reviews":
         return <AdminReviewsTab refreshKey={refreshVersion} />;
       case "campaigns":
@@ -147,7 +152,7 @@ export function AdminDashboardWorkspace() {
           </div>
         </div>
 
-        {/* Bộ điều hướng 6 tab responsive cuộn ngang trên mobile */}
+        {/* Bộ điều hướng quản trị, cuộn ngang trên mobile */}
         <div className="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
           <div
             role="tablist"
