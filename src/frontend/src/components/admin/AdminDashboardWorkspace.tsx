@@ -11,15 +11,18 @@ import {
   Sparkles,
   TicketPercent,
 } from "lucide-react";
+import { AdminCampaignsTab } from "@/components/admin/AdminCampaignsTab";
 import { AdminGuard } from "@/components/admin/AdminGuard";
 import { AdminOrdersTab } from "@/components/admin/AdminOrdersTab";
 import {
   AdminOverviewTab,
   type OverviewTargetTab,
 } from "@/components/admin/AdminOverviewTab";
+import { AdminProductsTab } from "@/components/admin/AdminProductsTab";
+import { AdminReviewsTab } from "@/components/admin/AdminReviewsTab";
+import { AdminVouchersTab } from "@/components/admin/AdminVouchersTab";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import type { OrderStatusKey } from "@/lib/order-status";
 import { cn } from "@/lib/utils";
 
@@ -39,25 +42,6 @@ const ADMIN_TABS: ReadonlyArray<AdminTabDefinition> = [
   { key: "products", label: "Hộp quà & Tồn kho", icon: Gift },
   { key: "vouchers", label: "Mã giảm giá", icon: TicketPercent },
 ];
-
-interface PendingTabSlotProps {
-  title: string;
-  description: string;
-}
-
-function PendingTabSlot({ title, description }: PendingTabSlotProps) {
-  return (
-    <Card className="rounded-2xl border-dashed border-border bg-surface shadow-xs">
-      <CardContent className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-        <Badge variant="secondary" className="text-xs font-semibold">
-          Sẵn sàng mở rộng ở Bước 5D
-        </Badge>
-        <h2 className="text-lg font-bold text-ink">{title}</h2>
-        <p className="max-w-md text-sm text-muted-foreground">{description}</p>
-      </CardContent>
-    </Card>
-  );
-}
 
 export function AdminDashboardWorkspace() {
   const [adminStatus, setAdminStatus] = useState<string>("ADMIN_OK");
@@ -115,33 +99,13 @@ export function AdminDashboardWorkspace() {
           />
         );
       case "reviews":
-        return (
-          <PendingTabSlot
-            title="Kiểm duyệt đánh giá khách hàng"
-            description="Phân khu duyệt, ẩn/hiện đánh giá và ghi nhận lý do kiểm duyệt sẽ được gắn trực tiếp vào slot này ở Bước 5D."
-          />
-        );
+        return <AdminReviewsTab refreshKey={refreshVersion} />;
       case "campaigns":
-        return (
-          <PendingTabSlot
-            title="Quản lý chiến dịch mùa vụ"
-            description="Phân khu tạo mới, xem danh sách và kích hoạt giao diện mùa vụ (Tết, Noel, 8/3, Trung thu, 20/11) sẽ được gắn vào slot này ở Bước 5D."
-          />
-        );
+        return <AdminCampaignsTab refreshKey={refreshVersion} />;
       case "products":
-        return (
-          <PendingTabSlot
-            title="Quản lý hộp quà & tồn kho"
-            description="Phân khu thêm mới, chỉnh sửa hộp quà, chiết khấu số lượng B2B và cập nhật tồn kho sẽ được gắn vào slot này ở Bước 5D."
-          />
-        );
+        return <AdminProductsTab refreshKey={refreshVersion} />;
       case "vouchers":
-        return (
-          <PendingTabSlot
-            title="Quản lý mã giảm giá (Voucher)"
-            description="Phân khu phát hành voucher phần trăm/số tiền cố định theo chiến dịch và giới hạn lượt dùng sẽ được gắn vào slot này ở Bước 5D."
-          />
-        );
+        return <AdminVouchersTab refreshKey={refreshVersion} />;
     }
   };
 
