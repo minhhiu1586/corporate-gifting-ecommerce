@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function Dashboard() {
-  redirect("/admin/store?tab=overview");
+  redirect("/admin/store?tab=analytics");
 }

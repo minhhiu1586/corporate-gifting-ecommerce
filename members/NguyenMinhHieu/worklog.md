@@ -303,3 +303,7 @@ Sửa cách đọc danh sách bán chạy. Điểm trung bình và bộ lọc c�
 ### 02/01/2027 | Chuẩn bị tích hợp cửa hàng
 
 Gom 30 commit thành 8 nhóm và giữ nhánh gốc tại ef38c53. Đã đối chiếu nội dung trước khi ghi nhật ký. Dọn 24 tệp tạm, giữ dữ liệu, thư mục làm việc và log đang mở.
+
+### 02/01/2027 | Tích hợp develop 1805bbf
+
+Giữ một trang quản trị, thêm mục Báo cáo BI, dùng lịch sự kiện của nhóm và bỏ phần đánh giá trùng. Bộ lọc đơn dùng trạng thái chờ thanh toán. Maven verify trên bản sao riêng đạt 652 bài và đóng gói JAR. Frontend đạt 24 bài và build Webpack thành công. Dữ liệu mẫu đạt 20 bài. Chưa kiểm thử trực tiếp trên Azure.

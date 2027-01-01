@@ -184,7 +184,7 @@ Khi kiểm tra giao diện, thử lọc theo trạng thái chưa có đơn. Nế
 
 ## Việc còn lại cần Phúc và Kim Cương tích hợp
 
-Đối chiếu ngày 30/12/2026 sau UC-23. [Excel](specs/danh-sach-api.xlsx) có 76 mã gồm 4 DONE, 69 BE_DONE và 3 TODO. API-39 gồm hai thao tác. Trước khi chạy Backend trên dữ liệu cũ, cả nhóm xem [hướng dẫn kiểm tra database](../data/README.md#kiểm-tra-trước-khi-chạy-backend). Hiếu hỗ trợ khi cấu trúc chỉ được nâng cấp một phần.
+Đối chiếu trên nhánh M6.3 ngày 02/01/2027, đã đồng bộ develop `5a0643c`. [Excel](specs/danh-sach-api.xlsx) có 76 mã gồm 4 DONE và 72 BE_DONE. API-34/35/36 đã kiểm chứng backend, chờ nghiệm thu UI; thay đổi chưa đồng nghĩa đã merge. API-39 gồm hai thao tác. Trước khi chạy Backend trên dữ liệu cũ, cả nhóm xem [hướng dẫn kiểm tra database](../data/README.md#kiểm-tra-trước-khi-chạy-backend). Hiếu hỗ trợ khi cấu trúc chỉ được nâng cấp một phần.
 
 ### Đặng Nhật Phúc (SV2 - Frontend và Digital Marketing)
 
@@ -205,10 +205,15 @@ Khi kiểm tra giao diện, thử lọc theo trạng thái chưa có đơn. Nế
 
 | Mốc | Làm được ngay | Khi phối hợp với Phúc |
 |---|---|---|
-| M1.3 và M1.3.1 | Đối chiếu [bộ dữ liệu mẫu](../data/seeds/REVIEW.md). Bổ sung dữ liệu địa chỉ, nháp, Premium và phân bổ. Bộ mẫu đã kiểm tra có 450 đơn, 87 đơn vừa nhiều dòng vừa nhiều điểm, chưa có dòng phân bổ. | Kiểm tra một đơn tạo từ giao diện. Tổng phân bổ phải khớp từng dòng và từng điểm. Chỉ ghép dòng và điểm cùng đơn. Không suy diễn cách chia đơn cũ từ tổng số hộp. |
+| M1.3 và M1.3.1 | Nhánh `data/m1-3-m5-3-sync-schema` đã đồng bộ [seed 25 bảng](../data/seeds/REVIEW.md): 450 đơn, 1.789 dòng phân bổ, 78 đơn vừa nhiều dòng vừa nhiều điểm; có địa chỉ, giỏ/nháp và Premium. MySQL/Hibernate, bộ tính Java và SQL chống cộng lặp đã kiểm chứng; còn nghiệm thu nội dung/hiển thị thiệp và tài nguyên ảnh. | Kiểm tra một đơn tạo từ giao diện. Tổng phân bổ phải khớp từng dòng và từng điểm. Chỉ ghép dòng và điểm cùng đơn. Không suy diễn cách chia đơn cũ từ tổng số hộp. |
 | M5.3 | API-31 đã có [Controller](../src/backend/src/main/java/vn/quatangviet/backend/controller/analytics/EventTrackingController.java) và kiểm thử. Tiếp tục đối chiếu dữ liệu phễu, thiết bị và UTM. | Dùng một phiên đi từ chiến dịch đến thanh toán. So sánh sự kiện gửi từ trình duyệt với log theo `maPhien`. |
-| M6.3 | Ba API còn TODO là GET `/api/v1/admin/dashboard/overview` (34), `/api/v1/admin/dashboard/charts` (35) và `/api/v1/admin/dashboard/security-monitor` (36). Có thể làm truy vấn và biểu đồ bằng dữ liệu mẫu. | Kiểm tra cùng bộ lọc trên dữ liệu vừa tạo, đối chiếu tổng với SQL. Thử quyền khách và quản trị viên. |
-| M6.3.1 và M6.3.3 | Tách doanh thu Premium, hủy quá hạn, hoàn tiền và QR nghi spam theo [công thức bên dưới](#2-công-thức-số-liệu-thanh-toán-và-vận-hành-cho-bi). | So sánh doanh thu trước và sau khi nối điểm giao. Một đơn có nhiều điểm không làm tăng doanh thu. |
+| M6.3 | API-34/35/36 và 8 biểu đồ ECharts trong tab **Phân tích BI** tại `/admin/dashboard`, dùng khung Admin và nút làm mới chung. Đã bổ sung sản phẩm/Add-on, sửa chống purchase trùng khi lọc nguồn, phân biệt hai công thức CR. Đạt 547 test backend (10 Dashboard), 5 test HTTP/MySQL Dashboard và TypeScript/lint/build. [Công thức và giới hạn](specs/06-bi-dashboard.md), [bảng nghiệm thu](../results/dashboard/m6-3/README.md). | Chrome đã mở được trang thật nhưng chưa có phiên Admin; tương tác biểu đồ vẫn chưa nghiệm thu. Cần bấm tháng/danh mục/tỉnh/nguồn, mở chi tiết đơn, tooltip, PNG, responsive và luồng web thật sau khi tích hợp M5.2. |
+| M6.3.1 và M6.3.3 | Đã có phần hủy tự động/khách hủy, loại chờ hoàn, tách thu/gia hạn Premium và QR nghi spam. Tổng đơn dùng EXISTS tránh cộng lặp; Premium không vào AOV. | Backend đã kiểm chứng; giữ Đang thực hiện đến khi nghiệm thu hiển thị/tương tác. Không bao gồm phân tích đánh giá M6.3.2. |
+
+Điểm phối hợp ngoài BI: `AdminOverviewTab` đang gọi `/admin/orders?status=refund_pending`
+và nhận `400 INVALID_ORDER_STATUS` vì backend chỉ nhận trạng thái đơn ở bộ lọc này.
+Giữ nguyên mã nghiệp vụ của Phúc/Hiếu; cần nhóm thống nhất cách tra cứu giao dịch chờ hoàn.
+SDK M5.2 có ở nhánh riêng `feature/UC-22-tracking-ai-premium`, chưa được merge vào develop này.
 
 ### Kịch bản nghiệm thu chung
 

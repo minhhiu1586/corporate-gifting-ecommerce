@@ -368,10 +368,12 @@ export async function apiGetWithMeta<T, M = Record<string, unknown>>(
   };
 }
 
+export type UploadHttpMethod = "POST" | "PUT";
+
 async function apiUploadInternal<T>(
   path: string,
   formData: FormData,
-  method: "POST" | "PUT",
+  method: UploadHttpMethod,
   hasRetriedAfterRefresh: boolean
 ): Promise<T> {
   // Không tự set Content-Type để trình duyệt tự gắn boundary cho multipart/form-data
@@ -426,7 +428,15 @@ async function apiUploadInternal<T>(
 export async function apiUpload<T>(
   path: string,
   formData: FormData,
-  method: "POST" | "PUT" = "POST"
+  method: UploadHttpMethod = "POST"
+): Promise<T> {
+  return apiUploadInternal<T>(path, formData, method, false);
+}
+
+export async function apiUploadMultipart<T>(
+  path: string,
+  formData: FormData,
+  method: UploadHttpMethod = "POST"
 ): Promise<T> {
   return apiUploadInternal<T>(path, formData, method, false);
 }

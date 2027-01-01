@@ -10,20 +10,37 @@ Các mã công việc: `M0.3`, `M1.3`, `M5.3`, `M6.3`, `M7.3`.
 4. Thiết kế pipeline truy vấn phân tích trên MySQL và xây dựng Admin BI Dashboard tương tác (Apache ECharts) gồm 5 biểu đồ trở lên (lọc động, lọc chéo, xem chi tiết), thẻ KPI TMĐT (AOV, CR, tỷ lệ bỏ giỏ) và khu vực giám sát an toàn hệ thống.
 5. Chạy kiểm thử bảo mật, kịch bản E2E, tổng hợp báo cáo Word 8 chương (tối thiểu 40 trang), tài liệu tham khảo IEEE và rà soát `docs/doi-chieu-yeu-cau.md`.
 
-## Cập nhật bàn giao từ Backend (SV1 - 30/12/2026)
+## Tiến độ đối chiếu ngày 02/01/2027
 
-PR #18 (`M1.3`) của Kim Cương đã được gộp cùng toàn bộ Backend **22 bảng / 58 thao tác API** lên nhánh `develop` (PR #19). Sau khi chạy `git pull origin develop`, Kim Cương ưu tiên xử lý 2 nhóm việc sau:
+Nền develop `5a0643c`, nhánh làm việc `feature/UC-20-bi-dashboard`, 25 bảng/76 mã API.
+M5.3 đã merge qua PR #22; các thay đổi M6.3 và sửa lọc nguồn hiện còn trên nhánh làm việc.
 
-1. **Nâng cấp script `M1.3` và `M1.3.1` từ 18 bảng lên 22 bảng:**
-   - Tệp [data/seeds/schema.py](../../data/seeds/schema.py) hiện đang kiểm tra cứng `len(result) != 18`, nên khi chạy trên `develop` hiện tại (22 bảng) sẽ báo lỗi.
-   - Cập nhật `schema.py`, `generate.py` và `seed.sql` để hỗ trợ đủ 4 bảng mới (`dia_chi_giao_hang`, `ban_nhap_dat_hang`, `giao_dich_premium`, `phan_bo_giao_hang`) và 2 cột mới của `don_hang` (`thoi_diem_huy`, `huy_tu_dong`). Xem hướng dẫn chi tiết tại [data/README.md](../../data/README.md).
-   - Bổ sung dữ liệu phân bổ cho đơn mẫu (`M1.3.1`) và kiểm tra không cộng lặp doanh thu khi nối với điểm giao.
-2. **Triển khai 4 API Analytics/BI (`M5.3`, `M6.3`) và Admin BI Dashboard ECharts:**
-   - Cài đặt 4 endpoint còn lại: `API-31` (`POST /api/v1/events/track`), `API-34`, `API-35`, `API-36`.
-   - Áp dụng đúng quy chuẩn 6 sự kiện hành vi (`nhat_ky_hanh_vi`), 3 mã UTM email nhắc lịch (`event_reminder`, `abandoned_cart`, `premium_renewal`) và công thức tách số liệu đã chốt ở cuối [docs/ban-giao.md](../../docs/ban-giao.md):
-     - Doanh thu đơn quà chỉ tính `trang_thai IN ('PAID', 'PREPARING', 'SHIPPING', 'DELIVERED')`, không cộng `REFUND_PENDING`.
-     - Tách doanh thu gói Premium (`giao_dich_premium`) khỏi AOV đơn quà.
-     - Tách khách tự hủy (`huy_tu_dong = 0`) khỏi hủy quá hạn 15 phút (`huy_tu_dong = 1`) theo `thoi_diem_huy`.
-     - Lượt quét QR hợp lệ chỉ lọc `luot_quet_qr.nghi_ngo_spam = 0` và nhóm theo `ma_don_hang`.
+Có **5 task chính** ở danh sách trên và **5 mục con** đã có trong
+[phân công](../../docs/phan-cong.md) / [bảng tiến độ](../../docs/tien-do.csv).
+Tính cả mục con: **2 hoàn thành, 5 đang thực hiện, 3 chưa bắt đầu**; 7 mục đã có sản phẩm.
+Riêng 5 task chính: M0.3 hoàn thành; M1.3, M5.3, M6.3 đã có sản phẩm nhưng còn điều kiện nghiệm thu;
+M7.3 chưa bắt đầu. M7.3 được phân công riêng trong tài liệu phân công, còn CSV theo dõi chung ở M7.ALL.
 
-Chi tiết hợp đồng API và quy chuẩn số liệu BI xem tại [docs/ban-giao.md](../../docs/ban-giao.md) và [docs/specs/danh-sach-api.xlsx](../../docs/specs/danh-sach-api.xlsx).
+| Mã | Phần đã có | Còn lại / phụ thuộc |
+|---|---|---|
+| M0.3 | Hoàn thành hồ sơ BRD, Excel yêu cầu và Use Case theo tiến độ nhóm; commit `471f42d` | Đồng bộ tài liệu khi yêu cầu thay đổi |
+| M1.3 | Script, dữ liệu và thống kê: 70 hộp, 35 mẫu, 450 đơn, 6.000 hành vi, 1.000 lượt quét, 100 log; schema 25 bảng/261 cột đã kiểm chứng | 105 ảnh/thumbnail phụ thuộc tài nguyên của Phúc; cần nghiệm thu nội dung/hiển thị 35 thiệp với Studio |
+| M1.3.1 | Hoàn thành 1.789 phân bổ; tổng từng dòng/điểm và SQL chống cộng lặp đạt | Không có phụ thuộc chặn phần dữ liệu đã bàn giao |
+| M5.3 | API-31, tổng hợp phễu/UTM, chống purchase trùng và giữ first-touch; backend/HTTP/MySQL đã kiểm chứng | Tích hợp SDK M5.2 của Phúc và đối chiếu một phiên thật từ UTM đến thanh toán; SDK có ở nhánh riêng, chưa merge vào nền này |
+| M5.3.1 | Chưa bắt đầu phân tích hiệu quả gợi ý chatbot | Phối hợp M5.2.1 về tên sự kiện/mẫu số; cần tích hợp chatbot M2.2.2 để nghiệm thu đầu cuối |
+| M6.3 | API-34/35/36 và 8 biểu đồ trong tab Phân tích BI; MySQL, KPI, lọc/chi tiết, sản phẩm/Add-on và giám sát an toàn; TypeScript/lint/build đạt | Nghiệm thu đầy đủ tương tác, tooltip, 8 PNG, responsive và hiệu năng là việc còn lại của Cương; luồng web → log → BI phối hợp M5.2 |
+| M6.3.1 | Đã tách hủy tự động/khách hủy và loại chờ hoàn; kiểm thử chống cộng lặp đạt | Nghiệm thu hiển thị/tương tác; phối hợp Hiếu khi trạng thái thanh toán thay đổi |
+| M6.3.2 | Chưa tạo bộ đánh giá mẫu và phân tích đánh giá | Có thể bắt đầu: API/schema M2.1.1 đã có. Cần đếm đúng cặp đơn đã giao/sản phẩm, chỉ dùng đánh giá công khai khi tính điểm, tách dữ liệu mô phỏng |
+| M6.3.3 | Đã tách tiền gói Premium, lượt gia hạn và thành viên còn hạn khỏi đơn quà/AOV; backend có test | Nghiệm thu hiển thị theo khoảng ngày; phối hợp Hiếu nếu hợp đồng Premium thay đổi |
+| M7.3 | Chưa bắt đầu bộ kiểm thử bảo mật/E2E và báo cáo Word 8 chương, tối thiểu 40 trang, IEEE | Có thể soạn phần đã có bằng chứng; nghiệm thu E2E/deploy cần frontend, backend, tracking và dịch vụ tích hợp của cả nhóm |
+
+Minh chứng: [M1.3](../../data/seeds/REVIEW.md),
+[M5.3](../../docs/specs/05-event-tracking.md),
+[M6.3 và bảng nghiệm thu](../../results/dashboard/m6-3/README.md).
+Giữ trạng thái đang thực hiện cho phần chưa được kiểm chứng đầy đủ, kể cả khi code đã commit.
+
+Thay đổi đợt BI được tách thành 4 commit local: sửa analytics; API Dashboard và kiểm thử;
+giao diện BI; hợp đồng API, tiến độ và minh chứng. Chưa push hoặc merge.
+
+Việc tiếp theo: hoàn tất checklist nghiệm thu BI; làm M6.3.2 trên nhánh riêng;
+tiếp tục tích hợp tracking và chuẩn bị M7.3.

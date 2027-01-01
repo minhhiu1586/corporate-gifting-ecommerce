@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  ChartColumn,
   ClipboardList,
   Gift,
   House,
@@ -24,8 +25,15 @@ import { Campaigns, Reminders, VoucherForm } from "@/components/management/Marke
 import { Moderation, OrderQueue } from "@/components/management/Operations";
 import { Overview } from "@/components/management/Overview";
 
+import { DashboardClient } from "@/components/dashboard/DashboardClient";
+
+function Analytics() {
+  return <DashboardClient refreshKey={0} />;
+}
+
 const operationsTabs = [
   ["overview", "Tổng quan", LayoutDashboard, Overview],
+  ["analytics", "B?o c?o", ChartColumn, Analytics],
   ["orders", "Đơn hàng", ClipboardList, OrderQueue],
   ["products", "Hộp quà", Gift, CatalogAdmin],
   ["reviews", "Đánh giá", Star, Moderation],

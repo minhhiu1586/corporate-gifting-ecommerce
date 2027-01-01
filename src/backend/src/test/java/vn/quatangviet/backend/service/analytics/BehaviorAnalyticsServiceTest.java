@@ -106,4 +106,41 @@ class BehaviorAnalyticsServiceTest {
         assertThrows(AppException.class, () -> service.summarize(FROM, FROM));
         assertThrows(AppException.class, () -> service.summarize(null, TO));
     }
+
+    @Test
+    void sourceFilterDoesNotReassignAnOrderToItsDuplicatePurchase() {
+        when(events.findAnalysisRows(FROM, TO)).thenReturn(List.of(
+                event(1, "original", "page_view", null, "facebook"),
+                event(2, "original", "purchase", 22L, "facebook"),
+                event(3, "retry", "page_view", null, "google"),
+                event(4, "retry", "purchase", 22L, "google")));
+        when(events.findVerifiedPurchases(anyCollection())).thenReturn(List.of(
+                new VerifiedPurchase(22L, 7L, BigDecimal.TEN, FROM)));
+
+        var all = service.summarize(FROM, TO);
+        var google = service.summarize(FROM, TO, "GOOGLE");
+        long originalGoogleOrders = all.attribution().stream().filter(a -> a.source().equals("google"))
+                .mapToLong(BehaviorSummary.Attribution::orders).sum();
+        assertEquals(0, originalGoogleOrders);
+        assertEquals(originalGoogleOrders, google.attribution().stream().mapToLong(BehaviorSummary.Attribution::orders).sum());
+        assertEquals(1, google.duplicatePurchaseEvents());
+        assertEquals(1, google.sessionCount());
+        assertEquals(2, google.eventCount());
+    }
+
+    @Test
+    void sourceFilterKeepsTheWholeSessionUnderItsFirstTouchSource() {
+        when(events.findAnalysisRows(FROM, TO)).thenReturn(List.of(
+                event(1, "same", "page_view", null, "google"),
+                event(2, "same", "purchase", 22L, "facebook")));
+        when(events.findVerifiedPurchases(anyCollection())).thenReturn(List.of(
+                new VerifiedPurchase(22L, 7L, BigDecimal.TEN, FROM)));
+
+        var google = service.summarize(FROM, TO, "google");
+        assertEquals(2, google.eventCount());
+        assertEquals(1, google.attribution().getFirst().orders());
+        assertEquals(0, google.funnel().getLast().sessions());
+        assertEquals(new BigDecimal("100.00"), google.attribution().getFirst().conversionRate());
+        assertEquals(0, service.summarize(FROM, TO, "facebook").sessionCount());
+    }
 }

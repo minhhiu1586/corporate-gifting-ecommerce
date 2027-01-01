@@ -57,19 +57,19 @@ GIVEN_NAMES = ["Minh Anh", "Hoàng Nam", "Thu Hà", "Mai Linh", "Quốc Bảo", 
 
 
 def canvas(title: str, greeting: str, background: str, accent: str, layout: int) -> dict:
-    """Editable text/shapes only; no unprovided stickers, logos, signatures or music."""
-    left = 75 if layout % 2 else 110
+    """Studio serializeCanvasState v1: editable text/frame, without external assets."""
+    left = 120 if layout % 2 else 150
     return {
-        "version": "5.3.0", "width": 900, "height": 600, "background": background,
-        "objects": [
-            {"type": "rect", "left": 35, "top": 35, "width": 830, "height": 530,
-             "fill": "transparent", "stroke": accent, "strokeWidth": 2 + layout % 3,
-             "rx": 8 + layout * 2, "ry": 8 + layout * 2},
-            {"type": "textbox", "left": left, "top": 110 + layout * 9,
-             "width": 900 - 2 * left, "text": title, "fontFamily": "Be Vietnam Pro",
-             "fontSize": 36 + layout % 5 * 2, "fill": accent, "textAlign": "center"},
-            {"type": "textbox", "left": 110, "top": 280 + layout * 5, "width": 680,
-             "text": greeting, "fontFamily": "Be Vietnam Pro", "fontSize": 25,
-             "fill": "#FFFFFF", "textAlign": "center"},
-        ],
+        "version": 1, "width": 1200, "height": 750, "templateId": None,
+        "backgroundColor": background, "backgroundGradientTo": background,
+        "backgroundImageUrl": None, "backgroundImageOpacity": 0.25,
+        "borderColor": accent, "borderStyle": ["classic", "double", "minimal"][layout % 3],
+        "title": {"x": left, "y": 160 + layout * 7, "maxWidth": 1200 - 2 * left,
+                  "text": title, "fontFamily": "Be Vietnam Pro", "fontSize": 42 + layout % 5 * 2,
+                  "fontWeight": "bold", "lineHeight": 1.2, "color": accent, "align": "center"},
+        "body": {"x": 150, "y": 350 + layout * 5, "maxWidth": 900,
+                 "text": greeting, "fontFamily": "Be Vietnam Pro", "fontSize": 28,
+                 "fontWeight": "normal", "lineHeight": 1.5, "color": "#FFFFFF", "align": "center"},
+        "logo": {"url": None, "x": 80, "y": 80, "width": 120, "height": 80},
+        "signature": {"url": None, "x": 800, "y": 560, "width": 240, "height": 100},
     }
