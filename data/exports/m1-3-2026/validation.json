@@ -1,33 +1,41 @@
 {
+  "backend_contract_hash_normalization": "UTF-8 bytes with CRLF normalized to LF",
   "backend_contract_sha256": {
-    "service/marketing/VoucherService.java": "4eb97231829e5fcc883c611e2d56edd6b34b44be16d77a060248981652ef670d",
-    "service/order/OrderService.java": "fa00c302d3f03c9cba70b69a09b4db79d3b0c503be2d03a5de892ead30d29eef",
-    "service/order/PricingCalculator.java": "1c6a0d6cf910779d470d239cc00640da26a97596c2c453b46c6fdebc90ec0645",
-    "service/order/ShippingCalculator.java": "8125105bcd03698d086c68a18fb8cf11e530528a1903804900f434ebb361a53d"
+    "service/marketing/VoucherService.java": "b3d2d8cd13e7a5dcec1c6b4229bc608ca53357fffc02bff1220912a2d24a1fb6",
+    "service/order/OrderService.java": "35c40c19e5e76bd58d592990b409947eb15d5d896b4e9203133dffabcfe85c20",
+    "service/order/PricingCalculator.java": "0a24d40311fef654f076ce1b539f09c7e33a4b2d9fcaa45afaa20f8fd396f638",
+    "service/order/ShippingCalculator.java": "650a696f4fc1d4654c359e172cb6beedb4863e6fedfe78a62de6c91f3efb7b00"
   },
   "checks": {
     "failed": 0,
-    "passed": 353856
+    "passed": 399586
   },
   "counts": {
-    "chi_tiet_don": 630,
+    "anh_danh_gia": 0,
+    "ban_nhap_dat_hang": 6,
+    "chi_tiet_don": 606,
     "chien_dich_mua": 6,
     "chiet_khau_so_luong": 210,
+    "danh_gia_hop_qua": 0,
     "danh_muc": 6,
-    "diem_giao_hang": 1600,
+    "dia_chi_giao_hang": 300,
+    "diem_giao_hang": 1675,
     "don_hang": 450,
+    "giao_dich_premium": 48,
     "hop_qua": 70,
+    "hop_qua_doi_tuong": 140,
     "luot_quet_qr": 1000,
     "ma_giam_gia": 6,
-    "ma_qr_loi_chuc": 462,
+    "ma_qr_loi_chuc": 443,
     "mau_thiep": 35,
-    "muc_gio_hang": 0,
+    "muc_gio_hang": 6,
     "nguoi_dung": 150,
     "nhat_ky_an_toan": 100,
     "nhat_ky_hanh_vi": 6000,
+    "phan_bo_giao_hang": 1789,
     "su_kien_da_luu": 0,
     "thanh_toan": 450,
-    "thiet_ke_ca_nhan": 462
+    "thiet_ke_ca_nhan": 443
   },
   "demo_login_credential": "M13Demo2026! (local synthetic data only)",
   "mysql_verified": true,
@@ -39,12 +47,12 @@
     "Cần check_backend.py hoặc --backend-jar để kiểm chứng schema Hibernate và bộ tính tiền thật."
   ],
   "pending": [
-    "35 JSON mẫu thiệp mới là bản nháp dữ liệu; chưa đối chiếu với bộ thiết kế/định dạng Studio được bàn giao.",
+    "Nội dung và hiển thị trình duyệt của 35 mẫu thiệp chưa được nghiệm thu; kết quả kiểm chứng cấu trúc nằm riêng trong studio_verification.json.",
     "Ảnh sản phẩm/thumbnail chưa được cung cấp; đây là phụ thuộc tài nguyên, không tự thực hiện giao diện trong M1.3."
   ],
   "report_checks": {
     "failed": 0,
-    "passed": 3799
+    "passed": 3802
   },
   "simulated_from": "2026-12-29T00:00:00",
   "snapshot": "2026-12-31T23:59:59",
@@ -53,5 +61,5 @@
   "visual_assets_complete": false,
   "year": 2026,
   "backend_verified": true,
-  "fixture_sha256": "a8a667bd8f368804afa9b5604c260e1650cb648538fc5eb29662eefd91b8e0d9"
+  "fixture_sha256": "6dfbdb7e361f5f61434a0a61bdae3448f5ab122c8a074498548c710aa4f59647"
 }
