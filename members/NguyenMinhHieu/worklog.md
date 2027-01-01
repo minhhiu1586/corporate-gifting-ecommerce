@@ -159,3 +159,7 @@ Giải thích cách phân loại hộp quà theo nhóm người nhận, cách d�
 ## 01/01/2027. Cập nhật Frontend sau PR #26
 
 Đã bỏ hai khoảng trắng trước tên page.tsx để Next.js nhận trang /orders. Build thành công, 7 kiểm thử giá và 535 bài JUnit đạt. Đã cập nhật riêng Frontend trên Azure và giữ bản cũ để khôi phục. Sau khi khởi động, /cart, /checkout, /orders và /orders/TEST trả HTTP 200. API giỏ hàng, bản nháp và đơn hàng trả 401 khi chưa đăng nhập. Chưa kiểm thử đặt đơn bằng tài khoản thật.
+
+## 01/01/2027. Kiểm tra dịch vụ và đặt hàng trên Azure
+
+Đăng ký và đăng nhập bằng tài khoản thử thành công. Đã thêm một hộp, tính phí, tạo đơn, kiểm tra tổng tiền và hủy. Giỏ trống, tồn kho trở về 150, không phát sinh thanh toán. Cloudinary nhận một ảnh và trả ảnh qua HTTPS. Brevo báo delivered cho một thư gửi trực tiếp từ VPS. Chatbot dùng một lượt, nhận ra dịp Tết và đối tác, cần hỏi số lượng vì khách chỉ đưa đơn giá. Webhook từ chối chữ ký sai. Chưa đổi địa chỉ webhook hoặc thanh toán thật. Kiểm tra bằng API, chưa thao tác toàn bộ qua giao diện.
