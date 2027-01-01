@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
 
-const pendingPages = new Set(["/account/events", "/admin/dashboard"]);
+const pendingPages = new Set(["/admin/dashboard"]);
 
 export function StoreLink(props: ComponentProps<typeof Link>) {
   const path =
