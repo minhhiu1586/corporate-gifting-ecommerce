@@ -155,3 +155,7 @@ Giải thích cách phân loại hộp quà theo nhóm người nhận, cách d�
 ## 31/12/2026. Bước 17.1 đến 17.5
 
 Đã lưu [minh chứng Backend](../../results/README.md) cho M7.1. JUnit đạt 535/535. MySQL riêng đạt 61 ca chạy lại và một ca đo bổ sung. Đã kiểm tra quyền truy cập, đo 150 lượt trên ba API và đối chiếu I.3.3, I.7. Còn kiểm tra trên môi trường triển khai và viết báo cáo.
+
+## 01/01/2027. Cập nhật Frontend sau PR #26
+
+Đã bỏ hai khoảng trắng trước tên page.tsx để Next.js nhận trang /orders. Build thành công, 7 kiểm thử giá và 535 bài JUnit đạt. Đã cập nhật riêng Frontend trên Azure và giữ bản cũ để khôi phục. Sau khi khởi động, /cart, /checkout, /orders và /orders/TEST trả HTTP 200. API giỏ hàng, bản nháp và đơn hàng trả 401 khi chưa đăng nhập. Chưa kiểm thử đặt đơn bằng tài khoản thật.
