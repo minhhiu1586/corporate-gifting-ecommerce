@@ -203,3 +203,103 @@ Lần đầu chạy trên GitHub dừng ở bước Maven. Đã đặt thư mụ
 ## 01/01/2027. Phát hành và kiểm tra đơn có thiệp trên Azure
 
 Đã đẩy nhánh tích hợp. CI đạt ở c2fe303. Website dùng gói a92c0af có cùng mã ứng dụng. Kiểm tra HTTP trang chính và quyền Swagger đạt. Đã thêm 35 mẫu vào bảng trống. Đơn thử có QR đúng tên miền, tổng 303.625đ. Hủy thành công, giỏ trống và tồn kho trở lại như cũ. Bản sao sau nghiệm thu đã được mã hóa ngoài VPS và thử khôi phục 25 bảng. Chưa thử thanh toán thật hoặc nghiệm thu giao diện.
+
+## 01/01/2027. Giao diện cửa hàng theo dịp
+
+Đã chỉnh trang chủ, danh mục, chi tiết hộp quà, tài khoản, Studio, giỏ hàng, đặt hàng, đơn hàng và thiệp. Khách có thể mua thẳng hoặc làm thiệp ở trang chi tiết. Giỏ cập nhật sau khi thêm từ Studio. Khi phí giao còn thay đổi, trang đặt hàng chỉ hiện tạm tính.
+
+Build, TypeScript, ESLint, 7 bài tính giá và kiểm tra kết nối Azure đều đạt. Đã kiểm tra HTTP của 9 trang, các khoảng giá trả đúng 250.000đ, 350.000đ và 550.000đ theo dữ liệu hiện tại. Chưa kiểm tra trực quan trên thiết bị, chưa nghiệm thu luồng đăng nhập và đặt hàng qua giao diện mới. Chưa phát hành.
+
+## 01/01/2027
+
+Bổ sung dữ liệu thử cho 450 đơn và kiểm tra 1.746 dòng phân bổ trên MySQL 9.6.
+
+## 01/01/2027
+
+Gỡ liên kết trùng và ẩn 20 hộp quà Tết ngoài chiến dịch. Đã kiểm tra trang thường và đường dẫn cũ.
+
+## 01/01/2027
+
+Thêm mục chọn quà nhanh theo người nhận, số hộp và tổng ngân sách. Thử với 10 hộp cho đối tác, ngân sách 5 triệu đồng.
+
+## 01/01/2027
+
+Đổi bố cục cửa hàng, thêm 12 hình minh họa hộp quà và hướng dẫn đặt quà. Build và ba ca theo mùa đạt, chờ xem trên trình duyệt.
+
+## 01/01/2027
+
+Nối các màn hình khách hàng và quản trị với Backend. Đạt 13 kiểm thử Frontend, đã thử API cục bộ. Chờ kiểm tra giao diện và dịch vụ thật.
+
+## 01/01/2027
+
+Dựng lại 12 mẫu hộp quà ở ba độ phân giải và thêm nút phóng to. Đã kiểm tra 36 tệp ảnh và đăng nhập 10 tài khoản qua API cục bộ. Cả 13 kiểm thử Frontend đều đạt.
+
+## 01/01/2027
+
+Sửa lỗi lọc đơn, trạng thái giỏ khi tải và đường quay lại sau đăng nhập. Đã chạy 16 kiểm thử Frontend và mở 13 trang trên Chrome với bản build cục bộ.
+
+## 01/01/2027
+
+Sửa thao tác chạm để nhập chữ và kéo để di chuyển trên thiệp. Tách ô nhập lời chúc QR, thêm nút dùng lại mẫu gốc. Cập nhật khung tư vấn và gợi ý quà còn hàng khi dịch vụ không nhận diện được yêu cầu tìm quà giá rẻ.
+
+Đã thử trên Chrome ở hai kích thước màn hình. Cả 20 kiểm thử Frontend, TypeScript, ESLint và bản build đều đạt. Đã kiểm tra dữ liệu gửi đi bằng phản hồi lưu giả lập, chưa tải ảnh lên dịch vụ thật.
+
+## 01/01/2027
+
+Sửa câu hỏi mua sản phẩm theo mức tiền ở giao diện tư vấn. Khi chưa nêu số lượng, giao diện gợi ý một hộp và ghi rõ giá chưa gồm phí giao. Đã thử câu 500k, đổi sang hai hộp và kiểm tra từ chối yêu cầu viết code trên Chrome. Cả 22 kiểm thử Frontend đều đạt.
+
+## 01/01/2027
+
+Mở danh mục và chi tiết quà Tết quanh năm. Trang chủ ưu tiên quà theo chiến dịch hoặc quà doanh nghiệp vào ngày thường. Đã thử trên Chrome.
+
+## 02/01/2027
+
+Xử lý lời chào, cảm ơn và tạm biệt ngay trên giao diện, giữ ngân sách đang tư vấn. Đạt 24 kiểm thử Frontend.
+
+### UC-23 (02/01/2027)
+
+Frontend gửi nguyên câu hỏi. Backend phân biệt giá mỗi hộp và tổng ngân sách, giữ tiêu chí qua các lượt. Đạt 165 kiểm thử Backend và 10 kiểm thử Frontend. Chưa thử DeepSeek thật.
+
+### UC-19 (02/01/2027)
+
+Giữ giao diện xem thử khi tải lại tab quản trị. Không cho chiến dịch hết hạn thay thế chiến dịch đang chạy. Đạt 11 kiểm thử JUnit và TypeScript. Chrome giữ Giáng sinh sau khi tải lại và về Tết khi mất phiên.
+
+### UC-06 (02/01/2027)
+
+Tách khu quản trị khỏi trang mua hàng. Thêm điều hướng theo URL, bảng đơn hàng và nút xóa bộ lọc. Đã kiểm tra TypeScript, ESLint, lọc đơn và sáu mục trên Chrome ở chiều rộng 390 px.
+
+### UC-21 (02/01/2027)
+
+Sửa cách lấy danh sách bán chạy để hiện đánh giá trên trang chủ. Bổ sung 33 nhận xét giả lập cho đơn M13 đã giao trên máy, không dùng làm phản hồi thật. Chrome hiện 6 nhận xét khác nhau. TypeScript và ESLint đạt.
+
+### UC-23 (02/01/2027)
+
+Giữ cuộc trò chuyện khi mở chi tiết sản phẩm từ gợi ý. Chrome đã kiểm tra ở 390 và 1366 px với phản hồi chatbot giả lập và dữ liệu sản phẩm thật trên máy.
+
+### UC-23 (02/01/2027)
+
+Chatbot hỏi lại khi thiếu đơn vị và lọc theo mức giá tối thiểu trước khi lấy ba mẫu. Đạt 145 kiểm thử và thử trực tiếp ba câu trên cổng 8080, không gọi DeepSeek.
+
+### UC-23 (02/01/2027)
+
+DeepSeek viết lời tư vấn dựa trên tối đa ba mẫu quà và sáu lượt tiêu chí. Backend giữ giá, hạn mức và câu trả lời dự phòng. Đạt 171 kiểm thử cục bộ.
+
+### UC-19 (02/01/2027)
+
+Trang tổng quan lấy số liệu từ API. Đã thử phân trang bốn danh sách và kiểm tra giao diện ngày thường sau đăng xuất trên Chrome. Đạt TypeScript, ESLint và 6 kiểm thử Frontend.
+
+### UC-19 (02/01/2027)
+
+Đưa thanh xem thử lên đầu trang cho quản trị viên Dev. Đã kiểm tra về trang chủ, thoát xem thử và mở quản lý chiến dịch ở 390 và 1440 px.
+
+### UC-19 (02/01/2027)
+
+Căn thẳng cột thời gian và trạng thái, đổi tên nhóm quà tri ân. Kiểm tra Chrome ở 390 và 1440 px, TypeScript và ESLint.
+
+### 02/01/2027 | Đánh giá trang chủ
+
+Sửa cách đọc danh sách bán chạy. Điểm trung bình và bộ lọc cùng tính trên các nhận xét đã tải. Chrome hiển thị 6 nhận xét, mở thêm thành 12 và lọc đúng 5 sao ở 390 px. TypeScript và ESLint đạt.
+
+### 02/01/2027 | Chuẩn bị tích hợp cửa hàng
+
+Gom 30 commit thành 8 nhóm và giữ nhánh gốc tại ef38c53. Đã đối chiếu nội dung trước khi ghi nhật ký. Dọn 24 tệp tạm, giữ dữ liệu, thư mục làm việc và log đang mở.

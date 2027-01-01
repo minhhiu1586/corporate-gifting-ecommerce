@@ -54,3 +54,24 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Xem giao diện theo dịp
+
+Ở cuối trang chủ khi chạy trên máy, chọn “Xem thử giao diện”. Có sáu lựa chọn gồm ngày thường, Tết, Giáng sinh, 8/3, Trung thu và 20/11. Chọn “Theo chiến dịch” để quay về bố cục đang áp dụng. Việc xem thử không cập nhật chiến dịch trên máy chủ. Bản phát hành tự chọn giao diện từ API.
+
+Trước khi phát hành, kiểm tra ở chiều rộng 390, 768 và 1440 px. Thử tìm quà theo giá, đổi số lượng, thêm trực tiếp hoặc thêm qua Studio, rồi đổi địa chỉ ở bước đặt hàng. Kiểm tra số lượng giỏ sau mỗi lần thêm và đợi báo giá mới trước khi xác nhận. Không tạo thanh toán thật trên tài khoản thử.
+
+Ảnh trong public/assets/shop được chuyển sang WebP theo [giấy phép Pexels](https://www.pexels.com/license/). Ảnh trà và bánh minh họa thành phần của ba hộp demo khi dữ liệu vẫn dùng ảnh nền đăng nhập. Cần thay bằng ảnh hộp thực tế trong danh mục trước khi bán hàng.
+
+| Tệp | Ảnh gốc |
+| --- | --- |
+| gifts | [1666070](https://www.pexels.com/photo/1666070/) |
+| festive | [1666065](https://www.pexels.com/photo/1666065/) |
+| flowers | [931177](https://www.pexels.com/photo/931177/) |
+| christmas | [264804](https://www.pexels.com/photo/264804/) |
+| tea | [230477](https://www.pexels.com/photo/230477/) |
+| thanks | [842876](https://www.pexels.com/photo/842876/) |
+| oolong | [1793035](https://www.pexels.com/photo/1793035/) |
+| cookies | [1775043](https://www.pexels.com/photo/1775043/) |
+| lotus | [1417945](https://www.pexels.com/photo/1417945/) |
+| card | [264771](https://www.pexels.com/photo/264771/) |

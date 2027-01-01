@@ -60,3 +60,36 @@
 "M7.Azure.18.6","Module 7","Nguyễn Minh Hiếu","SV1","Tích hợp Frontend và cấu hình Azure","deploy/README.md","Nhật Phúc và Kim Cương","Kiểm tra bản tích hợp","Hoàn thành","members/NguyenMinhHieu/worklog.md","Đã thử gửi thư và kiểm thử PayOS giả lập."
 "M7.Azure.18.8","Module 7","Nguyễn Minh Hiếu","SV1","Kiểm tra quy trình GitHub Actions","deploy/README.md","Nhật Phúc và Kim Cương","Kiểm tra bản tích hợp","Hoàn thành","members/NguyenMinhHieu/worklog.md","GitHub Actions đã kiểm thử và build thành công. CD chưa chạy."
 "M7.Azure.18.10","Module 7","Nguyễn Minh Hiếu","SV1","Phát hành và kiểm tra đơn có thiệp trên Azure","deploy/README.md","Nhật Phúc và Kim Cương","Kiểm tra bản tích hợp","Hoàn thành","members/NguyenMinhHieu/worklog.md","Nghiệm thu API đặt và hủy đơn. PayOS dùng giả lập."
+"M7.UI.06","Module 7","Nguyễn Minh Hiếu","SV1","Hỗ trợ Phúc chỉnh giao diện cửa hàng theo dịp","src/frontend/src","Nhật Phúc","Kiểm tra giao diện và hai cách thêm quà vào giỏ","Đang thực hiện","src/frontend/README.md","Build và kiểm thử giá đạt. Chờ kiểm tra trên trình duyệt."
+
+"M7.DATA19","Module 7","Nguyễn Minh Hiếu","SV1","Bổ sung dữ liệu thử cho 450 đơn và kiểm tra 1.746 dòng phân bổ trên MySQL 9.6","data/seeds","Nhật Phúc","Kiểm tra cục bộ","Đang thực hiện","members/NguyenMinhHieu/worklog.md","Chưa triển khai"
+
+"M7.UI19","Module 7","Nguyễn Minh Hiếu","SV1","Gỡ liên kết trùng và ẩn 20 hộp quà Tết ngoài chiến dịch. Đã kiểm tra trang thường và đường dẫn cũ","src/frontend","Nhật Phúc","Kiểm tra cục bộ","Đang thực hiện","members/NguyenMinhHieu/worklog.md","Chưa triển khai"
+
+"M7.UI20","Module 7","Nguyễn Minh Hiếu","SV1","Thêm mục chọn quà nhanh theo người nhận, số hộp và tổng ngân sách. Thử với 10 hộp cho đối tác, ngân sách 5 triệu đồng","src/frontend","Nhật Phúc","Kiểm tra cục bộ","Đang thực hiện","members/NguyenMinhHieu/worklog.md","Chưa triển khai"
+
+"M7.UI21","Module 7","Nguyễn Minh Hiếu","SV1","Đổi bố cục cửa hàng, thêm 12 hình minh họa hộp quà và hướng dẫn đặt quà. Build và ba ca theo mùa đạt, chờ xem trên trình duyệt","src/frontend","Nhật Phúc","Kiểm tra cục bộ","Đang thực hiện","members/NguyenMinhHieu/worklog.md","Chưa triển khai"
+
+"M7.UI22","Module 7","Nguyễn Minh Hiếu","SV1","Nối các màn hình khách hàng và quản trị với Backend. Đạt 13 kiểm thử Frontend, đã thử API cục bộ. Chờ kiểm tra giao diện và dịch vụ thật","src/frontend","Nhật Phúc","Kiểm tra cục bộ","Đang thực hiện","members/NguyenMinhHieu/worklog.md","Chưa triển khai"
+
+"M7.UI23","Module 7","Nguyễn Minh Hiếu","SV1","Dựng lại 12 mẫu hộp quà ở ba độ phân giải và thêm nút phóng to. Đã kiểm tra 36 tệp ảnh và đăng nhập 10 tài khoản qua API cục bộ. Cả 13 kiểm thử Frontend đều đạt","src/frontend","Nhật Phúc","Kiểm tra cục bộ","Đang thực hiện","members/NguyenMinhHieu/worklog.md","Chưa triển khai"
+
+"M7.UI24","Module 7","Nguyễn Minh Hiếu","SV1","Sửa lỗi lọc đơn, trạng thái giỏ khi tải và đường quay lại sau đăng nhập. Đã chạy 16 kiểm thử Frontend và mở 13 trang trên Chrome với bản build cục bộ","src/frontend","Nhật Phúc","Kiểm tra cục bộ","Đang thực hiện","members/NguyenMinhHieu/worklog.md","Chưa triển khai"
+"M7.UI25","Module 7","Nguyễn Minh Hiếu","SV1","Sửa thao tác chỉnh chữ trên thiệp và gợi ý quà giá tốt trong cửa sổ tư vấn. Đạt 20 kiểm thử Frontend và thử trên Chrome ở hai kích thước","src/frontend","Nhật Phúc","Kiểm tra cục bộ","Đang thực hiện","members/NguyenMinhHieu/worklog.md","Chưa triển khai"
+
+"M7.UI26","Module 7","Nguyễn Minh Hiếu","SV1","Nhận câu hỏi mua sản phẩm theo ngân sách và tính lại khi khách đổi số hộp. Đạt 22 kiểm thử Frontend và kiểm tra trên Chrome","src/frontend","Nhật Phúc","Kiểm tra cục bộ","Đang thực hiện","members/NguyenMinhHieu/worklog.md","Chưa triển khai"
+"M7.UI27","Module 7","Nguyễn Minh Hiếu","SV1","Mở danh mục và chi tiết quà Tết quanh năm. Trang chủ ưu tiên quà theo chiến dịch hoặc quà doanh nghiệp vào ngày thường. Đã thử trên Chrome.","src/frontend","Nhật Phúc","Kiểm tra cục bộ","Đang thực hiện","members/NguyenMinhHieu/worklog.md","Chưa triển khai"
+
+"M7.UI28","Module 7","Nguyễn Minh Hiếu","SV1","Xử lý lời chào, cảm ơn và tạm biệt ngay trên giao diện, giữ ngân sách đang tư vấn. Đạt 24 kiểm thử Frontend.","src/frontend","Nhật Phúc","Kiểm tra cục bộ","Đang thực hiện","members/NguyenMinhHieu/worklog.md","Chưa triển khai"
+"M7.UI29","Module 7","Nguyễn Minh Hiếu","SV1","Giữ tiêu chí chọn quà và phân biệt giá mỗi hộp với tổng ngân sách.","src/backend, src/frontend","Nhật Phúc","Kiểm tra cục bộ","Đang thực hiện","members/NguyenMinhHieu/worklog.md","Chưa triển khai"
+"UC-19.UI","Module 7","Nguyễn Minh Hiếu","SV1","Giữ giao diện xem thử trong tab quản trị và chặn kích hoạt chiến dịch hết hạn.","src/frontend, src/backend","Nhật Phúc","JUnit và Chrome","Đã kiểm tra cục bộ","members/NguyenMinhHieu/worklog.md","Chưa triển khai"
+"UC-06.Admin","Module 6","Nguyễn Minh Hiếu","SV1","Tách giao diện quản trị, tối ưu danh sách và bộ lọc đơn hàng.","src/frontend","Nhật Phúc","Chrome, TypeScript, ESLint","Đã kiểm tra cục bộ","members/NguyenMinhHieu/worklog.md","Chưa triển khai"
+"UC-21.Reviews","Module 7","Nguyễn Minh Hiếu","SV1","Hiển thị nhận xét trên trang chủ và bỏ nội dung trùng nhau.","src/frontend","Nhật Phúc","Chrome, TypeScript, ESLint","Đã kiểm tra cục bộ","members/NguyenMinhHieu/worklog.md","Chưa triển khai"
+"UC-23.Chat","Module 7","Nguyễn Minh Hiếu","SV1","Giữ chatbot trên trang chi tiết hộp quà.","src/frontend","Nhật Phúc","Chrome và TypeScript","Đã kiểm tra cục bộ","members/NguyenMinhHieu/worklog.md","Chưa triển khai"
+"UC-23.Gia","Module 7","Nguyễn Minh Hiếu","SV1","Phân biệt giá trên và dưới ngân sách khi tư vấn quà.","src/backend","Nhật Phúc","JUnit và API local","Đã kiểm tra cục bộ","members/NguyenMinhHieu/worklog.md","Chưa triển khai"
+"UC-23.AI","Module 7","Nguyễn Minh Hiếu","SV1","Dùng DeepSeek để diễn đạt lời tư vấn dựa trên sản phẩm có trong cửa hàng.","src/backend","Nhật Phúc","171 kiểm thử","Đã kiểm tra cục bộ","members/NguyenMinhHieu/worklog.md","Chưa triển khai"
+"UC-19.Admin","Module 7","Nguyễn Minh Hiếu","SV1","Thêm tổng quan, phân trang và áp dụng giao diện ngày thường cho khách.","src/frontend","Nhật Phúc","Chrome, TypeScript, ESLint","Đã kiểm tra cục bộ","members/NguyenMinhHieu/worklog.md","Chưa triển khai"
+"UC-19.Preview","Module 7","Nguyễn Minh Hiếu","SV1","Tách xem thử khỏi quản lý chiến dịch và làm rõ nút về trang chủ.","src/frontend","Nhật Phúc","Chrome, TypeScript, ESLint","Đã kiểm tra cục bộ","members/NguyenMinhHieu/worklog.md","Chưa triển khai"
+"UC-19.List","Module 7","Nguyễn Minh Hiếu","SV1","Căn lại bảng chiến dịch và rút gọn tên nhóm quà tri ân.","src/frontend","Nhật Phúc","Chrome, TypeScript, ESLint","Đã kiểm tra cục bộ","members/NguyenMinhHieu/worklog.md","Chưa triển khai"
+"UC-21.Home","Module 7","Nguyễn Minh Hiếu","SV1","Sửa lỗi mất đánh giá trên trang chủ và kiểm tra bộ lọc sao.","src/frontend","Nhật Phúc","Chrome, TypeScript, ESLint","Đã kiểm tra cục bộ","members/NguyenMinhHieu/worklog.md","Chưa triển khai"
+"UC-06.Git","Module 7","Nguyễn Minh Hiếu","SV1","Gom 30 commit thành 8 nhóm và dọn 24 tệp tạm.","feature/UC-06-tich-hop-cua-hang","Nhật Phúc","Git diff","Đã đối chiếu với ef38c53","members/NguyenMinhHieu/worklog.md","Chưa triển khai"
