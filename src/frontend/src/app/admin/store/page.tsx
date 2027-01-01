@@ -33,7 +33,7 @@ function Analytics() {
 
 const operationsTabs = [
   ["overview", "Tổng quan", LayoutDashboard, Overview],
-  ["analytics", "B?o c?o", ChartColumn, Analytics],
+  ["analytics", "Báo cáo", ChartColumn, Analytics],
   ["orders", "Đơn hàng", ClipboardList, OrderQueue],
   ["products", "Hộp quà", Gift, CatalogAdmin],
   ["reviews", "Đánh giá", Star, Moderation],
@@ -128,12 +128,18 @@ function Management() {
           </div>
         </header>
 
-        <div className="commerce">
-          <div className="admin-page-head">
-            <h1>{title}</h1>
+        {current === "analytics" ? (
+          <div className="admin-analytics-wrap">
+            <Content />
           </div>
-          <Content />
-        </div>
+        ) : (
+          <div className="commerce">
+            <div className="admin-page-head">
+              <h1>{title}</h1>
+            </div>
+            <Content />
+          </div>
+        )}
       </main>
     </div>
   );

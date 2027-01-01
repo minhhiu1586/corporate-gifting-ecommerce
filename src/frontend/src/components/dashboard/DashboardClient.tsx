@@ -110,7 +110,7 @@ export function DashboardClient({ refreshKey }: { refreshKey: number }) {
     userId,
   });
   useEffect(() => {
-    if (isLoading || role !== "ADMIN") return;
+    if (isLoading || role !== "ADMIN" && role !== "QUAN_TRI_VIEN") return;
     let alive = true;
     void Promise.all([
       dashboardService.overview(filters),
@@ -127,7 +127,7 @@ export function DashboardClient({ refreshKey }: { refreshKey: number }) {
     };
   }, [filters, page, refresh, userId, role, isLoading, primaryKey]);
   useEffect(() => {
-    if (isLoading || role !== "ADMIN") return;
+    if (isLoading || role !== "ADMIN" && role !== "QUAN_TRI_VIEN") return;
     let alive = true;
     void dashboardService
       .security({ from: filters.from, to: filters.to }, severity)
@@ -184,7 +184,7 @@ export function DashboardClient({ refreshKey }: { refreshKey: number }) {
         Đang kiểm tra phiên đăng nhập…
       </section>
     );
-  if (role !== "ADMIN")
+  if (role !== "ADMIN" && role !== "QUAN_TRI_VIEN")
     return (
       <section className={styles.gate}>
         <ShieldCheck size={40} />
@@ -207,15 +207,9 @@ export function DashboardClient({ refreshKey }: { refreshKey: number }) {
       <div className={styles.main}>
         <div className={styles.intro}>
           <div>
-            <div className={styles.eyebrow}>DỮ LIỆU THÀNH GÓC NHÌN</div>
-            <h2>Phân tích kinh doanh</h2>
-            <p>Theo dõi đơn hàng, nguồn khách và những tín hiệu cần chú ý.</p>
+            <h2>Báo cáo &amp; Phân tích kinh doanh</h2>
+            <p>Theo dõi doanh thu, đơn hàng, nguồn truy cập và cảnh báo bảo mật.</p>
           </div>
-        </div>
-        <div className={styles.notice}>
-          <span>PHẠM VI DỮ LIỆU</span> Khoảng mặc định là năm 2026, tương ứng bộ
-          seed mô phỏng của đồ án. Số liệu được truy vấn từ MySQL; đổi khoảng
-          ngày để xem dữ liệu phát sinh khác.
         </div>
         <form
           className={styles.filters}
