@@ -179,3 +179,19 @@ Giải thích cách phân loại hộp quà theo nhóm người nhận, cách d�
 Bước 18.2. Backend đã nạp cấu hình Brevo, Cloudinary, PayOS và DeepSeek. Brevo đã chuyển thư thử nhưng lệnh PowerShell gửi trực tiếp làm mất dấu. Đã kiểm tra UTF-8 ngoại tuyến. Chưa gửi lại hay đổi webhook PayOS.
 
 Bước 18.5. Maven verify đạt 535 bài kiểm thử. Đã đóng gói thử và khôi phục 25 bảng trong MySQL tách mạng trên VPS. Cần tích hợp Frontend mới và bản sửa /orders trước khi phát hành. Chưa chạy workflow trên GitHub.
+
+## 01/01/2027. Cập nhật Frontend sau PR #26
+
+Đã bỏ hai khoảng trắng trước tên page.tsx để Next.js nhận trang /orders. Build thành công, 7 kiểm thử giá và 535 bài JUnit đạt. Đã cập nhật riêng Frontend trên Azure và giữ bản cũ để khôi phục. Sau khi khởi động, /cart, /checkout, /orders và /orders/TEST trả HTTP 200. API giỏ hàng, bản nháp và đơn hàng trả 401 khi chưa đăng nhập. Chưa kiểm thử đặt đơn bằng tài khoản thật.
+
+## 01/01/2027. Kiểm tra dịch vụ và đặt hàng trên Azure
+
+Đăng ký và đăng nhập bằng tài khoản thử thành công. Đã thêm một hộp, tính phí, tạo đơn, kiểm tra tổng tiền và hủy. Giỏ trống, tồn kho trở về 150, không phát sinh thanh toán. Cloudinary nhận một ảnh và trả ảnh qua HTTPS. Brevo báo delivered cho một thư gửi trực tiếp từ VPS. Chatbot dùng một lượt, nhận ra dịp Tết và đối tác, cần hỏi số lượng vì khách chỉ đưa đơn giá. Webhook từ chối chữ ký sai. Chưa đổi địa chỉ webhook hoặc thanh toán thật. Kiểm tra bằng API, chưa thao tác toàn bộ qua giao diện.
+
+## 01/01/2027. Bước 18.3, kết nối Frontend tới Azure
+
+Đã thêm npm run dev:azure và hướng dẫn tại src/frontend/README.md. Kiểm tra qua HTTP trên localhost cổng 3100 đạt đăng ký, đăng nhập, làm mới phiên, đọc giỏ hàng và đăng xuất. Đã kiểm tra từ chối nguồn khác, TypeScript, ESLint và 7 ca tính giá. Cần nhóm kiểm tra giao diện trên trình duyệt của từng máy.
+
+## 01/01/2027. Tích hợp Frontend và cấu hình Azure
+
+Đã hợp nhất bản sửa /orders và dev:azure với cấu hình Swagger, dịch vụ và sao lưu. Maven verify đạt 535 ca, kiểm thử giá đạt 7 ca. Brevo xác nhận đã chuyển một thư từ BrevoEmailService với tiêu đề tiếng Việt đúng. PayOS chỉ kiểm thử giả lập, giữ nguyên webhook.

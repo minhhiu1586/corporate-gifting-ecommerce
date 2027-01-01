@@ -1,3 +1,23 @@
+# Chạy Frontend với Backend Azure của nhóm
+
+Phúc và Kim Cương chỉ cần Node.js và npm. Đã kiểm tra trên Node.js 24. Từ thư mục gốc dự án, chạy các lệnh sau. Nếu đã cài đúng thư viện, có thể bỏ qua bước npm ci.
+
+```bash
+cd src/frontend
+npm ci --legacy-peer-deps
+npm run dev:azure
+```
+
+Mở [http://localhost:3100](http://localhost:3100) kể cả khi Next.js in địa chỉ 127.0.0.1. Dùng đúng tên localhost để cookie và kiểm tra nguồn yêu cầu hoạt động. Dừng phiên Next.js cũ trong cùng thư mục trước khi chuyển chế độ. Không cần sửa .env.local, chạy Spring Boot, cài MySQL hay nhận khóa dịch vụ.
+
+Chế độ này dùng dữ liệu chung trên quatangviet.tech. Chỉ dùng tài khoản thử. Không tạo thanh toán, tải ảnh cá nhân hoặc gửi thông tin khách hàng thật. Các thao tác gửi email, tải ảnh và gọi chatbot có thể dùng hạn mức dịch vụ. Liên kết bên ngoài như QR và thanh toán có thể đưa người dùng về website Azure.
+
+Next.js chỉ chuyển yêu cầu /api/v1 từ localhost đến máy chủ đã cấu hình sẵn. Cookie làm mới phiên có tên riêng qtvAzureRefresh và giữ HttpOnly, Secure, SameSite=Lax. Dùng Chrome hoặc Edge hiện hành. Nếu trang báo lỗi 502, kiểm tra [Backend Azure](https://quatangviet.tech/api/v1/health) và kết nối mạng. Nếu gặp 403, kiểm tra lại địa chỉ trên trình duyệt.
+
+Chạy `node tests/azure-local.mjs` trong terminal khác tại src/frontend để kiểm tra kết nối. Chỉ thêm `--create-test-user` khi muốn tạo một tài khoản thử mới trên Azure và kiểm tra đăng nhập, làm mới phiên, đọc giỏ hàng và đăng xuất.
+
+Để dùng Backend trên máy cá nhân, dừng bằng Ctrl+C rồi chạy `npm run dev`. Nếu trước đó đã đặt NEXT_PUBLIC_API_URL, kiểm tra lại giá trị trong .env.local.
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
