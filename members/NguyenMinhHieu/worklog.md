@@ -335,3 +335,7 @@ GET /api/v1/reviews nhận page, limit, stars tùy chọn. Tổng và điểm tr
 ## 02/01/2027 | Báo cáo quản trị trên Azure
 
 Đã dọn 7 bản dựng và gói tạm, cập nhật tiến độ đơn hàng, PayOS và báo cáo. Phát hành toàn bộ Frontend từ de76dab. Đạt 24 kiểm thử, TypeScript, ESLint và Docker. Chrome hiển thị 8 biểu đồ ở 390 và 1420 px, cả ba API trả 200. Chưa nghiệm thu lọc chéo và xuất ảnh.
+
+### Chi tiết hộp quà và gợi ý trên Azure
+
+Next.js gọi Backend qua mạng riêng của Docker khi dựng trang. Trình duyệt vẫn dùng HTTPS. Cấp quyền ghi thư mục cache cho tài khoản node. Ẩn hai tab cá nhân với quản trị viên vì API trả 403. Đã kiểm tra 24 ca Frontend, TypeScript và ESLint.

@@ -12,5 +12,7 @@ COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/public ./public
 ENV HOSTNAME=0.0.0.0 NEXT_TELEMETRY_DISABLED=1
+RUN mkdir -p /app/.next/cache && chown node:node /app/.next/cache
+ENV INTERNAL_API_URL=http://backend:8080/api/v1
 USER node
 CMD ["node","server.js"]

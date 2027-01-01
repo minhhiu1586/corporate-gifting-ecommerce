@@ -122,5 +122,6 @@ function DiscoveryTabs({ member }: { member: boolean }) {
 
 export function Discovery() {
   const { user } = useAuth();
-  return <DiscoveryTabs member={!!user} key={user?.maNguoiDung ?? "guest"} />;
+  const member = !!user && user.vaiTro !== "ADMIN" && user.vaiTro !== "QUAN_TRI_VIEN";
+  return <DiscoveryTabs member={member} key={user?.maNguoiDung ?? "guest"} />;
 }

@@ -3,8 +3,9 @@ import type { TokenResponse } from "@/types/auth";
 
 const RAW_API_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api/v1";
-export const API_BASE_URL = RAW_API_URL.replace(/\/+$/, "");
-const API_ORIGIN = API_BASE_URL.replace(/\/api\/v1$/i, "").replace(/\/+$/, "");
+const serverUrl = typeof window === "undefined" ? process.env.INTERNAL_API_URL : undefined;
+export const API_BASE_URL = (serverUrl || RAW_API_URL).replace(/\/+$/, "");
+const API_ORIGIN = RAW_API_URL.replace(/\/+$/, "").replace(/\/api\/v1$/i, "").replace(/\/+$/, "");
 
 const NO_REFRESH_PATHS: ReadonlyArray<string> = [
   "/auth/login",

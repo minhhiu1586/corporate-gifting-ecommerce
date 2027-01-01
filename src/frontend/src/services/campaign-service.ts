@@ -1,4 +1,4 @@
-import { apiRequest } from "@/lib/api-client";
+import { API_BASE_URL, apiRequest } from "@/lib/api-client";
 import {
   isEffectType,
   isThemeKey,
@@ -9,9 +9,7 @@ import {
 } from "@/types/campaign";
 import type { ProductSummaryResponse } from "@/types/catalog";
 
-const RAW_SERVER_API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
-const SERVER_API_BASE_URL = RAW_SERVER_API_URL.replace(/\/+$/, "");
+const SERVER_API_BASE_URL = API_BASE_URL;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;

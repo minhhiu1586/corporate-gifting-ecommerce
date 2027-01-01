@@ -65,3 +65,7 @@ Bản ngày 01/01/2027 được phát hành qua SSH sau khi [CI đạt](https://
 Website có 3 hộp quà và 35 mẫu thiệp từ bộ dữ liệu nhóm. Chỉ nhập mẫu thiệp vào bảng trống, bỏ năm cũ và chuyển nội dung sang các trường title, body của Studio. Ảnh xem trước còn thiếu. Chưa áp dụng voucher và chiết khấu số lượng trên website. Dùng VoucherServiceTest, PricingCalculatorTest và ProductDiscountIntegrationTest để minh họa riêng.
 
 Sau khi phát hành, kiểm tra lại bằng trình duyệt cả hai luồng mua có thiệp và không có thiệp. Kết quả HTTP 200 chỉ cho biết trang phản hồi.
+
+## Kết nối khi dựng trang
+
+Trong Docker, Next.js dùng INTERNAL_API_URL trỏ tới http://backend:8080/api/v1 trên mạng riêng. Trình duyệt dùng NEXT_PUBLIC_API_URL qua HTTPS. Khi kiểm tra bản mới, mở trực tiếp một đường dẫn sản phẩm rồi thử mục Dành cho bạn với tài khoản khách hàng.
