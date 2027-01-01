@@ -12,6 +12,6 @@ export interface PremiumCheckout {
   maGiaoDich: string;
   soTien: number;
   checkoutUrl: string;
-  qrCode: string | null;
-  hanThanhToan: string | null;
+  qrCode: string;
+  hanThanhToan: string;
 }

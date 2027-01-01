@@ -1,12 +1,28 @@
-import { apiGetWithMeta, apiRequest } from "@/lib/api-client";
-import type {
-  CategoryResponse,
-  PaginationMeta,
-  ProductDetailResponse,
-  ProductListResponse,
-  ProductPageResult,
-  ProductQueryParams,
+import {
+  apiGetWithMeta,
+  apiRequest,
+  getAccessToken,
+} from "@/lib/api-client";
+import {
+  RECIPIENT_GROUP_LABELS,
+  type CategoryResponse,
+  type GiftRecommendation,
+  type GiftRecommendationParams,
+  type PaginationMeta,
+  type ProductDetailResponse,
+  type ProductListResponse,
+  type ProductPageResult,
+  type ProductQueryParams,
+  type RecipientGroup,
 } from "@/types/catalog";
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isValidRecipientGroup(value: string): value is RecipientGroup {
+  return Object.prototype.hasOwnProperty.call(RECIPIENT_GROUP_LABELS, value);
+}
 
 function buildProductsQueryString(params: ProductQueryParams): string {
   const searchParams = new URLSearchParams();
@@ -71,18 +87,27 @@ function extractProductItems(data: unknown): ProductListResponse["items"] {
   if (Array.isArray(data)) {
     return data as ProductListResponse["items"];
   }
-  if (typeof data === "object" && data !== null) {
-    const record = data as Record<string, unknown>;
-    if (Array.isArray(record.items)) {
-      return record.items as ProductListResponse["items"];
+  if (isRecord(data)) {
+    if (Array.isArray(data.items)) {
+      return data.items as ProductListResponse["items"];
     }
-    if (
-      typeof record.data === "object" &&
-      record.data !== null &&
-      Array.isArray((record.data as Record<string, unknown>).items)
-    ) {
-      return (record.data as Record<string, unknown>)
-        .items as ProductListResponse["items"];
+    if (isRecord(data.data) && Array.isArray(data.data.items)) {
+      return data.data.items as ProductListResponse["items"];
+    }
+  }
+  return [];
+}
+
+function extractGiftRecommendations(data: unknown): GiftRecommendation[] {
+  if (Array.isArray(data)) {
+    return data as GiftRecommendation[];
+  }
+  if (isRecord(data)) {
+    if (Array.isArray(data.items)) {
+      return data.items as GiftRecommendation[];
+    }
+    if (isRecord(data.data) && Array.isArray(data.data.items)) {
+      return data.data.items as GiftRecommendation[];
     }
   }
   return [];
@@ -118,6 +143,115 @@ function normalizePaginationMeta(
     total,
     totalPages,
   };
+}
+
+export async function getGiftRecommendations(
+  params: GiftRecommendationParams
+): Promise<{ items: GiftRecommendation[]; message: string }> {
+  const searchParams = new URLSearchParams();
+
+  if (Number.isFinite(params.soLuong) && params.soLuong > 0) {
+    searchParams.set("soLuong", String(Math.floor(params.soLuong)));
+  }
+
+  if (Number.isFinite(params.nganSach) && params.nganSach > 0) {
+    searchParams.set("nganSach", String(Math.floor(params.nganSach)));
+  }
+
+  const normalizedDipLe = params.dipLe?.trim();
+  if (
+    normalizedDipLe &&
+    normalizedDipLe.length > 0 &&
+    normalizedDipLe.toLowerCase() !== "tất cả" &&
+    normalizedDipLe.toUpperCase() !== "ALL"
+  ) {
+    searchParams.set("dipLe", normalizedDipLe);
+  }
+
+  if (typeof params.canLogo === "boolean") {
+    searchParams.set("canLogo", String(params.canLogo));
+  }
+
+  const normalizedRecipient = params.doiTuongNhan?.trim();
+  if (normalizedRecipient && isValidRecipientGroup(normalizedRecipient)) {
+    searchParams.set("doiTuongNhan", normalizedRecipient);
+  }
+
+  const query = searchParams.toString();
+  const endpoint = query
+    ? `/products/recommendations?${query}`
+    : "/products/recommendations";
+
+  const response = await apiRequest<
+    GiftRecommendation[] | { items: GiftRecommendation[] }
+  >(endpoint, {
+    method: "GET",
+    optionalAuth: true,
+  });
+
+  return {
+    items: extractGiftRecommendations(response.data),
+    message: response.message,
+  };
+}
+
+export async function getSimilarProducts(
+  slug: string
+): Promise<ProductListResponse> {
+  const encodedSlug = encodeURIComponent(slug.trim());
+  const response = await apiRequest<ProductListResponse>(
+    `/products/${encodedSlug}/similar`,
+    {
+      method: "GET",
+      includeAuth: false,
+    }
+  );
+
+  return { items: extractProductItems(response.data) };
+}
+
+export async function getBestSellerProducts(): Promise<ProductListResponse> {
+  const response = await apiRequest<ProductListResponse>(
+    "/products/recommendations/best-sellers",
+    {
+      method: "GET",
+      includeAuth: false,
+    }
+  );
+
+  return { items: extractProductItems(response.data) };
+}
+
+export async function getPersonalRecommendations(): Promise<ProductListResponse> {
+  if (!getAccessToken()) {
+    return { items: [] };
+  }
+
+  const response = await apiRequest<ProductListResponse>(
+    "/me/recommendations",
+    {
+      method: "GET",
+      includeAuth: true,
+    }
+  );
+
+  return { items: extractProductItems(response.data) };
+}
+
+export async function getRecentlyViewedProducts(): Promise<ProductListResponse> {
+  if (!getAccessToken()) {
+    return { items: [] };
+  }
+
+  const response = await apiRequest<ProductListResponse>(
+    "/me/recently-viewed",
+    {
+      method: "GET",
+      includeAuth: true,
+    }
+  );
+
+  return { items: extractProductItems(response.data) };
 }
 
 export const catalogService = {
@@ -176,4 +310,10 @@ export const catalogService = {
     );
     return response.data;
   },
+
+  getGiftRecommendations,
+  getSimilarProducts,
+  getBestSellerProducts,
+  getPersonalRecommendations,
+  getRecentlyViewedProducts,
 };

@@ -12,6 +12,12 @@ const NO_REFRESH_PATHS: ReadonlyArray<string> = [
   "/auth/refresh",
 ];
 
+const OPTIONAL_AUTH_PATHS: ReadonlyArray<string> = [
+  "/events/track",
+  "/chatbot",
+  "/products/recommendations",
+];
+
 let accessTokenMemory: string | null = null;
 let singleFlightRefreshPromise: Promise<string> | null = null;
 let onUnauthorizedCallback: (() => void) | null = null;
@@ -68,6 +74,11 @@ function buildUrl(endpoint: string): string {
 function shouldSkipAutoRefresh(endpoint: string): boolean {
   const normalized = normalizePath(endpoint);
   return NO_REFRESH_PATHS.includes(normalized);
+}
+
+function isOptionalAuthEndpoint(endpoint: string): boolean {
+  const normalized = normalizePath(endpoint);
+  return OPTIONAL_AUTH_PATHS.includes(normalized);
 }
 
 function isObjectRecord(value: unknown): value is Record<string, unknown> {
@@ -278,6 +289,7 @@ export interface ApiRequestOptions {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   includeAuth?: boolean;
+  optionalAuth?: boolean;
 }
 
 export async function apiRequest<T>(
@@ -286,7 +298,11 @@ export async function apiRequest<T>(
   hasRetriedAfterRefresh = false
 ): Promise<ApiResponse<T>> {
   const method = options.method ?? "GET";
-  const includeAuth = options.includeAuth ?? true;
+  const isOptionalAuth =
+    options.optionalAuth ??
+    (options.includeAuth === undefined && isOptionalAuthEndpoint(endpoint));
+  const includeAuth = isOptionalAuth ? true : (options.includeAuth ?? true);
+  const tokenAtRequest = accessTokenMemory;
 
   // Chỉ sử dụng đúng 2 header được Backend CORS cho phép: Content-Type và Authorization
   const headers: Record<string, string> = {};
@@ -295,8 +311,8 @@ export async function apiRequest<T>(
     headers["Content-Type"] = "application/json";
   }
 
-  if (includeAuth && accessTokenMemory) {
-    headers["Authorization"] = `Bearer ${accessTokenMemory}`;
+  if (includeAuth && tokenAtRequest) {
+    headers["Authorization"] = `Bearer ${tokenAtRequest}`;
   }
 
   let response: Response;
@@ -305,7 +321,8 @@ export async function apiRequest<T>(
       method,
       headers,
       credentials: "include",
-      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      body:
+        options.body !== undefined ? JSON.stringify(options.body) : undefined,
     });
   } catch {
     throw new ApiClientError(
@@ -320,8 +337,25 @@ export async function apiRequest<T>(
     !hasRetriedAfterRefresh &&
     !shouldSkipAutoRefresh(endpoint)
   ) {
-    await refreshAccessTokenSingleFlight({ notifyOnFailure: true });
-    return apiRequest<T>(endpoint, options, true);
+    if (isOptionalAuth) {
+      // Endpoint public hỗ trợ optional Bearer: chỉ thử refresh nếu request vừa gửi kèm token
+      if (tokenAtRequest) {
+        try {
+          await refreshAccessTokenSingleFlight({ notifyOnFailure: false });
+          return apiRequest<T>(endpoint, options, true);
+        } catch {
+          // Token không thể làm mới -> gửi lại như khách vãng lai không kèm Bearer
+          return apiRequest<T>(
+            endpoint,
+            { ...options, includeAuth: false, optionalAuth: false },
+            true
+          );
+        }
+      }
+    } else if (includeAuth) {
+      await refreshAccessTokenSingleFlight({ notifyOnFailure: true });
+      return apiRequest<T>(endpoint, options, true);
+    }
   }
 
   const payload = await parseJsonSafely(response);
@@ -349,11 +383,12 @@ export interface ApiResultWithMeta<T, M> {
 
 export async function apiGetWithMeta<T, M = Record<string, unknown>>(
   endpoint: string,
-  options?: { includeAuth?: boolean }
+  options?: { includeAuth?: boolean; optionalAuth?: boolean }
 ): Promise<ApiResultWithMeta<T, M>> {
   const response = await apiRequest<T>(endpoint, {
     method: "GET",
     includeAuth: options?.includeAuth ?? false,
+    optionalAuth: options?.optionalAuth,
   });
 
   return {

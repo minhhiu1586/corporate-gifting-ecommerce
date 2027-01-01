@@ -10,7 +10,7 @@ export async function getPremiumStatus(): Promise<PremiumStatus> {
   return response.data;
 }
 
-export async function createPremiumCheckout(): Promise<PremiumCheckout> {
+export async function checkoutPremium(): Promise<PremiumCheckout> {
   const response = await apiRequest<PremiumCheckout>("/premium/checkout", {
     method: "POST",
     includeAuth: true,
@@ -19,9 +19,13 @@ export async function createPremiumCheckout(): Promise<PremiumCheckout> {
   return response.data;
 }
 
-export async function addFavoriteDesign(id: number): Promise<PremiumStatus> {
+export const createPremiumCheckout = checkoutPremium;
+
+export async function addFavoriteDesign(
+  designId: number
+): Promise<PremiumStatus> {
   const response = await apiRequest<PremiumStatus>(
-    `/premium/favorites/${encodeURIComponent(String(id))}`,
+    `/premium/favorites/${designId}`,
     {
       method: "PUT",
       includeAuth: true,
@@ -31,9 +35,11 @@ export async function addFavoriteDesign(id: number): Promise<PremiumStatus> {
   return response.data;
 }
 
-export async function removeFavoriteDesign(id: number): Promise<PremiumStatus> {
+export async function removeFavoriteDesign(
+  designId: number
+): Promise<PremiumStatus> {
   const response = await apiRequest<PremiumStatus>(
-    `/premium/favorites/${encodeURIComponent(String(id))}`,
+    `/premium/favorites/${designId}`,
     {
       method: "DELETE",
       includeAuth: true,
@@ -42,3 +48,11 @@ export async function removeFavoriteDesign(id: number): Promise<PremiumStatus> {
 
   return response.data;
 }
+
+export const premiumService = {
+  getPremiumStatus,
+  checkoutPremium,
+  createPremiumCheckout,
+  addFavoriteDesign,
+  removeFavoriteDesign,
+};

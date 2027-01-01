@@ -2,6 +2,7 @@ export interface ApiPaginationMeta {
   page: number;
   limit: number;
   total: number;
+  totalPages: number;
 }
 
 export interface ApiSuccessResponse<T> {
@@ -14,6 +15,7 @@ export interface ApiSuccessResponse<T> {
 export interface ApiErrorDetail {
   code: string;
   message: string;
+  fields?: Record<string, string>;
 }
 
 export interface ApiErrorResponse {

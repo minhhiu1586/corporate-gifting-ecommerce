@@ -1,5 +1,6 @@
 import { apiRequest } from "@/lib/api-client";
 import { dispatchCartUpdated } from "@/lib/cart-events";
+import { trackAddToCart } from "@/lib/tracker";
 import type {
   CartItemAddRequest,
   CartItemMutationResponse,
@@ -30,6 +31,7 @@ export async function addCartItem(
   });
 
   dispatchCartUpdated(response.data.tongSoLuongGio);
+  void trackAddToCart(payload.maHopQua);
   return response.data;
 }
 
