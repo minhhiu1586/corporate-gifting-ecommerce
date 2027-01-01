@@ -173,3 +173,9 @@ Giải thích cách phân loại hộp quà theo nhóm người nhận, cách d�
 ## 01/01/2027. Bước 18.4, Swagger trên Azure
 
 Đã kiểm tra 62 đường dẫn OpenAPI trên database thử tách biệt. Cả ba tài khoản đọc được tài liệu qua HTTPS. Khách nhận 401 trên giao diện, tài nguyên, JSON và YAML. Giỏ hàng vẫn yêu cầu phiên đăng nhập của ứng dụng. Chưa bàn giao mật khẩu cho thành viên.
+
+## 01/01/2027. Kiểm tra dịch vụ và sao lưu Azure
+
+Bước 18.2. Backend đã nạp cấu hình Brevo, Cloudinary, PayOS và DeepSeek. Brevo đã chuyển thư thử nhưng lệnh PowerShell gửi trực tiếp làm mất dấu. Đã kiểm tra UTF-8 ngoại tuyến. Chưa gửi lại hay đổi webhook PayOS.
+
+Bước 18.5. Maven verify đạt 535 bài kiểm thử. Đã đóng gói thử và khôi phục 25 bảng trong MySQL tách mạng trên VPS. Cần tích hợp Frontend mới và bản sửa /orders trước khi phát hành. Chưa chạy workflow trên GitHub.

@@ -28,6 +28,18 @@ Chỉ dùng runner Linux riêng có nhãn qtv-deploy, giới hạn runner group 
 
 Bật VPS, chọn Actions, chọn workflow Azure, chọn Run workflow trên develop hoặc main và đánh dấu deploy. Sau khi kiểm thử đạt, runner gửi gói qua SSH. Mỗi bản nằm trong thư mục riêng dưới ~/qtv-demo/releases. Tệp .env liên kết tới cấu hình hiện có. Không tạo lại container db. Kiểm tra HTTPS của trang chủ và /api/v1/health sau khi cập nhật.
 
+## Sao lưu MySQL
+
+Sau khi build Frontend và trước khi thay các container, release.sh chạy backup.sh. Nếu tạo bản sao hoặc kiểm tra tệp nén thất bại, quá trình phát hành dừng lại. Trước khi chạy migration, hãy chủ động sao lưu từ thư mục bản đang chạy.
+
+```bash
+file=$(bash backup.sh) && bash check-restore.sh "$file"
+```
+
+Bản sao nằm trong ~/qtv-demo/backups, chỉ tài khoản chủ sở hữu được đọc theo quyền tệp thông thường. Tệp chứa dữ liệu khách hàng, chưa mã hóa và vẫn nằm trên cùng VPS. Không đưa vào Git. Theo dõi dung lượng vì các bản cũ được giữ lại. Cần lưu bản mã hóa ngoài VPS trước khi xóa máy.
+
+Lệnh check-restore.sh nhập dữ liệu vào MySQL tạm, tắt mạng và lịch sự kiện, đối chiếu số bảng rồi dọn container cùng volume tạm. Lệnh này không ghi vào database demo và chưa so sánh từng dòng.
+
 ## Kiểm tra và khôi phục
 
 Trong thư mục bản phát hành trên VPS, chạy `sudo docker compose -p qtv-demo ps` và `sudo docker compose -p qtv-demo logs --tail=80 backend`. Nếu lỗi, chuyển về thư mục bản tốt trước đó và chạy `bash release.sh`. Để quay về bản demo ban đầu, vào ~/qtv-demo và chạy `sudo docker compose -p qtv-demo up -d --build --force-recreate --no-deps backend frontend web`. Kiểm tra lại HTTPS. Các lệnh này không hoàn tác migration. Không xóa volume MySQL.

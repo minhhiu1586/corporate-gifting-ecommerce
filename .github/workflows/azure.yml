@@ -37,6 +37,9 @@ jobs:
           mkdir release
           tar xzf qtv-release.tar.gz -C release
           cd release
+          for script in compose.sh release.sh backup.sh check-restore.sh; do
+            bash -n "$script"
+          done
           docker compose config -q
           docker compose build frontend
       - uses: actions/upload-artifact@v4
