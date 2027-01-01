@@ -63,7 +63,7 @@ export const metadata: Metadata = {
     description: DEFAULT_SITE_DESCRIPTION,
   },
   robots: {
-    index: true,
+    index: false,
     follow: true,
   },
 };
@@ -85,6 +85,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
       )}
     >
       <body className="min-h-screen antialiased">
+        <aside className="bg-stone-900 px-4 py-2 text-center text-xs leading-5 text-white">Bản demo Quà Tặng Việt. Đơn hàng, đánh giá và thống kê có dữ liệu minh họa. Chuyển khoản PayOS là giao dịch thật.</aside>
         <AppProviders><Suspense fallback={null}><PageActivity /></Suspense>{children}</AppProviders>
       </body>
     </html>
