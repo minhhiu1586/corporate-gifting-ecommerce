@@ -27,6 +27,7 @@ import vn.quatangviet.backend.model.dto.analytics.BehaviorSummary;
 import vn.quatangviet.backend.model.entity.*;
 import vn.quatangviet.backend.repository.analytics.NhatKyHanhViRepository;
 import vn.quatangviet.backend.security.JwtAuthenticationFilter;
+import vn.quatangviet.backend.security.AccountAccess;
 import vn.quatangviet.backend.security.RestSecurityExceptionHandler;
 import vn.quatangviet.backend.security.SecurityConfig;
 import vn.quatangviet.backend.service.analytics.*;
@@ -63,7 +64,7 @@ class EventTrackingMySqlIT {
             "vn.quatangviet.backend.repository.auth", "vn.quatangviet.backend.repository.catalog"})
     @Import({EventTrackingController.class, EventTrackingService.class, EventTrackingWriter.class,
             BehaviorAnalyticsService.class, AnalyticsConfiguration.class, SecurityConfig.class,
-            JwtAuthenticationFilter.class, RestSecurityExceptionHandler.class, JwtService.class,
+            JwtAuthenticationFilter.class, AccountAccess.class, RestSecurityExceptionHandler.class, JwtService.class,
             GlobalExceptionHandler.class, OpenApiConfig.class})
     static class AnalyticsTestApplication { }
 

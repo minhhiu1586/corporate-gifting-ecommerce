@@ -1,0 +1,13 @@
+{
+  "verified_at_utc": "2027-01-01T06:59:56.064Z",
+  "templates": 35,
+  "personalized_designs": 443,
+  "object_and_string_template_payloads_verified": true,
+  "source": "src/frontend/src/lib/studio-canvas.ts",
+  "source_sha256": "978b41bfffa665eb394a7be63bc1a0a7d68b4c72f86fa475e32240ccfa68edaf",
+  "dataset_sha256": "b498fd9593cdb28416f025601896d4e7d01e0591dfe42acc9414319727a74338",
+  "browser_rendering_verified": false,
+  "visual_content_approved": false,
+  "media_loading_verified": false,
+  "external_services_called": false
+}

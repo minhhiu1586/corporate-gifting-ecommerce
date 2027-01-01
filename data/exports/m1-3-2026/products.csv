@@ -1,71 +1,71 @@
 ﻿product_id,name,order_lines,boxes_ordered,boxes_sold_or_reserved,opening_stock_assumption,remaining_stock
-1,Hộp quà Tết An Khang,8,110,110,234,124
-2,Hộp quà Tết Đoàn Viên,6,136,136,205,69
-3,Hộp quà Tết Thịnh Vượng,10,48,46,200,154
-4,Hộp quà Tết Phúc Lộc,11,70,70,112,42
-5,Hộp quà Tết Xuân Sum Vầy,10,191,191,245,54
-6,Hộp quà Tết Vạn Sự Như Ý,7,114,114,259,145
-7,Hộp quà Tết Tài Lộc,6,118,115,176,61
-8,Hộp quà Tết Bình An,12,321,297,459,162
-9,Hộp quà Tết Khởi Sắc,13,94,94,205,111
-10,Hộp quà Tết Tri Kỷ,8,191,191,331,140
-11,Hộp quà Tết Xuân Gắn Kết,13,260,260,277,17
-12,Hộp quà Tết Hương Xuân,5,145,145,209,64
-13,Hộp quà Tết Mai Vàng,6,28,28,95,67
-14,Hộp quà Tết Lộc Biếc,6,31,29,147,118
-15,Hộp quà Tết Tân Niên,10,143,143,263,120
-16,Hộp quà Tết Xuân Thanh,9,177,145,246,101
-17,Hộp quà Tết Phúc An,6,15,15,134,119
-18,Hộp quà Tết Thành Ý,8,105,105,226,121
-19,Hộp quà Tết Xuân Việt,8,300,225,324,99
-20,Hộp quà Tết Như Nguyện,9,74,74,129,55
-21,Hộp quà Noel An Lành,11,204,203,283,80
-22,Hộp quà Noel Đêm Đông,6,31,31,132,101
-23,Hộp quà Noel Ấm Áp,15,220,207,281,74
-24,Hộp quà Noel Thông Xanh,14,284,198,270,72
-25,Hộp quà Noel Ngôi Sao,5,83,83,100,17
-26,Hộp quà Noel Gắn Kết,9,194,194,260,66
-27,Hộp quà Noel Mùa Yêu Thương,7,101,98,186,88
-28,Hộp quà Noel Tuyết Trắng,8,253,253,297,44
-29,Hộp quà Noel Lời Chúc,6,245,145,229,84
-30,Hộp quà Noel Rực Rỡ,10,272,197,334,137
-31,Hộp quà 8/3 Thanh Lịch,7,123,116,204,88
-32,Hộp quà 8/3 Dịu Dàng,9,78,60,121,61
-33,Hộp quà 8/3 Tỏa Sáng,7,87,84,228,144
-34,Hộp quà 8/3 Trân Quý,10,159,153,227,74
-35,Hộp quà 8/3 Nét Duyên,6,59,47,194,147
-36,Hộp quà 8/3 Yêu Thương,7,282,279,425,146
-37,Hộp quà 8/3 Hương Hoa,9,290,290,359,69
-38,Hộp quà 8/3 Tâm Ý,12,208,196,270,74
-39,Hộp quà 8/3 Ngọt Ngào,7,62,60,169,109
-40,Hộp quà 8/3 An Nhiên,10,127,96,116,20
-41,Hộp quà Trung thu Trăng Vàng,8,79,79,228,149
-42,Hộp quà Trung thu Đoàn Viên,16,289,289,383,94
-43,Hộp quà Trung thu Nguyệt An,9,102,102,137,35
-44,Hộp quà Trung thu Thu Thanh,10,114,88,222,134
-45,Hộp quà Trung thu Trăng Rằm,8,240,240,296,56
-46,Hộp quà Trung thu Hội Ngộ,13,219,219,390,171
-47,Hộp quà Trung thu Thu Việt,13,141,134,174,40
-48,Hộp quà Trung thu Tâm Giao,5,43,43,64,21
-49,Hộp quà Trung thu Nguyệt Quế,15,212,211,336,125
-50,Hộp quà Trung thu Sum Họp,12,411,411,460,49
-51,Hộp quà 20/11 Tri Ân,4,52,43,119,76
-52,Hộp quà 20/11 Người Dẫn Lối,9,159,156,184,28
-53,Hộp quà 20/11 Nét Chữ,5,48,34,172,138
-54,Hộp quà 20/11 Ươm Mầm,7,110,110,267,157
-55,Hộp quà 20/11 Kính Tặng,11,248,248,426,178
-56,Hộp quà 20/11 Tôn Sư,8,110,110,175,65
-57,Hộp quà 20/11 Dấu Ấn,10,90,59,93,34
-58,Hộp quà 20/11 Bến Đò,5,126,126,221,95
-59,Hộp quà 20/11 Nhớ Ơn,7,65,65,136,71
-60,Hộp quà 20/11 Tâm Huyết,11,73,61,186,125
-61,Hộp quà Chào Thành Viên Mới,11,150,150,311,161
-62,Hộp quà Khởi Đầu,7,106,106,220,114
-63,Hộp quà Đồng Hành,5,43,43,198,155
-64,Hộp quà Lời Cảm Ơn,8,54,54,157,103
-65,Hộp quà Kết Nối,7,116,112,258,146
-66,Hộp quà Trân Trọng,14,98,98,241,143
-67,Hộp quà Dấu Mốc,11,190,190,221,31
-68,Hộp quà Hợp Tác,16,127,121,243,122
-69,Hộp quà Thiện Chí,11,93,59,163,104
-70,Hộp quà Bền Lâu,8,59,54,197,143
+1,Hộp quà Tết An Khang,7,116,116,240,124
+2,Hộp quà Tết Đoàn Viên,5,17,17,86,69
+3,Hộp quà Tết Thịnh Vượng,11,161,61,215,154
+4,Hộp quà Tết Phúc Lộc,8,57,57,99,42
+5,Hộp quà Tết Xuân Sum Vầy,12,192,192,246,54
+6,Hộp quà Tết Vạn Sự Như Ý,5,43,43,188,145
+7,Hộp quà Tết Tài Lộc,8,156,155,216,61
+8,Hộp quà Tết Bình An,11,373,372,534,162
+9,Hộp quà Tết Khởi Sắc,11,366,355,466,111
+10,Hộp quà Tết Tri Kỷ,9,176,176,316,140
+11,Hộp quà Tết Xuân Gắn Kết,10,179,179,196,17
+12,Hộp quà Tết Hương Xuân,7,335,335,399,64
+13,Hộp quà Tết Mai Vàng,8,103,103,170,67
+14,Hộp quà Tết Lộc Biếc,5,16,13,131,118
+15,Hộp quà Tết Tân Niên,13,349,349,469,120
+16,Hộp quà Tết Xuân Thanh,8,44,36,137,101
+17,Hộp quà Tết Phúc An,7,75,75,194,119
+18,Hộp quà Tết Thành Ý,8,123,123,244,121
+19,Hộp quà Tết Xuân Việt,5,115,115,214,99
+20,Hộp quà Tết Như Nguyện,6,23,23,78,55
+21,Hộp quà Noel An Lành,10,79,79,159,80
+22,Hộp quà Noel Đêm Đông,6,25,25,126,101
+23,Hộp quà Noel Ấm Áp,14,253,240,314,74
+24,Hộp quà Noel Thông Xanh,13,163,163,235,72
+25,Hộp quà Noel Ngôi Sao,9,206,206,223,17
+26,Hộp quà Noel Gắn Kết,11,233,146,233,87
+27,Hộp quà Noel Mùa Yêu Thương,10,318,198,286,88
+28,Hộp quà Noel Tuyết Trắng,6,142,129,173,44
+29,Hộp quà Noel Lời Chúc,9,128,119,141,22
+30,Hộp quà Noel Rực Rỡ,10,141,130,267,137
+31,Hộp quà 8/3 Thanh Lịch,7,57,43,131,88
+32,Hộp quà 8/3 Dịu Dàng,7,149,49,136,87
+33,Hộp quà 8/3 Tỏa Sáng,6,271,271,415,144
+34,Hộp quà 8/3 Trân Quý,8,137,106,180,74
+35,Hộp quà 8/3 Nét Duyên,8,42,39,186,147
+36,Hộp quà 8/3 Yêu Thương,9,179,112,258,146
+37,Hộp quà 8/3 Hương Hoa,9,69,69,138,69
+38,Hộp quà 8/3 Tâm Ý,10,187,166,240,74
+39,Hộp quà 8/3 Ngọt Ngào,7,184,178,287,109
+40,Hộp quà 8/3 An Nhiên,7,199,182,202,20
+41,Hộp quà Trung thu Trăng Vàng,9,135,135,284,149
+42,Hộp quà Trung thu Đoàn Viên,17,129,129,223,94
+43,Hộp quà Trung thu Nguyệt An,10,409,409,444,35
+44,Hộp quà Trung thu Thu Thanh,9,235,235,369,134
+45,Hộp quà Trung thu Trăng Rằm,10,145,145,201,56
+46,Hộp quà Trung thu Hội Ngộ,9,159,159,330,171
+47,Hộp quà Trung thu Thu Việt,12,319,316,356,40
+48,Hộp quà Trung thu Tâm Giao,7,117,117,138,21
+49,Hộp quà Trung thu Nguyệt Quế,12,147,145,270,125
+50,Hộp quà Trung thu Sum Họp,13,361,361,410,49
+51,Hộp quà 20/11 Tri Ân,3,32,31,107,76
+52,Hộp quà 20/11 Người Dẫn Lối,9,188,181,209,28
+53,Hộp quà 20/11 Nét Chữ,7,149,109,247,138
+54,Hộp quà 20/11 Ươm Mầm,8,229,229,386,157
+55,Hộp quà 20/11 Kính Tặng,11,133,133,311,178
+56,Hộp quà 20/11 Tôn Sư,7,144,135,200,65
+57,Hộp quà 20/11 Dấu Ấn,6,141,137,171,34
+58,Hộp quà 20/11 Bến Đò,6,266,266,361,95
+59,Hộp quà 20/11 Nhớ Ơn,6,283,283,354,71
+60,Hộp quà 20/11 Tâm Huyết,9,256,174,299,125
+61,Hộp quà Chào Thành Viên Mới,9,156,156,317,161
+62,Hộp quà Khởi Đầu,6,50,50,164,114
+63,Hộp quà Đồng Hành,5,61,61,216,155
+64,Hộp quà Lời Cảm Ơn,7,35,35,138,103
+65,Hộp quà Kết Nối,5,18,18,164,146
+66,Hộp quà Trân Trọng,12,196,196,339,143
+67,Hộp quà Dấu Mốc,10,153,153,184,31
+68,Hộp quà Hợp Tác,11,125,125,247,122
+69,Hộp quà Thiện Chí,15,136,96,200,104
+70,Hộp quà Bền Lâu,6,20,18,161,143
