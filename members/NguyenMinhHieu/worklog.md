@@ -311,3 +311,7 @@ Giữ một trang quản trị, thêm mục Báo cáo BI, dùng lịch sự ki�
 ### 02/01/2027 | Email hóa đơn và thiệp
 
 API-22 và dữ liệu bản nháp nhận thêm emailHoaDon và shipments[].emailNhanThiep (tùy chọn). Khi bỏ trống email hóa đơn, Backend dùng email tài khoản. Thiệp gửi theo phân bổ sau thanh toán khi địa chỉ cửa hàng dùng HTTPS. Cần chạy data/migrations/UC-08-email-hoa-don-va-thiep.sql một lần trước khi nâng cấp MySQL cũ. Phúc và Kim Cương cần đồng bộ hợp đồng trong docs/specs/danh-sach-api.xlsx. Đã kiểm tra bằng email giả lập.
+
+### 02/01/2027 | Kiểm tra thanh toán PayOS
+
+Nút kiểm tra gọi POST /api/v1/payments/payos/check với soDonHang trước khi tải lại đơn. Chỉ chủ đơn được đối soát. Kết quả true yêu cầu đọc lại trạng thái đơn, kể cả đơn đã hủy. Đã kiểm tra 59 bài thanh toán, TypeScript và ESLint. Cần bổ sung dòng API trong danh-sach-api.xlsx.

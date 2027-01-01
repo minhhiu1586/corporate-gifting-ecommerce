@@ -137,6 +137,15 @@ export async function downloadOrderInvoicePdf(code: string): Promise<Blob> {
   return apiDownloadBlob(`/orders/${encodeURIComponent(code)}/invoice`);
 }
 
+export async function checkPayOsPayment(soDonHang: string): Promise<boolean> {
+  const response = await apiRequest<boolean>("/payments/payos/check", {
+    method: "POST",
+    body: { soDonHang },
+    includeAuth: true,
+  });
+  return response.data;
+}
+
 export async function createPayOsPayment(
   soDonHang: string
 ): Promise<PayOsCreateResponse> {

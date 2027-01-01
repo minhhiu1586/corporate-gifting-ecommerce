@@ -26,7 +26,7 @@ import {
   parsePayOsDeadlineMs,
 } from "@/lib/order-status";
 import { cn } from "@/lib/utils";
-import { createPayOsPayment } from "@/services/order-service";
+import { checkPayOsPayment, createPayOsPayment } from "@/services/order-service";
 import type { OrderDetailResponse, PayOsCreateResponse } from "@/types/order";
 
 interface PayOsPaymentPanelProps {
@@ -51,6 +51,7 @@ export function PayOsPaymentPanel({
 
   const [payOsData, setPayOsData] = useState<PayOsCreateResponse | null>(null);
   const [isCreatingQr, setIsCreatingQr] = useState<boolean>(false);
+  const [checkMessage, setCheckMessage] = useState("");
   const [isCheckingStatus, setIsCheckingStatus] = useState<boolean>(false);
   const [qrImgFailed, setQrImgFailed] = useState<boolean>(false);
   const [errorState, setErrorState] = useState<{
@@ -169,12 +170,18 @@ export function PayOsPaymentPanel({
   }, [isPending, payOsData, isExpired]);
 
   const handleManualCheck = async () => {
+    if (isCheckingStatus) return;
     setIsCheckingStatus(true);
+    setCheckMessage("");
     try {
-      await onOrderUpdated();
+      const resolved = await checkPayOsPayment(order.soDonHang);
+      if (!resolved) setCheckMessage("PayOS chưa xác nhận. Nếu đã chuyển tiền, đừng chuyển lại.");
+    } catch {
+      setCheckMessage("Chưa thể xác minh. Nếu đã chuyển tiền, đừng chuyển lại.");
     } finally {
       setIsCheckingStatus(false);
     }
+    await onOrderUpdated();
   };
 
   const handleCopy = async (key: string, value: string) => {
@@ -215,7 +222,7 @@ export function PayOsPaymentPanel({
               Thanh toán chuyển khoản PayOS VietQR
             </CardTitle>
             <p className="text-xs text-muted-foreground">
-              Hệ thống tự động xác nhận ngay sau khi giao dịch thành công
+              Đơn hàng được xác nhận khi PayOS báo đã nhận tiền.
             </p>
           </div>
         </div>
@@ -238,6 +245,7 @@ export function PayOsPaymentPanel({
       </CardHeader>
 
       <CardContent className="space-y-4 pt-5">
+        {checkMessage && <p role="status" className="text-sm text-amber-900">{checkMessage}</p>}
         {isExpired ? (
           <div
             role="alert"
@@ -260,7 +268,7 @@ export function PayOsPaymentPanel({
               <RefreshCw
                 className={cn("h-4 w-4", isCheckingStatus && "animate-spin")}
               />
-              <span>Đồng bộ trạng thái</span>
+              <span>Kiểm tra thanh toán</span>
             </Button>
           </div>
         ) : (
@@ -495,7 +503,7 @@ export function PayOsPaymentPanel({
                   </div>
 
                   <p className="rounded-[8px] border border-emerald-200/80 bg-emerald-50/70 px-3.5 py-2 text-xs text-emerald-900">
-                    Đơn hàng sẽ tự động xác nhận ngay sau khi chuyển khoản thành công.
+                    Đã chuyển khoản? Bấm kiểm tra để cập nhật đơn hàng.
                   </p>
 
                   <div className="flex flex-wrap items-center gap-2.5">
