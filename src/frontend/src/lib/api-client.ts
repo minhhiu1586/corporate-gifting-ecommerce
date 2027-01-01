@@ -19,12 +19,19 @@ let onUnauthorizedCallback: (() => void) | null = null;
 export class ApiClientError extends Error {
   public readonly status: number;
   public readonly code: string;
+  public readonly fields?: Record<string, string>;
 
-  constructor(status: number, code: string, message: string) {
+  constructor(
+    status: number,
+    code: string,
+    message: string,
+    fields?: Record<string, string>
+  ) {
     super(message);
     this.name = "ApiClientError";
     this.status = status;
     this.code = code;
+    this.fields = fields;
     Object.setPrototypeOf(this, ApiClientError.prototype);
   }
 }
@@ -65,6 +72,26 @@ function shouldSkipAutoRefresh(endpoint: string): boolean {
 
 function isObjectRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
+}
+
+function extractErrorFields(
+  value: unknown
+): Record<string, string> | undefined {
+  if (!isObjectRecord(value) || !isObjectRecord(value.fields)) {
+    return undefined;
+  }
+
+  const fields: Record<string, string> = {};
+  let hasEntry = false;
+
+  for (const [key, fieldValue] of Object.entries(value.fields)) {
+    if (typeof fieldValue === "string" && fieldValue.trim().length > 0) {
+      fields[key] = fieldValue.trim();
+      hasEntry = true;
+    }
+  }
+
+  return hasEntry ? fields : undefined;
 }
 
 function isApiErrorResponse(value: unknown): value is ApiErrorResponse {
@@ -170,7 +197,13 @@ function createErrorFromResponse(
       payload.error.code,
       payload.error.message
     );
-    return new ApiClientError(status, payload.error.code, friendlyMessage);
+    const fields = extractErrorFields(payload.error);
+    return new ApiClientError(
+      status,
+      payload.error.code,
+      friendlyMessage,
+      fields
+    );
   }
 
   const fallbackCode = `HTTP_${status}`;
@@ -389,6 +422,52 @@ export async function apiUpload<T>(
   formData: FormData
 ): Promise<T> {
   return apiUploadInternal<T>(path, formData, false);
+}
+
+async function apiDownloadBlobInternal(
+  path: string,
+  hasRetriedAfterRefresh: boolean
+): Promise<Blob> {
+  const headers: Record<string, string> = {};
+
+  if (accessTokenMemory) {
+    headers["Authorization"] = `Bearer ${accessTokenMemory}`;
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(buildUrl(path), {
+      method: "GET",
+      headers,
+      credentials: "include",
+    });
+  } catch {
+    throw new ApiClientError(
+      0,
+      "NETWORK_ERROR",
+      "Không thể kết nối tới máy chủ để tải tệp. Vui lòng kiểm tra kết nối mạng."
+    );
+  }
+
+  if (
+    response.status === 401 &&
+    !hasRetriedAfterRefresh &&
+    !shouldSkipAutoRefresh(path)
+  ) {
+    await refreshAccessTokenSingleFlight({ notifyOnFailure: true });
+    return apiDownloadBlobInternal(path, true);
+  }
+
+  if (!response.ok) {
+    const payload = await parseJsonSafely(response);
+    throw createErrorFromResponse(response.status, payload);
+  }
+
+  return await response.blob();
+}
+
+export async function apiDownloadBlob(path: string): Promise<Blob> {
+  return apiDownloadBlobInternal(path, false);
 }
 
 export function resolveMediaUrl(

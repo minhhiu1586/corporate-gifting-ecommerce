@@ -26,11 +26,22 @@ import {
 import { SeasonalEffectToggle } from "@/components/seasonal/SeasonalEffectToggle";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
+import {
+  CART_UPDATED_EVENT,
+  type CartUpdatedEventDetail,
+} from "@/lib/cart-events";
+import { getCart } from "@/services/cart-service";
 import { VAI_TRO } from "@/types/auth";
 
 interface NavItem {
   label: string;
   href: string;
+}
+
+function isCartUpdatedDetail(
+  value: unknown
+): value is CartUpdatedEventDetail {
+  return typeof value === "object" && value !== null;
 }
 
 export function SiteHeader() {
@@ -42,23 +53,80 @@ export function SiteHeader() {
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState<boolean>(false);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState<boolean>(false);
   const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false);
+  const [cartCount, setCartCount] = useState<number>(0);
 
   const dropdownRef = useRef<HTMLDivElement | null>(null);
-  const cartCount = 0;
 
   const navItems = useMemo<ReadonlyArray<NavItem>>(() => {
-      const campaignSlug = campaign?.duongDanSlug?.trim();
-      const campaignHref = campaignSlug
-        ? `/campaigns/${encodeURIComponent(campaignSlug)}`
-        : "/products";
+    const campaignSlug = campaign?.duongDanSlug?.trim();
+    const campaignHref = campaignSlug
+      ? `/campaigns/${encodeURIComponent(campaignSlug)}`
+      : "/products";
 
-      return [
-        { label: "Sản phẩm", href: "/products" },
-        { label: "Chiến dịch", href: campaignHref },
-        { label: "Canvas Studio", href: "/studio" },
-        { label: "Đặt quà B2B", href: "/#b2b-process" },
-      ];
-    }, [campaign?.duongDanSlug]);
+    return [
+      { label: "Sản phẩm", href: "/products" },
+      { label: "Chiến dịch", href: campaignHref },
+      { label: "Canvas Studio", href: "/studio" },
+      { label: "Đặt quà B2B", href: "/#b2b-process" },
+    ];
+  }, [campaign?.duongDanSlug]);
+
+  useEffect(() => {
+    if (isLoading) {
+      return;
+    }
+
+    if (!isAuthenticated || !user) {
+      setCartCount(0);
+      return;
+    }
+
+    let isActive = true;
+    let refetchTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const fetchCartCount = async () => {
+      try {
+        const cart = await getCart();
+        if (isActive) {
+          setCartCount(Math.max(0, Math.floor(cart.tongSoLuong)));
+        }
+      } catch {
+        // Không làm gián đoạn header nếu không tải được số lượng giỏ hàng
+      }
+    };
+
+    void fetchCartCount();
+
+    const handleCartUpdated = (event: Event) => {
+      if (refetchTimer !== null) {
+        clearTimeout(refetchTimer);
+        refetchTimer = null;
+      }
+
+      if (event instanceof CustomEvent && isCartUpdatedDetail(event.detail)) {
+        const nextCount = event.detail.count;
+        if (typeof nextCount === "number" && Number.isFinite(nextCount)) {
+          setCartCount(Math.max(0, Math.floor(nextCount)));
+          return;
+        }
+      }
+
+      refetchTimer = setTimeout(() => {
+        refetchTimer = null;
+        void fetchCartCount();
+      }, 150);
+    };
+
+    window.addEventListener(CART_UPDATED_EVENT, handleCartUpdated);
+    return () => {
+      isActive = false;
+      if (refetchTimer !== null) {
+        clearTimeout(refetchTimer);
+      }
+      window.removeEventListener(CART_UPDATED_EVENT, handleCartUpdated);
+    };
+  }, [isAuthenticated, isLoading, user]);
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -99,6 +167,7 @@ export function SiteHeader() {
     setIsLoggingOut(true);
     try {
       await logout();
+      setCartCount(0);
       setIsAccountMenuOpen(false);
       setIsMobileDrawerOpen(false);
     } finally {
@@ -108,6 +177,7 @@ export function SiteHeader() {
 
   const isBusinessAccount = user?.vaiTro === VAI_TRO.DOANH_NGHIEP;
   const isAdminAccount = user?.vaiTro === VAI_TRO.ADMIN;
+  const cartBadgeText = cartCount > 99 ? "99+" : String(cartCount);
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
@@ -179,7 +249,7 @@ export function SiteHeader() {
           >
             <ShoppingBag className="h-4 w-4" />
             <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-white">
-              {cartCount}
+              {cartBadgeText}
             </span>
           </Link>
 
@@ -288,7 +358,7 @@ export function SiteHeader() {
           >
             <ShoppingBag className="h-4 w-4" />
             <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-white">
-              {cartCount}
+              {cartBadgeText}
             </span>
           </Link>
 
