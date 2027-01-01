@@ -74,6 +74,7 @@ public class DanhGiaHopQua {
     }
 
     public Long getMaDanhGia() { return maDanhGia; }
+    public DonHang getDonHang() { return donHang; }
     public HopQua getHopQua() { return hopQua; }
     public int getSoSao() { return soSao; }
     public String getNhanXet() { return nhanXet; }

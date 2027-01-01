@@ -136,7 +136,10 @@ public class ReviewService {
     }
 
     private ReviewItem item(DanhGiaHopQua review) {
-        return new ReviewItem(review.getMaDanhGia(), review.getHopQua().getMaHopQua(), review.getSoSao(),
+        String reviewerName = review.getDonHang() != null && review.getDonHang().getNguoiDung() != null
+                ? review.getDonHang().getNguoiDung().getHoTen()
+                : null;
+        return new ReviewItem(review.getMaDanhGia(), review.getHopQua().getMaHopQua(), reviewerName, review.getSoSao(),
                 review.getNhanXet(), review.getNgayTao(), review.getNgayCapNhat(),
                 review.getPhotos().stream().map(photo -> new ReviewPhoto(photo.getMaAnh(), photo.getUrl())).toList());
     }
