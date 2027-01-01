@@ -10,12 +10,14 @@ import vn.quatangviet.backend.repository.catalog.ChietKhauSoLuongRepository;
 import vn.quatangviet.backend.service.order.PricingCalculator;
 import vn.quatangviet.backend.service.order.ShippingCalculator;
 import vn.quatangviet.backend.service.marketing.VoucherService;
+import vn.quatangviet.backend.service.premium.PremiumService;
 
 import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.DriverManager;
+import java.time.LocalDateTime;
 import java.util.*;
 
 /** M1.3 only: real Hibernate mappings and real existing pricing classes, no HTTP or external APIs. */
@@ -73,7 +75,7 @@ public class BackendSeedCheck {
                 }
             }
         }
-        require(mapped.size() == 18, "Unexpected mapped entity count");
+        require(mapped.size() == 24, "Unexpected mapped entity count");
         configuration.setProperty("hibernate.connection.url", url);
         configuration.setProperty("hibernate.connection.username", user);
         configuration.setProperty("hibernate.connection.password", password);
@@ -88,6 +90,13 @@ public class BackendSeedCheck {
                                 .getSingleResult();
                         require(count == data.path("tables").path(entry.getKey()).size(), "JPA count mismatch: " + entry.getKey());
                     }
+                    for (var draft : session.createSelectionQuery("from BanNhapDatHang", BanNhapDatHang.class).list()) {
+                        require(draft.getDuLieu().items().size() == 1 && draft.getDuLieu().items().getFirst().soLuong() > 0,
+                                "DraftSnapshot JSON did not deserialize through Hibernate");
+                    }
+                    long labels = session.createSelectionQuery("select p from HopQua p", HopQua.class).list().stream()
+                            .mapToLong(p -> p.getDoiTuongNhan().size()).sum();
+                    require(labels == data.path("tables").path("hop_qua_doi_tuong").size(), "JPA recipient collection mismatch");
                 }
             }
         }
@@ -95,7 +104,14 @@ public class BackendSeedCheck {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("mode", mode);
         result.put("hibernate_version", org.hibernate.Version.getVersionString());
-        result.put("mapped_tables", mapped.size());
+        result.put("mapped_entities", mapped.size());
+        try (var connection = DriverManager.getConnection(url, user, password);
+             var statement = connection.createStatement();
+             var tables = statement.executeQuery("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '" + database + "' AND table_type='BASE TABLE'")) {
+            tables.next();
+            require(tables.getInt(1) == 25, "Expected 25 actual Hibernate tables including the recipient collection");
+            result.put("mapped_tables", tables.getInt(1));
+        }
         result.put("checks_passed", checks);
         result.put("spring_boot_context_started", false);
         result.put("external_services_called", false);
@@ -127,37 +143,59 @@ public class BackendSeedCheck {
                         return tiers.getOrDefault((Long) args[0], List.of());
                     throw new UnsupportedOperationException(method.getName());
                 });
-        PricingCalculator pricing = new PricingCalculator(repository);
         Map<Long, JsonNode> designs = new HashMap<>(), vouchers = new HashMap<>();
         for (JsonNode row : tables.path("thiet_ke_ca_nhan")) designs.put(row.path("ma_thiet_ke").asLong(), row);
         for (JsonNode row : tables.path("ma_giam_gia")) vouchers.put(row.path("ma_voucher").asLong(), row);
         for (JsonNode order : tables.path("don_hang")) {
+            LocalDateTime created = LocalDateTime.parse(order.path("ngay_tao").asText());
+            // Supply historical membership eligibility; do not use today's date for 2026 orders.
+            PremiumService membership = new PremiumService(null, null, null) {
+                @Override public boolean isActive(Long userId) {
+                    for (JsonNode row : tables.path("giao_dich_premium")) {
+                        if (row.path("ma_nguoi_dung").asLong() == userId && !row.path("bat_dau_luc").isNull()
+                                && !created.isBefore(LocalDateTime.parse(row.path("bat_dau_luc").asText()))
+                                && created.isBefore(LocalDateTime.parse(row.path("het_han_luc").asText()))) return true;
+                    }
+                    return false;
+                }
+            };
+            PricingCalculator pricing = new PricingCalculator(repository, membership);
             List<MucGioHang> cart = new ArrayList<>();
             for (JsonNode line : tables.path("chi_tiet_don")) {
                 if (line.path("ma_don_hang").asLong() != order.path("ma_don_hang").asLong()) continue;
                 MucGioHang item = new MucGioHang();
+                item.setMaMucGioHang(line.path("ma_dong_don").asLong());
                 item.setHopQua(products.get(line.path("ma_hop_qua").asLong()));
                 item.setSoLuong(line.path("so_luong").asInt());
                 if (!line.path("ma_thiet_ke").isNull()) {
                     JsonNode saved = designs.get(line.path("ma_thiet_ke").asLong());
                     ThietKeCaNhan design = new ThietKeCaNhan();
+                    design.setDungGoiPremium(saved.path("dung_goi_premium").asBoolean());
                     design.setPhuPhiPremium(decimal(saved, "phu_phi_premium"));
                     item.setThietKeCaNhan(design);
                 }
                 cart.add(item);
             }
-            CartResponse actual = pricing.calculateCart(cart);
+            CartResponse actual = pricing.calculateCart(order.path("ma_nguoi_dung").asLong(), cart);
             equal(actual.tamTinh(), decimal(order, "tam_tinh"), "tam_tinh");
             equal(actual.giamTheoSoLuong(), decimal(order, "giam_theo_so_luong"), "giam_theo_so_luong");
             equal(actual.tongPhuPhiPremium(), decimal(order, "tong_phu_phi_premium"), "tong_phu_phi_premium");
             require(actual.mienPhiPremium() == order.path("mien_phi_premium").asBoolean(), "Premium threshold mismatch");
+            for (var calculated : actual.items()) {
+                for (JsonNode line : tables.path("chi_tiet_don")) {
+                    if (line.path("ma_dong_don").asLong() == calculated.maMucGioHang()) {
+                        equal(calculated.thanhTien(), decimal(line, "thanh_tien"), "chi_tiet_don.thanh_tien");
+                        equal(calculated.phuPhiPremium(), decimal(line, "phu_phi_premium"), "chi_tiet_don.phu_phi_premium");
+                    }
+                }
+            }
             if (!order.path("ma_voucher").isNull()) {
                 JsonNode row = vouchers.get(order.path("ma_voucher").asLong());
                 MaGiamGia voucher = new MaGiamGia();
                 voucher.setLoaiGiam(row.path("loai_giam").asText());
                 voucher.setGiaTriGiam(decimal(row, "gia_tri_giam"));
                 voucher.setGiamToiDa(decimal(row, "giam_toi_da"));
-                equal(VoucherService.calculateDiscountAmount(voucher, actual.tamTinh()), decimal(order, "giam_voucher"), "giam_voucher");
+                equal(VoucherService.calculateDiscountAmount(voucher, actual.merchandiseTotal()), decimal(order, "giam_voucher"), "giam_voucher");
             }
         }
         JsonNode origin = data.path("config").path("warehouse");

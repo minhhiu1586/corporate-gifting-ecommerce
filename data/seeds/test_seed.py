@@ -41,6 +41,19 @@ class PricingTests(unittest.TestCase):
         self.assertEqual(shipping_fee(Decimal(10),1),50000)
         self.assertEqual(shipping_fee(Decimal(1000),3),215000)
 
+    def test_vnd_discount_allocation_keeps_group_rounding(self):
+        p={1:{"gia_co_ban":money(222223)}}
+        lines=[{"product_id":1,"qty":q,"unit_premium":money(0)} for q in [1,1,28]]
+        priced=price_lines(lines,p)
+        self.assertEqual(priced["discount"],666669)
+        self.assertEqual(priced["lines"][1]["discount"],22223)
+
+    def test_membership_waives_premium_below_threshold(self):
+        p={1:{"gia_co_ban":money(400000)}}
+        lines=[{"product_id":1,"qty":1,"unit_premium":money(20000)}]
+        self.assertEqual(price_lines(lines,p,member=True)["premium"],0)
+        self.assertEqual(price_lines(lines,p)["premium"],20000)
+
 
 class DatasetTests(unittest.TestCase):
     @classmethod
@@ -86,6 +99,46 @@ class DatasetTests(unittest.TestCase):
         values=[json.dumps(t["du_lieu_canvas_mau"],sort_keys=True) for t in self.data.rows["mau_thiep"]]
         self.assertEqual(len(set(values)),35)
 
+    def test_allocation_crossing_orders_is_rejected(self):
+        data=copy.deepcopy(self.data)
+        allocation=data.rows["phan_bo_giao_hang"][0]
+        allocation["ma_diem_giao"]=next(p["ma_diem_giao"] for p in data.rows["diem_giao_hang"] if p["ma_don_hang"]!=1)
+        with self.assertRaisesRegex(ValueError,"crosses orders"):
+            validate(data)
+
+    def test_lost_allocation_is_rejected(self):
+        data=copy.deepcopy(self.data)
+        data.rows["phan_bo_giao_hang"].pop()
+        with self.assertRaisesRegex(ValueError,"allocation quantity"):
+            validate(data)
+
+    def test_composite_recipient_key_is_enforced(self):
+        data=copy.deepcopy(self.data)
+        data.rows["hop_qua_doi_tuong"].append(copy.deepcopy(data.rows["hop_qua_doi_tuong"][0]))
+        with self.assertRaisesRegex(ValueError,"Duplicate primary key"):
+            validate(data)
+
+    def test_checkout_order_id_is_rejected(self):
+        data=copy.deepcopy(self.data)
+        event=next(e for e in data.rows["nhat_ky_hanh_vi"] if e["loai_su_kien"]=="begin_checkout")
+        event["ma_doi_tuong"]=1
+        with self.assertRaisesRegex(ValueError,"checkout must not contain"):
+            validate(data)
+
+    def test_changed_draft_cart_is_rejected(self):
+        data=copy.deepcopy(self.data)
+        data.rows["ban_nhap_dat_hang"][0]["du_lieu"]["items"][0]["soLuong"]+=1
+        with self.assertRaisesRegex(ValueError,"Draft item changed"):
+            validate(data)
+
+    def test_overlapping_premium_renewal_is_rejected(self):
+        data=copy.deepcopy(self.data)
+        renewal=data.rows["giao_dich_premium"][1]
+        renewal["bat_dau_luc"]-=timedelta(days=1)
+        renewal["het_han_luc"]-=timedelta(days=1)
+        with self.assertRaisesRegex(ValueError,"Premium renewal"):
+            validate(data)
+
     def test_stale_reports_and_evidence_are_rejected(self):
         base=(ROOT/'tmp').resolve()
         base.mkdir(exist_ok=True)
@@ -97,6 +150,15 @@ class DatasetTests(unittest.TestCase):
             export(self.data,folder)
             self.assertFalse((folder/'mysql_verification.json').exists())
             self.assertEqual(validate_reports(self.data,folder)['failed'],0)
+            report=folder/'allocation_summary.csv'
+            original=report.read_text(encoding='utf-8-sig')
+            fields=original.splitlines()
+            row=fields[1].split(',')
+            row[3]=str(int(row[3])+1)
+            report.write_text(fields[0]+'\n'+','.join(row)+'\n',encoding='utf8')
+            with self.assertRaisesRegex(ValueError,'Multi-address order summary'):
+                validate_reports(self.data,folder)
+            report.write_text(original,encoding='utf8')
             path=folder/'funnel.csv'
             path.write_text(path.read_text(encoding='utf-8-sig').replace('purchase,415','purchase,414'),encoding='utf-8')
             with self.assertRaisesRegex(ValueError,'funnel report'):

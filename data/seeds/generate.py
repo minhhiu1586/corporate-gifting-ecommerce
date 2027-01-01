@@ -11,6 +11,7 @@ import json
 import math
 import random
 import re
+import uuid
 from collections import Counter, defaultdict
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal, ROUND_HALF_UP
@@ -65,23 +66,30 @@ def shipping_fee(distance: Decimal, qty: int) -> Decimal:
     return money(25000 + min(distance_part, D(180000)) + 5000 * max(0, qty-1))
 
 
-def price_lines(lines: list[dict], products: dict) -> dict:
+def price_lines(lines: list[dict], products: dict, member: bool = False) -> dict:
     quantities = Counter()
     for line in lines:
         quantities[line["product_id"]] += line["qty"]
     subtotal = reduction = raw_premium = D(0)
     result = []
+    allocated, cumulative = Counter(), Counter()
     for line in lines:
         gross = products[line["product_id"]]["gia_co_ban"] * line["qty"]
         percent = discount_percent(quantities[line["product_id"]])
-        line_discount = money(gross * percent / 100)
+        pid = line["product_id"]
+        cumulative[pid] += line["qty"]
+        total_gross = products[pid]["gia_co_ban"] * cumulative[pid]
+        group_discount = min((total_gross * percent / 100).quantize(D(1), rounding=ROUND_HALF_UP),
+                             max(D(0), total_gross - cumulative[pid]))
+        line_discount = money(group_discount - allocated[pid])
+        allocated[pid] = group_discount
         premium = money(line["unit_premium"] * line["qty"])
         result.append({**line, "gross": gross, "discount": line_discount,
                        "percent": percent, "premium": premium})
         subtotal += gross
         reduction += line_discount
         raw_premium += premium
-    free = subtotal - reduction >= 10000000
+    free = member or subtotal - reduction >= 10000000
     for line in result:
         if free:
             line["premium"] = D("0.00")
@@ -118,7 +126,7 @@ class Dataset:
         unknown = set(values) - set(info["columns"])
         if unknown:
             raise ValueError(f"Columns missing from current entity {table}: {unknown}")
-        row = {info["pk"]: len(self.rows[table]) + 1, **values}
+        row = ({info["pk"]: len(self.rows[table]) + 1, **values} if info["pk"] else dict(values))
         for name, c in info["columns"].items():
             if name in row:
                 continue
@@ -126,9 +134,9 @@ class Dataset:
                 row[name] = None
             elif c["reference"]:
                 raise ValueError(f"Missing required relationship {table}.{name}")
-            elif c["kind"] == "Boolean":
+            elif c["kind"] in {"Boolean", "boolean"}:
                 row[name] = False
-            elif c["kind"] in {"Long", "Integer", "BigDecimal"}:
+            elif c["kind"] in {"Long", "Integer", "long", "int", "BigDecimal"}:
                 row[name] = money(0) if c["kind"] == "BigDecimal" else 0
             elif c["kind"] in {"LocalDateTime", "LocalDate"}:
                 row[name] = self.created if c["kind"] == "LocalDateTime" else self.created.date()
@@ -181,6 +189,12 @@ class Dataset:
                              ton_kho=self.rng.randint(15, 180), trong_luong_gram=self.rng.randrange(800, 2401, 50),
                              cho_phep_ca_nhan_hoa=True, trang_thai="ACTIVE")
                 self.products_by_group[key].append(p)
+                labels = {"teachers_day": ["THAY_CO", "CAP_TREN"],
+                          "womens_day": ["GIA_DINH", "NGUOI_YEU", "NHAN_VIEN"],
+                          "default": ["DOI_TAC", "KHACH_HANG", "NHAN_VIEN"]}.get(
+                              key, ["GIA_DINH", "BAN_BE", "DOI_TAC", "KHACH_HANG"])
+                for recipient_label in sorted({labels[n % len(labels)], labels[(n + 1) % len(labels)]}):
+                    self.add("hop_qua_doi_tuong", ma_hop_qua=p["ma_hop_qua"], doi_tuong=recipient_label)
                 for threshold, percent in [(10, 5), (30, 10), (100, 15)]:
                     self.add("chiet_khau_so_luong", ma_hop_qua=p["ma_hop_qua"],
                              so_luong_toi_thieu=threshold, phan_tram_giam=money(percent), trang_thai=True)
@@ -213,6 +227,49 @@ class Dataset:
         self.nonbuyers = list(range(81,101)) + list(range(141,151))
         self.rng.shuffle(self.buyers)
 
+    def build_supporting_data(self):
+        """Current address book, historical memberships and a few unsubmitted drafts."""
+        wards = json.loads((ROOT / "src/backend/src/main/resources/data/wards.json").read_text(encoding="utf-8"))
+        for user in self.rows["nguoi_dung"]:
+            uid = user["ma_nguoi_dung"]
+            for index in range(1 + uid % 3):
+                self.add("dia_chi_giao_hang", ma_nguoi_dung=uid, ten_dia_chi=f"Điểm mẫu {index + 1}",
+                         ten_nguoi_nhan=self.name(uid + index), sdt_nguoi_nhan=f"090200{uid:04}",
+                         dia_chi_chi_tiet=f"Địa chỉ giả lập {uid}-{index + 1}, không dùng giao hàng thật",
+                         ma_tinh="79", ma_phuong_xa=wards["79"][index]["maPhuongXa"],
+                         vi_do=D("10.773500"), kinh_do=D("106.701100"), mac_dinh=True if index == 0 else None)
+        for uid in [*range(1, 13), *range(101, 109)]:
+            end = None
+            for day in [6, 27]:
+                paid = datetime(self.year, 1, day, 9, 5)
+                start = max(paid, end) if end else paid
+                end = start + timedelta(days=30)
+                self.add("giao_dich_premium", ma_nguoi_dung=uid, so_tien=money(99000),
+                         ngay_tao=paid-timedelta(minutes=5), han_thanh_toan=paid+timedelta(minutes=10),
+                         thanh_toan_luc=paid, bat_dau_luc=start, het_han_luc=end, da_nhac=True)
+        for uid in [81, 82, 141]:
+            paid = datetime(self.year, 12, 20, 10, 5)
+            self.add("giao_dich_premium", ma_nguoi_dung=uid, so_tien=money(99000),
+                     ngay_tao=paid-timedelta(minutes=5), han_thanh_toan=paid+timedelta(minutes=10),
+                     thanh_toan_luc=paid, bat_dau_luc=paid, het_han_luc=paid+timedelta(days=30), da_nhac=False)
+        for uid in range(83, 88):
+            created = self.snapshot.replace(hour=23, minute=52, second=0)
+            self.add("giao_dich_premium", ma_nguoi_dung=uid, so_tien=money(99000), ngay_tao=created,
+                     han_thanh_toan=created+timedelta(minutes=15), da_nhac=False)
+        for uid in range(81, 87):
+            product = self.products_by_group["default"][uid % 10]
+            updated = self.snapshot.replace(hour=18, minute=uid-80, second=0)
+            cart = self.add("muc_gio_hang", ma_nguoi_dung=uid, ma_hop_qua=product["ma_hop_qua"],
+                            so_luong=1 + uid % 3, da_gui_nhac_bo_quen=False,
+                            ngay_tao=updated, ngay_cap_nhat=updated)
+            snapshot = {"form": {"shipments": [], "maVoucher": None, "xuatHoaDonVat": False,
+                                 "tenCongTyVat": None, "maSoThueVat": None},
+                        "items": [{"maMucGioHang": cart["ma_muc_gio_hang"], "soLuong": cart["so_luong"],
+                                   "donGia": int(product["gia_co_ban"])}]}
+            self.add("ban_nhap_dat_hang", ma_nguoi_dung=uid, du_lieu=snapshot,
+                     phien_ban=str(uuid.uuid5(uuid.NAMESPACE_URL, f"m13/{self.year}/draft/{uid}")),
+                     ngay_cap_nhat=updated, het_han_luc=updated+timedelta(hours=12))
+
     def timeline(self, key: str, corporate: bool, qty: int, position: int, status: str) -> dict:
         if position > 435:
             n = position - 436
@@ -224,7 +281,7 @@ class Dataset:
                 created = datetime(self.year,12,28+n-4,10,15)
             else:
                 created = datetime(self.year,12,23+n,10,20)
-            paid = None if status == "PENDING" else created + timedelta(minutes=self.rng.randint(2,20))
+            paid = None if status == "PENDING" else created + timedelta(minutes=self.rng.randint(2,14))
             if status == "SHIPPING":
                 preparing = datetime(self.year,12,28,10)
                 dispatched = datetime(self.year,12,30+n%2,14)
@@ -267,8 +324,8 @@ class Dataset:
             gift_day += timedelta(days=7)
             created_day, prep, dispatch, delivery = plan(gift_day)
         created = datetime.combine(created_day,time(self.rng.randint(9,16),self.rng.randint(0,59)))
-        cancelled = created+timedelta(minutes=self.rng.randint(20,150)) if status == "CANCELLED" else None
-        return {"created":created, "paid":None if cancelled else created+timedelta(minutes=self.rng.randint(2,18)),
+        cancelled = created+timedelta(minutes=7) if status == "CANCELLED" else None
+        return {"created":created, "paid":None if cancelled else created+timedelta(minutes=self.rng.randint(2,14)),
                 "preparing":datetime.combine(prep,time(9)), "dispatched":datetime.combine(dispatch,time(14)),
                 "delivery":datetime.combine(delivery,time(16)), "gift":datetime.combine(gift_day,time(12)),
                 "cancelled":cancelled, "purpose":purpose, "deadline":created+timedelta(minutes=15)}
@@ -286,6 +343,7 @@ class Dataset:
                             ("mid_autumn",79),("teachers_day",54),("default",54)] for _ in range(n)]
         self.rng.shuffle(bag)
         cancellations = set(self.rng.sample(range(1,436),30))
+        automatic_cancellations = set(sorted(cancellations)[:15])
         future = ["SHIPPING"]*4+["PREPARING"]*3+["PAID"]*3+["PENDING"]*5
         products = {p["ma_hop_qua"]:p for p in self.rows["hop_qua"]}
         template_cursor = Counter()
@@ -305,6 +363,9 @@ class Dataset:
             if i > 435:
                 qty = self.rng.randint(1,3) if (i-436)%3 == 0 else self.rng.randint(2,9)
             timing = self.timeline(key,corporate,qty,i,status)
+            automatic = i in automatic_cancellations
+            if automatic:
+                timing["cancelled"] = timing["deadline"]
             primary = self.products_by_group[key][i % len(self.products_by_group[key])]
             specs = [(primary,qty)]
             if qty >= 4 and self.rng.random()<.55:
@@ -323,15 +384,20 @@ class Dataset:
                                               f"{user['ho_ten']} trân trọng gửi lời chúc tốt đẹp đến bạn.")
                 line_specs.append({"product_id":product["ma_hop_qua"],"qty":quantity,"design":design,
                                    "unit_premium":design["phu_phi_premium"] if design else money(0)})
-            priced = price_lines(line_specs,products)
+            member = any(p["ma_nguoi_dung"] == user_id and p["bat_dau_luc"] is not None
+                         and p["bat_dau_luc"] <= timing["created"] < p["het_han_luc"]
+                         for p in self.rows["giao_dich_premium"])
+            priced = price_lines(line_specs,products,member)
             voucher = None
             voucher_discount = money(0)
             candidate = self.rows["ma_giam_gia"][next(n for n,g in enumerate(GROUPS) if g[0]==key)]
             if (self.rng.random()<.3 and candidate["ngay_bat_dau"] <= timing["created"] <= candidate["ngay_het_han"]
-                    and priced["subtotal"] >= candidate["don_toi_thieu"]):
+                    and priced["subtotal"] - priced["discount"] >= candidate["don_toi_thieu"]):
                 voucher = candidate
-                voucher_discount = (min(money(priced["subtotal"]*candidate["gia_tri_giam"]/100),candidate["giam_toi_da"])
-                                    if candidate["loai_giam"]=="PERCENT" else min(candidate["gia_tri_giam"],priced["subtotal"]))
+                merchandise = priced["subtotal"] - priced["discount"]
+                voucher_discount = min(merchandise,
+                    min((merchandise*candidate["gia_tri_giam"]/100).quantize(D(1),rounding=ROUND_HALF_UP),
+                        candidate["giam_toi_da"]) if candidate["loai_giam"]=="PERCENT" else candidate["gia_tri_giam"])
                 if status != "CANCELLED":
                     candidate["so_luot_da_dung"] += 1
             channel = self.rng.choices(["google","facebook","email","direct"],[35,29,19,17])[0]
@@ -342,17 +408,21 @@ class Dataset:
                              tong_phu_phi_premium=priced["premium"], mien_phi_premium=priced["free_premium"],
                              xuat_hoa_don_vat=corporate, ten_cong_ty_vat=user["ten_cong_ty"] if corporate else None,
                              ma_so_thue_vat=user["ma_so_thue"] if corporate else None,
-                             trang_thai=status, ly_do_huy="Khách đổi kế hoạch, hủy trước thanh toán" if status=="CANCELLED" else None,
+                             trang_thai=status, ly_do_huy=("Hết hạn thanh toán 15 phút" if automatic else
+                                 "Khách đổi kế hoạch, hủy trước thanh toán") if status=="CANCELLED" else None,
+                             thoi_diem_huy=timing["cancelled"], huy_tu_dong=automatic,
                              nguon_utm=channel, ngay_tao=timing["created"],
                              hoa_don_pdf_url=f"/api/v1/orders/QTV-M13-{self.year}-{i:04}/invoice" if status in PAID else None)
+            order_lines = []
             for line in priced["lines"]:
                 product = products[line["product_id"]]
                 design = line["design"]
-                self.add("chi_tiet_don", ma_don_hang=i, ma_hop_qua=line["product_id"],
+                saved_line = self.add("chi_tiet_don", ma_don_hang=i, ma_hop_qua=line["product_id"],
                          ma_thiet_ke=design["ma_thiet_ke"] if design else None,
                          ten_hop_qua_luc_dat=product["ten_hop_qua"], so_luong=line["qty"],
                          don_gia=product["gia_co_ban"], phan_tram_giam=money(line["percent"]),
                          phu_phi_premium=line["premium"], thanh_tien=line["net"])
+                order_lines.append(saved_line)
                 if design:
                     self.add("ma_qr_loi_chuc", ma_thiet_ke=design["ma_thiet_ke"], ma_don_hang=i,
                              ma_duy_nhat=f"M13-{self.year}-{design['ma_thiet_ke']:06}",
@@ -368,6 +438,7 @@ class Dataset:
             allocations = [1]*points
             for _ in range(qty-points):
                 allocations[self.rng.randrange(points)] += 1
+            remaining = [line["so_luong"] for line in order_lines]
             for j, allocation in enumerate(allocations):
                 location = self.rng.choices(LOCATIONS,[36,18,10,7,4,5,3,4,3,3,3,4])[0]
                 # Preserve six decimal places for coordinates, independently from money rounding.
@@ -375,18 +446,27 @@ class Dataset:
                 lng = D(str(location[2]+self.rng.uniform(-.015,.015))).quantize(D('.000001'))
                 distance = distance_km(self.config["warehouse"],(float(lat),float(lng)))
                 fee = shipping_fee(distance,allocation)
-                self.add("diem_giao_hang", ma_don_hang=i, ten_nguoi_nhan=self.name(i+j+55),
+                point = self.add("diem_giao_hang", ma_don_hang=i, ten_nguoi_nhan=self.name(i+j+55),
                          sdt_nguoi_nhan=f"090100{len(self.rows['diem_giao_hang'])+1:04}",
                          dia_chi_chi_tiet=f"Điểm nhận giả lập M13-{i:04}-{j+1:02}, {location[0]}",
                          tinh_thanh=location[0], vi_do=lat, kinh_do=lng, khoang_cach_km=distance,
                          so_hop_giao=allocation, phi_van_chuyen=fee,
                          ma_van_don=f"SIM-M13-{i:04}-{j+1:02}" if status in {"SHIPPING","DELIVERED"} else None,
-                         trang_thai_giao="DELIVERED" if status=="DELIVERED" else "SHIPPING" if status=="SHIPPING" else "PENDING")
+                         trang_thai_giao=status if status in {"DELIVERED","SHIPPING","CANCELLED"} else "PENDING")
+                needed = allocation
+                for k, line in enumerate(order_lines):
+                    assigned = min(needed, remaining[k])
+                    if assigned:
+                        self.add("phan_bo_giao_hang", ma_diem_giao=point["ma_diem_giao"],
+                                 ma_dong_don=line["ma_dong_don"], so_luong=assigned)
+                        remaining[k] -= assigned
+                        needed -= assigned
                 order["tong_phi_ship"] += fee
             order["tong_thanh_toan"] = max(money(0),money(priced["subtotal"]-priced["discount"]-voucher_discount
                                                            +priced["premium"]+order["tong_phi_ship"]))
             self.add("thanh_toan", ma_don_hang=i, cong_thanh_toan="PAYOS", ma_giao_dich=f"SIM-M13-{self.year}-{i:06}",
-                     so_tien=order["tong_thanh_toan"], don_vi_tien_te="VND", trang_thai="PAID" if status in PAID else "PENDING",
+                     so_tien=order["tong_thanh_toan"], don_vi_tien_te="VND",
+                     trang_thai="PAID" if status in PAID else "FAILED" if status=="CANCELLED" else "PENDING",
                      chu_ky_hmac_hop_le=status in PAID,
                      ma_xac_thuc_pdf=f"SIM-INV-{self.year}-{i:06}" if status in PAID else None,
                      du_lieu_phan_hoi={"synthetic":True,"module":"M1.3","providerContacted":False,
@@ -413,15 +493,15 @@ class Dataset:
                 self.rng.choice(self.buyers+self.nonbuyers) if self.rng.random()<.35 else None)
             if has_order:
                 checkout = m["created"]
-                base = checkout-timedelta(days=self.rng.randint(1,3),minutes=self.rng.randint(1,59))
             else:
                 base = m["created"]-timedelta(days=self.rng.randint(0,2),hours=1)
-                checkout = base+timedelta(minutes=20)
-            base = max(datetime(self.year,1,2,9),base)
-            device = self.rng.choices(["MOBILE","DESKTOP","TABLET"],[61,33,6])[0]
+                checkout = max(datetime(self.year,1,2,9),base)+timedelta(minutes=20)
+            device = self.rng.choices(["mobile","desktop","tablet"],[61,33,6])[0]
             source = m["utm_source"] if has_order else self.rng.choice(["google","facebook","email","direct"])
             campaign = f"{m['group']}-{self.year}" if source!="direct" else None
             steps = ["page_view"]
+            # A session has no idle gap over the API's 30-minute limit.
+            base = checkout - timedelta(minutes=20)
             if sid <= 1600: steps.append("product_view")
             if sid in editor_ids: steps.append("open_editor")
             if sid <= 650: steps.append("add_to_cart")
@@ -434,7 +514,7 @@ class Dataset:
                          else base+timedelta(minutes=EVENTS.index(step)*4))
                 path = "/" if step=="page_view" else "/studio" if step=="open_editor" else "/cart" if step=="add_to_cart" else "/checkout" if step=="begin_checkout" else f"/orders/{self.rows['don_hang'][sid-1]['so_don_hang']}" if step=="purchase" else f"/products/{product['duong_dan_slug']}"
                 self.add("nhat_ky_hanh_vi", ma_nguoi_dung=user_id, ma_phien=session_key, loai_su_kien=step,
-                         duong_dan_trang=path, ma_doi_tuong=sid if has_order and step in {"purchase","begin_checkout"}
+                         duong_dan_trang=path, ma_doi_tuong=sid if has_order and step == "purchase"
                          else product["ma_hop_qua"] if step in {"product_view","open_editor","add_to_cart"} else None,
                          utm_source=source, utm_medium={"google":"organic","facebook":"social","email":"email","direct":None}[source],
                          utm_campaign=campaign, loai_thiet_bi=device,
@@ -493,6 +573,7 @@ class Dataset:
     def build(self):
         self.build_catalog()
         self.build_users()
+        self.build_supporting_data()
         self.build_orders()
         self.budget_stock()
         self.build_events()
@@ -519,7 +600,8 @@ class Dataset:
     def adjust_signups(self):
         # Registration varies and always precedes the first observed action.
         first = {u["ma_nguoi_dung"]:self.snapshot for u in self.rows["nguoi_dung"]}
-        for table in ["don_hang","nhat_ky_hanh_vi","nhat_ky_an_toan","thiet_ke_ca_nhan"]:
+        for table in ["don_hang","nhat_ky_hanh_vi","nhat_ky_an_toan","thiet_ke_ca_nhan",
+                      "giao_dich_premium", "muc_gio_hang", "ban_nhap_dat_hang"]:
             for row in self.rows[table]:
                 uid=row.get("ma_nguoi_dung")
                 stamp=row.get("ngay_tao",row.get("thoi_diem"))
@@ -639,6 +721,12 @@ def export(ds: Dataset, output: Path):
         "normal_scans":sum(not s["nghi_ngo_spam"] for s in ds.rows["luot_quet_qr"]),
         "suspicious_scans":sum(s["nghi_ngo_spam"] for s in ds.rows["luot_quet_qr"])}])
     write_csv(output/"security_summary.csv",[{"alert":k,"events":v} for k,v in Counter(a["loai_canh_bao"] for a in ds.rows["nhat_ky_an_toan"]).items()])
+    write_csv(output/"allocation_summary.csv",[{
+        "orders":len(ds.rows["don_hang"]), "allocation_rows":len(ds.rows["phan_bo_giao_hang"]),
+        "allocated_boxes":sum(a["so_luong"] for a in ds.rows["phan_bo_giao_hang"]),
+        "multi_line_multi_point_orders":sum(m["points"]>1 and sum(l["ma_don_hang"]==m["order_id"] for l in ds.rows["chi_tiet_don"])>1 for m in ds.meta),
+        "paid_distinct_orders":sum(o["trang_thai"] in PAID for o in ds.rows["don_hang"]),
+        "paid_order_value":sum((o["tong_thanh_toan"] for o in ds.rows["don_hang"] if o["trang_thai"] in PAID),D(0))}])
     asset_report=[]
     for t,col,idcol in [("hop_qua","anh_dai_dien_url","ma_hop_qua"),("mau_thiep","anh_xem_truoc_url","ma_mau_thiep")]:
         asset_report.extend({"table":t,"id":r[idcol],"field":col,"status":"NOT_PROVIDED","url":r[col],
@@ -649,9 +737,10 @@ def export(ds: Dataset, output: Path):
     backend_files=["service/order/PricingCalculator.java","service/order/ShippingCalculator.java",
                    "service/marketing/VoucherService.java","service/order/OrderService.java"]
     baseline=ROOT/"src/backend/src/main/java/vn/quatangviet/backend"
-    contracts={p:hashlib.sha256((baseline/p).read_bytes()).hexdigest() for p in backend_files}
+    contracts={p:hashlib.sha256((baseline/p).read_bytes().replace(b"\r\n",b"\n")).hexdigest() for p in backend_files}
     summary={"synthetic":True,"year":ds.year,"snapshot":ds.snapshot,"simulated_from":ds.config["simulated_from"],
              "backend_contract_sha256":contracts,
+             "backend_contract_hash_normalization":"UTF-8 bytes with CRLF normalized to LF",
              "checks":checks,"report_checks":report_checks,"counts":{t:len(rows) for t,rows in ds.rows.items()},"mysql_verified":False,
              "task_status":"IN_PROGRESS",
              "pending":["35 JSON mẫu thiệp mới là bản nháp dữ liệu; chưa đối chiếu với bộ thiết kế/định dạng Studio được bàn giao.",
