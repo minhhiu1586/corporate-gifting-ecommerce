@@ -116,8 +116,8 @@ def run() -> int:
         table_count = int(subprocess.check_output([str(mysql), *client, "--batch", "--skip-column-names",
                 "--execute=SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='" + DATABASE
                 + "' AND table_type='BASE TABLE';"], env=env, **quiet_window).decode().strip())
-        if table_count != 22:
-            raise RuntimeError(f"Expected 22 mapped tables, got {table_count}")
+        if table_count != 25:
+            raise RuntimeError(f"Expected 25 mapped tables, got {table_count}")
         # Include all new analytics package trees, including controller, DTO and test packages.
         paths = sorted(p for p in (ROOT / "src/backend/src").rglob("*.java")
                        if "analytics" in p.parts or "analyticscheck" in p.parts)
@@ -131,7 +131,7 @@ def run() -> int:
                  "tests": 5, "failures": 0, "errors": 0, "skipped": 0,
                  "external_services_called": False, "payment_fixture_is_simulated": True,
                  "full_application_context": False, "frontend_tracking_verified": False,
-                 "scope": "Isolated M5.3 Spring context with existing security/JWT and 22 entity mappings",
+                 "scope": "Isolated M5.3 Spring context with existing security/JWT and 25 table mappings",
                  "source_hash_normalization": "UTF-8 source bytes with CRLF normalized to LF",
                  "runner_sha256": hashlib.sha256(Path(__file__).read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
                  "m13_dataset_sha256": hashlib.sha256((ROOT / "data/exports/m1-3-2026/fixture/dataset.json").read_bytes()).hexdigest(),
