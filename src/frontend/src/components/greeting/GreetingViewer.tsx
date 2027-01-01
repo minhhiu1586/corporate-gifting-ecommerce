@@ -244,32 +244,27 @@ export function GreetingViewer({ greeting, code }: GreetingViewerProps) {
 
       {/* Giai đoạn 1: Phong bì chúc mừng trước khi mở */}
       {!isOpened ? (
-        <div className="mx-auto max-w-lg rounded-3xl border border-amber-500/35 bg-card/95 p-7 text-center shadow-2xl backdrop-blur-xs sm:p-10">
+        <div className="mx-auto max-w-lg greeting-paper rounded-2xl bg-card p-7 text-center sm:p-10">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300">
             <MailOpen className="h-8 w-8" />
           </div>
 
           <p className="mt-5 text-xs font-semibold tracking-[0.22em] text-amber-700 uppercase dark:text-amber-300">
-            Thiệp chúc mừng điện tử
+            Một tấm thiệp dành cho bạn
           </p>
 
           <h1 className="mt-3 text-2xl font-bold text-foreground sm:text-3xl">
-            Gửi đến: {recipientLabel}
+            Gửi {recipientLabel}
           </h1>
 
           {senderLabel && (
             <p className="mt-2 text-sm text-muted-foreground">
-              Từ:{" "}
+              Từ{" "}
               <span className="font-medium text-foreground">{senderLabel}</span>
             </p>
           )}
 
           <div className="mx-auto my-6 h-px w-24 bg-gradient-to-r from-transparent via-amber-500/60 to-transparent" />
-
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            Bạn vừa nhận được một tấm thiệp kèm lời chúc chân thành được gửi kèm
-            hộp quà Quà Tặng Việt.
-          </p>
 
           <div className="mt-7">
             <Button
@@ -279,7 +274,7 @@ export function GreetingViewer({ greeting, code }: GreetingViewerProps) {
               className="h-11 rounded-full px-7 text-sm font-semibold shadow-md"
             >
               <Sparkles className="mr-2 h-4 w-4" />
-              Mở thiệp chúc mừng
+              Mở thiệp
             </Button>
           </div>
         </div>

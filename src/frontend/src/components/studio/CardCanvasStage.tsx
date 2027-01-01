@@ -21,7 +21,7 @@ import {
 } from "@/lib/studio-canvas";
 import { cn } from "@/lib/utils";
 
-export type StudioZoomLevel = 75 | 100 | 125;
+export type StudioZoomLevel = number;
 
 export interface CardCanvasStageHandle {
   exportPreviewBlob: () => Promise<Blob | null>;
@@ -31,6 +31,7 @@ export interface CardCanvasStageProps {
   state: StudioCanvasState;
   selectedLayer: StudioLayerId | null;
   onSelectLayer: (layer: StudioLayerId | null) => void;
+  onEditLayer: (layer: StudioLayerId) => void;
   onMoveLayer: (layer: StudioLayerId, x: number, y: number) => void;
   onDragStart?: (layer: StudioLayerId) => void;
   onDragEnd?: () => void;
@@ -43,6 +44,8 @@ interface DragSession {
   layer: StudioLayerId;
   offsetX: number;
   offsetY: number;
+  startX: number;
+  startY: number;
   moved: boolean;
 }
 
@@ -107,6 +110,7 @@ export const CardCanvasStage = forwardRef<
     state,
     selectedLayer,
     onSelectLayer,
+    onEditLayer,
     onMoveLayer,
     onDragStart,
     onDragEnd,
@@ -284,6 +288,7 @@ export const CardCanvasStage = forwardRef<
 
   const handlePointerDown = useCallback(
     (event: ReactPointerEvent<HTMLCanvasElement>) => {
+      if (!event.isPrimary || event.button !== 0) return;
       const point = clientToCanvasPoint(event.clientX, event.clientY);
       const canvas = canvasRef.current;
       if (!point || !canvas) {
@@ -315,20 +320,23 @@ export const CardCanvasStage = forwardRef<
         return;
       }
 
+      event.preventDefault();
       const anchor = getLayerAnchor(state, matchedLayer);
       dragSessionRef.current = {
         pointerId: event.pointerId,
         layer: matchedLayer,
         offsetX: point.x - anchor.x,
         offsetY: point.y - anchor.y,
+        startX: event.clientX,
+        startY: event.clientY,
         moved: false,
       };
 
       canvas.setPointerCapture(event.pointerId);
       setIsDragging(true);
-      onDragStart?.(matchedLayer);
+
     },
-    [clientToCanvasPoint, onDragStart, onSelectLayer, state]
+    [clientToCanvasPoint, onSelectLayer, state]
   );
 
   const handlePointerMove = useCallback(
@@ -341,6 +349,12 @@ export const CardCanvasStage = forwardRef<
       const point = clientToCanvasPoint(event.clientX, event.clientY);
       if (!point) {
         return;
+      }
+
+      if (!session.moved) {
+        if (Math.hypot(event.clientX - session.startX, event.clientY - session.startY) < 6) return;
+        onDragStart?.(session.layer);
+        session.moved = true;
       }
 
       let nextX = point.x - session.offsetX;
@@ -373,10 +387,9 @@ export const CardCanvasStage = forwardRef<
         nextY = clampCoordinate(nextY, 40, STUDIO_CANVAS_HEIGHT - 60);
       }
 
-      session.moved = true;
       onMoveLayer(session.layer, nextX, nextY);
     },
-    [clientToCanvasPoint, onMoveLayer, state.logo.height, state.logo.width, state.signature.height, state.signature.width]
+    [clientToCanvasPoint, onDragStart, onMoveLayer, state.logo.height, state.logo.width, state.signature.height, state.signature.width]
   );
 
   const finishDrag = useCallback(
@@ -396,25 +409,21 @@ export const CardCanvasStage = forwardRef<
 
       if (session.moved) {
         onDragEnd?.();
+      } else if (event.type === "pointerup") {
+        onEditLayer(session.layer);
       }
     },
-    [onDragEnd]
+    [onDragEnd, onEditLayer]
   );
 
-  const widthClassByZoom: Record<StudioZoomLevel, string> = {
-    75: "w-[75%] min-w-[300px]",
-    100: "w-full min-w-[320px]",
-    125: "w-[125%] min-w-[540px]",
-  };
+  const safeZoom = Math.min(150, Math.max(50, Math.round(zoom)));
 
   return (
-    <div className="w-full overflow-auto rounded-xl border border-border bg-muted/40 p-4 sm:p-6">
-      <div className="mx-auto flex min-h-[260px] items-center justify-center">
+    <div className="w-full overflow-auto rounded-xl border border-border bg-muted/40 p-2 sm:p-5">
+      <div className="mx-auto flex items-center">
         <div
-          className={cn(
-            "relative mx-auto transition-[width] duration-200",
-            widthClassByZoom[zoom]
-          )}
+          className="relative mx-auto shrink-0 transition-[width] duration-150"
+          style={{ width: `${safeZoom}%` }}
         >
           <canvas
             ref={canvasRef}
@@ -424,6 +433,7 @@ export const CardCanvasStage = forwardRef<
             onPointerMove={handlePointerMove}
             onPointerUp={finishDrag}
             onPointerCancel={finishDrag}
+            onLostPointerCapture={finishDrag}
             className={cn(
               "block aspect-[16/10] w-full touch-none rounded-lg border border-border/80 bg-white shadow-lg select-none",
               isDragging ? "cursor-grabbing" : "cursor-grab"

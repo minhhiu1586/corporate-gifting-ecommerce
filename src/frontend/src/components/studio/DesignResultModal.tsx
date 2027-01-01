@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 
 import { ApiClientError, getFriendlyErrorMessage } from "@/lib/api-client";
 import { formatVnd } from "@/lib/catalog-utils";
+import { dispatchCartUpdated } from "@/lib/cart-events";
 import { addItemToCart } from "@/services/cart-quick-service";
 import type { DesignCreateResponse } from "@/types/design";
 
@@ -60,11 +61,13 @@ export function DesignResultModal({
   const [cartSuccess, setCartSuccess] = useState<boolean>(initialAddedToCart);
   const [cartError, setCartError] = useState<string | null>(initialCartError);
 
-  useEffect(() => {
+  const [lastResult, setLastResult] = useState(result);
+  if (lastResult !== result) {
+    setLastResult(result);
     setCartSuccess(initialAddedToCart);
     setCartError(initialCartError);
     setCopied(false);
-  }, [result, initialAddedToCart, initialCartError]);
+  }
 
   useEffect(() => {
     if (!open) {
@@ -111,11 +114,12 @@ export function DesignResultModal({
     setCartError(null);
 
     try {
-      await addItemToCart({
+      const added = await addItemToCart({
         maHopQua,
         maThietKe: result.maThietKe,
         soLuong,
       });
+      dispatchCartUpdated(added.tongSoLuongGio);
       setCartSuccess(true);
     } catch (error: unknown) {
       if (error instanceof ApiClientError) {
@@ -237,7 +241,7 @@ export function DesignResultModal({
 
               <div className="flex-1 space-y-2.5 text-sm">
                 <p className="text-muted-foreground">
-                  Mã QR sẽ tự kích hoạt sau khi đơn hàng được thanh toán.
+                  Mã QR dùng được sau khi thanh toán.
                 </p>
 
                 <div className="flex flex-wrap gap-2">
@@ -276,15 +280,14 @@ export function DesignResultModal({
           </div>
         ) : (
           <div className="mt-4 rounded-lg border border-border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
-            Chưa tạo mã QR vì bạn chưa nhập lời chúc hoặc liên kết video HTTPS.
+            Thêm lời chúc hoặc video để tạo mã QR.
           </div>
         )}
 
         {cartSuccess && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2.5 text-sm text-emerald-700 dark:text-emerald-300">
             <span className="font-medium">
-              Đã thêm hộp quà kèm thiết kế #{result.maThietKe} (SL: {soLuong})
-              vào giỏ hàng.
+              Đã thêm {soLuong} hộp kèm thiệp vào giỏ.
             </span>
             <Link
               href="/cart"

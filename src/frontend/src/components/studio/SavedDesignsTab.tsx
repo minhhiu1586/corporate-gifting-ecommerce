@@ -23,10 +23,12 @@ import {
   addFavoriteDesign,
   removeFavoriteDesign,
 } from "@/services/premium-service";
-import type { DesignSummaryResponse } from "@/types/design";
+import type { CardTemplateResponse, DesignSummaryResponse } from "@/types/design";
 import type { PremiumStatus } from "@/types/premium";
 
 export interface SavedDesignsTabProps {
+  templates: CardTemplateResponse[];
+  onUseTemplate: (template: CardTemplateResponse) => void;
   isAuthenticated: boolean;
   refreshKey: number;
   premiumStatus: PremiumStatus | null;
@@ -53,6 +55,8 @@ function formatUpdatedAtPure(iso: string | null): string {
 }
 
 export function SavedDesignsTab({
+  templates,
+  onUseTemplate,
   isAuthenticated,
   refreshKey,
   premiumStatus,
@@ -98,7 +102,8 @@ export function SavedDesignsTab({
   }, [isAuthenticated]);
 
   useEffect(() => {
-    void fetchMyDesigns();
+    const timer = window.setTimeout(() => void fetchMyDesigns(), 0);
+    return () => window.clearTimeout(timer);
   }, [fetchMyDesigns, refreshKey]);
 
   const handleToggleFavorite = useCallback(
@@ -155,7 +160,7 @@ export function SavedDesignsTab({
           yêu thích của bạn.
         </p>
         <div className="mt-3">
-          <Link href="/login" className={buttonVariants({ size: "sm" })}>
+          <Link href="/login?next=/studio" className={buttonVariants({ size: "sm" })}>
             Đăng nhập ngay
           </Link>
         </div>
@@ -233,12 +238,13 @@ export function SavedDesignsTab({
         </div>
       ) : designs.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
-          Bạn chưa lưu thiết kế thiệp nào. Hãy thiết kế thiệp bên phải và bấm
-          &ldquo;Lưu thiết kế&rdquo; để lưu vào bộ sưu tập.
+          Bạn chưa lưu thiệp nào.
         </div>
       ) : (
         <div className="max-h-[480px] space-y-2.5 overflow-y-auto pr-1">
+          <p className="text-xs text-muted-foreground">Mẫu gốc chỉ có bố cục, không kèm lời chúc đã lưu.</p>
           {designs.map((design) => {
+            const template = templates.find(item => item.maMauThiep === design.maMauThiep);
             const previewUrl = resolveMediaUrl(design.anhXemTruocUrl);
             const isBroken = brokenImages[design.maThietKe] === true;
             const isFavorite = favoriteSet.has(design.maThietKe);
@@ -318,6 +324,12 @@ export function SavedDesignsTab({
                   <p className="line-clamp-1 text-xs text-muted-foreground">
                     {design.tenHopQua}
                   </p>
+                  {template && (
+                    <button type="button" onClick={() => onUseTemplate(template)}
+                      className="min-h-11 w-full rounded-lg border border-border text-sm font-semibold text-primary hover:bg-muted">
+                      Dùng mẫu gốc
+                    </button>
+                  )}
                   <div className="flex items-center justify-between gap-2 pt-0.5 text-[11px]">
                     <span className="text-muted-foreground">
                       {formatUpdatedAtPure(design.ngayCapNhat)}
