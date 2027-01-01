@@ -68,6 +68,13 @@ def validate(ds) -> dict:
     check(Counter(o["trang_thai"] for o in tables["don_hang"])==ds.config["statuses"],"Wrong order statuses")
     check(Counter(e["loai_su_kien"] for e in tables["nhat_ky_hanh_vi"])==ds.config["events"],"Wrong funnel counts")
     products,users,designs=ids["hop_qua"],ids["nguoi_dung"],ids["thiet_ke_ca_nhan"]
+    for template in tables["mau_thiep"]:
+        body=template["du_lieu_canvas_mau"]
+        check(body["version"]==1 and (body["width"],body["height"])==(1200,750), "Unsupported Studio template format")
+        check(body["templateId"]==template["ma_mau_thiep"] and bool(body["title"]["text"])
+              and bool(body["body"]["text"]), "Missing Studio text/template identity")
+    for design in designs.values():
+        check(design["du_lieu_canvas"]["templateId"]==design["ma_mau_thiep"], "Design/template mismatch")
     for user in users.values():
         check(user["vai_tro"] in {"KHACH_HANG","DOANH_NGHIEP"},"Unknown role in user fixture")
         check(bool(re.fullmatch(r'\$2[aby]\$10\$[./A-Za-z0-9]{53}',user["mat_khau_bam"])),"Fixture password is not BCrypt cost 10")

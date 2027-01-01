@@ -95,7 +95,7 @@ class DatasetTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"holiday calendar"):
             Dataset(config)
 
-    def test_template_drafts_are_distinct_json(self):
+    def test_studio_templates_are_distinct_json(self):
         values=[json.dumps(t["du_lieu_canvas_mau"],sort_keys=True) for t in self.data.rows["mau_thiep"]]
         self.assertEqual(len(set(values)),35)
 

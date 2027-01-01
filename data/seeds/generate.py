@@ -206,6 +206,7 @@ class Dataset:
                              goi_premium=premium, phu_phi_premium=money(20000 if premium else 0),
                              du_lieu_canvas_mau=canvas(f"{label.upper()} {self.year}", greeting, color, accent, n),
                              font_mac_dinh="Be Vietnam Pro", trang_thai=True)
+                t["du_lieu_canvas_mau"]["templateId"] = t["ma_mau_thiep"]
                 self.templates_by_group[key].append(t)
             self.add("ma_giam_gia", ma_chien_dich=index, ma_code=f"M13{index:02}{self.year}",
                      mo_ta=f"Voucher mô phỏng {label}", loai_giam="PERCENT" if index % 2 else "FIXED",
@@ -332,7 +333,7 @@ class Dataset:
 
     def make_design(self, user_id, product, template, created, text):
         body = copy.deepcopy(template["du_lieu_canvas_mau"])
-        body["objects"][-1]["text"] = text
+        body["body"]["text"] = text
         return self.add("thiet_ke_ca_nhan", ma_nguoi_dung=user_id, ma_hop_qua=product["ma_hop_qua"],
                         ma_mau_thiep=template["ma_mau_thiep"], ten_thiet_ke=f"Thiết kế M1.3 — {product['ten_hop_qua']}",
                         du_lieu_canvas=body, dung_goi_premium=template["goi_premium"],
@@ -428,7 +429,7 @@ class Dataset:
                              ma_duy_nhat=f"M13-{self.year}-{design['ma_thiet_ke']:06}",
                              ten_nguoi_gui=user["ten_cong_ty"] if corporate else user["ho_ten"],
                              ten_nguoi_nhan="Người nhận quà — dữ liệu giả lập",
-                             loi_chuc=design["du_lieu_canvas"]["objects"][-1]["text"],
+                             loi_chuc=design["du_lieu_canvas"]["body"]["text"],
                              da_kich_hoat=status in PAID, ngay_kich_hoat=timing["paid"] if status in PAID else None)
             # Multi-address orders are not capped at 2–3: include direct-to-recipient batches.
             points = 1
@@ -683,7 +684,7 @@ def export(ds: Dataset, output: Path):
         obsolete = fixture/(table+".csv")
         if obsolete.is_file():
             obsolete.unlink()
-    for name in ["mysql_verification.json","backend_verification.json","unit_tests.txt"]:
+    for name in ["mysql_verification.json","backend_verification.json","studio_verification.json","unit_tests.txt"]:
         stale = output/name
         if stale.is_file():
             stale.unlink()
@@ -743,7 +744,7 @@ def export(ds: Dataset, output: Path):
              "backend_contract_hash_normalization":"UTF-8 bytes with CRLF normalized to LF",
              "checks":checks,"report_checks":report_checks,"counts":{t:len(rows) for t,rows in ds.rows.items()},"mysql_verified":False,
              "task_status":"IN_PROGRESS",
-             "pending":["35 JSON mẫu thiệp mới là bản nháp dữ liệu; chưa đối chiếu với bộ thiết kế/định dạng Studio được bàn giao.",
+             "pending":["Nội dung và hiển thị trình duyệt của 35 mẫu thiệp chưa được nghiệm thu; kết quả kiểm chứng cấu trúc nằm riêng trong studio_verification.json.",
                         "Ảnh sản phẩm/thumbnail chưa được cung cấp; đây là phụ thuộc tài nguyên, không tự thực hiện giao diện trong M1.3."],
              "visual_assets_complete":False,"demo_login_credential":"M13Demo2026! (local synthetic data only)",
              "notes":["Mọi dữ liệu đều giả lập, không phải doanh thu thực tế.",
@@ -761,7 +762,7 @@ def export(ds: Dataset, output: Path):
            "Đây là giá trị đơn mẫu, không phải doanh thu ghi nhận kế toán.","",
            "Trạng thái M1.3: ĐANG THỰC HIỆN, chưa nghiệm thu toàn bộ.",
            "Kiểm tra Python và đối chiếu CSV đã đạt. Xem mysql_verification.json và backend_verification.json sau khi chạy kiểm chứng.",
-           "35 JSON mẫu thiệp là bản nháp chữ/hình khối, chưa đối chiếu bộ thiết kế/định dạng Studio được bàn giao.",
+           "35 JSON mẫu thiệp dùng cấu trúc Studio v1; chạy check_studio.mjs để đối chiếu parser/serialize thực tế. Nội dung và hiển thị trình duyệt chưa nghiệm thu.",
            "Ảnh/thumbnail là phụ thuộc còn thiếu, xem asset_dependencies.csv; không coi giao diện là đã nghiệm thu.",
            "", "Các CSV thống kê: monthly, customers, order_status, order_occasion, funnel, utm, shipments, products, qr_summary, security_summary, table_counts.",
            "order_timeline.csv lưu các mốc mô phỏng ngoài schema để kiểm toán thời gian; không thêm cột backend."]
