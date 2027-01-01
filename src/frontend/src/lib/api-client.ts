@@ -363,9 +363,12 @@ export async function apiGetWithMeta<T, M = Record<string, unknown>>(
   };
 }
 
+export type UploadHttpMethod = "POST" | "PUT";
+
 async function apiUploadInternal<T>(
   path: string,
   formData: FormData,
+  method: UploadHttpMethod,
   hasRetriedAfterRefresh: boolean
 ): Promise<T> {
   // Không tự set Content-Type để trình duyệt tự gắn boundary cho multipart/form-data
@@ -378,7 +381,7 @@ async function apiUploadInternal<T>(
   let response: Response;
   try {
     response = await fetch(buildUrl(path), {
-      method: "POST",
+      method,
       headers,
       credentials: "include",
       body: formData,
@@ -397,7 +400,7 @@ async function apiUploadInternal<T>(
     !shouldSkipAutoRefresh(path)
   ) {
     await refreshAccessTokenSingleFlight({ notifyOnFailure: true });
-    return apiUploadInternal<T>(path, formData, true);
+    return apiUploadInternal<T>(path, formData, method, true);
   }
 
   const payload = await parseJsonSafely(response);
@@ -419,9 +422,18 @@ async function apiUploadInternal<T>(
 
 export async function apiUpload<T>(
   path: string,
-  formData: FormData
+  formData: FormData,
+  method: UploadHttpMethod = "POST"
 ): Promise<T> {
-  return apiUploadInternal<T>(path, formData, false);
+  return apiUploadInternal<T>(path, formData, method, false);
+}
+
+export async function apiUploadMultipart<T>(
+  path: string,
+  formData: FormData,
+  method: UploadHttpMethod = "POST"
+): Promise<T> {
+  return apiUploadInternal<T>(path, formData, method, false);
 }
 
 async function apiDownloadBlobInternal(
