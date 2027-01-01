@@ -47,6 +47,9 @@ public abstract class AbstractWebContractTest {
     protected NhatKyHanhViRepository behaviorEvents;
 
     @MockitoBean
+    protected vn.quatangviet.backend.repository.dashboard.DashboardRepository dashboardData;
+
+    @MockitoBean
     protected NguoiDungRepository users;
 
     @MockitoBean

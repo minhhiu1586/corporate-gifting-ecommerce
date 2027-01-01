@@ -45,10 +45,10 @@ Hệ thống triển khai đủ 5 khâu của chuỗi giá trị giao dịch:
 
 ### 2.5. Hệ thống chỉ số phân tích TMĐT trên Dashboard (KPIs)
 - AOV (Average Order Value): giá trị đơn hàng trung bình, so sánh đơn có Premium Add-on và đơn tiêu chuẩn.
-- Conversion Rate và Funnel Drop-off: tỷ lệ chuyển đổi qua từng bước `page_view`, `product_view`, `open_editor`, `add_to_cart`, `begin_checkout`, `purchase` và tỷ lệ bỏ giỏ hàng (Cart Abandonment Rate).
+- Conversion Rate và Funnel Drop-off: CR hoàn tất phễu yêu cầu `page_view` → `product_view` → `add_to_cart` → `begin_checkout` → `purchase` theo thứ tự; `open_editor` là nhánh tùy chọn đo riêng. CR có purchase theo nguồn đếm phiên có purchase hợp lệ / tổng phiên, kể cả thiếu các bước tracking giữa. Hai chỉ số có nhãn riêng; tỷ lệ bỏ giỏ dựa trên phiên thêm giỏ và hoàn tất phễu.
 - Marketing Attribution: hiệu quả doanh thu và đơn hàng theo từng nguồn `utm_source` và `utm_campaign`.
 - Seasonality Trend: xu hướng nhu cầu quà tặng theo chu kỳ sự kiện năm.
-- Brand Reach (QR Scan Rate): tỷ lệ quét QR thực tế trên tổng số thiệp phát hành sau khi lọc lượt quét ảo.
+- Brand Reach (QR Scan Rate): tỷ lệ đơn có ít nhất một lượt quét QR hợp lệ trong kỳ / số đơn đã kích hoạt QR thuộc cohort đang xem; tách lượt nghi spam và không nhân số đơn theo số thiết kế/thiệp/điểm giao.
 - Operational Risk: tỷ lệ lỗi thanh toán, tỷ lệ hủy đơn bất thường, số cảnh báo đăng nhập sai và quét QR spam.
 
 ## 3. Yêu cầu nghiệp vụ cốt lõi (BRD)

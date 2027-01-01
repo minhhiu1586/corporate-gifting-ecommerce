@@ -36,16 +36,19 @@ public class BehaviorAnalyticsService {
 
     @Transactional(readOnly = true)
     public BehaviorSummary summarize(LocalDateTime from, LocalDateTime to) {
+        return summarize(from, to, null);
+    }
+
+    @Transactional(readOnly = true)
+    public BehaviorSummary summarize(LocalDateTime from, LocalDateTime to, String source) {
         if (from == null || to == null || !from.isBefore(to)) {
             throw new AppException(ErrorCode.INVALID_DATE_RANGE);
         }
         // The repository orders once by timestamp and ID, including deterministic timestamp ties.
         List<AnalyticsEventRow> rows = events.findAnalysisRows(from, to);
+        String selectedSource = source == null || source.isBlank() ? null : normalizeSource(source);
         Map<String, List<AnalyticsEventRow>> sessions = new LinkedHashMap<>();
-        Map<String, Long> counts = new LinkedHashMap<>();
-        EVENT_TYPES.forEach(type -> counts.put(type, 0L));
         for (AnalyticsEventRow row : rows) {
-            counts.merge(row.eventType(), 1L, Long::sum);
             sessions.computeIfAbsent(row.sessionId(), ignored -> new ArrayList<>()).add(row);
         }
 
@@ -74,12 +77,13 @@ public class BehaviorAnalyticsService {
         long duplicatePurchases = 0;
         for (AnalyticsEventRow row : rows) {
             if (!"purchase".equals(row.eventType())) continue;
+            boolean inSource = selectedSource == null || selectedSource.equals(sessionSources.get(row.sessionId()).source());
             VerifiedPurchase purchase = paid.get(row.objectId());
             if (purchase == null || row.userId() == null || !row.userId().equals(purchase.userId())
                     || row.occurredAt().isBefore(purchase.paidAt())) {
-                invalidPurchases++;
+                if (inSource) invalidPurchases++;
             } else if (!countedOrders.add(purchase.orderId())) {
-                duplicatePurchases++;
+                if (inSource) duplicatePurchases++;
             } else {
                 validPurchaseLogs.add(row.id());
                 SourceBucket bucket = sources.get(sessionSources.get(row.sessionId()));
@@ -88,6 +92,17 @@ public class BehaviorAnalyticsService {
                 bucket.amount = bucket.amount.add(purchase.amount());
             }
         }
+
+        // Establish first-touch attribution and deduplicate orders across the whole date range first.
+        // Filtering earlier would promote a duplicate purchase in another source to a new conversion.
+        if (selectedSource != null) {
+            rows = rows.stream().filter(row -> selectedSource.equals(sessionSources.get(row.sessionId()).source())).toList();
+            sessions.entrySet().removeIf(entry -> !selectedSource.equals(sessionSources.get(entry.getKey()).source()));
+            sources.entrySet().removeIf(entry -> !selectedSource.equals(entry.getKey().source()));
+        }
+        Map<String, Long> counts = new LinkedHashMap<>();
+        EVENT_TYPES.forEach(type -> counts.put(type, 0L));
+        for (AnalyticsEventRow row : rows) counts.merge(row.eventType(), 1L, Long::sum);
 
         long[] stages = new long[FUNNEL.size()];
         long editorSessions = 0;
