@@ -3,10 +3,11 @@
 import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Eye, EyeOff, Loader2, Lock, LogIn, Mail } from "lucide-react";
+import { Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 import { AlertBanner } from "@/components/AlertBanner";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { getAuthThemeConfig } from "@/config/auth-themes";
+import { loginReturnPath } from "@/lib/login-return";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { ApiClientError, getFriendlyErrorMessage } from "@/lib/api-client";
@@ -20,7 +21,7 @@ interface LoginAlertState {
 function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { login } = useAuth();
+  const { login, isLoading } = useAuth();
   const { themeKey } = useTheme();
 
   const themeConfig = getAuthThemeConfig(themeKey);
@@ -31,18 +32,6 @@ function LoginFormContent() {
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [alert, setAlert] = useState<LoginAlertState | null>(null);
-
-  const handleForgotPasswordClick = (
-    event: React.MouseEvent<HTMLAnchorElement>
-  ) => {
-    event.preventDefault();
-    setAlert({
-      variant: "info",
-      title: "Hỗ trợ đặt lại mật khẩu",
-      message:
-        "Tính năng khôi phục mật khẩu tự động đang được hoàn thiện. Vui lòng liên hệ bộ phận B2B qua b2b@quatangviet.vn hoặc hotline 1900 6868 để được cấp lại nhanh.",
-    });
-  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -60,17 +49,18 @@ function LoginFormContent() {
 
     setIsSubmitting(true);
     try {
-      await login({
+      const session = await login({
         email: trimmedEmail,
         password,
       });
-      router.push("/");
+      const target = loginReturnPath(searchParams.get("next"));
+      router.replace(session.user.vaiTro === "ADMIN" && target === "/" ? "/admin/store" : target);
     } catch (error: unknown) {
       if (error instanceof ApiClientError) {
         if (error.status === 423 || error.code === "ACCOUNT_LOCKED") {
           setAlert({
             variant: "warning",
-            title: "Tài khoản bị tạm khóa (423 ACCOUNT_LOCKED)",
+            title: "Tài khoản đang bị tạm khóa",
             message:
               error.message ||
               "Tài khoản đã bị khóa tạm 15 phút do nhập sai mật khẩu quá 5 lần.",
@@ -81,13 +71,13 @@ function LoginFormContent() {
         ) {
           setAlert({
             variant: "error",
-            title: "Sai thông tin đăng nhập (401 INVALID_CREDENTIALS)",
+            title: "Thông tin đăng nhập chưa đúng",
             message: error.message || "Email hoặc mật khẩu không chính xác.",
           });
         } else {
           setAlert({
             variant: "error",
-            title: `Không thể đăng nhập (${error.status})`,
+            title: "Chưa thể đăng nhập lúc này",
             message: error.message,
           });
         }
@@ -142,13 +132,12 @@ function LoginFormContent() {
               autoComplete="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="email@congty.vn"
-              className={`w-full rounded-xl border border-slate-300 bg-slate-50/70 py-2.5 pr-3.5 pl-10 text-sm text-slate-900 placeholder:text-slate-400 transition outline-none focus:bg-white ${themeConfig.focusRingClass}`}
+              placeholder="Nhập địa chỉ email"
+              className={`w-full rounded-lg border border-stone-300 bg-white py-2.5 pr-3.5 pl-10 text-sm text-stone-900 placeholder:text-stone-400 transition outline-none focus:border-primary ${themeConfig.focusRingClass}`}
             />
           </div>
         </div>
 
-        {/* Ô nhập Mật khẩu + link Quên mật khẩu? */}
         <div>
           <div className="mb-1.5 flex items-center justify-between gap-2">
             <label
@@ -157,13 +146,6 @@ function LoginFormContent() {
             >
               Mật khẩu
             </label>
-            <Link
-              href="#quen-mat-khau"
-              onClick={handleForgotPasswordClick}
-              className={`text-xs font-semibold underline-offset-4 transition hover:underline ${themeConfig.linkColorClass}`}
-            >
-              Quên mật khẩu?
-            </Link>
           </div>
 
           <div className="relative">
@@ -178,8 +160,8 @@ function LoginFormContent() {
               autoComplete="current-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              placeholder="Nhập mật khẩu của bạn"
-              className={`w-full rounded-xl border border-slate-300 bg-slate-50/70 py-2.5 pr-11 pl-10 text-sm text-slate-900 placeholder:text-slate-400 transition outline-none focus:bg-white ${themeConfig.focusRingClass}`}
+              placeholder="Nhập mật khẩu"
+              className={`w-full rounded-lg border border-stone-300 bg-white py-2.5 pr-11 pl-10 text-sm text-stone-900 placeholder:text-stone-400 transition outline-none focus:border-primary ${themeConfig.focusRingClass}`}
             />
             <button
               type="button"
@@ -196,26 +178,18 @@ function LoginFormContent() {
           </div>
         </div>
 
-        {/* Nút Đăng nhập full-width gradient + đổ bóng mềm theo theme */}
         <button
           type="submit"
           disabled={isSubmitting}
-          style={{
-            backgroundImage: themeConfig.buttonGradient,
-            boxShadow: themeConfig.buttonShadow,
-          }}
-          className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white transition hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-white transition hover:brightness-95 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              <span>Đang xác thực...</span>
+              <span>Đang đăng nhập...</span>
             </>
           ) : (
-            <>
-              <LogIn className="h-4 w-4" aria-hidden="true" />
-              <span>Đăng nhập</span>
-            </>
+            <span>Đăng nhập</span>
           )}
         </button>
       </form>
@@ -245,8 +219,8 @@ function LoginFormFallback() {
 export default function LoginPage() {
   return (
     <AuthShell
-      title="Đăng nhập hệ thống"
-      description="Đăng nhập để thiết kế thiệp, đặt combo B2B và theo dõi đơn hàng."
+      title="Đăng nhập"
+      description="Quản lý giỏ hàng, thiệp đã thiết kế và đơn hàng của bạn."
       backHref="/"
       backLabel="Về trang chủ"
     >

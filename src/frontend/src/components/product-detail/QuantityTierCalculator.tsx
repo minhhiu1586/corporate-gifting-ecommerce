@@ -240,9 +240,7 @@ export function QuantityTierCalculator({
               aria-hidden="true"
             />
             <span>
-              Số lượng bạn chọn ({quantity} hộp) vượt quá tồn kho hiện có (
-              {product.tonKho} hộp). Vui lòng giảm số lượng hoặc liên hệ hotline
-              B2B để đặt sản xuất riêng.
+              Chỉ còn {product.tonKho} hộp. Vui lòng giảm số lượng.
             </span>
           </div>
         ) : null}
@@ -273,7 +271,7 @@ export function QuantityTierCalculator({
 
           {pricing.totalSaved > 0 ? (
             <div className="flex items-center justify-between text-xs font-semibold text-emerald-700">
-              <span>Tiết kiệm theo bậc B2B:</span>
+              <span>Giảm theo số lượng</span>
               <span className="font-mono">-{formatVnd(pricing.totalSaved)}</span>
             </div>
           ) : null}
@@ -285,7 +283,7 @@ export function QuantityTierCalculator({
                 aria-hidden="true"
               />
               <span>
-                Đủ điều kiện MIỄN PHÍ phụ phí Premium Studio (đơn từ{" "}
+                Miễn phụ phí Premium (tiền hàng từ{" "}
                 {formatVnd(FREE_PREMIUM_THRESHOLD_VND)})
               </span>
             </div>
@@ -307,28 +305,26 @@ export function QuantityTierCalculator({
             <Link
               href={studioHref}
               className={cn(
-                buttonVariants({ size: "lg" }),
-                "w-full bg-primary font-semibold text-white hover:opacity-95"
+                buttonVariants({ size: "lg", variant: "outline" }),
+                "w-full font-semibold text-primary"
               )}
             >
               <Palette className="h-4 w-4" aria-hidden="true" />
-              <span>Cá nhân hóa thiệp &amp; hộp quà</span>
+              <span>Thiết kế thiệp</span>
             </Link>
           )
         ) : (
           <div className="rounded-xl border border-border bg-page px-3.5 py-2.5 text-xs text-muted-foreground">
-            Hộp quà này được đóng gói sẵn theo tiêu chuẩn, không áp dụng tùy
-            biến thiệp trên Canvas Studio.
+            Hộp quà này không kèm thiệp.
           </div>
         )}
 
         <Button
           type="button"
-          variant="outline"
           size="lg"
           disabled={blocked || isSubmitting}
           onClick={() => void handleAddToCart()}
-          className="w-full border-border bg-surface font-semibold text-ink hover:border-primary hover:bg-page"
+          className="w-full bg-primary font-semibold text-white"
         >
           {isSubmitting ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -340,7 +336,7 @@ export function QuantityTierCalculator({
               ? "Đang thêm vào giỏ hàng..."
               : isOutOfStock
                 ? "Tạm hết hàng"
-                : "Thêm vào giỏ hàng"}
+                : "Thêm vào giỏ"}
           </span>
         </Button>
 
@@ -383,7 +379,7 @@ export function QuantityTierCalculator({
               <span>{feedback.message}</span>
             </div>
             <Link
-              href="/login"
+              href={"/login?next=" + encodeURIComponent("/products/" + product.duongDanSlug)}
               className={cn(
                 buttonVariants({ variant: "outline", size: "sm" }),
                 "h-8 border-amber-400 bg-white px-3 text-xs font-semibold text-amber-950 hover:bg-amber-100"
@@ -421,19 +417,7 @@ export function QuantityTierCalculator({
             </p>
           </div>
 
-          {product.choPhepCaNhanHoa && !blocked ? (
-            <Link
-              href={studioHref}
-              className={cn(
-                buttonVariants({ size: "default" }),
-                "shrink-0 bg-primary font-semibold text-white hover:opacity-95"
-              )}
-            >
-              <Palette className="h-4 w-4" aria-hidden="true" />
-              <span>Cá nhân hóa ngay</span>
-            </Link>
-          ) : (
-            <Button
+          <Button
               type="button"
               size="default"
               disabled={blocked || isSubmitting}
@@ -453,7 +437,6 @@ export function QuantityTierCalculator({
                     : "Thêm vào giỏ"}
               </span>
             </Button>
-          )}
         </div>
       </div>
     </div>

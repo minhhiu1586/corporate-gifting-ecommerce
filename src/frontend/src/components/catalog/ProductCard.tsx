@@ -1,137 +1,79 @@
-"use client";
-
-import { StoreLink as Link } from "@/components/layout/StoreLink";
-import { Eye, Palette, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { Flame } from "lucide-react";
 import { ProductImage } from "@/components/catalog/ProductImage";
-import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { formatOccasionLabel, formatVnd } from "@/lib/catalog-utils";
-import { cn } from "@/lib/utils";
 import type { ProductSummaryResponse } from "@/types/catalog";
 
-interface ProductCardProps {
+export function ProductCard({
+  product,
+  priority = false,
+}: {
   product: ProductSummaryResponse;
-}
-
-export function ProductCard({ product }: ProductCardProps) {
-  const isOutOfStock = product.tonKho <= 0;
-  const hasListPriceDiscount =
-    typeof product.giaNiemYet === "number" &&
-    product.giaNiemYet > product.giaCoBan;
-  const occasionLabel = formatOccasionLabel(product.dipLe);
-  const detailHref = `/products/${encodeURIComponent(product.duongDanSlug)}`;
-  const studioHref = `/studio?product=${encodeURIComponent(product.duongDanSlug)}`;
+  priority?: boolean;
+}) {
+  const list = product.giaNiemYet;
+  const sale = typeof list === "number" && list > product.giaCoBan;
+  const saving = sale ? Math.floor(((list - product.giaCoBan) * 100) / list) : 0;
+  const savedAmount = sale ? list - product.giaCoBan : 0;
+  const description = product.moTaNgan
+    ?.replace(/^Combo [^:]+:\s*/i, "")
+    .split(". Hộp kèm")[0];
+  const occasion = product.dipLe ? formatOccasionLabel(product.dipLe) : null;
+  const lowStock = product.tonKho > 0 && product.tonKho <= 15;
 
   return (
-    <Card className="group flex h-full flex-col overflow-hidden border-border bg-surface py-0 shadow-xs transition hover:border-primary/40 hover:shadow-md">
-      {/* Khung ảnh 4:3 + Badges */}
-      <Link href={detailHref} className="relative block focus:outline-none">
+    <Link
+      className={sale ? "shop-item shop-item-sale group" : "shop-item group"}
+      href={"/products/" + encodeURIComponent(product.duongDanSlug)}
+    >
+      <div className="relative overflow-hidden">
         <ProductImage
+          productId={product.maHopQua}
           src={product.anhDaiDienUrl}
           alt={product.tenHopQua}
-          aspectRatio="4/3"
-          occasionLabel={occasionLabel}
+          priority={priority}
         />
-
-        <div className="pointer-events-none absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
-          {product.dipLe ? (
-            <Badge className="border border-white/30 bg-primary text-white shadow-xs">
-              {occasionLabel}
-            </Badge>
-          ) : null}
-
-          {product.choPhepCaNhanHoa ? (
-            <Badge
-              variant="secondary"
-              className="border border-border bg-surface/95 text-ink shadow-xs"
-            >
-              <Sparkles className="mr-1 h-3 w-3 text-primary" aria-hidden="true" />
-              Cá nhân hóa
-            </Badge>
-          ) : null}
-        </div>
-
-        {isOutOfStock ? (
-          <div className="pointer-events-none absolute top-2.5 right-2.5">
-            <Badge variant="destructive" className="shadow-xs">
-              Hết hàng
-            </Badge>
-          </div>
-        ) : null}
-      </Link>
-
-      {/* Thông tin sản phẩm */}
-      <CardContent className="flex flex-1 flex-col gap-2 p-4">
-        {product.tenDanhMuc ? (
-          <p className="text-xs font-medium text-muted-foreground">
-            {product.tenDanhMuc}
-          </p>
-        ) : null}
-
-        <Link
-          href={detailHref}
-          className="line-clamp-2 text-base leading-snug font-bold text-ink transition hover:text-primary"
-        >
-          {product.tenHopQua}
-        </Link>
-
-        {product.moTaNgan ? (
-          <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-            {product.moTaNgan}
-          </p>
-        ) : null}
-
-        <div className="mt-auto flex flex-wrap items-baseline gap-2 pt-2">
-          <span className="text-lg font-bold text-primary">
-            {formatVnd(product.giaCoBan)}
-          </span>
-          {hasListPriceDiscount && product.giaNiemYet !== null ? (
-            <span className="text-xs text-muted-foreground line-through">
-              {formatVnd(product.giaNiemYet)}
-            </span>
-          ) : null}
-          <span className="text-xs text-muted-foreground">/ hộp</span>
-        </div>
-      </CardContent>
-
-      {/* 2 nút hành động */}
-      <CardFooter className="grid grid-cols-2 gap-2 border-t border-border bg-page/50 p-3">
-        <Link
-          href={detailHref}
-          className={cn(
-            buttonVariants({ variant: "outline", size: "sm" }),
-            "w-full border-border bg-surface text-ink hover:border-primary hover:bg-page"
-          )}
-        >
-          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Xem chi tiết</span>
-        </Link>
-
-        {product.choPhepCaNhanHoa && !isOutOfStock ? (
-          <Link
-            href={studioHref}
-            className={cn(
-              buttonVariants({ variant: "default", size: "sm" }),
-              "w-full bg-primary text-white hover:opacity-95"
-            )}
-          >
-            <Palette className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Thiết kế</span>
-          </Link>
+        {product.tonKho <= 0 ? (
+          <span className="price-flag">Hết hàng</span>
         ) : (
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled
-            className="w-full"
-          >
-            <Palette className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{isOutOfStock ? "Hết hàng" : "Không hỗ trợ"}</span>
-          </Button>
+          saving > 0 && (
+            <span className="hot-sale-badge">
+              <Flame className="hot-sale-flame" size={13} aria-hidden="true" />
+              <span>{saving >= 10 ? `HOT -${saving}%` : `-${saving}%`}</span>
+            </span>
+          )
         )}
-      </CardFooter>
-    </Card>
+        {product.choPhepCaNhanHoa && product.tonKho > 0 && (
+          <span className="card-tag">Kèm thiệp riêng</span>
+        )}
+      </div>
+      <div className="item-copy">
+        <div className="flex items-center justify-between gap-2">
+          {occasion ? <span className="item-occasion">{occasion}</span> : <span />}
+          {lowStock && (
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-orange-700">
+              <span className="h-1.5 w-1.5 rounded-full bg-orange-500" />
+              Sắp hết
+            </span>
+          )}
+        </div>
+        <h3>{product.tenHopQua}</h3>
+        {description && <p className="line-clamp-2">{description}</p>}
+        <div className="item-price">
+          <div className="flex flex-col gap-0.5">
+            <div className="flex flex-wrap items-baseline gap-2">
+              <strong>{formatVnd(product.giaCoBan)}</strong>
+              {sale && <del>{formatVnd(list)}</del>}
+            </div>
+            {savedAmount > 0 && (
+              <span className="text-[11px] font-semibold text-orange-700">
+                Tiết kiệm {formatVnd(savedAmount)}
+              </span>
+            )}
+          </div>
+          <span className="item-action">Xem hộp quà</span>
+        </div>
+      </div>
+    </Link>
   );
 }

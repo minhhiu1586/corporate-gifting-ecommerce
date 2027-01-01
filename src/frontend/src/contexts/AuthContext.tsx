@@ -59,7 +59,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     async function bootstrapSession(): Promise<void> {
       try {
         const tokenData = await authService.refresh({ notifyOnFailure: false });
-        if (tokenData.accessToken) {
+        if (isMounted && tokenData.accessToken) {
           const currentUser = await authService.getMe();
           if (isMounted) {
             setUser(currentUser);

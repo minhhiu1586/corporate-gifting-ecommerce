@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
-import { Gift } from "lucide-react";
+import { ZoomIn, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { resolveMediaUrl } from "@/lib/api-client";
 
 interface ProductImageProps {
   src: string | null | undefined;
@@ -13,80 +14,63 @@ interface ProductImageProps {
   priority?: boolean;
   occasionLabel?: string;
   className?: string;
+  productId?: number;
+  zoomable?: boolean;
 }
 
-function resolveDisplayImageUrl(raw: string | null | undefined): string | null {
-  if (!raw) {
-    return null;
-  }
-  const trimmed = raw.trim();
-  if (trimmed.length === 0) {
-    return null;
-  }
-  if (
-    trimmed.startsWith("http://") ||
-    trimmed.startsWith("https://") ||
-    trimmed.startsWith("/assets/")
-  ) {
-    return trimmed;
-  }
-  // URL tương đối không thuộc /assets/ sẽ fallback về placeholder thương hiệu
+function productPhoto(src?: string | null) {
+  const value = src?.trim();
+  if (!value || value.startsWith("/assets/auth/")) return null;
+  if (value.startsWith("/api/v1/uploads/files/")) return resolveMediaUrl(value);
+  if (/^(https?:\/\/|\/assets\/)/.test(value)) return value;
   return null;
 }
 
 export function ProductImage({
-  src,
-  alt,
+  src, alt, productId, className,
   aspectRatio = "4/3",
-  sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw",
+  sizes = "(max-width: 1023px) 48vw, (max-width: 1280px) 25vw, 300px",
   priority = false,
-  occasionLabel,
-  className,
+  zoomable = false,
 }: ProductImageProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const resolvedSrc = resolveDisplayImageUrl(src);
-  const canRenderImage = resolvedSrc !== null && failedSrc !== resolvedSrc;
+  const [expanded, setExpanded] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const url = productPhoto(src);
+  const photo = url && failedSrc !== url ? url : null;
+  const code = productId ?? Array.from(alt).reduce((sum, char) => sum + char.charCodeAt(0), 0);
+  const base = "/assets/shop/box-" + (code % 12);
+  const imageClass = "object-cover transition-transform duration-300 group-hover:scale-[1.03]";
 
   return (
-    <div
-      className={cn(
-        "relative w-full overflow-hidden bg-page",
-        aspectRatio === "1/1" ? "aspect-square" : "aspect-[4/3]",
-        className
-      )}
-    >
-      {canRenderImage ? (
-        <Image
-          src={resolvedSrc}
-          alt={alt}
-          fill
-          sizes={sizes}
-          priority={priority}
-          onError={() => setFailedSrc(resolvedSrc)}
-          className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-        />
+    <div className={cn("relative w-full overflow-hidden bg-page",
+      aspectRatio === "1/1" ? "aspect-square" : "aspect-[4/3]", className)}>
+      {photo ? (
+        <Image src={photo} alt={alt} fill sizes={sizes} priority={priority}
+          unoptimized={photo.startsWith("http://") || photo.startsWith("/api/")}
+          onError={() => setFailedSrc(photo)} className={imageClass}/>
       ) : (
-        <div
-          aria-label={alt}
-          className="flex h-full w-full flex-col items-center justify-center gap-2.5 p-5 text-center"
-          style={{
-            background:
-              "linear-gradient(135deg, color-mix(in srgb, var(--primary) 12%, var(--bg-page)) 0%, var(--bg-page) 55%, color-mix(in srgb, var(--accent) 18%, var(--bg-page)) 100%)",
-          }}
-        >
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-surface text-primary shadow-xs">
-            <Gift className="h-6 w-6" aria-hidden="true" />
-          </div>
-          <div className="space-y-0.5">
-            <p className="font-serif text-xs font-bold tracking-wider text-primary uppercase">
-              Quà Tặng Việt
-            </p>
-            <p className="line-clamp-1 text-[11px] text-muted-foreground">
-              {occasionLabel ?? "Hộp quà doanh nghiệp B2B"}
-            </p>
-          </div>
-        </div>
+        <picture className="absolute inset-0 block">
+          <source type="image/webp" sizes={sizes}
+            srcSet={base+"-640.webp 640w, "+base+"-1080.webp 1080w, "+base+".webp 1920w"}/>
+          <Image src={base+"-640.webp"} alt={alt} fill unoptimized
+            loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} className={imageClass}/>
+        </picture>
       )}
+      {zoomable && <>
+        <button type="button" className="product-zoom" aria-label={"Phóng to ảnh " + alt}
+          onClick={() => { setExpanded(true); dialog.current?.showModal(); }}>
+          <ZoomIn size={21} aria-hidden="true"/>
+        </button>
+        <dialog ref={dialog} className="product-lightbox" aria-label={alt} onClose={() => setExpanded(false)}
+          onClick={event=>{ if (event.target === event.currentTarget) dialog.current?.close(); }}>
+          {expanded && <Image src={photo ?? base+".webp"} alt={alt} width={1920} height={1440}
+            loading="eager" unoptimized onError={()=>setFailedSrc(photo)}/>}
+          <button type="button" className="product-zoom" aria-label="Đóng ảnh" onClick={()=>dialog.current?.close()}>
+            <X size={22} aria-hidden="true"/>
+          </button>
+        </dialog>
+      </>}
     </div>
   );
 }

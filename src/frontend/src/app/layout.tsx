@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+import { PageActivity } from "@/components/store/Activity";
+import "./commerce.css";
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro, Inter, Merriweather } from "next/font/google";
 import type { ReactNode } from "react";
@@ -5,6 +8,8 @@ import { AppProviders } from "@/components/AppProviders";
 import { DEFAULT_SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import "./globals.css";
+import "./shop.css";
+import "./storefront.css";
 
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["vietnamese", "latin"],
@@ -30,31 +35,31 @@ const merriweather = Merriweather({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Quà Tặng Việt — Quà tặng doanh nghiệp & Cá nhân hóa thiệp",
+    default: "Quà Tặng Việt - Quà tặng doanh nghiệp",
     template: "%s | Quà Tặng Việt",
   },
   description: DEFAULT_SITE_DESCRIPTION,
   keywords: [
     "quà tặng doanh nghiệp",
-    "hộp quà Tết B2B",
+    "hộp quà doanh nghiệp",
     "quà Trung thu doanh nghiệp",
     "quà Giáng sinh công ty",
     "cá nhân hóa thiệp QR",
     "in logo hộp quà",
-    "giao quà nhiều địa chỉ CSV",
+    "giao quà nhiều địa chỉ",
     "Quà Tặng Việt",
   ],
   openGraph: {
     type: "website",
     locale: "vi_VN",
     siteName: SITE_NAME,
-    title: "Quà Tặng Việt — Quà tặng doanh nghiệp & Cá nhân hóa thiệp",
+    title: "Quà Tặng Việt - Quà tặng doanh nghiệp",
     description: DEFAULT_SITE_DESCRIPTION,
     url: SITE_URL,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Quà Tặng Việt — Quà tặng doanh nghiệp & Cá nhân hóa thiệp",
+    title: "Quà Tặng Việt - Quà tặng doanh nghiệp",
     description: DEFAULT_SITE_DESCRIPTION,
   },
   robots: {
@@ -80,7 +85,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
       )}
     >
       <body className="min-h-screen antialiased">
-        <AppProviders>{children}</AppProviders>
+        <AppProviders><Suspense fallback={null}><PageActivity /></Suspense>{children}</AppProviders>
       </body>
     </html>
   );

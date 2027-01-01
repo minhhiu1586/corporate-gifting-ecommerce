@@ -56,29 +56,44 @@ function Countdown({ endMs }: { endMs: number }) {
     return null;
   }
 
+  const units = [
+    { value: padTwo(remaining.days), label: "Ngày" },
+    { value: padTwo(remaining.hours), label: "Giờ" },
+    { value: padTwo(remaining.minutes), label: "Phút" },
+    { value: padTwo(remaining.seconds), label: "Giây" },
+  ];
+
   return (
     <div
       aria-label="Thời gian còn lại của chiến dịch"
-      className="inline-flex flex-wrap items-center gap-2 rounded-2xl border border-white/25 bg-black/25 px-4 py-2.5 text-white backdrop-blur-xs"
+      className="mb-6 flex flex-col gap-2"
     >
-      <Clock className="h-4 w-4 text-amber-200" aria-hidden="true" />
-      <span className="text-xs font-medium text-white/90">Kết thúc sau:</span>
-      <div className="flex items-center gap-1.5 font-mono text-sm font-bold">
-        <span className="rounded-md bg-white/15 px-2 py-0.5">
-          {padTwo(remaining.days)}d
-        </span>
-        <span>:</span>
-        <span className="rounded-md bg-white/15 px-2 py-0.5">
-          {padTwo(remaining.hours)}h
-        </span>
-        <span>:</span>
-        <span className="rounded-md bg-white/15 px-2 py-0.5">
-          {padTwo(remaining.minutes)}m
-        </span>
-        <span>:</span>
-        <span className="rounded-md bg-white/15 px-2 py-0.5">
-          {padTwo(remaining.seconds)}s
-        </span>
+      <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-200/95">
+        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+        <span>Kết thúc sau</span>
+      </div>
+
+      <div className="inline-flex items-center gap-1.5 sm:gap-2">
+        {units.map((unit, idx) => (
+          <div key={unit.label} className="inline-flex items-center gap-1.5 sm:gap-2">
+            <div className="flex min-w-[52px] flex-col items-center justify-center rounded-[10px] border border-white/25 bg-[#1b0b12]/72 px-2.5 py-2 shadow-[0_6px_18px_rgba(0,0,0,0.28)] backdrop-blur-md sm:min-w-[64px] sm:px-3 sm:py-2.5">
+              <span className="font-mono text-lg font-bold leading-none tracking-tight text-white tabular-nums sm:text-[24px]">
+                {unit.value}
+              </span>
+              <span className="mt-1 text-[10px] font-medium uppercase tracking-wider text-white/75">
+                {unit.label}
+              </span>
+            </div>
+            {idx < units.length - 1 ? (
+              <span
+                aria-hidden="true"
+                className="text-base font-bold text-white/60 sm:text-lg"
+              >
+                :
+              </span>
+            ) : null}
+          </div>
+        ))}
       </div>
     </div>
   );

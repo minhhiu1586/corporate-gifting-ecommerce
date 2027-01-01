@@ -30,22 +30,20 @@ export function BestSellerGrid({
     : "/products";
 
   return (
-    <section aria-label="Combo quà tặng bán chạy" className="space-y-5">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+    <section aria-label="Hộp quà mới về" className="space-y-5">
+      <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-bold tracking-wider text-primary uppercase">
-            Tuyển chọn nổi bật
-          </p>
-          <h2 className="mt-0.5 text-2xl font-bold text-ink">
+
+          <h2 className="shop-heading">
             {selectedOccasion
-              ? `Combo quà tặng — ${formatOccasionLabel(selectedOccasion)}`
-              : "Combo quà tặng bán chạy"}
+              ? `Quà ${formatOccasionLabel(selectedOccasion)}`
+              : "Hộp quà mới về"}
           </h2>
         </div>
 
         <Link
           href={viewAllHref}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 transition hover:underline"
+          className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 transition hover:underline"
         >
           <span>Xem tất cả</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -53,7 +51,7 @@ export function BestSellerGrid({
       </div>
 
       {isLoading ? (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="shop-grid">
           {Array.from({ length: 8 }).map((_, index) => (
             <ProductCardSkeleton key={index} />
           ))}
@@ -66,7 +64,7 @@ export function BestSellerGrid({
           <AlertCircle className="h-8 w-8 text-red-600" aria-hidden="true" />
           <div className="space-y-1">
             <h3 className="text-base font-bold text-red-900">
-              Không thể tải danh sách combo
+              Chưa tải được hộp quà
             </h3>
             <p className="text-sm text-red-800">{errorMessage}</p>
           </div>
@@ -88,10 +86,10 @@ export function BestSellerGrid({
           />
           <div className="space-y-1">
             <h3 className="text-base font-bold text-ink">
-              Chưa có combo phù hợp cho dịp lễ này
+              {selectedOccasion ? "Chưa có quà cho dịp này" : "Chưa có hộp quà đang bán"}
             </h3>
             <p className="text-sm text-muted-foreground">
-              Bạn có thể quay lại xem toàn bộ danh mục hộp quà đang sẵn hàng.
+              {selectedOccasion ? "Thử chọn một dịp khác." : "Bạn ghé lại sau nhé."}
             </p>
           </div>
           {selectedOccasion ? (
@@ -105,7 +103,7 @@ export function BestSellerGrid({
           ) : null}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="shop-grid">
           {products.map((product) => (
             <ProductCard key={product.maHopQua} product={product} />
           ))}

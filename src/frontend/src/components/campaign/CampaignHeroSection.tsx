@@ -1,5 +1,6 @@
 "use client";
 
+import { seasons } from "@/config/shop";
 import { useState } from "react";
 import { StoreLink as Link } from "@/components/layout/StoreLink";
 import {
@@ -15,7 +16,6 @@ import { formatOccasionLabel } from "@/lib/catalog-utils";
 import { formatIsoDateRange } from "@/lib/date-utils";
 import { cn } from "@/lib/utils";
 import {
-  SEASONAL_PRESETS,
   type ActiveCampaignResponse,
 } from "@/types/campaign";
 
@@ -38,7 +38,7 @@ function isDisplayableUrl(url: string | null | undefined): url is string {
 export function CampaignHeroSection({ campaign }: CampaignHeroSectionProps) {
   const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
 
-  const preset = SEASONAL_PRESETS[campaign.khoaGiaoDien];
+  const photo = seasons[campaign.khoaGiaoDien].photo;
   const desktopSrc = campaign.bannerDesktopUrl ?? campaign.bannerUrl ?? null;
   const mobileSrc = campaign.bannerMobileUrl ?? campaign.bannerUrl ?? desktopSrc;
 
@@ -54,17 +54,13 @@ export function CampaignHeroSection({ campaign }: CampaignHeroSectionProps) {
     campaign.ngayBatDau,
     campaign.ngayKetThuc
   );
-  // Đảm bảo tương phản WCAG AA trên nền --accent (riêng noel #DC2626 dùng chữ trắng)
-  const accentButtonTextClass =
-    campaign.khoaGiaoDien === "noel" ? "text-white" : "text-ink";
-
   return (
     <section
       aria-label={`Banner chiến dịch ${campaign.tenChienDich}`}
       className="relative overflow-hidden rounded-3xl border border-border bg-primary text-white shadow-sm"
       style={{
         backgroundImage:
-          "linear-gradient(135deg, var(--primary) 0%, color-mix(in srgb, var(--primary) 76%, #000000) 65%, color-mix(in srgb, var(--primary) 58%, var(--accent)) 100%)",
+           "url(/assets/shop/" + photo + ".webp)", backgroundSize:"cover", backgroundPosition:"center",
       }}
     >
       {canShowDesktop ? (
@@ -89,7 +85,7 @@ export function CampaignHeroSection({ campaign }: CampaignHeroSectionProps) {
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/75 via-black/50 to-black/25"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/80 via-black/55 to-transparent"
       />
       <div
         aria-hidden="true"
@@ -107,7 +103,7 @@ export function CampaignHeroSection({ campaign }: CampaignHeroSectionProps) {
             {dateRangeLabel ? (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/30 px-3 py-1 text-xs font-medium text-white/95 backdrop-blur-xs">
                 <CalendarRange className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Thời gian: {dateRangeLabel}</span>
+                <span>{dateRangeLabel}</span>
               </span>
             ) : null}
           </div>
@@ -115,10 +111,6 @@ export function CampaignHeroSection({ campaign }: CampaignHeroSectionProps) {
           <h1 className="font-serif text-3xl leading-tight font-bold text-white sm:text-4xl lg:text-5xl">
             {campaign.tenChienDich}
           </h1>
-
-          <p className="max-w-2xl text-sm leading-relaxed text-white/90 sm:text-base">
-            {preset.moTaNgan}
-          </p>
 
           <div>
             <CampaignCountdown endDateIso={campaign.ngayKetThuc} />
@@ -130,11 +122,11 @@ export function CampaignHeroSection({ campaign }: CampaignHeroSectionProps) {
               className={cn(
                 buttonVariants({ size: "lg" }),
                 "bg-accent font-bold shadow-sm hover:opacity-95",
-                accentButtonTextClass
+                "text-ink"
               )}
             >
               <Gift className="h-4 w-4" aria-hidden="true" />
-              <span>Xem hộp quà trong chiến dịch</span>
+              <span>Chọn quà</span>
               <ArrowDown className="h-4 w-4" aria-hidden="true" />
             </a>
 
@@ -146,7 +138,7 @@ export function CampaignHeroSection({ campaign }: CampaignHeroSectionProps) {
               )}
             >
               <Palette className="h-4 w-4" aria-hidden="true" />
-              <span>Thiết kế thiệp ngay</span>
+              <span>Làm thiệp</span>
             </Link>
           </div>
         </div>

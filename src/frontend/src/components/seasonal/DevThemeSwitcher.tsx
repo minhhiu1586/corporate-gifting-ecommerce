@@ -1,98 +1,77 @@
 "use client";
 
-import { useState } from "react";
-import { Palette, X } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, ChevronDown, Eye, RotateCcw } from "lucide-react";
+import { useEffect } from "react";
+import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
-import {
-  SEASONAL_PRESETS,
-  THEME_KEYS,
-  type ThemeKey,
-} from "@/types/campaign";
+import { seasons } from "@/config/shop";
+import { THEME_KEYS, isThemeKey } from "@/types/campaign";
+
+const previewKey = "qtv_admin_preview";
 
 export function DevThemeSwitcher() {
-  const { themeKey, setPreviewTheme, isPreviewMode } = useTheme();
-  const [isOpen, setIsOpen] = useState<boolean>(false);
+  const {themeKey, isPreviewMode, setPreviewTheme, resetPreviewTheme} = useTheme();
+  const { user, isLoading } = useAuth();
+  const canPreview = process.env.NODE_ENV === "development" && !isLoading && user?.vaiTro === "ADMIN";
 
-  if (process.env.NODE_ENV !== "development") {
-    return null;
+  useEffect(() => {
+    if (isLoading) return;
+    const clear = () => {
+      resetPreviewTheme();
+      sessionStorage.removeItem(previewKey);
+    };
+    if (!canPreview) {
+      clear();
+      return;
+    }
+    const saved = sessionStorage.getItem(previewKey);
+    if (saved && isThemeKey(saved)) setPreviewTheme(saved);
+    window.addEventListener("qtv:campaign", clear);
+    return () => window.removeEventListener("qtv:campaign", clear);
+  }, [canPreview, isLoading, resetPreviewTheme, setPreviewTheme]);
+
+  if (!canPreview) return null;
+
+  function reset() {
+    resetPreviewTheme();
+    sessionStorage.removeItem(previewKey);
   }
 
-  const handleSelect = (key: ThemeKey) => {
-    setPreviewTheme(key);
-  };
-
-  return (
-    <aside
-      aria-label="Công cụ chuyển nhanh Seasonal Theme (Development)"
-      className="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-2"
-    >
-      {isOpen ? (
-        <div className="w-64 rounded-2xl border border-border bg-surface p-3 shadow-lg">
-          <div className="mb-2.5 flex items-center justify-between border-b border-border pb-2">
-            <div>
-              <p className="text-xs font-bold text-ink">
-                DEV Theme Switcher
-              </p>
-              <p className="text-[11px] text-muted-foreground">
-                {isPreviewMode ? "Đang xem trước client" : "Theo API / Mặc định"}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setIsOpen(false)}
-              aria-label="Đóng bảng chuyển theme"
-              className="rounded-lg p-1 text-muted-foreground transition hover:bg-page hover:text-ink"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 gap-1.5">
-            {THEME_KEYS.map((key) => {
-              const preset = SEASONAL_PRESETS[key];
-              const isActive = themeKey === key;
-
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => handleSelect(key)}
-                  className={`flex items-center justify-between rounded-xl border px-3 py-2 text-left text-xs font-medium transition ${
-                    isActive
-                      ? "border-primary bg-primary text-white"
-                      : "border-border bg-page text-ink hover:bg-surface"
-                  }`}
-                >
-                  <span className="flex items-center gap-2">
-                    <span
-                      className="h-3 w-3 shrink-0 rounded-full border border-white/60"
-                      style={{ backgroundColor: preset.mauChuDao }}
-                      aria-hidden="true"
-                    />
-                    <span>{preset.nhanDipLe}</span>
-                  </span>
-                  <span
-                    className={`font-mono text-[10px] ${
-                      isActive ? "text-white/85" : "text-muted-foreground"
-                    }`}
-                  >
-                    {key}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      ) : null}
-
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        className="inline-flex items-center gap-2 rounded-full border border-border bg-primary px-3.5 py-2 text-xs font-semibold text-white shadow-md transition hover:opacity-95"
-      >
-        <Palette className="h-4 w-4" aria-hidden="true" />
-        <span>Theme: {SEASONAL_PRESETS[themeKey].nhanDipLe}</span>
-      </button>
-    </aside>
-  );
+  return <aside aria-label="Giao diện quản trị" className="bg-[#261c2b] text-sm text-white">
+    <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 lg:px-8">
+      <label htmlFor="admin-preview" className="flex items-center gap-2 font-semibold">
+        <Eye size={18} aria-hidden="true"/>Xem thử
+      </label>
+      <div className="relative order-3 w-full sm:order-none sm:w-52">
+      <select id="admin-preview" aria-describedby="preview-scope"
+        className="min-h-11 w-full cursor-pointer appearance-none rounded-lg border border-white/25 bg-[#403345] pl-3 pr-9 text-base text-white focus-visible:outline-2 focus-visible:outline-white sm:text-sm"
+        value={isPreviewMode ? themeKey : "auto"}
+      onChange={event => {
+        const key = event.target.value;
+        if (isThemeKey(key)) {
+          setPreviewTheme(key);
+          sessionStorage.setItem(previewKey, key);
+        } else {
+          reset();
+        }
+      }}>
+      <option value="auto">Giao diện đang dùng</option>
+      {THEME_KEYS.map(key => <option key={key} value={key}>{key === "default" ? "Ngày thường" : seasons[key].label}</option>)}
+      </select>
+      <ChevronDown aria-hidden="true" size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"/>
+      </div>
+      <div className="order-4 flex items-center gap-3 sm:order-none">
+        <span id="preview-scope" role="status" className={isPreviewMode ? "text-amber-200" : "sr-only"}>
+          Chỉ hiển thị trong tab này
+        </span>
+        {isPreviewMode && <button type="button" onClick={reset} className="flex min-h-11 items-center gap-1.5 font-medium hover:underline">
+          <RotateCcw size={15} aria-hidden="true"/>Thoát xem thử
+        </button>}
+      </div>
+      <Link href="/admin/store?tab=campaigns" className="ml-auto inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-white px-3 font-semibold text-[#442035] hover:bg-rose-100">
+        Quản lý chiến dịch <ArrowUpRight size={16} aria-hidden="true"/>
+      </Link>
+    </div>
+  </aside>;
 }

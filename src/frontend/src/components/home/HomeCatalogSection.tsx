@@ -4,10 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import { BestSellerGrid } from "@/components/home/BestSellerGrid";
 import { OccasionFilterBar } from "@/components/home/OccasionFilterBar";
 import { getFriendlyErrorMessage } from "@/lib/api-client";
+import { useTheme } from "@/contexts/ThemeContext";
+import { featuredOccasion } from "@/lib/season-visibility";
 import { catalogService } from "@/services/catalog-service";
 import type { ProductSummaryResponse } from "@/types/catalog";
 
 export function HomeCatalogSection() {
+  const occasion = featuredOccasion(useTheme().campaign);
   const [occasions, setOccasions] = useState<string[]>([]);
   const [isLoadingCategories, setIsLoadingCategories] = useState<boolean>(true);
   const [selectedOccasion, setSelectedOccasion] = useState<string>("");
@@ -65,7 +68,7 @@ export function HomeCatalogSection() {
       setErrorMessage(null);
       try {
         const result = await catalogService.getProducts({
-          dipLe: selectedOccasion || undefined,
+          dipLe: selectedOccasion || occasion,
           sort: "newest",
           page: 1,
           limit: 8,
@@ -90,7 +93,7 @@ export function HomeCatalogSection() {
     return () => {
       isMounted = false;
     };
-  }, [selectedOccasion, retryCounter]);
+  }, [selectedOccasion, retryCounter, occasion]);
 
   const handleRetry = useCallback(() => {
     setRetryCounter((prev) => prev + 1);
@@ -101,13 +104,13 @@ export function HomeCatalogSection() {
   }, []);
 
   return (
-    <div className="space-y-8">
-      <OccasionFilterBar
+    <div id="hop-qua" className="scroll-mt-36 space-y-5">
+      {occasions.length > 1 && <OccasionFilterBar
         occasions={occasions}
         selectedOccasion={selectedOccasion}
         isLoading={isLoadingCategories}
         onSelectOccasion={setSelectedOccasion}
-      />
+      />}
 
       <BestSellerGrid
         products={products}

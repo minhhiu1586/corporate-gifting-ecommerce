@@ -1,3 +1,4 @@
+import { GiftChat } from "@/components/store/GiftChat";
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -10,12 +11,13 @@ interface StoreLayoutProps {
 
 export default function StoreLayout({ children }: StoreLayoutProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-page text-ink">
+    <div id="dau-trang" className="flex min-h-screen flex-col bg-page text-ink">
+      <DevThemeSwitcher />
       <SiteHeader />
       <main className="flex-1">{children}</main>
+      <GiftChat/>
       <SiteFooter />
       <LazySeasonalEffectLayer />
-      <DevThemeSwitcher />
     </div>
   );
 }
