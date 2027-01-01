@@ -18,6 +18,7 @@ import { CancelOrderModal } from "@/components/orders/CancelOrderModal";
 import { OrderDetailItemsAndShipments } from "@/components/orders/OrderDetailItemsAndShipments";
 import { OrderFinancialSidebar } from "@/components/orders/OrderFinancialSidebar";
 import { PayOsPaymentPanel } from "@/components/orders/PayOsPaymentPanel";
+import { OrderReviewSection } from "@/components/reviews/OrderReviewSection";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -406,6 +407,13 @@ export function OrderDetailView({ orderCode, autoPay }: OrderDetailViewProps) {
           <OrderFinancialSidebar order={order} />
         </aside>
       </div>
+
+      {/* Khối đánh giá sản phẩm trong đơn hàng */}
+      <OrderReviewSection
+        items={order.items}
+        orderCode={order.soDonHang}
+        orderStatus={order.trangThai}
+      />
 
       {/* Modal hủy đơn */}
       <CancelOrderModal
