@@ -19,7 +19,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 30px 0 24px;
+  margin: 0 0 16px;
   gap: 12px;
 }
 .eyebrow {
@@ -57,10 +57,11 @@
   margin-right: 12px;
 }
 .filters {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 12px;
   align-items: end;
-  flex-wrap: wrap;
+
   background: #fff;
   border: 1px solid #e1e8eb;
   border-radius: 8px;
@@ -80,10 +81,11 @@
   display: flex;
   flex-direction: column;
   gap: 7px;
-  font-size: 10px;
-  color: #697d87;
+  font-size: 12px;
+  color: #425863;
   flex: 1;
-  min-width: 115px;
+  min-width: 0;
+  grid-column: span 2;
 }
 .filters input,
 .filters select,
@@ -93,17 +95,17 @@
   color: #29434e;
   border-radius: 5px;
   padding: 9px 8px;
-  min-height: 36px;
+  min-height: 42px;
   font: inherit;
-  font-size: 11px;
+  font-size: 13px;
   width: 100%;
 }
 .apply,
 .clear {
   padding: 10px 13px;
   border-radius: 5px;
-  min-height: 36px;
-  font-size: 11px;
+  min-height: 42px;
+  font-size: 13px;
   white-space: nowrap;
 }
 .apply {
@@ -118,15 +120,15 @@
 .formError {
   color: #a33c37;
   flex-basis: 100%;
-  font-size: 11px;
+  font-size: 13px;
 }
 .selection {
   display: flex;
   align-items: center;
   gap: 9px;
   flex-wrap: wrap;
-  font-size: 10px;
-  color: #78909b;
+  font-size: 12px;
+  color: #465f69;
   margin: 13px 0 20px;
 }
 .selection > span {
@@ -558,7 +560,7 @@
     font-size: 10px;
   }
   .intro {
-    margin-top: 24px;
+    margin-top: 0;
   }
 
   .grid {
@@ -579,7 +581,7 @@
     flex-basis: 100%;
   }
   .filters label {
-    min-width: calc(50% - 10px);
+    min-width: 0;
   }
   .metric {
     min-height: 120px;
@@ -612,5 +614,39 @@
     scroll-behavior: auto !important;
     animation: none !important;
     transition: none !important;
+  }
+}
+
+.shell {
+  container-type: inline-size;
+  background: transparent;
+}
+.shell .main {
+  padding: 0;
+}
+.filterTitle, .formError {
+  grid-column: 1 / -1;
+}
+.filters :is(input, select) {
+  min-width: 0;
+}
+.filters button:hover {
+  border-color: #1f4c52;
+  filter: brightness(.95);
+}
+@container (max-width: 680px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .filters label {
+    grid-column: auto;
+  }
+  .filters label:last-of-type {
+    grid-column: 1 / -1;
+  }
+}
+@container (max-width: 335px) {
+  .filters label {
+    grid-column: 1 / -1;
   }
 }

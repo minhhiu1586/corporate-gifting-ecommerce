@@ -188,7 +188,7 @@ export function DashboardClient({ refreshKey }: { refreshKey: number }) {
     return (
       <section className={styles.gate}>
         <ShieldCheck size={40} />
-        <h2>Phân tích BI</h2>
+        <h2>Báo cáo cửa hàng</h2>
         <p>
           {user
             ? "Tài khoản hiện tại không có quyền truy cập dữ liệu quản trị."
@@ -203,12 +203,12 @@ export function DashboardClient({ refreshKey }: { refreshKey: number }) {
   const overview = data?.overview;
   const charts = data?.charts;
   return (
-    <section className={styles.shell} aria-label="Phân tích BI">
+    <section className={styles.shell} aria-label="Báo cáo cửa hàng">
       <div className={styles.main}>
         <div className={styles.intro}>
           <div>
-            <h2>Báo cáo &amp; Phân tích kinh doanh</h2>
-            <p>Theo dõi doanh thu, đơn hàng, nguồn truy cập và cảnh báo bảo mật.</p>
+            <h2>Báo cáo kinh doanh</h2>
+            <p>Chọn khoảng thời gian để xem doanh thu và đơn hàng.</p>
           </div>
         </div>
         <form
@@ -309,9 +309,9 @@ export function DashboardClient({ refreshKey }: { refreshKey: number }) {
           )}
         </form>
         <div className={styles.selection}>
-          <Activity size={14} /> Đang xem: {filters.from} → {filters.to}
+          <Activity size={14} /> Từ {filters.from.split("-").reverse().join("/")} đến {filters.to.split("-").reverse().join("/")}
           {filters.utmSource && <span>Nguồn: {filters.utmSource}</span>}
-          {filters.nhomCombo && <span>Danh mục #{filters.nhomCombo}</span>}
+          {filters.nhomCombo && <span>{charts?.options.categories.find((c) => c.id === filters.nhomCombo)?.name ?? "Danh mục đã chọn"}</span>}
           {filters.tinhThanh && <span>{filters.tinhThanh}</span>}
         </div>
         {error && (
