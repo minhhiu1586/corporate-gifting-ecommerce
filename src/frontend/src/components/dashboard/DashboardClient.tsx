@@ -6,10 +6,15 @@ import {
   Activity,
   ArrowDownLeft,
   ArrowRight,
+  BarChart3,
   ChevronLeft,
   ChevronRight,
+  Package,
+  RefreshCw,
+  ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
+  TrendingUp,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { dashboardService } from "@/services/dashboard-service";
@@ -30,16 +35,43 @@ import {
 } from "./chart-options";
 import styles from "./dashboard.module.css";
 
-const initialFilters: DashboardFilters = {
-  from: "2026-01-01",
-  to: "2026-12-31",
+function isoToday(): string {
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Ho_Chi_Minh",
+  }).format(new Date());
+}
+
+function isoDaysAgo(days: number): string {
+  const target = new Date();
+  target.setDate(target.getDate() - days);
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Ho_Chi_Minh",
+  }).format(target);
+}
+
+function buildInitialFilters(): DashboardFilters {
+  const today = isoToday();
+  return {
+    from: "2026-01-01",
+    to: today > "2026-12-31" ? today : "2026-12-31",
+  };
+}
+
+const SEVERITY_LABELS: Record<string, string> = {
+  LOW: "Thấp",
+  MEDIUM: "Trung bình",
+  HIGH: "Cao",
+  CRITICAL: "Nghiêm trọng",
 };
+
 const errorText = (error: unknown) =>
   error instanceof Error
     ? error.message
     : "Không tải được dữ liệu. Vui lòng thử lại.";
+
 type Primary = { overview: DashboardOverview; charts: DashboardCharts };
 type Result<T> = { key: string; data?: T; error?: string };
+type DashboardTab = "overview" | "products" | "marketing" | "security";
 
 function Card({
   title,
@@ -62,6 +94,7 @@ function Card({
     </section>
   );
 }
+
 function Metric({
   title,
   value,
@@ -82,16 +115,20 @@ function Metric({
 
 export function DashboardClient({ refreshKey }: { refreshKey: number }) {
   const { user, isLoading } = useAuth();
-  const [draft, setDraft] = useState<DashboardFilters>(initialFilters);
-  const [filters, setFilters] = useState<DashboardFilters>(initialFilters);
+  const defaultRange = useMemo(() => buildInitialFilters(), []);
+  const [draft, setDraft] = useState<DashboardFilters>(defaultRange);
+  const [filters, setFilters] = useState<DashboardFilters>(defaultRange);
+  const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
   const [page, setPage] = useState(1);
   const [refresh, setRefresh] = useState(0);
   const [severity, setSeverity] = useState("");
   const [formError, setFormError] = useState("");
+  const [lastUpdated, setLastUpdated] = useState("");
   const [primary, setPrimary] = useState<Result<Primary>>({ key: "" });
   const [security, setSecurity] = useState<Result<DashboardSecurity>>({
     key: "",
   });
+
   const userId = user?.maNguoiDung;
   const role = user?.vaiTro;
   const primaryKey = JSON.stringify({
@@ -109,15 +146,25 @@ export function DashboardClient({ refreshKey }: { refreshKey: number }) {
     refreshKey,
     userId,
   });
+
   useEffect(() => {
-    if (isLoading || role !== "ADMIN" && role !== "QUAN_TRI_VIEN") return;
+    if (isLoading || (role !== "ADMIN" && role !== "QUAN_TRI_VIEN")) return;
     let alive = true;
     void Promise.all([
       dashboardService.overview(filters),
       dashboardService.charts(filters, page),
     ])
       .then(([overview, charts]) => {
-        if (alive) setPrimary({ key: primaryKey, data: { overview, charts } });
+        if (alive) {
+          setPrimary({ key: primaryKey, data: { overview, charts } });
+          setLastUpdated(
+            new Date().toLocaleTimeString("vi-VN", {
+              hour: "2-digit",
+              minute: "2-digit",
+              second: "2-digit",
+            })
+          );
+        }
       })
       .catch((error: unknown) => {
         if (alive) setPrimary({ key: primaryKey, error: errorText(error) });
@@ -126,8 +173,9 @@ export function DashboardClient({ refreshKey }: { refreshKey: number }) {
       alive = false;
     };
   }, [filters, page, refresh, userId, role, isLoading, primaryKey]);
+
   useEffect(() => {
-    if (isLoading || role !== "ADMIN" && role !== "QUAN_TRI_VIEN") return;
+    if (isLoading || (role !== "ADMIN" && role !== "QUAN_TRI_VIEN")) return;
     let alive = true;
     void dashboardService
       .security({ from: filters.from, to: filters.to }, severity)
@@ -160,14 +208,16 @@ export function DashboardClient({ refreshKey }: { refreshKey: number }) {
       data
         ? chartOptions(data.charts, `QTV-${filters.from}-${filters.to}`)
         : null,
-    [data, filters.from, filters.to],
+    [data, filters.from, filters.to]
   );
+
   const apply = (next: DashboardFilters) => {
     setFilters(next);
     setDraft(next);
     setPage(1);
     setFormError("");
   };
+
   const selectMonth = (month: string) => {
     if (!/^\d{4}-\d{2}$/.test(month)) return;
     const [year, number] = month.split("-").map(Number);
@@ -177,6 +227,15 @@ export function DashboardClient({ refreshKey }: { refreshKey: number }) {
       to: `${month}-${String(new Date(year, number, 0).getDate()).padStart(2, "0")}`,
     });
   };
+
+  const today = isoToday();
+  const presets = [
+    { label: "Toàn bộ (2026 – nay)", from: "2026-01-01", to: defaultRange.to },
+    { label: "Hôm nay", from: today, to: today },
+    { label: "7 ngày qua", from: isoDaysAgo(6), to: today },
+    { label: "30 ngày qua", from: isoDaysAgo(29), to: today },
+    { label: "Năm 2026", from: "2026-01-01", to: "2026-12-31" },
+  ];
 
   if (isLoading)
     return (
@@ -192,7 +251,7 @@ export function DashboardClient({ refreshKey }: { refreshKey: number }) {
         <p>
           {user
             ? "Tài khoản hiện tại không có quyền truy cập dữ liệu quản trị."
-            : "Đăng nhập bằng tài khoản quản trị để xem Dashboard."}
+            : "Đăng nhập bằng tài khoản quản trị để xem báo cáo."}
         </p>
         <Link href={user ? "/" : "/login"}>
           {user ? "Về cửa hàng" : "Đăng nhập"} <ArrowRight size={16} />
@@ -202,15 +261,35 @@ export function DashboardClient({ refreshKey }: { refreshKey: number }) {
 
   const overview = data?.overview;
   const charts = data?.charts;
+
   return (
-    <section className={styles.shell} aria-label="Báo cáo cửa hàng">
+    <section className={styles.shell} aria-label="Báo cáo kinh doanh">
       <div className={styles.main}>
         <div className={styles.intro}>
           <div>
             <h2>Báo cáo kinh doanh</h2>
-            <p>Chọn khoảng thời gian để xem doanh thu và đơn hàng.</p>
+            <p>
+              Số liệu đồng bộ trực tiếp từ cơ sở dữ liệu theo bộ lọc đang chọn.
+            </p>
+          </div>
+          <div className={styles.headerActions}>
+            <span className={styles.liveBadge}>
+              <span className={styles.liveDot} aria-hidden="true" />
+              {lastUpdated
+                ? `Cập nhật trực tiếp lúc ${lastUpdated}`
+                : "Đang kết nối dữ liệu..."}
+            </span>
+            <button
+              type="button"
+              className={styles.refreshBtn}
+              onClick={() => setRefresh((v) => v + 1)}
+            >
+              <RefreshCw size={14} />
+              <span>Làm mới</span>
+            </button>
           </div>
         </div>
+
         <form
           className={styles.filters}
           onSubmit={(e) => {
@@ -223,7 +302,25 @@ export function DashboardClient({ refreshKey }: { refreshKey: number }) {
           }}
         >
           <div className={styles.filterTitle}>
-            <SlidersHorizontal size={17} /> Bộ lọc
+            <SlidersHorizontal size={16} /> Bộ lọc nhanh & chi tiết
+          </div>
+          <div className={styles.presetBar}>
+            {presets.map((preset) => {
+              const active =
+                filters.from === preset.from && filters.to === preset.to;
+              return (
+                <button
+                  key={preset.label}
+                  type="button"
+                  className={`${styles.presetBtn} ${active ? styles.presetBtnActive : ""}`}
+                  onClick={() =>
+                    apply({ ...filters, from: preset.from, to: preset.to })
+                  }
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
           </div>
           <label>
             Từ ngày
@@ -298,7 +395,7 @@ export function DashboardClient({ refreshKey }: { refreshKey: number }) {
           <button
             type="button"
             className={styles.clear}
-            onClick={() => apply(initialFilters)}
+            onClick={() => apply(defaultRange)}
           >
             Xóa lọc
           </button>
@@ -308,12 +405,20 @@ export function DashboardClient({ refreshKey }: { refreshKey: number }) {
             </p>
           )}
         </form>
+
         <div className={styles.selection}>
-          <Activity size={14} /> Từ {filters.from.split("-").reverse().join("/")} đến {filters.to.split("-").reverse().join("/")}
+          <Activity size={14} /> Từ {filters.from.split("-").reverse().join("/")}{" "}
+          đến {filters.to.split("-").reverse().join("/")}
           {filters.utmSource && <span>Nguồn: {filters.utmSource}</span>}
-          {filters.nhomCombo && <span>{charts?.options.categories.find((c) => c.id === filters.nhomCombo)?.name ?? "Danh mục đã chọn"}</span>}
+          {filters.nhomCombo && (
+            <span>
+              {charts?.options.categories.find((c) => c.id === filters.nhomCombo)
+                ?.name ?? "Danh mục đã chọn"}
+            </span>
+          )}
           {filters.tinhThanh && <span>{filters.tinhThanh}</span>}
         </div>
+
         {error && (
           <div className={styles.error} role="alert">
             <strong>Không tải được số liệu</strong>
@@ -321,480 +426,531 @@ export function DashboardClient({ refreshKey }: { refreshKey: number }) {
             <button onClick={() => setRefresh((v) => v + 1)}>Thử lại</button>
           </div>
         )}
+
         {!data && !error && (
           <div className={styles.loading} aria-live="polite" aria-busy="true">
             Đang tổng hợp dữ liệu…
           </div>
         )}
+
         {overview && charts && options && (
           <>
             <section className={styles.metrics} aria-label="Chỉ số chính">
               <Metric
-                title="Giá trị đơn đã thu"
+                title="Doanh thu đã thu"
                 value={money(overview.doanhThu)}
-                note={`${count(overview.soDon)} đơn đủ điều kiện · gồm ship và thiết kế`}
+                note={`${count(overview.soDon)} đơn đã thanh toán · gồm phí giao và thiết kế`}
               />
               <Metric
-                title="Giá trị trung bình / đơn"
+                title="Giá trị trung bình mỗi đơn"
                 value={money(overview.aov)}
-                note="AOV = giá trị đã thu / số đơn trả tiền"
+                note="Tính trên tổng số đơn đã thanh toán"
               />
               <Metric
-                title="CR hoàn tất phễu"
+                title="Tỷ lệ hoàn tất đơn"
                 value={rate(overview.conversionRate)}
-                note={`${count(overview.convertingSessions)} phiên hoàn tất phễu / ${count(overview.sessions)} phiên`}
+                note={`${count(overview.convertingSessions)} phiên mua thành công / ${count(overview.sessions)} phiên`}
               />
               <Metric
-                title="Tỷ lệ bỏ giỏ"
+                title="Tỷ lệ bỏ giỏ hàng"
                 value={rate(overview.cartAbandonRate)}
-                note={`Theo ${count(overview.addToCartSessions)} phiên đã thêm giỏ`}
+                note={`Tính trên ${count(overview.addToCartSessions)} phiên đã thêm giỏ`}
               />
             </section>
-            {charts.orderDetails.total === 0 && (
+
+            <div className={styles.tabBar} role="tablist" aria-label="Nhóm báo cáo">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "overview"}
+                className={`${styles.tabBtn} ${activeTab === "overview" ? styles.tabBtnActive : ""}`}
+                onClick={() => setActiveTab("overview")}
+              >
+                <BarChart3 size={16} />
+                <span>Tổng quan & Doanh thu</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "products"}
+                className={`${styles.tabBtn} ${activeTab === "products" ? styles.tabBtnActive : ""}`}
+                onClick={() => setActiveTab("products")}
+              >
+                <Package size={16} />
+                <span>Sản phẩm & Gói Premium</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "marketing"}
+                className={`${styles.tabBtn} ${activeTab === "marketing" ? styles.tabBtnActive : ""}`}
+                onClick={() => setActiveTab("marketing")}
+              >
+                <TrendingUp size={16} />
+                <span>Tiếp thị & Chuyển đổi</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "security"}
+                className={`${styles.tabBtn} ${activeTab === "security" ? styles.tabBtnActive : ""}`}
+                onClick={() => setActiveTab("security")}
+              >
+                <ShieldAlert size={16} />
+                <span>
+                  An toàn vận hành
+                  {safety && safety.unresolved > 0 ? ` (${safety.unresolved})` : ""}
+                </span>
+              </button>
+            </div>
+
+            {charts.orderDetails.total === 0 && activeTab !== "security" && (
               <div className={styles.notice}>
-                Chưa có đơn phù hợp bộ lọc. Chỉ số không có mẫu số hiển thị “—”.
-                Phễu bên dưới vẫn theo khoảng ngày và nguồn truy cập.
+                Chưa có đơn hàng phù hợp bộ lọc hiện tại. Các chỉ số không có dữ
+                liệu sẽ hiển thị “—”.
               </div>
             )}
-            <div className={styles.grid}>
-              <Card
-                title="Nhịp kinh doanh theo tháng"
-                note="Bấm vào tháng để lọc toàn Dashboard. Giá trị tính theo ngày tạo đơn."
-                large
-              >
-                <DashboardChart
-                  label="Giá trị đơn và số đơn trả tiền theo tháng"
-                  option={options.seasonal}
-                  onSelect={(s) => selectMonth(s.name)}
-                />
-              </Card>
-              <Card
-                title="Trạng thái đơn hàng"
-                note="Tất cả đơn tạo trong kỳ, bao gồm chờ thanh toán và đã hủy."
-              >
-                <DashboardChart
-                  label="Phân bố trạng thái đơn"
-                  option={options.states}
-                />
-              </Card>
-              <Card
-                title="Nhóm quà được lựa chọn"
-                note="Số hộp thuộc dòng hàng phù hợp, chỉ tính đơn trả tiền. Bấm cột để lọc danh mục."
-              >
-                <DashboardChart
-                  label="Số hộp theo danh mục quà"
-                  option={options.combo}
-                  onSelect={(s) => {
-                    const c = charts.comboBreakdown[s.dataIndex];
-                    if (c) apply({ ...filters, nhomCombo: c.maDanhMuc });
-                  }}
-                />
-              </Card>
-              <Card
-                title="Điểm đến của quà tặng"
-                note="Bấm điểm để lọc tỉnh/thành; có thể kéo và phóng to bản đồ."
-              >
-                <DashboardChart
-                  label="Bản đồ số đơn theo tỉnh thành giao hàng"
-                  option={options.geo}
-                  height={330}
-                  onSelect={(s) => {
-                    if (charts.geoOrders.some((g) => g.name === s.name))
-                      apply({ ...filters, tinhThanh: s.name });
-                  }}
-                />
-                <p className={styles.footnote}>
-                  Một đơn có thể đến nhiều tỉnh, không cộng các điểm thành tổng
-                  đơn. Nền Natural Earth; vị trí là trung bình điểm giao, không
-                  hiển thị địa chỉ.
-                </p>
-              </Card>
-              <Card
-                title="Quà đã chạm đến người nhận?"
-                note="Tỷ lệ đơn có lượt quét hợp lệ / đơn đã kích hoạt QR."
-              >
-                <DashboardChart
-                  label="Đơn có và chưa có lượt quét QR hợp lệ"
-                  option={options.qr}
-                />
-                <div className={styles.inlineStats}>
-                  <span>
-                    <b>{rate(overview.qrScanRate)}</b> đơn có quét
-                  </span>
-                  <span>
-                    <b>{count(charts.qrReach.validScans)}</b> lượt hợp lệ
-                  </span>
-                  <span>
-                    <b>{count(charts.qrReach.suspiciousScans)}</b> nghi spam
-                  </span>
+
+            {activeTab === "overview" && (
+              <>
+                <div className={styles.grid}>
+                  <Card
+                    title="Nhịp kinh doanh theo tháng"
+                    note="Bấm vào cột tháng để lọc nhanh toàn bộ báo cáo."
+                    large
+                  >
+                    <DashboardChart
+                      label="Giá trị đơn và số đơn trả tiền theo tháng"
+                      option={options.seasonal}
+                      onSelect={(s) => selectMonth(s.name)}
+                    />
+                  </Card>
+                  <Card
+                    title="Trạng thái đơn hàng"
+                    note="Tất cả đơn tạo trong kỳ, bao gồm chờ thanh toán và đã hủy."
+                  >
+                    <DashboardChart
+                      label="Phân bố trạng thái đơn"
+                      option={options.states}
+                    />
+                  </Card>
+                  <Card
+                    title="Nhóm quà được lựa chọn"
+                    note="Số hộp của các đơn đã thanh toán. Bấm vào cột để lọc danh mục."
+                  >
+                    <DashboardChart
+                      label="Số hộp theo danh mục quà"
+                      option={options.combo}
+                      onSelect={(s) => {
+                        const c = charts.comboBreakdown[s.dataIndex];
+                        if (c) apply({ ...filters, nhomCombo: c.maDanhMuc });
+                      }}
+                    />
+                  </Card>
+                  <Card
+                    title="Bản đồ điểm đến giao hàng"
+                    note="Bấm vào điểm để lọc theo tỉnh/thành; có thể kéo và phóng to."
+                  >
+                    <DashboardChart
+                      label="Bản đồ số đơn theo tỉnh thành giao hàng"
+                      option={options.geo}
+                      height={310}
+                      onSelect={(s) => {
+                        if (charts.geoOrders.some((g) => g.name === s.name))
+                          apply({ ...filters, tinhThanh: s.name });
+                      }}
+                    />
+                  </Card>
+                  <Card
+                    title="Độ lan tỏa mã QR lời chúc"
+                    note="Tỷ lệ đơn có người nhận quét mã QR hợp lệ trên tổng đơn kích hoạt QR."
+                  >
+                    <DashboardChart
+                      label="Đơn có và chưa có lượt quét QR hợp lệ"
+                      option={options.qr}
+                    />
+                    <div className={styles.inlineStats}>
+                      <span>
+                        <b>{rate(overview.qrScanRate)}</b> đơn đã quét
+                      </span>
+                      <span>
+                        <b>{count(charts.qrReach.validScans)}</b> lượt hợp lệ
+                      </span>
+                      <span>
+                        <b>{count(charts.qrReach.suspiciousScans)}</b> nghi spam
+                      </span>
+                    </div>
+                  </Card>
                 </div>
-              </Card>
-            </div>
-            <Card
-              title="Sản phẩm & Premium Add-on"
-              note="Bấm danh mục ở trên để xem sản phẩm trong nhóm. Biểu đồ là 10 sản phẩm có số hộp cao nhất; bảng gồm tất cả sản phẩm đã bán phù hợp bộ lọc."
-            >
-              <div className={styles.productPanel}>
-                <DashboardChart
-                  label="Số hộp tiêu chuẩn và Premium theo sản phẩm"
-                  option={options.products}
-                  height={430}
-                />
-                <div className={styles.tableScroll}>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Sản phẩm</th>
-                        <th>Đơn</th>
-                        <th>Giá trị dòng</th>
-                        <th>Phí Premium</th>
-                        <th>Hộp Premium / tổng</th>
-                        <th>Tỷ lệ chọn</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {charts.productBreakdown.map((p) => (
-                        <tr key={p.maHopQua}>
-                          <td>
-                            {p.name}
-                            <small>#{p.maHopQua}</small>
-                          </td>
-                          <td>{count(p.orders)}</td>
-                          <td>{money(p.lineValue)}</td>
-                          <td>{money(p.designFees)}</td>
-                          <td>
-                            {count(p.premiumBoxes)} / {count(p.boxes)}
-                          </td>
-                          <td>{rate(p.premiumSelectionRate)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  {charts.productBreakdown.length === 0 && (
-                    <p className={styles.empty}>
-                      Chưa có sản phẩm đã bán phù hợp bộ lọc.
-                    </p>
-                  )}
+                <div className={styles.notice}>
+                  <span>CƠ CẤU THU & HỦY ĐƠN</span> Tiền hàng thuần:{" "}
+                  {money(overview.tienHangThuan)} · Phí giao hàng:{" "}
+                  {money(overview.phiVanChuyen)} · Phí thiết kế:{" "}
+                  {money(overview.phiThietKe)} · Hủy đơn:{" "}
+                  {count(overview.cancellations.automatic)} tự động,{" "}
+                  {count(overview.cancellations.customer)} khách tự hủy (
+                  {count(overview.cancellations.refundPendingOrders)} đơn chờ hoàn
+                  tiền).
                 </div>
-              </div>
-              <p className={styles.footnote}>
-                Tỷ lệ chọn = số hộp dùng thiết kế Premium / tổng số hộp đã bán
-                của sản phẩm, gồm hộp được miễn phụ phí. Giá trị dòng gồm phụ
-                phí, sau chiết khấu số lượng, trước voucher và ship; không cộng
-                thêm phí Premium lần nữa. Tên sản phẩm là tên hiện tại; giá trị
-                lấy từ dòng đơn lúc đặt.
-              </p>
-            </Card>
-            <div className={styles.sectionTitle} id="behavior">
-              <span>02</span>
-              <div>
-                <h2>Hành vi & nguồn khách</h2>
-                <p>{charts.behaviorScope}</p>
-              </div>
-            </div>
-            <div className={styles.grid}>
-              <Card
-                title="Từ lượt ghé thăm đến đơn mua"
-                note="Mỗi bước đếm phiên duy nhất đi đúng thứ tự; purchase phải có thanh toán hợp lệ."
-              >
-                <DashboardChart
-                  label="Phễu chuyển đổi theo phiên"
-                  option={options.funnel}
-                />
-                <div className={styles.screenReader}>
-                  {charts.utmFunnel
-                    .map((s) => `${eventLabels[s.eventType]}: ${s.sessions}`)
-                    .join("; ")}
-                </div>
-              </Card>
-              <Card
-                title="Nguồn nào tạo đơn mua?"
-                note="Quy gán theo UTM đầu phiên. Bấm nguồn để lọc; không suy diễn mọi lượt nhấp thành mua hàng."
-              >
-                <DashboardChart
-                  label="Đơn purchase hợp lệ theo nguồn truy cập"
-                  option={options.sources}
-                  onSelect={(s) => apply({ ...filters, utmSource: s.name })}
-                />
-              </Card>
-              <Card
-                title="Chi tiết chiến dịch"
-                note="UTM đầu phiên. CR có purchase = phiên có purchase hợp lệ / tổng phiên; có thể gồm phiên thiếu các bước tracking giữa. CR hoàn tất phễu ở đầu trang yêu cầu đủ năm bước theo thứ tự."
-                large
-              >
-                <div className={styles.tableScroll}>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Nguồn / chiến dịch</th>
-                        <th>Phiên</th>
-                        <th>Đơn mua</th>
-                        <th>CR có purchase</th>
-                        <th>Giá trị đơn</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {charts.attribution.map((a, i) => (
-                        <tr key={`${a.source}-${a.campaign}-${i}`}>
-                          <td>
-                            <button
-                              className={styles.tableLink}
-                              onClick={() =>
-                                apply({ ...filters, utmSource: a.source })
-                              }
-                            >
-                              {a.source}
-                            </button>
-                            <small>
-                              {a.medium ?? "—"} ·{" "}
-                              {a.campaign ?? "Không gắn chiến dịch"}
-                            </small>
-                          </td>
-                          <td>{count(a.sessions)}</td>
-                          <td>{count(a.orders)}</td>
-                          <td>{rate(a.conversionRate)}</td>
-                          <td>{money(a.paymentValue)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  {charts.attribution.length === 0 && (
-                    <p className={styles.empty}>
-                      Chưa có sự kiện trong khoảng đã chọn.
-                    </p>
-                  )}
-                </div>
-              </Card>
-              <Card
-                title="Thành viên Premium"
-                note="Theo ngày thanh toán và hạn thành viên; độc lập với bộ lọc danh mục, nguồn và tỉnh."
-              >
-                <div className={styles.membership}>
-                  <span>Thu từ gói thành viên</span>
-                  <strong>{money(overview.premium.paidValue)}</strong>
-                  <p>
-                    {count(overview.premium.paidTransactions)} giao dịch ·{" "}
-                    {count(overview.premium.renewals)} lượt gia hạn
-                  </p>
-                  <div>
-                    <b>{count(overview.premium.activeMembers)}</b> thành viên
-                    còn hạn đến cuối kỳ
+              </>
+            )}
+
+            {activeTab === "products" && (
+              <div className={styles.grid}>
+                <Card
+                  title="Hộp quà bán chạy & Thiết kế Premium"
+                  note="Top 10 hộp quà có số lượng cao nhất và chi tiết doanh thu từng mã sản phẩm."
+                  large
+                >
+                  <div className={styles.productPanel}>
+                    <DashboardChart
+                      label="Số hộp tiêu chuẩn và Premium theo sản phẩm"
+                      option={options.products}
+                      height={390}
+                    />
+                    <div className={styles.tableScroll}>
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>Sản phẩm</th>
+                            <th>Đơn</th>
+                            <th>Giá trị</th>
+                            <th>Phí Premium</th>
+                            <th>Hộp Premium</th>
+                            <th>Tỷ lệ chọn</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {charts.productBreakdown.map((p) => (
+                            <tr key={p.maHopQua}>
+                              <td>
+                                {p.name}
+                                <small>#{p.maHopQua}</small>
+                              </td>
+                              <td>{count(p.orders)}</td>
+                              <td>{money(p.lineValue)}</td>
+                              <td>{money(p.designFees)}</td>
+                              <td>
+                                {count(p.premiumBoxes)} / {count(p.boxes)}
+                              </td>
+                              <td>{rate(p.premiumSelectionRate)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                      {charts.productBreakdown.length === 0 && (
+                        <p className={styles.empty}>
+                          Chưa có sản phẩm bán ra phù hợp bộ lọc.
+                        </p>
+                      )}
+                    </div>
                   </div>
-                  <small>
-                    Khoản này được tách khỏi giá trị và AOV đơn quà.
-                  </small>
+                </Card>
+
+                <Card
+                  title="Gói thành viên Premium"
+                  note="Tính theo ngày thanh toán gói 30 ngày, tách riêng khỏi doanh thu đơn hộp quà."
+                >
+                  <div className={styles.membership}>
+                    <span>Tổng thu gói thành viên</span>
+                    <strong>{money(overview.premium.paidValue)}</strong>
+                    <p>
+                      {count(overview.premium.paidTransactions)} giao dịch ·{" "}
+                      {count(overview.premium.renewals)} lượt gia hạn
+                    </p>
+                    <div>
+                      <b>{count(overview.premium.activeMembers)}</b> thành viên
+                      đang còn hạn
+                    </div>
+                    <small>
+                      Khoản thu này không cộng vào giá trị trung bình của đơn quà.
+                    </small>
+                  </div>
+                </Card>
+              </div>
+            )}
+
+            {activeTab === "marketing" && (
+              <>
+                <div className={styles.grid}>
+                  <Card
+                    title="Phễu chuyển đổi khách hàng"
+                    note="Đếm số phiên duy nhất đi đúng trình tự từ lúc vào trang đến thanh toán thành công."
+                  >
+                    <DashboardChart
+                      label="Phễu chuyển đổi theo phiên"
+                      option={options.funnel}
+                    />
+                  </Card>
+                  <Card
+                    title="Nguồn tạo đơn hàng (UTM)"
+                    note="Quy gán theo nguồn truy cập đầu phiên. Bấm vào cột để lọc theo nguồn."
+                  >
+                    <DashboardChart
+                      label="Đơn thanh toán hợp lệ theo nguồn truy cập"
+                      option={options.sources}
+                      onSelect={(s) => apply({ ...filters, utmSource: s.name })}
+                    />
+                  </Card>
+                  <Card
+                    title="Hiệu quả từng chiến dịch"
+                    note="Bấm vào tên nguồn để lọc toàn bộ bảng báo cáo theo kênh tương ứng."
+                  >
+                    <div className={styles.tableScroll}>
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>Nguồn / Chiến dịch</th>
+                            <th>Phiên</th>
+                            <th>Đơn mua</th>
+                            <th>Tỷ lệ chốt</th>
+                            <th>Giá trị đơn</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {charts.attribution.map((a, i) => (
+                            <tr key={`${a.source}-${a.campaign}-${i}`}>
+                              <td>
+                                <button
+                                  type="button"
+                                  className={styles.tableLink}
+                                  onClick={() =>
+                                    apply({ ...filters, utmSource: a.source })
+                                  }
+                                >
+                                  {a.source}
+                                </button>
+                                <small>
+                                  {a.medium ?? "—"} ·{" "}
+                                  {a.campaign ?? "Chưa gắn chiến dịch"}
+                                </small>
+                              </td>
+                              <td>{count(a.sessions)}</td>
+                              <td>{count(a.orders)}</td>
+                              <td>{rate(a.conversionRate)}</td>
+                              <td>{money(a.paymentValue)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                      {charts.attribution.length === 0 && (
+                        <p className={styles.empty}>
+                          Chưa có sự kiện tiếp thị trong khoảng thời gian đã chọn.
+                        </p>
+                      )}
+                    </div>
+                  </Card>
                 </div>
-              </Card>
-            </div>
-            <Card
-              title="Xem từ tổng quan xuống từng đơn"
-              note="Bộ lọc danh mục/tỉnh chọn toàn bộ đơn phù hợp; các dòng hàng hiển thị theo danh mục đang lọc. Không trả thông tin người nhận."
-            >
-              <div className={styles.tableScroll}>
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Đơn hàng</th>
-                      <th>Trạng thái</th>
-                      <th>Nguồn</th>
-                      <th>Giá trị toàn đơn</th>
-                      <th>Dòng quà / điểm đến</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {charts.orderDetails.items.map((o) => (
-                      <tr key={o.id}>
-                        <td>
-                          <strong>{o.code}</strong>
-                          <small>
-                            {o.createdAt.replace("T", " ").slice(0, 16)}
-                          </small>
-                        </td>
-                        <td>
-                          <span
-                            className={
-                              o.paid ? styles.paidBadge : styles.statusBadge
-                            }
-                          >
-                            {statusLabels[o.status] ?? o.status}
+
+                <Card
+                  title="Tra cứu chi tiết từng đơn hàng"
+                  note="Xem danh sách hộp quà và điểm giao hàng của từng đơn khớp bộ lọc."
+                >
+                  <div className={styles.tableScroll}>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Mã đơn</th>
+                          <th>Trạng thái</th>
+                          <th>Nguồn</th>
+                          <th>Tổng giá trị</th>
+                          <th>Chi tiết quà & Điểm đến</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {charts.orderDetails.items.map((o) => (
+                          <tr key={o.id}>
+                            <td>
+                              <strong>{o.code}</strong>
+                              <small>
+                                {o.createdAt.replace("T", " ").slice(0, 16)}
+                              </small>
+                            </td>
+                            <td>
+                              <span
+                                className={
+                                  o.paid ? styles.paidBadge : styles.statusBadge
+                                }
+                              >
+                                {statusLabels[o.status] ?? o.status}
+                              </span>
+                            </td>
+                            <td>{o.source}</td>
+                            <td>
+                              {money(o.total)}
+                              <small>
+                                {o.paid ? "Đã tính doanh thu" : "Chưa tính doanh thu"}
+                              </small>
+                            </td>
+                            <td>
+                              <details>
+                                <summary>Xem {o.lines.length} dòng quà</summary>
+                                {o.lines.map((l, i) => (
+                                  <p key={i}>
+                                    {l.product} × {l.quantity} · {money(l.amount)}
+                                  </p>
+                                ))}
+                                <small>
+                                  {o.provinces.join(", ") || "Chưa có điểm giao"}
+                                </small>
+                              </details>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className={styles.pagination}>
+                    <span>
+                      {count(charts.orderDetails.total)} đơn phù hợp · Trang {page}
+                    </span>
+                    <div>
+                      <button
+                        type="button"
+                        disabled={page === 1}
+                        onClick={() => setPage((p) => p - 1)}
+                        aria-label="Trang trước"
+                      >
+                        <ChevronLeft size={17} />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={
+                          page * charts.orderDetails.limit >=
+                          charts.orderDetails.total
+                        }
+                        onClick={() => setPage((p) => p + 1)}
+                        aria-label="Trang sau"
+                      >
+                        <ChevronRight size={17} />
+                      </button>
+                    </div>
+                  </div>
+                </Card>
+              </>
+            )}
+
+            {activeTab === "security" && (
+              <>
+                <div className={styles.sectionTitle} style={{ marginTop: 4 }}>
+                  <div>
+                    <h2>Giám sát an toàn vận hành</h2>
+                    <p>
+                      Theo dõi cảnh báo bảo mật, lỗi thanh toán và các hành vi bất
+                      thường theo khoảng thời gian đang chọn.
+                    </p>
+                  </div>
+                  <select
+                    aria-label="Mức độ cảnh báo"
+                    value={severity}
+                    onChange={(e) => setSeverity(e.target.value)}
+                  >
+                    <option value="">Mọi mức độ</option>
+                    {Object.entries(SEVERITY_LABELS).map(([key, label]) => (
+                      <option key={key} value={key}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {safetyError && (
+                  <div className={styles.error} role="alert">
+                    {safetyError}
+                  </div>
+                )}
+                {!safety && !safetyError && (
+                  <div className={styles.loading}>Đang tải nhật ký an toàn…</div>
+                )}
+                {safety && (
+                  <>
+                    <div className={styles.safetyMetrics}>
+                      <Metric
+                        title="Cảnh báo chưa xử lý"
+                        value={count(safety.unresolved)}
+                        note="Theo mức độ đang lọc"
+                      />
+                      <Metric
+                        title="Lỗi chữ ký thanh toán"
+                        value={count(safety.hmacFailures)}
+                        note="Số lần sai chữ ký HMAC-SHA256"
+                      />
+                      <Metric
+                        title="Tỷ lệ thanh toán thất bại"
+                        value={rate(safety.paymentFailureRate)}
+                        note={`${safety.failedPayments} / ${safety.finalizedPayments} giao dịch đã có kết quả`}
+                      />
+                      <Metric
+                        title="Tổng đơn hủy"
+                        value={count(
+                          safety.cancellationTypes.automatic +
+                            safety.cancellationTypes.customer
+                        )}
+                        note={`${safety.cancellationTypes.automatic} tự động · ${safety.cancellationTypes.customer} khách tự hủy`}
+                      />
+                    </div>
+
+                    {safety.thongKeCanhBao.length > 0 && (
+                      <div className={styles.alertTypes}>
+                        {safety.thongKeCanhBao.map((a) => (
+                          <span key={a.name}>
+                            {a.name}
+                            <b>{a.value}</b>
                           </span>
-                        </td>
-                        <td>{o.source}</td>
-                        <td>
-                          {money(o.total)}
-                          <small>
-                            {o.paid
-                              ? "Đủ điều kiện đã thu"
-                              : "Không tính vào giá trị đã thu"}
-                          </small>
-                        </td>
-                        <td>
-                          <details>
-                            <summary>Xem {o.lines.length} dòng quà</summary>
-                            {o.lines.map((l, i) => (
-                              <p key={i}>
-                                {l.product} × {l.quantity} · {money(l.amount)}
-                              </p>
+                        ))}
+                      </div>
+                    )}
+
+                    <Card
+                      title="Nhật ký an toàn mới nhất"
+                      note="Hiển thị tối đa 30 cảnh báo gần nhất; đã ẩn IP và dữ liệu nhạy cảm."
+                    >
+                      <div className={styles.tableScroll}>
+                        <table>
+                          <thead>
+                            <tr>
+                              <th>Thời điểm</th>
+                              <th>Loại cảnh báo</th>
+                              <th>Mức độ</th>
+                              <th>Đường dẫn</th>
+                              <th>Trạng thái</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {safety.danhSachLogMoiNhat.map((a) => (
+                              <tr key={a.id}>
+                                <td>{a.occurredAt.replace("T", " ")}</td>
+                                <td>{a.type}</td>
+                                <td>
+                                  <span className={styles.statusBadge}>
+                                    {SEVERITY_LABELS[a.severity] ?? a.severity}
+                                  </span>
+                                </td>
+                                <td>{a.endpoint ?? "—"}</td>
+                                <td>{a.resolved ? "Đã xử lý" : "Chưa xử lý"}</td>
+                              </tr>
                             ))}
-                            <small>
-                              {o.provinces.join(", ") || "Chưa có điểm giao"}
-                            </small>
-                          </details>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className={styles.pagination}>
-                <span>
-                  {count(charts.orderDetails.total)} đơn phù hợp · Trang {page}
-                </span>
-                <div>
-                  <button
-                    disabled={page === 1}
-                    onClick={() => setPage((p) => p - 1)}
-                    aria-label="Trang trước"
-                  >
-                    <ChevronLeft size={17} />
-                  </button>
-                  <button
-                    disabled={
-                      page * charts.orderDetails.limit >=
-                      charts.orderDetails.total
-                    }
-                    onClick={() => setPage((p) => p + 1)}
-                    aria-label="Trang sau"
-                  >
-                    <ChevronRight size={17} />
-                  </button>
-                </div>
-              </div>
-            </Card>
-            <p className={styles.footnote}>
-              {overview.revenueBasis} Tiền hàng thuần:{" "}
-              {money(overview.tienHangThuan)}; ship:{" "}
-              {money(overview.phiVanChuyen)}; phí thiết kế:{" "}
-              {money(overview.phiThietKe)}.
-            </p>
-            <div className={styles.notice}>
-              <span>HỦY & CHỜ HOÀN</span>{" "}
-              {count(overview.cancellations.automatic)} đơn hủy tự động ·{" "}
-              {count(overview.cancellations.customer)} đơn khách tự hủy (theo
-              ngày hủy và bộ lọc). Có{" "}
-              {count(overview.cancellations.refundPendingOrders)} đơn tạo trong
-              kỳ có giao dịch chờ hoàn; các đơn này được loại khỏi giá trị đã
-              thu và AOV.
-            </div>
+                          </tbody>
+                        </table>
+                        {safety.danhSachLogMoiNhat.length === 0 && (
+                          <p className={styles.empty}>
+                            Không có cảnh báo nào trong khoảng thời gian này.
+                          </p>
+                        )}
+                      </div>
+                    </Card>
+                  </>
+                )}
+              </>
+            )}
           </>
         )}
-        <div className={styles.sectionTitle} id="operations">
-          <span>03</span>
-          <div>
-            <h2>An toàn vận hành</h2>
-            <p>
-              Áp dụng khoảng ngày; số cảnh báo theo mức độ đã chọn. Giao
-              dịch/hủy đơn được đếm độc lập với mức độ cảnh báo.
-            </p>
-          </div>
-          <select
-            aria-label="Mức độ cảnh báo"
-            value={severity}
-            onChange={(e) => setSeverity(e.target.value)}
-          >
-            <option value="">Mọi mức độ</option>
-            {["LOW", "MEDIUM", "HIGH", "CRITICAL"].map((v) => (
-              <option key={v}>{v}</option>
-            ))}
-          </select>
-        </div>
-        {safetyError && (
-          <div className={styles.error} role="alert">
-            {safetyError}
-          </div>
-        )}
-        {!safety && !safetyError && (
-          <div className={styles.loading}>Đang tải nhật ký an toàn…</div>
-        )}
-        {safety && (
-          <>
-            <div className={styles.safetyMetrics}>
-              <Metric
-                title="Cảnh báo chưa xử lý"
-                value={count(safety.unresolved)}
-                note="Theo mức độ đang chọn"
-              />
-              <Metric
-                title="Lỗi chữ ký HMAC"
-                value={count(safety.hmacFailures)}
-                note="Số cảnh báo ghi nhận, không phải tỷ lệ"
-              />
-              <Metric
-                title="Giao dịch thất bại"
-                value={rate(safety.paymentFailureRate)}
-                note={`${safety.failedPayments} / ${safety.finalizedPayments} lần đã có kết quả`}
-              />
-              <Metric
-                title="Hủy đơn"
-                value={count(
-                  safety.cancellationTypes.automatic +
-                    safety.cancellationTypes.customer,
-                )}
-                note={`${safety.cancellationTypes.automatic} tự động · ${safety.cancellationTypes.customer} khách tự hủy`}
-              />
-            </div>
-            <p className={styles.footnote}>{safety.hmacRateNote}</p>
-            <div className={styles.alertTypes}>
-              {safety.thongKeCanhBao.map((a) => (
-                <span key={a.name}>
-                  {a.name}
-                  <b>{a.value}</b>
-                </span>
-              ))}
-            </div>
-            <Card
-              title="Nhật ký mới nhất"
-              note="Tối đa 30 cảnh báo; đã loại nội dung chi tiết, IP và tham số nhạy cảm."
-            >
-              <div className={styles.tableScroll}>
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Thời điểm</th>
-                      <th>Loại cảnh báo</th>
-                      <th>Mức độ</th>
-                      <th>Đường dẫn</th>
-                      <th>Xử lý</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {safety.danhSachLogMoiNhat.map((a) => (
-                      <tr key={a.id}>
-                        <td>{a.occurredAt.replace("T", " ")}</td>
-                        <td>{a.type}</td>
-                        <td>
-                          <span className={styles.statusBadge}>
-                            {a.severity}
-                          </span>
-                        </td>
-                        <td>{a.endpoint ?? "—"}</td>
-                        <td>{a.resolved ? "Đã xử lý" : "Chưa xử lý"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                {safety.danhSachLogMoiNhat.length === 0 && (
-                  <p className={styles.empty}>Không có cảnh báo phù hợp.</p>
-                )}
-              </div>
-            </Card>
-          </>
-        )}
+
         <footer className={styles.footer}>
-          <span>QUÀ TẶNG VIỆT · BI DASHBOARD</span>
+          <span>QUÀ TẶNG VIỆT · BÁO CÁO QUẢN TRỊ</span>
           <span>
-            <ArrowDownLeft size={13} /> Chọn biểu đồ để khám phá · Dùng biểu
-            tượng lưu để xuất PNG
+            <ArrowDownLeft size={13} /> Bấm vào biểu đồ để lọc chéo · Dùng biểu
+            tượng lưu góc phải để tải ảnh PNG
           </span>
         </footer>
       </div>

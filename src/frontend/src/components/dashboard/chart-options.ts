@@ -2,12 +2,12 @@ import type { EChartsOption } from "echarts";
 import type { DashboardCharts } from "@/types/dashboard";
 
 const colors = [
-  "#1f4c52",
-  "#d49b46",
-  "#648c80",
-  "#668bb4",
-  "#b97e72",
-  "#7e79a4",
+  "#9b1c36",
+  "#c88a2e",
+  "#2f7d57",
+  "#475569",
+  "#d95d5d",
+  "#7c5cbf",
 ];
 export const count = (value: number) =>
   new Intl.NumberFormat("vi-VN").format(value);
@@ -219,8 +219,8 @@ export function chartOptions(
         roam: true,
         layoutCenter: ["50%", "50%"],
         layoutSize: "97%",
-        itemStyle: { areaColor: "#e7efec", borderColor: "#9ab1aa" },
-        emphasis: { itemStyle: { areaColor: "#dde9e4" } },
+        itemStyle: { areaColor: "#f7f1ee", borderColor: "#ccb7b2" },
+        emphasis: { itemStyle: { areaColor: "#f0e1dc" } },
       },
       series: [
         {
@@ -229,10 +229,10 @@ export function chartOptions(
           coordinateSystem: "geo",
           symbolSize: (v: number[]) => Math.min(36, 8 + Math.sqrt(v[2]) * 1.4),
           itemStyle: {
-            color: "#d3973f",
-            opacity: 0.85,
+            color: "#9b1c36",
+            opacity: 0.88,
             borderColor: "#fff",
-            borderWidth: 1,
+            borderWidth: 1.5,
           },
           tooltip: {
             formatter: (p: unknown) => {
@@ -264,14 +264,18 @@ export function chartOptions(
     },
     states: {
       ...base(`${filePrefix}-trang-thai`),
-      legend: { bottom: 0, type: "scroll" },
+      legend: { bottom: 0, type: "scroll", icon: "circle", itemWidth: 10, itemHeight: 10 },
       series: [
         {
           type: "pie",
           stillShowZeroSum: false,
-          radius: ["40%", "66%"],
-          center: ["50%", "43%"],
-          label: { formatter: "{b}: {c}" },
+          radius: ["44%", "70%"],
+          center: ["50%", "44%"],
+          avoidLabelOverlap: true,
+          label: { show: false },
+          emphasis: {
+            label: { show: true, fontSize: 12, fontWeight: "bold", formatter: "{b}\n{c} đơn" },
+          },
           data: data.orderStates.map((s) => ({
             name: statusLabels[s.name] ?? s.name,
             value: s.value,
