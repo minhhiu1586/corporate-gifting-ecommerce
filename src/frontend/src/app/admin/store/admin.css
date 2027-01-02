@@ -122,6 +122,8 @@
   .admin-columns,.admin-reviews {grid-template-columns:1fr}
 }
 @media(max-width:640px){
+  .qtv-admin .commerce .fields,.qtv-admin .commerce .order-search .fields {grid-template-columns:1fr}
+  .admin-suggest-menu {max-width:calc(100vw - 32px)}
   .admin-metrics {gap:10px}
   .admin-metrics a {padding:14px}
   .admin-metrics strong {font-size:24px}
@@ -131,5 +133,6 @@
   .order-line>div:nth-child(2) {grid-area:2/1/3/-1}
   .order-line>b {text-align:right}
   .admin-campaign,.admin-product {flex-wrap:wrap}
+  .admin-product strong {margin-left:0}
   .admin-quick-grid {grid-template-columns:1fr}
 }

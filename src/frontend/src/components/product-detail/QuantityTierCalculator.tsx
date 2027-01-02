@@ -1,12 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { StoreLink as Link } from "@/components/layout/StoreLink";
 import {
   AlertCircle,
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
+  CreditCard,
   Loader2,
   LogIn,
   Minus,
@@ -47,11 +49,13 @@ export function QuantityTierCalculator({
   tiers,
   onQuickAddToCart,
 }: QuantityTierCalculatorProps) {
+  const router = useRouter();
   const { user, isAuthenticated, isLoading: isAuthLoading } = useAuth();
 
   const [quantity, setQuantity] = useState<number>(1);
   const [quantityText, setQuantityText] = useState<string>("1");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [isBuyingNow, setIsBuyingNow] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<AddToCartFeedback | null>(null);
 
   const isOutOfStock = product.tonKho <= 0;
@@ -139,6 +143,48 @@ export function QuantityTierCalculator({
       }
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleBuyNow = async () => {
+    if (blocked || isSubmitting || isBuyingNow) {
+      return;
+    }
+
+    setFeedback(null);
+
+    if (!isAuthLoading && (!isAuthenticated || !user)) {
+      setFeedback({
+        kind: "auth_required",
+        message: "Vui lòng đăng nhập để đặt mua hộp quà ngay.",
+      });
+      return;
+    }
+
+    setIsBuyingNow(true);
+    try {
+      const res = await addCartItem({
+        maHopQua: product.maHopQua,
+        maThietKe: null,
+        soLuong: quantity,
+      });
+
+      dispatchCartUpdated(res.tongSoLuongGio);
+      onQuickAddToCart?.(product, quantity);
+      router.push("/checkout");
+    } catch (error: unknown) {
+      if (error instanceof ApiClientError && error.status === 401) {
+        setFeedback({
+          kind: "auth_required",
+          message: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập để tiếp tục.",
+        });
+      } else {
+        setFeedback({
+          kind: "error",
+          message: getFriendlyErrorMessage(error),
+        });
+      }
+      setIsBuyingNow(false);
     }
   };
 
@@ -291,54 +337,82 @@ export function QuantityTierCalculator({
         </div>
       </div>
 
-      {/* 2 nút CTA Desktop/Tablet */}
       <div className="space-y-2.5">
-        {product.choPhepCaNhanHoa ? (
-          blocked ? (
-            <Button type="button" size="lg" disabled className="w-full">
-              <Palette className="h-4 w-4" aria-hidden="true" />
-              <span>
-                {isOutOfStock ? "Tạm hết hàng" : "Vui lòng chỉnh lại số lượng"}
-              </span>
-            </Button>
-          ) : (
-            <Link
-              href={studioHref}
-              className={cn(
-                buttonVariants({ size: "lg", variant: "outline" }),
-                "w-full font-semibold text-primary"
-              )}
-            >
-              <Palette className="h-4 w-4" aria-hidden="true" />
-              <span>Thiết kế thiệp</span>
-            </Link>
-          )
-        ) : (
-          <div className="rounded-xl border border-border bg-page px-3.5 py-2.5 text-xs text-muted-foreground">
-            Hộp quà này không kèm thiệp.
-          </div>
-        )}
-
         <Button
           type="button"
           size="lg"
-          disabled={blocked || isSubmitting}
-          onClick={() => void handleAddToCart()}
+          disabled={blocked || isSubmitting || isBuyingNow}
+          onClick={() => void handleBuyNow()}
           className="w-full bg-primary font-semibold text-white"
         >
-          {isSubmitting ? (
+          {isBuyingNow ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           ) : (
-            <ShoppingCart className="h-4 w-4" aria-hidden="true" />
+            <CreditCard className="h-4 w-4" aria-hidden="true" />
           )}
           <span>
-            {isSubmitting
-              ? "Đang thêm vào giỏ hàng..."
+            {isBuyingNow
+              ? "Đang chuyển đến thanh toán..."
               : isOutOfStock
                 ? "Tạm hết hàng"
-                : "Thêm vào giỏ"}
+                : "Mua ngay"}
           </span>
         </Button>
+
+        <div
+          className={cn(
+            "grid gap-2.5",
+            product.choPhepCaNhanHoa ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"
+          )}
+        >
+          <Button
+            type="button"
+            size="lg"
+            variant="outline"
+            disabled={blocked || isSubmitting || isBuyingNow}
+            onClick={() => void handleAddToCart()}
+            className="w-full border-primary/35 font-semibold text-primary hover:bg-primary/5"
+          >
+            {isSubmitting ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <ShoppingCart className="h-4 w-4" aria-hidden="true" />
+            )}
+            <span>
+              {isSubmitting
+                ? "Đang thêm..."
+                : isOutOfStock
+                  ? "Tạm hết hàng"
+                  : "Thêm vào giỏ"}
+            </span>
+          </Button>
+
+          {product.choPhepCaNhanHoa ? (
+            blocked ? (
+              <Button type="button" size="lg" variant="outline" disabled className="w-full">
+                <Palette className="h-4 w-4" aria-hidden="true" />
+                <span>Thiết kế thiệp</span>
+              </Button>
+            ) : (
+              <Link
+                href={studioHref}
+                className={cn(
+                  buttonVariants({ size: "lg", variant: "outline" }),
+                  "w-full font-semibold text-ink hover:border-primary/40 hover:text-primary"
+                )}
+              >
+                <Palette className="h-4 w-4" aria-hidden="true" />
+                <span>Thiết kế thiệp</span>
+              </Link>
+            )
+          ) : null}
+        </div>
+
+        {!product.choPhepCaNhanHoa ? (
+          <div className="rounded-xl border border-border bg-page px-3.5 py-2.5 text-xs text-muted-foreground">
+            Hộp quà này không kèm thiệp.
+          </div>
+        ) : null}
 
         {/* Thông báo inline sau khi bấm Thêm vào giỏ hàng */}
         {feedback?.kind === "success" ? (
@@ -405,38 +479,56 @@ export function QuantityTierCalculator({
         ) : null}
       </div>
 
-      {/* Thanh CTA cố định dưới đáy trên Mobile (< 768px) */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 px-4 py-3 shadow-lg backdrop-blur md:hidden">
-        <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 px-3 py-2.5 shadow-lg backdrop-blur md:hidden">
+        <div className="mx-auto flex max-w-lg items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="text-[11px] font-medium text-muted-foreground">
               Tạm tính ({quantity} hộp)
             </p>
-            <p className="truncate font-mono text-base font-bold text-primary">
+            <p className="truncate font-mono text-sm font-bold text-primary">
               {formatVnd(pricing.subtotal)}
             </p>
           </div>
 
-          <Button
+          <div className="flex shrink-0 items-center gap-2">
+            <Button
               type="button"
               size="default"
-              disabled={blocked || isSubmitting}
+              variant="outline"
+              disabled={blocked || isSubmitting || isBuyingNow}
               onClick={() => void handleAddToCart()}
-              className="shrink-0 bg-primary text-white"
+              aria-label="Thêm vào giỏ"
+              className="border-primary/35 px-3 text-primary"
             >
               {isSubmitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : (
                 <ShoppingCart className="h-4 w-4" aria-hidden="true" />
               )}
+              <span className="hidden xs:inline">Giỏ</span>
+            </Button>
+
+            <Button
+              type="button"
+              size="default"
+              disabled={blocked || isSubmitting || isBuyingNow}
+              onClick={() => void handleBuyNow()}
+              className="bg-primary px-4 font-semibold text-white"
+            >
+              {isBuyingNow ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <CreditCard className="h-4 w-4" aria-hidden="true" />
+              )}
               <span>
                 {isOutOfStock
                   ? "Hết hàng"
-                  : isSubmitting
-                    ? "Đang thêm..."
-                    : "Thêm vào giỏ"}
+                  : isBuyingNow
+                    ? "Đang chuyển..."
+                    : "Mua ngay"}
               </span>
             </Button>
+          </div>
         </div>
       </div>
     </div>

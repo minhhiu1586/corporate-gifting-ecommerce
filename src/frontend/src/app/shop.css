@@ -125,7 +125,9 @@ main :is(input,select,textarea) {accent-color:var(--primary)}
   .shop-header .shop-search {min-width:100px}
 }
 @media(max-width:767px) {
-  .detail-grid {padding-bottom:76px}
+  html, body {overflow-x:clip}
+  .detail-grid {padding-bottom:88px}
+  .detail-purchase {padding:16px;overflow-wrap:anywhere}
   .shop-auth form input:not([type=checkbox],[type=radio]) {font-size:16px}
   .shop-nav {display:none}
   .shop-header>div:first-child {min-height:58px}
