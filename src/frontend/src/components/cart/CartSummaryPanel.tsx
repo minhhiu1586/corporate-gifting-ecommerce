@@ -1,15 +1,7 @@
 "use client";
 
-import type { FormEvent } from "react";
 import { StoreLink as Link } from "@/components/layout/StoreLink";
-import {
-  AlertCircle,
-  CheckCircle2,
-  Loader2,
-  Sparkles,
-  Tag,
-  X,
-} from "lucide-react";
+import { CheckCircle2, Sparkles } from "lucide-react";
 import { formatVnd, FREE_PREMIUM_THRESHOLD_VND } from "@/lib/catalog-utils";
 import { cn } from "@/lib/utils";
 import type { CartResponse, VoucherValidateResponse } from "@/types/cart";
@@ -30,14 +22,6 @@ interface CartSummaryPanelProps {
 
 export function CartSummaryPanel({
   cart,
-  voucherCodeInput,
-  onVoucherCodeInputChange,
-  appliedVoucherCode,
-  voucherResult,
-  voucherError,
-  isValidatingVoucher,
-  onApplyVoucher,
-  onRemoveVoucher,
   hasStockIssue,
   isMutatingCart,
 }: CartSummaryPanelProps) {
@@ -51,22 +35,10 @@ export function CartSummaryPanel({
     Math.round((merchandiseTotal / FREE_PREMIUM_THRESHOLD_VND) * 100)
   );
 
-  const voucherDiscount =
-    appliedVoucherCode && voucherResult?.hopLe
-      ? Math.max(0, voucherResult.soTienGiam)
-      : 0;
-  const estimatedPayable = Math.max(
-    0,
-    cart.tongTamTinhThanhToan - voucherDiscount
-  );
+  const estimatedPayable = Math.max(0, cart.tongTamTinhThanhToan);
 
   const canCheckout =
     cart.items.length > 0 && !hasStockIssue && !isMutatingCart;
-
-  const handleVoucherSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    void onApplyVoucher();
-  };
 
   return (
     <div className="rounded-[12px] border border-border bg-white shadow-[0_2px_12px_rgba(50,32,43,0.04)] lg:sticky lg:top-32">
@@ -126,89 +98,7 @@ export function CartSummaryPanel({
           </div>
         ) : null}
 
-        <div className="space-y-2">
-          <label
-            htmlFor="cart-voucher-input"
-            className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-          >
-            <Tag className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-            <span>Mã giảm giá</span>
-          </label>
-
-          <form onSubmit={handleVoucherSubmit} className="flex gap-2">
-            <input
-              id="cart-voucher-input"
-              type="text"
-              maxLength={30}
-              value={voucherCodeInput}
-              disabled={isValidatingVoucher || isMutatingCart}
-              onChange={(event) =>
-                onVoucherCodeInputChange(
-                  event.target.value.slice(0, 30).toUpperCase()
-                )
-              }
-              placeholder="Nhập mã giảm giá"
-              autoComplete="off"
-              className="h-10 min-w-0 flex-1 rounded-[8px] border border-border bg-white px-3 text-sm text-ink placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none disabled:opacity-50"
-            />
-            <button
-              type="submit"
-              disabled={
-                isValidatingVoucher ||
-                isMutatingCart ||
-                voucherCodeInput.trim().length === 0
-              }
-              className="h-10 shrink-0 rounded-[8px] border border-ink/20 bg-[#faf6f3] px-4 text-sm font-semibold text-ink transition hover:border-ink hover:bg-ink hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              {isValidatingVoucher ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              ) : (
-                "Áp dụng"
-              )}
-            </button>
-          </form>
-
-          {appliedVoucherCode && voucherResult?.hopLe ? (
-            <div className="flex items-start justify-between gap-2 rounded-[8px] border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
-              <div className="space-y-0.5">
-                <div className="flex items-center gap-1.5 font-semibold">
-                  <CheckCircle2
-                    className="h-3.5 w-3.5 shrink-0 text-emerald-600"
-                    aria-hidden="true"
-                  />
-                  <span className="font-mono font-bold">
-                    {appliedVoucherCode}
-                  </span>
-                </div>
-                <p className="text-emerald-800">{voucherResult.thongBao}</p>
-              </div>
-              <button
-                type="button"
-                onClick={onRemoveVoucher}
-                disabled={isValidatingVoucher || isMutatingCart}
-                className="inline-flex shrink-0 items-center gap-0.5 rounded-[6px] px-1.5 py-0.5 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100"
-              >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Gỡ</span>
-              </button>
-            </div>
-          ) : null}
-
-          {voucherError ? (
-            <div
-              role="alert"
-              className="flex items-start gap-2 rounded-[8px] border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800"
-            >
-              <AlertCircle
-                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-600"
-                aria-hidden="true"
-              />
-              <span>{voucherError}</span>
-            </div>
-          ) : null}
-        </div>
-
-        <div className="space-y-2.5 border-t border-border pt-4 text-sm">
+        <div className="space-y-2.5 text-sm">
           <div className="flex items-center justify-between gap-2">
             <span className="text-muted-foreground">
               Tạm tính ({cart.tongSoLuong.toLocaleString("vi-VN")} hộp)
@@ -243,15 +133,6 @@ export function CartSummaryPanel({
             </div>
           ) : null}
 
-          {voucherDiscount > 0 ? (
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-muted-foreground">Mã giảm giá</span>
-              <span className="font-mono font-semibold text-emerald-700">
-                -{formatVnd(voucherDiscount)}
-              </span>
-            </div>
-          ) : null}
-
           <div className="flex items-baseline justify-between gap-2 border-t border-border pt-3.5">
             <span className="text-sm font-bold text-ink">Tổng tạm tính</span>
             <span className="font-mono text-2xl font-bold text-primary">
@@ -260,7 +141,7 @@ export function CartSummaryPanel({
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Phí giao hàng sẽ được tính ở bước đặt hàng.
+            Mã giảm giá và phí giao hàng sẽ được áp dụng ở bước đặt hàng.
           </p>
         </div>
 
