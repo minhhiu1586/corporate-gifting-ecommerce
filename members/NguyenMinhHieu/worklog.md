@@ -361,3 +361,7 @@ Bổ sung 5 tài khoản trên local và 6 trên Azure. Mỗi nơi có 12 tài k
 ### UC-06 | Kiểm tra bản Azure ngày 02/01/2027
 
 Đã triển khai Frontend ecb88a3, kiểm tra biểu tượng, mô tả và sửa phân trang sitemap. Azure khớp 74/74 sản phẩm, local khớp 71/71. Đã kiểm tra ba vai trò và tám biểu đồ. Xem kết quả Lighthouse và kịch bản trong results. Còn kiểm tra toàn bộ luồng mua qua trình duyệt và đo lại hiệu năng.
+
+### UC-14 | Kiểm tra Backend ngày 02/01/2027
+
+Đạt 656 JUnit. Đối chiếu 79 thao tác Swagger và kiểm tra năm yêu cầu HTTP. Ghi các trường còn thiếu trong [biên bản Backend](../../results/backend-2027-01-02.md). Chưa gửi email hoặc chuyển tiền thật.
