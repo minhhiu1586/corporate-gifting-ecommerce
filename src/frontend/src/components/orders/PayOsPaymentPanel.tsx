@@ -35,7 +35,7 @@ interface PayOsPaymentPanelProps {
   onOrderUpdated: () => Promise<void>;
 }
 
-const POLL_INTERVAL_MS = 8000;
+const POLL_INTERVAL_MS = 4000;
 
 function isRenderableImageUrl(value: string): boolean {
   const trimmed = value.trim();
@@ -65,6 +65,7 @@ export function PayOsPaymentPanel({
 
   const autoStartedRef = useRef<boolean>(false);
   const expiredSyncedRef = useRef<boolean>(false);
+  const pollingInFlightRef = useRef<boolean>(false);
   const onOrderUpdatedRef = useRef(onOrderUpdated);
   useEffect(() => {
     onOrderUpdatedRef.current = onOrderUpdated;
@@ -156,18 +157,36 @@ export function PayOsPaymentPanel({
     return () => window.clearTimeout(timer);
   }, [isPending, order.ngayTao]);
 
-  // Auto-polling mỗi 8 giây khi đang mở QR và còn trong hạn 15 phút
   useEffect(() => {
     if (!isPending || !payOsData || isExpired) {
       return;
     }
 
+    let active = true;
     const pollId = setInterval(() => {
-      void onOrderUpdatedRef.current();
+      if (pollingInFlightRef.current) return;
+      pollingInFlightRef.current = true;
+      void (async () => {
+        try {
+          const paid = await checkPayOsPayment(order.soDonHang);
+          if (active && paid) {
+            await onOrderUpdatedRef.current();
+          }
+        } catch {
+          if (active) {
+            await onOrderUpdatedRef.current();
+          }
+        } finally {
+          pollingInFlightRef.current = false;
+        }
+      })();
     }, POLL_INTERVAL_MS);
 
-    return () => clearInterval(pollId);
-  }, [isPending, payOsData, isExpired]);
+    return () => {
+      active = false;
+      clearInterval(pollId);
+    };
+  }, [isPending, payOsData, isExpired, order.soDonHang]);
 
   const handleManualCheck = async () => {
     if (isCheckingStatus) return;
@@ -502,8 +521,11 @@ export function PayOsPaymentPanel({
                     </div>
                   </div>
 
-                  <p className="rounded-[8px] border border-emerald-200/80 bg-emerald-50/70 px-3.5 py-2 text-xs text-emerald-900">
-                    Đã chuyển khoản? Bấm kiểm tra để cập nhật đơn hàng.
+                  <p className="flex items-center gap-2 rounded-[8px] border border-emerald-200/80 bg-emerald-50/70 px-3.5 py-2 text-xs text-emerald-900">
+                    <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-emerald-700" aria-hidden="true" />
+                    <span>
+                      Hệ thống đang tự động kiểm tra giao dịch và sẽ xác nhận ngay khi bạn chuyển khoản thành công.
+                    </span>
                   </p>
 
                   <div className="flex flex-wrap items-center gap-2.5">
