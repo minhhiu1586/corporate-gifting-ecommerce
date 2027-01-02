@@ -2,6 +2,7 @@ import { track } from "@/lib/tracker";
 import { apiRequest } from "@/lib/api-client";
 import { dispatchCartUpdated } from "@/lib/cart-events";
 import type {
+  AvailableVoucherResponse,
   CartItemAddRequest,
   CartItemMutationResponse,
   CartItemUpdateRequest,
@@ -60,6 +61,20 @@ export async function deleteCartItem(id: number): Promise<DeleteResponse> {
 
   dispatchCartUpdated();
   return response.data;
+}
+
+export async function getAvailableVouchers(): Promise<
+  AvailableVoucherResponse[]
+> {
+  const response = await apiRequest<AvailableVoucherResponse[]>(
+    "/vouchers/available",
+    {
+      method: "GET",
+      includeAuth: true,
+    }
+  );
+
+  return response.data ?? [];
 }
 
 export async function validateVoucher(

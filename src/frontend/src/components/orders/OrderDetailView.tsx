@@ -3,6 +3,7 @@
 import { Activity } from "@/components/store/Activity";
 
 import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { StoreLink as Link } from "@/components/layout/StoreLink";
 import {
   AlertCircle,
@@ -15,6 +16,7 @@ import {
   Loader2,
   LogIn,
   RefreshCw,
+  RotateCcw,
 } from "lucide-react";
 import { CancelOrderModal } from "@/components/orders/CancelOrderModal";
 import { MyReviews } from "@/components/store/Reviews";
@@ -33,6 +35,7 @@ import {
   normalizeStatus,
 } from "@/lib/order-status";
 import { cn } from "@/lib/utils";
+import { addCartItem } from "@/services/cart-service";
 import {
   downloadOrderInvoicePdf,
   getOrderDetail,
@@ -45,6 +48,7 @@ interface OrderDetailViewProps {
 }
 
 export function OrderDetailView({ orderCode, autoPay }: OrderDetailViewProps) {
+  const router = useRouter();
   const { user, isAuthenticated, isLoading: isAuthLoading } = useAuth();
 
   const [order, setOrder] = useState<OrderDetailResponse | null>(null);
@@ -58,6 +62,7 @@ export function OrderDetailView({ orderCode, autoPay }: OrderDetailViewProps) {
   const [copiedCode, setCopiedCode] = useState<boolean>(false);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState<boolean>(false);
   const [invoiceError, setInvoiceError] = useState<string | null>(null);
+  const [isReordering, setIsReordering] = useState<boolean>(false);
   const [cancelModalOpen, setCancelModalOpen] = useState<boolean>(false);
 
   const fetchOrder = useCallback(
@@ -129,6 +134,32 @@ export function OrderDetailView({ orderCode, autoPay }: OrderDetailViewProps) {
       setInvoiceError(getFriendlyErrorMessage(error));
     } finally {
       setIsDownloadingPdf(false);
+    }
+  };
+
+  const handleReorder = async () => {
+    if (!order || isReordering || order.items.length === 0) return;
+    setIsReordering(true);
+    setInvoiceError(null);
+    let addedCount = 0;
+    let lastError: string | null = null;
+    for (const item of order.items) {
+      try {
+        await addCartItem({
+          maHopQua: item.maHopQua,
+          maThietKe: item.maThietKe,
+          soLuong: item.soLuong,
+        });
+        addedCount += 1;
+      } catch (error: unknown) {
+        lastError = getFriendlyErrorMessage(error);
+      }
+    }
+    setIsReordering(false);
+    if (addedCount > 0) {
+      router.push("/cart");
+    } else {
+      setInvoiceError(lastError ?? "Không thể thêm lại sản phẩm vào giỏ.");
     }
   };
 
@@ -319,6 +350,24 @@ export function OrderDetailView({ orderCode, autoPay }: OrderDetailViewProps) {
               />
               <span>Tải lại</span>
             </Button>
+
+            {order.items.length > 0 ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isReordering}
+                onClick={() => void handleReorder()}
+                className="border-primary/40 font-semibold text-primary hover:bg-primary/5"
+              >
+                {isReordering ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                )}
+                <span>{isReordering ? "Đang thêm..." : "Đặt lại đơn này"}</span>
+              </Button>
+            ) : null}
 
             {showInvoiceButton ? (
               <Button

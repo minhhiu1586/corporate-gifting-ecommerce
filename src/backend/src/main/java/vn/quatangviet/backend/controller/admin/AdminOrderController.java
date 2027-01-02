@@ -20,8 +20,10 @@ import vn.quatangviet.backend.model.dto.order.AdminOrderPageResult;
 import vn.quatangviet.backend.model.dto.order.AdminOrderStatusRequest;
 import vn.quatangviet.backend.model.dto.order.AdminOrderStatusResponse;
 import vn.quatangviet.backend.model.dto.order.AdminOrderSummaryResponse;
+import vn.quatangviet.backend.model.dto.order.OrderDetailResponse;
 import vn.quatangviet.backend.security.ClientIpResolver;
 import vn.quatangviet.backend.service.order.AdminOrderService;
+import vn.quatangviet.backend.service.order.OrderQueryService;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -39,12 +41,15 @@ import static vn.quatangviet.backend.model.dto.common.ApiResponse.ok;
 public class AdminOrderController {
 
     private final AdminOrderService adminOrderService;
+    private final OrderQueryService orderQueryService;
     private final ClientIpResolver clientIpResolver;
 
     public AdminOrderController(
             AdminOrderService adminOrderService,
+            OrderQueryService orderQueryService,
             ClientIpResolver clientIpResolver) {
         this.adminOrderService = adminOrderService;
+        this.orderQueryService = orderQueryService;
         this.clientIpResolver = clientIpResolver;
     }
 
@@ -62,6 +67,16 @@ public class AdminOrderController {
             @RequestParam(required = false, defaultValue = "12") Integer limit) {
         AdminOrderPageResult result = adminOrderService.listOrders(status, q, from, to, page, limit);
         return ok(Map.of("items", result.items()), result.meta());
+    }
+
+    @Operation(tags = "Quản trị", summary = "Xem chi tiết đơn hàng",
+        description = "Trả về đầy đủ danh sách hộp quà, địa chỉ giao hàng, thông tin thanh toán và lý do hủy của đơn hàng.")
+    @ApiResponse(responseCode = "200", description = "Tải chi tiết đơn hàng thành công", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "404", ref = "#/components/responses/NotFound")
+    @GetMapping("/{code}")
+    public vn.quatangviet.backend.model.dto.common.ApiResponse<OrderDetailResponse> getOrderDetail(
+            @PathVariable String code) {
+        return ok(orderQueryService.getAdminOrderDetail(code), "Tải chi tiết đơn hàng thành công");
     }
 
     @Operation(tags = "Quản trị", summary = "Cập nhật trạng thái xử lý đơn hàng",

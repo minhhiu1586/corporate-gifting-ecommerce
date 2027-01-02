@@ -61,7 +61,11 @@ import {
   getProvinces,
   getWardsByProvince,
 } from "@/services/address-service";
-import { getCart, validateVoucher } from "@/services/cart-service";
+import {
+  getAvailableVouchers,
+  getCart,
+  validateVoucher,
+} from "@/services/cart-service";
 import {
   createOrder,
   discardCheckoutDraft,
@@ -74,7 +78,11 @@ import type {
   ProvinceResponse,
   WardResponse,
 } from "@/types/address";
-import type { CartResponse, VoucherValidateResponse } from "@/types/cart";
+import type {
+  AvailableVoucherResponse,
+  CartResponse,
+  VoucherValidateResponse,
+} from "@/types/cart";
 import type { DraftResponse, ShippingQuoteResponse } from "@/types/order";
 
 export function CheckoutWorkspace() {
@@ -114,6 +122,9 @@ export function CheckoutWorkspace() {
   const [voucherError, setVoucherError] = useState<string | null>(null);
   const [isValidatingVoucher, setIsValidatingVoucher] =
     useState<boolean>(false);
+  const [availableVouchers, setAvailableVouchers] = useState<
+    AvailableVoucherResponse[]
+  >([]);
 
   const [invoiceEmail, setInvoiceEmail] = useState<string | null>(null);
   const emailHoaDon = invoiceEmail ?? user?.email ?? "";
@@ -217,18 +228,20 @@ export function CheckoutWorkspace() {
     setInitError(null);
     setDraftConflictMessage(null);
     try {
-      const [cartData, provinceList, addressList, draftData] =
+      const [cartData, provinceList, addressList, draftData, voucherList] =
         await Promise.all([
           getCart(),
           getProvinces(),
           getAddresses(),
           getCheckoutDraft(),
+          getAvailableVouchers().catch(() => [] as AvailableVoucherResponse[]),
         ]);
 
       setCart(cartData);
       setProvinces(provinceList);
       setAddresses(addressList);
       setDraft(draftData);
+      setAvailableVouchers(voucherList);
       setDraftVersion(draftData.phienBan ?? null);
       setShowDraftBanner(Boolean(draftData.coBanNhap));
 
@@ -1113,7 +1126,12 @@ export function CheckoutWorkspace() {
             voucherResult={voucherResult}
             voucherError={voucherError}
             isValidatingVoucher={isValidatingVoucher}
+            availableVouchers={availableVouchers}
             onApplyVoucher={() => runValidateVoucher(voucherCodeInput, true)}
+            onQuickApplyVoucher={async (code) => {
+              setVoucherCodeInput(code);
+              await runValidateVoucher(code, true);
+            }}
             onRemoveVoucher={() => {
               setAppliedVoucherCode(null);
               setVoucherResult(null);

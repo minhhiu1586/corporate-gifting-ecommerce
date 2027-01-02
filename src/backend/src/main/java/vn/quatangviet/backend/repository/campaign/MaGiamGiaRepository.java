@@ -30,6 +30,15 @@ public interface MaGiamGiaRepository extends JpaRepository<MaGiamGia, Long> {
             """)
     List<MaGiamGia> findAvailableForCampaign(@Param("campaignId") Long campaignId, @Param("now") LocalDateTime now);
 
+    @Query("""
+            SELECT v FROM MaGiamGia v
+            WHERE v.trangThai = true
+              AND v.ngayBatDau <= :now AND v.ngayHetHan > :now
+              AND v.soLuotDaDung < v.soLuotToiDa
+            ORDER BY v.donToiThieu ASC, v.ngayHetHan ASC
+            """)
+    List<MaGiamGia> findAvailable(@Param("now") LocalDateTime now);
+
     @Modifying
     @Query("UPDATE MaGiamGia v SET v.soLuotDaDung = v.soLuotDaDung + 1 WHERE v.maVoucher = :id AND v.soLuotDaDung < v.soLuotToiDa")
     int incrementUsageIfAvailable(@Param("id") Long id);

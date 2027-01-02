@@ -57,3 +57,14 @@ export interface VoucherValidateResponse {
   soTienGiam: number;
   thongBao: string;
 }
+
+export interface AvailableVoucherResponse {
+  maCode: string;
+  moTa: string | null;
+  loaiGiam: string;
+  giaTriGiam: number;
+  giamToiDa: number | null;
+  donToiThieu: number;
+  ngayHetHan: string;
+  soLuotConLai: number;
+}

@@ -18,7 +18,11 @@ import {
   type AllocationSummary,
 } from "@/lib/checkout-utils";
 import { cn } from "@/lib/utils";
-import type { CartResponse, VoucherValidateResponse } from "@/types/cart";
+import type {
+  AvailableVoucherResponse,
+  CartResponse,
+  VoucherValidateResponse,
+} from "@/types/cart";
 import type { ShippingQuoteResponse } from "@/types/order";
 
 interface CheckoutSummaryPanelProps {
@@ -30,7 +34,9 @@ interface CheckoutSummaryPanelProps {
   voucherResult: VoucherValidateResponse | null;
   voucherError: string | null;
   isValidatingVoucher: boolean;
+  availableVouchers: AvailableVoucherResponse[];
   onApplyVoucher: () => Promise<void>;
+  onQuickApplyVoucher: (code: string) => Promise<void>;
   onRemoveVoucher: () => void;
   xuatHoaDonVat: boolean;
   onXuatHoaDonVatChange: (checked: boolean) => void;
@@ -60,7 +66,9 @@ export function CheckoutSummaryPanel({
   voucherResult,
   voucherError,
   isValidatingVoucher,
+  availableVouchers,
   onApplyVoucher,
+  onQuickApplyVoucher,
   onRemoveVoucher,
   xuatHoaDonVat,
   onXuatHoaDonVatChange,
@@ -84,6 +92,7 @@ export function CheckoutSummaryPanel({
     appliedVoucherCode && voucherResult?.hopLe
       ? Math.max(0, voucherResult.soTienGiam)
       : 0;
+  const merchandiseTotal = Math.max(0, cart.tamTinh - cart.giamTheoSoLuong);
   const hasValidQuote =
     Boolean(shippingQuote) && !shippingStale && !isQuotingShipping;
   const shippingFee = hasValidQuote ? shippingQuote?.tongPhiShip ?? 0 : 0;
@@ -218,6 +227,84 @@ export function CheckoutSummaryPanel({
             <p role="alert" className="text-xs font-medium text-red-700">
               {voucherError}
             </p>
+          ) : null}
+
+          {availableVouchers.length > 0 ? (
+            <div className="space-y-1.5 pt-1">
+              <p className="text-[11px] font-medium text-muted-foreground">
+                Chọn nhanh mã đang có hiệu lực:
+              </p>
+              <div className="max-h-44 space-y-1.5 overflow-y-auto pr-0.5">
+                {availableVouchers.map((voucher) => {
+                  const isApplied =
+                    appliedVoucherCode?.toUpperCase() ===
+                    voucher.maCode.toUpperCase();
+                  const shortfall = Math.max(
+                    0,
+                    voucher.donToiThieu - merchandiseTotal
+                  );
+                  const eligible = shortfall === 0;
+                  const discountLabel =
+                    voucher.loaiGiam.toUpperCase() === "PERCENT"
+                      ? `Giảm ${voucher.giaTriGiam}%${voucher.giamToiDa ? ` (tối đa ${formatVnd(voucher.giamToiDa)})` : ""}`
+                      : `Giảm ${formatVnd(voucher.giaTriGiam)}`;
+
+                  return (
+                    <div
+                      key={voucher.maCode}
+                      className={cn(
+                        "flex items-center justify-between gap-2 rounded-[8px] border px-2.5 py-2 text-xs transition",
+                        isApplied
+                          ? "border-emerald-300 bg-emerald-50/70"
+                          : "border-border bg-[#faf6f3]/60"
+                      )}
+                    >
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-mono font-bold text-ink">
+                            {voucher.maCode}
+                          </span>
+                          <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                            {discountLabel}
+                          </span>
+                        </div>
+                        <p className="truncate text-[11px] text-muted-foreground">
+                          {voucher.donToiThieu > 0
+                            ? `Đơn từ ${formatVnd(voucher.donToiThieu)}`
+                            : "Áp dụng mọi đơn hàng"}
+                          {voucher.moTa ? ` · ${voucher.moTa}` : ""}
+                        </p>
+                        {!eligible ? (
+                          <p className="text-[10px] font-medium text-amber-700">
+                            Cần thêm {formatVnd(shortfall)} tiền hàng
+                          </p>
+                        ) : null}
+                      </div>
+                      <button
+                        type="button"
+                        disabled={
+                          isApplied ||
+                          !eligible ||
+                          isValidatingVoucher ||
+                          isSubmittingOrder
+                        }
+                        onClick={() => void onQuickApplyVoucher(voucher.maCode)}
+                        className={cn(
+                          "h-7 shrink-0 rounded-[6px] px-2.5 text-[11px] font-semibold transition",
+                          isApplied
+                            ? "border border-emerald-300 bg-emerald-100 text-emerald-800"
+                            : eligible
+                              ? "bg-primary text-white hover:opacity-95 disabled:opacity-50"
+                              : "border border-border bg-white text-muted-foreground opacity-60"
+                        )}
+                      >
+                        {isApplied ? "Đang dùng" : "Áp dụng"}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           ) : null}
         </div>
 

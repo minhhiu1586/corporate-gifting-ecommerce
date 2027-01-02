@@ -6,6 +6,7 @@ import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.exception.ErrorCode;
 import vn.quatangviet.backend.model.dto.marketing.AdminVoucherCreateRequest;
 import vn.quatangviet.backend.model.dto.marketing.AdminVoucherResponse;
+import vn.quatangviet.backend.model.dto.marketing.AvailableVoucherResponse;
 import vn.quatangviet.backend.model.dto.marketing.VoucherValidateResponse;
 import vn.quatangviet.backend.model.dto.order.CartResponse;
 import vn.quatangviet.backend.model.entity.ChienDichMua;
@@ -20,6 +21,7 @@ import vn.quatangviet.backend.service.common.Vnd;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -43,6 +45,22 @@ public class VoucherService {
         this.campaigns = campaigns;
         this.users = users;
         this.auditService = auditService;
+    }
+
+    @Transactional(readOnly = true)
+    public List<AvailableVoucherResponse> listAvailableVouchers() {
+        return vouchers.findAvailable(LocalDateTime.now()).stream()
+                .map(v -> new AvailableVoucherResponse(
+                        v.getMaCode(),
+                        v.getMoTa(),
+                        v.getLoaiGiam(),
+                        v.getGiaTriGiam(),
+                        v.getGiamToiDa(),
+                        v.getDonToiThieu(),
+                        v.getNgayHetHan(),
+                        Math.max(0, v.getSoLuotToiDa() - v.getSoLuotDaDung())
+                ))
+                .toList();
     }
 
     @Transactional(readOnly = true)

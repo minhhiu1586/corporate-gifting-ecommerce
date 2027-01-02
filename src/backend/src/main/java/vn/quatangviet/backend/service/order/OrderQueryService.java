@@ -88,6 +88,16 @@ public class OrderQueryService {
 
     public OrderDetailResponse getOrderDetail(Long userId, String orderCode) {
         DonHang order = orderAccess.loadOwnedOrder(userId, orderCode);
+        return toOrderDetailResponse(order);
+    }
+
+    public OrderDetailResponse getAdminOrderDetail(String orderCode) {
+        DonHang order = orders.findBySoDonHang(orderCode.trim().toUpperCase(Locale.ROOT))
+                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
+        return toOrderDetailResponse(order);
+    }
+
+    private OrderDetailResponse toOrderDetailResponse(DonHang order) {
         return new OrderDetailResponse(
                 order.getMaDonHang(),
                 order.getSoDonHang(),
