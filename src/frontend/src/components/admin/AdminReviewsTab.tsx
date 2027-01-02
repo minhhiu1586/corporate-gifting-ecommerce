@@ -1,5 +1,7 @@
 "use client";
 
+import { scheduleLoad } from "@/lib/schedule-load";
+
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   AlertCircle,
@@ -126,7 +128,7 @@ export function AdminReviewsTab({ refreshKey }: AdminReviewsTabProps) {
   );
 
   useEffect(() => {
-    void loadReviews(filter, page);
+    return scheduleLoad(() => loadReviews(filter, page));
   }, [loadReviews, filter, page, refreshKey]);
 
   useEffect(() => {

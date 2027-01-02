@@ -1,5 +1,7 @@
 "use client";
 
+import { scheduleLoad } from "@/lib/schedule-load";
+
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   AlertCircle,
@@ -97,11 +99,11 @@ export function AdminProductsTab({ refreshKey }: AdminProductsTabProps) {
   }, []);
 
   useEffect(() => {
-    void loadCategories();
+    return scheduleLoad(() => loadCategories());
   }, [loadCategories, refreshKey]);
 
   useEffect(() => {
-    void loadProducts(appliedFilters);
+    return scheduleLoad(() => loadProducts(appliedFilters));
   }, [loadProducts, appliedFilters, refreshKey]);
 
   const handleApplyFilters = (event: FormEvent<HTMLFormElement>) => {

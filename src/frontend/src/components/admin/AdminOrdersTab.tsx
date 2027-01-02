@@ -1,5 +1,7 @@
 "use client";
 
+import { scheduleLoad } from "@/lib/schedule-load";
+
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   AlertCircle,
@@ -119,10 +121,13 @@ function formatActionError(error: unknown): string {
   return getFriendlyErrorMessage(error);
 }
 
-export function AdminOrdersTab({
+export function AdminOrdersTab(props: AdminOrdersTabProps) {
+  return <AdminOrdersTabBody key={props.filterRequestKey} {...props} />;
+}
+
+function AdminOrdersTabBody({
   refreshKey,
   initialStatus,
-  filterRequestKey,
   onOrderStatusChanged,
 }: AdminOrdersTabProps) {
   const [draftQuery, setDraftQuery] = useState<string>("");
@@ -161,25 +166,6 @@ export function AdminOrdersTab({
     message: string;
   } | null>(null);
 
-  useEffect(() => {
-    if (filterRequestKey === 0) return;
-
-    setDraftQuery("");
-    setDraftStatus(initialStatus);
-    setDraftFrom("");
-    setDraftTo("");
-    setFilterValidationError(null);
-    setConfirmingOrderCode(null);
-    setAppliedFilters((prev) => ({
-      q: "",
-      status: initialStatus,
-      from: "",
-      to: "",
-      page: 1,
-      nonce: prev.nonce + 1,
-    }));
-  }, [initialStatus, filterRequestKey]);
-
   const fetchOrders = useCallback(async (filters: AppliedOrderFilters) => {
     setIsLoading(true);
     setLoadError(null);
@@ -204,7 +190,7 @@ export function AdminOrdersTab({
   }, []);
 
   useEffect(() => {
-    void fetchOrders(appliedFilters);
+    return scheduleLoad(() => fetchOrders(appliedFilters));
   }, [fetchOrders, appliedFilters, refreshKey]);
 
   const handleApplyFilters = (event: FormEvent<HTMLFormElement>) => {

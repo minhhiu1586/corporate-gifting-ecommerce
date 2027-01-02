@@ -32,7 +32,11 @@ interface LightboxState {
 
 const REVIEWS_PAGE_LIMIT = 6;
 
-export function ProductReviewsSection({
+export function ProductReviewsSection(props: ProductReviewsSectionProps) {
+  return <ProductReviewsSectionBody key={props.productSlug} {...props} />;
+}
+
+function ProductReviewsSectionBody({
   productSlug,
 }: ProductReviewsSectionProps) {
   const [page, setPage] = useState<number>(1);
@@ -41,10 +45,6 @@ export function ProductReviewsSection({
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
-
-  useEffect(() => {
-    setPage(1);
-  }, [productSlug]);
 
   const loadReviews = useCallback(
     async (targetPage: number) => {
