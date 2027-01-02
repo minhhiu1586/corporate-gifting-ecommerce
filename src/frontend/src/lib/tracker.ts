@@ -32,24 +32,38 @@ export function waitForPayment(id:number) {
   } catch {}
 }
 
-function initialSource() {
+function readUrlSource() {
   const params = new URLSearchParams(location.search);
   const read = (key: string, size: number) => {
     const value = params.get(key)?.trim();
     return value && value.length <= size && /^[\p{L}\p{N} ._-]+$/u.test(value) ? value : undefined;
   };
+  const utmSource = read("utm_source", 50)?.toLowerCase();
+  const utmMedium = read("utm_medium", 50)?.toLowerCase();
+  const utmCampaign = read("utm_campaign", 80);
+  if (!utmSource && !utmMedium && !utmCampaign) return null;
   return {
-    utm_source: read("utm_source", 50)?.toLowerCase() ?? "direct",
-    utm_medium: read("utm_medium", 50)?.toLowerCase(),
-    utm_campaign: read("utm_campaign", 80)
+    utm_source: utmSource ?? "direct",
+    utm_medium: utmMedium,
+    utm_campaign: utmCampaign
   };
+}
+
+function initialSource() {
+  return readUrlSource() ?? { utm_source: "direct" };
 }
 
 export function track(action: Action, id?: number) {
   try {
     const time = Date.now();
     const stale = time-Number(sessionStorage.getItem(lastKey))>idleMs;
-    if(stale || !sessionStorage.getItem(sessionKey)) {
+    const urlSource = readUrlSource();
+    const savedSource = JSON.parse(sessionStorage.getItem(sourceKey) || "{}");
+    const campaignChanged =
+      urlSource !== null &&
+      (urlSource.utm_source !== savedSource.utm_source ||
+        (urlSource.utm_campaign ?? "") !== (savedSource.utm_campaign ?? ""));
+    if(stale || !sessionStorage.getItem(sessionKey) || campaignChanged) {
       sessionStorage.setItem(sessionKey,crypto.randomUUID());
       sessionStorage.setItem(sourceKey,JSON.stringify(initialSource()));
     }
