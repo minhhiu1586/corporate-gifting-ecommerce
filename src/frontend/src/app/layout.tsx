@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { Be_Vietnam_Pro, Inter, Merriweather } from "next/font/google";
 import type { ReactNode } from "react";
 import { AppProviders } from "@/components/AppProviders";
-import { DEFAULT_SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
+import { DEFAULT_SITE_DESCRIPTION, HOME_TITLE, SITE_NAME, SITE_URL } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 import "./shop.css";
@@ -35,7 +35,7 @@ const merriweather = Merriweather({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Quà Tặng Việt - Quà tặng doanh nghiệp",
+    default: HOME_TITLE,
     template: "%s | Quà Tặng Việt",
   },
   description: DEFAULT_SITE_DESCRIPTION,
@@ -53,13 +53,13 @@ export const metadata: Metadata = {
     type: "website",
     locale: "vi_VN",
     siteName: SITE_NAME,
-    title: "Quà Tặng Việt - Quà tặng doanh nghiệp",
+    title: HOME_TITLE,
     description: DEFAULT_SITE_DESCRIPTION,
     url: SITE_URL,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Quà Tặng Việt - Quà tặng doanh nghiệp",
+    title: HOME_TITLE,
     description: DEFAULT_SITE_DESCRIPTION,
   },
   robots: {

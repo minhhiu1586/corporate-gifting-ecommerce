@@ -347,3 +347,7 @@ Sửa cách cập nhật hàm chọn vị trí và xóa gợi ý cũ khi nhập 
 ### UC-08 | Sửa các lỗi React Hooks còn lại
 
 Đã sửa 12 lỗi trong quản trị, lịch nhắc và đánh giá. Chặn lưu nếu tải chi tiết sản phẩm thất bại. ESLint trên src/frontend/src không còn lỗi, TypeScript đạt, 24 kiểm thử Frontend và 204 kiểm thử Backend liên quan mua hàng đều đạt. Đã mở lịch nhắc cục bộ bằng dữ liệu giả lập và kiểm tra các trang mua hàng trên Azure ở chế độ chỉ đọc. Chưa đặt đơn qua trình duyệt hoặc thanh toán thật.
+
+### UC-06 | Biểu tượng và lời giới thiệu cửa hàng
+
+Thay biểu tượng Next.js bằng hộp quà đỏ ở sáu kích thước. Dùng chung tiêu đề và mô tả cho trang chủ và bản xem trước liên kết. Đã kiểm tra favicon, Open Graph, TypeScript và ESLint cục bộ.
