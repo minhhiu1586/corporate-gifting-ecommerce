@@ -204,7 +204,7 @@ Khi triển khai, cấp các biến trong [.env.example](.env.example) qua môi 
 | Nhóm tài liệu | Liên kết | Nội dung chính |
 | :--- | :--- | :--- |
 | **Đặc tả yêu cầu** | [danh-sach-yeu-cau.xlsx](docs/specs/danh-sach-yeu-cau.xlsx) | 33 yêu cầu, 9 tác nhân, 23 mã Use Case (UC-15 ngoài phạm vi) và 11 bảng đặc tả Cockburn 12 trường |
-| **Hợp đồng API** | [danh-sach-api.xlsx](docs/specs/danh-sach-api.xlsx) | Hợp đồng 76 mã API (`/api/v1`) đồng bộ giữa Frontend và Backend |
+| **Hợp đồng API** | [danh-sach-api.xlsx](docs/specs/danh-sach-api.xlsx) | Hợp đồng 78 mã API (`/api/v1`) đồng bộ giữa Frontend và Backend |
 | **Tài liệu thiết kế** | [01-overview-brd-stories.md](docs/specs/01-overview-brd-stories.md), [02-usecase-srs.md](docs/specs/02-usecase-srs.md), [03-erd-api-spec.md](docs/specs/03-erd-api-spec.md), [04-ui-ux-wireframe.md](docs/specs/04-ui-ux-wireframe.md) | Phân tích nghiệp vụ, SRS, thiết kế cơ sở dữ liệu và khung giao diện |
 | **Kiểm thử phần mềm** | [ke-hoach-kiem-thu.md](tests/ke-hoach-kiem-thu.md), [danh-sach-test-case.xlsx](tests/danh-sach-test-case.xlsx) | Kế hoạch kiểm thử IEEE 829, 76 ca kiểm thử và hướng dẫn kiểm thử bằng F12 DevTools |
 | **Quản lý nhóm** | [phan-cong.md](docs/phan-cong.md), [tien-do.csv](docs/tien-do.csv), [CONTRIBUTING.md](CONTRIBUTING.md) | Phân công theo module, bảng tiến độ và quy ước Git |

@@ -369,3 +369,5 @@ Bổ sung 5 tài khoản trên local và 6 trên Azure. Mỗi nơi có 12 tài k
 ### UC-18 | Email cửa hàng
 
 Thư nhắc sự kiện, giỏ hàng và Premium dùng quatangviet.tech, giữ UTM. Hóa đơn và thiệp dùng chung bố cục. Đạt 658 JUnit, sau khi đổi phông chữ đã chạy lại 22 ca liên quan. Kiểm tra mẫu ở 360 và 640 px trên Chrome. Chưa gửi thư mới qua Brevo.
+
+Đã cập nhật hợp đồng 78 mã, kiểm tra đủ 79 thao tác và đối chiếu PayOS từ Azure. Dọn các gói triển khai và log tạm. Bản đóng gói mới đạt 658 JUnit.
