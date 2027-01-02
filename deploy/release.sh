@@ -4,7 +4,9 @@ test -s .env
 compose=(bash compose.sh)
 "${compose[@]}" config -q
 sudo -n docker volume inspect qtv-demo_mysql >/dev/null
-"${compose[@]}" build frontend
+if [[ "${SKIP_FRONTEND_BUILD:-0}" != "1" ]]; then
+  "${compose[@]}" build frontend
+fi
 bash backup.sh
 "${compose[@]}" up -d --force-recreate --no-deps backend frontend web
 site=$(sed -n 's/^SITE=//p' .env)

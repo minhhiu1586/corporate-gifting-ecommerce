@@ -43,6 +43,7 @@ services:
       APP_PAYOS_RETURNURL: https://${SITE}/
       APP_PAYOS_CANCELURL: https://${SITE}/
   frontend:
+    image: qtv-demo-frontend:latest
     build:
       context: ./src/frontend
       args:

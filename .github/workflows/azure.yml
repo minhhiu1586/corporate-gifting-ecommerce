@@ -56,7 +56,7 @@ jobs:
       - run: bash deploy/package.sh
       - name: Kiểm tra Compose và build Next.js
         env:
-          SITE: example.org
+          SITE: quatangviet.tech
           DB_PASS: placeholder
           ROOT_PASS: placeholder
           JWT_SECRET: placeholder
@@ -67,13 +67,16 @@ jobs:
           for script in compose.sh release.sh backup.sh check-restore.sh; do
             bash -n "$script"
           done
-          docker compose config -q
-          docker compose build frontend
+          docker compose -p qtv-demo config -q
+          docker compose -p qtv-demo build frontend
+          docker save qtv-demo-frontend:latest | gzip -1 > ../qtv-frontend-image.tar.gz
       - uses: actions/upload-artifact@v4
         if: (github.event_name == 'push' && github.ref == 'refs/heads/develop') || github.event_name == 'workflow_dispatch'
         with:
           name: qtv-release
-          path: qtv-release.tar.gz
+          path: |
+            qtv-release.tar.gz
+            qtv-frontend-image.tar.gz
           retention-days: 3
   deploy:
     if: (github.event_name == 'push' && github.ref == 'refs/heads/develop') || (github.event_name == 'workflow_dispatch' && inputs.deploy && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main'))
@@ -92,6 +95,7 @@ jobs:
       - name: Cập nhật VPS, kiểm tra HTTPS và tự khôi phục nếu lỗi
         env:
           RELEASE: ${{ runner.temp }}/qtv-${{ github.run_id }}/qtv-release.tar.gz
+          FRONTEND_IMG: ${{ runner.temp }}/qtv-${{ github.run_id }}/qtv-frontend-image.tar.gz
         run: |
           set -euo pipefail
           cd "$HOME/qtv-demo"
@@ -109,9 +113,16 @@ jobs:
           rel="$(mktemp -d "$HOME/qtv-demo/releases/build.XXXXXXXX")"
           tar xzf "$RELEASE" -C "$rel"
           ln -sfn "$HOME/qtv-demo/.env" "$rel/.env"
-          if (cd "$rel" && bash release.sh); then
+          if [ -s "$FRONTEND_IMG" ]; then
+            gunzip -c "$FRONTEND_IMG" | sudo -n docker load
+            skip_build=1
+          else
+            skip_build=0
+          fi
+          if (cd "$rel" && SKIP_FRONTEND_BUILD="$skip_build" bash release.sh); then
             ln -sfn "$rel" "$HOME/qtv-demo/current"
             ls -1dt "$HOME/qtv-demo/releases"/build.* | tail -n +6 | xargs -r rm -rf
+            sudo -n docker image prune -f >/dev/null 2>&1 || true
             exit 0
           fi
           echo "::error::Triển khai bản mới thất bại, đang tự khôi phục phiên bản cũ"
