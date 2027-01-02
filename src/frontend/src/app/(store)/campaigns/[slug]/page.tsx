@@ -49,6 +49,7 @@ export async function generateMetadata({
   return {
     title: chiTietChienDich.tenChienDich,
     description,
+    robots: { index: true, follow: true },
     alternates: {
       canonical: canonicalUrl,
     },

@@ -44,6 +44,7 @@ export async function generateMetadata({
   return {
     title: hopQua.tenHopQua,
     description,
+    robots: { index: true, follow: true },
     alternates: {
       canonical: canonicalUrl,
     },

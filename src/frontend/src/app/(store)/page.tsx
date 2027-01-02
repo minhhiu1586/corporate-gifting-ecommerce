@@ -23,6 +23,7 @@ export const metadata: Metadata = {
     absolute: HOME_TITLE,
   },
   description: DEFAULT_SITE_DESCRIPTION,
+  robots: { index: true, follow: true },
   alternates: {
     canonical: "/",
   },

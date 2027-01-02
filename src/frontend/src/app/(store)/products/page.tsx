@@ -49,6 +49,7 @@ export async function generateMetadata({
   return {
     title,
     description,
+    robots: { index: !q, follow: true },
     alternates: {
       canonical: "/products",
     },
