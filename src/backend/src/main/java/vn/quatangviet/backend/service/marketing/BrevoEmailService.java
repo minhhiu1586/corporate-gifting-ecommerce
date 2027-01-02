@@ -7,7 +7,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
-import org.springframework.web.util.HtmlUtils;
 
 import java.util.Base64;
 import java.util.LinkedHashMap;
@@ -48,10 +47,7 @@ public class BrevoEmailService {
             String orderCode,
             byte[] pdfBytes) {
         String subject = "Hóa đơn thanh toán đơn hàng " + orderCode + " - Quà Tặng Việt";
-        String html = "<p>Xin chào <b>" + HtmlUtils.htmlEscape(safeName(toName)) + "</b>,</p>"
-                + "<p>Đơn hàng <b>" + HtmlUtils.htmlEscape(orderCode) + "</b> của bạn đã được thanh toán thành công.</p>"
-                + "<p>Hóa đơn PDF chi tiết được đính kèm trong email này.</p>"
-                + "<p>Trân trọng,<br/>Đội ngũ Quà Tặng Việt</p>";
+        String html = ShopEmail.invoice(safeName(toName), orderCode);
         return sendEmail(toEmail, toName, subject, html, "invoice-" + orderCode + ".pdf", pdfBytes);
     }
 

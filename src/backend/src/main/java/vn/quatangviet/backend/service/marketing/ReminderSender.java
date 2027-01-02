@@ -1,6 +1,5 @@
 package vn.quatangviet.backend.service.marketing;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.quatangviet.backend.model.entity.MucGioHang;
@@ -20,15 +19,13 @@ public class ReminderSender {
     private final MucGioHangRepository cartItems;
     private final NguoiDungRepository users;
     private final BrevoEmailService emailService;
-    private final String frontendBaseUrl;
 
     public ReminderSender(SuKienDaLuuRepository events, MucGioHangRepository cartItems, NguoiDungRepository users,
-                          BrevoEmailService emailService, @Value("${app.frontend.base-url:http://localhost:3000}") String url) {
+                          BrevoEmailService emailService) {
         this.events = events;
         this.cartItems = cartItems;
         this.users = users;
         this.emailService = emailService;
-        this.frontendBaseUrl = url.replaceAll("/+$", "");
     }
 
     @Transactional
@@ -52,14 +49,8 @@ public class ReminderSender {
         if (user == null || user.getEmail() == null || user.getEmail().isBlank()) {
             return false;
         }
-        String shopUrl = frontendBaseUrl
-                + "/products?utm_source=email&utm_medium=reminder&utm_campaign=event_reminder";
-        String subject = "Nhắc lịch sự kiện: " + event.getTenSuKien() + " - Quà Tặng Việt";
-        String html = "<p>Xin chào <b>" + escapeHtml(user.getHoTen()) + "</b>,</p>"
-                + "<p>Sự kiện <b>" + escapeHtml(event.getTenSuKien()) + "</b> sẽ diễn ra vào ngày <b>"
-                + occurrence + "</b> (còn " + daysLeft + " ngày).</p>"
-                + "<p>Ghé Quà Tặng Việt để chuẩn bị hộp quà và thiệp QR sớm với mức chiết khấu tốt nhất nhé!</p>"
-                + "<p><a href=\"" + shopUrl + "\">Khám phá hộp quà phù hợp</a></p>";
+        String subject = "Nhắc lịch: " + event.getTenSuKien().replace('\r', ' ').replace('\n', ' ');
+        String html = ShopEmail.event(user.getHoTen(), event.getTenSuKien(), occurrence, daysLeft);
         if (!emailService.sendHtmlEmail(user.getEmail(), user.getHoTen(), subject, html)) {
             return false;
         }
@@ -79,27 +70,12 @@ public class ReminderSender {
             return false;
         }
         int totalBoxes = items.stream().mapToInt(MucGioHang::getSoLuong).sum();
-        String cartUrl = frontendBaseUrl
-                + "/cart?utm_source=email&utm_medium=reminder&utm_campaign=abandoned_cart";
-        String subject = "Giỏ hàng quà tặng của bạn đang chờ hoàn tất - Quà Tặng Việt";
-        String html = "<p>Xin chào <b>" + escapeHtml(user.getHoTen()) + "</b>,</p>"
-                + "<p>Bạn vẫn còn <b>" + totalBoxes + " hộp quà</b> trong giỏ hàng tại Quà Tặng Việt.</p>"
-                + "<p>Hoàn tất đặt hàng ngay để giữ tồn kho và ưu đãi chiết khấu theo số lượng!</p>"
-                + "<p><a href=\"" + cartUrl + "\">Quay lại giỏ hàng</a></p>";
+        String subject = "Giỏ hàng của bạn có " + totalBoxes + " hộp quà";
+        String html = ShopEmail.cart(user.getHoTen(), totalBoxes);
         if (!emailService.sendHtmlEmail(user.getEmail(), user.getHoTen(), subject, html)) {
             return false;
         }
         items.forEach(item -> item.setDaGuiNhacBoQuen(true));
         return true;
-    }
-
-    private String escapeHtml(String value) {
-        if (value == null) {
-            return "";
-        }
-        return value.replace("&", "&amp;")
-                .replace("<", "&lt;")
-                .replace(">", "&gt;")
-                .replace("\"", "&quot;");
     }
 }
