@@ -3,6 +3,7 @@ package vn.quatangviet.backend.repository.dashboard;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
+import vn.quatangviet.backend.model.dto.analytics.VerifiedPurchase;
 import vn.quatangviet.backend.model.dto.dashboard.DashboardData;
 import vn.quatangviet.backend.model.dto.dashboard.DashboardFilter;
 
@@ -34,18 +35,38 @@ public class DashboardRepository {
     public record CancelRow(boolean automatic, LocalDateTime cancelledAt) { }
     public record PaymentRow(String status) { }
 
-    private static final String VALID_PAYMENT = """
-        d.trang_thai IN ('PAID','PREPARING','SHIPPING','DELIVERED')
-        AND EXISTS (SELECT 1 FROM thanh_toan t WHERE t.ma_don_hang=d.ma_don_hang
-            AND t.trang_thai='PAID' AND (t.chu_ky_hmac_hop_le=TRUE OR
-                (:demoReports=TRUE AND t.cong_thanh_toan='DEMO'
-                 AND t.ma_giao_dich LIKE 'SIM-M13-2026-%' AND d.so_don_hang LIKE 'QTV-M13-2026-%'))
+    private static final String DEMO_PAYMENT = """
+        :demoReports=TRUE AND t.cong_thanh_toan='DEMO'
+        AND t.ma_giao_dich LIKE 'SIM-M13-2026-%' AND d.so_don_hang LIKE 'QTV-M13-2026-%'
+        """;
+    private static final String MATCHING_PAYMENT = """
+            t.trang_thai='PAID'
             AND t.don_vi_tien_te='VND'
             AND t.so_tien=d.tong_thanh_toan AND t.thoi_diem_thanh_toan IS NOT NULL
             AND t.thoi_diem_thanh_toan >= d.ngay_tao
-            AND t.thoi_diem_thanh_toan < :end)
+            AND t.thoi_diem_thanh_toan < :end
+        """;
+    private static final String ELIGIBLE_ORDER = """
+        d.trang_thai IN ('PAID','PREPARING','SHIPPING','DELIVERED')
         AND NOT EXISTS (SELECT 1 FROM thanh_toan r WHERE r.ma_don_hang=d.ma_don_hang AND r.trang_thai='REFUND_PENDING')
         """;
+    private static final String VALID_PAYMENT = ELIGIBLE_ORDER
+        + " AND EXISTS (SELECT 1 FROM thanh_toan t WHERE t.ma_don_hang=d.ma_don_hang AND "
+        + MATCHING_PAYMENT + " AND (t.chu_ky_hmac_hop_le=TRUE OR (" + DEMO_PAYMENT + ")))";
+
+    public List<VerifiedPurchase> demoPurchases(DashboardFilter filter) {
+        if (!demoReports) return List.of();
+        String sql = """
+            SELECT d.ma_don_hang, d.ma_nguoi_dung, d.tong_thanh_toan, MIN(t.thoi_diem_thanh_toan)
+            FROM don_hang d JOIN thanh_toan t ON t.ma_don_hang=d.ma_don_hang
+            WHERE EXISTS (SELECT 1 FROM nhat_ky_hanh_vi e WHERE e.loai_su_kien='purchase'
+                AND e.ma_doi_tuong=d.ma_don_hang AND e.thoi_diem>=:start AND e.thoi_diem<:end)
+            AND (%s) AND (%s) AND (%s)
+            GROUP BY d.ma_don_hang, d.ma_nguoi_dung, d.tong_thanh_toan
+            """.formatted(ELIGIBLE_ORDER, MATCHING_PAYMENT, DEMO_PAYMENT);
+        return jdbc.query(sql, params(filter), (r, n) ->
+            new VerifiedPurchase(r.getLong(1), r.getLong(2), r.getBigDecimal(3), time(r, 4)));
+    }
 
     private String scope(DashboardFilter f, String dateField) {
         return " d."+dateField+" >= :start AND d."+dateField+" < :end"

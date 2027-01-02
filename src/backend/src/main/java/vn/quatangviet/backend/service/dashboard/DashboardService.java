@@ -30,11 +30,15 @@ public class DashboardService {
         this.repo=repo; this.behavior=behavior;
     }
 
+    private BehaviorSummary reportBehavior(DashboardFilter filter) {
+        return behavior.summarize(filter.start(), filter.end(), filter.utmSource(), repo.demoPurchases(filter));
+    }
+
     public Overview overview(DashboardFilter f) {
         List<OrderRow> orders=repo.orders(f);
         List<OrderRow> paid=orders.stream().filter(OrderRow::paid).toList();
         Set<Long> paidIds=paid.stream().map(OrderRow::id).collect(Collectors.toSet());
-        BehaviorSummary funnel=behavior.summarize(f.start(),f.end(),f.utmSource());
+        BehaviorSummary funnel=reportBehavior(f);
         long cart=step(funnel,"add_to_cart"), converted=step(funnel,"purchase");
         BigDecimal value=sum(paid,OrderRow::amount);
         QrReach qr=qr(f,paidIds);
@@ -95,7 +99,7 @@ public class DashboardService {
             o.id(),o.code(),o.created(),o.status(),o.source(),o.paid(),o.amount(),
             byOrder.getOrDefault(o.id(),List.of()).stream().map(l->new LineDetail(l.product(),l.quantity(),l.amount())).toList(),
             orderShips.getOrDefault(o.id(),List.of()).stream().map(ShipmentRow::province).distinct().sorted().toList())).toList();
-        BehaviorSummary funnel=behavior.summarize(f.start(),f.end(),f.utmSource());
+        BehaviorSummary funnel=reportBehavior(f);
         return new Charts(f,seasonal,qr(f,paid),combo,products,geo,funnel.funnel(),funnel.attribution(),states,
             new OrderPage(orders.size(),page,limit,details),repo.options(f),BEHAVIOR_SCOPE);
     }

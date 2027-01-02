@@ -371,3 +371,9 @@ Bổ sung 5 tài khoản trên local và 6 trên Azure. Mỗi nơi có 12 tài k
 Thư nhắc sự kiện, giỏ hàng và Premium dùng quatangviet.tech, giữ UTM. Hóa đơn và thiệp dùng chung bố cục. Đạt 658 JUnit, sau khi đổi phông chữ đã chạy lại 22 ca liên quan. Kiểm tra mẫu ở 360 và 640 px trên Chrome. Chưa gửi thư mới qua Brevo.
 
 Đã cập nhật hợp đồng 78 mã, kiểm tra đủ 79 thao tác và đối chiếu PayOS từ Azure. Dọn các gói triển khai và log tạm. Bản đóng gói mới đạt 658 JUnit.
+
+### 03/01/2027 | UC-20 | Đơn hàng theo nguồn truy cập
+
+Trên Azure, năm 2026 có 415 đơn thanh toán nhưng phễu và bảng nguồn ghi 0. Báo cáo giờ dùng cùng điều kiện cho giao dịch DEMO thuộc bộ M13 năm 2026 khi chạy profile demo và không bật prod. Giữ nguyên kiểm tra chữ ký PayOS khi ghi sự kiện mua hàng. Không đổi API.
+
+Đã chạy 660 ca JUnit, gồm 12 ca Dashboard. Đối chiếu riêng trên H2 với 6.000 sự kiện trong data/exports/m1-3-2026/fixture/dataset.json, chuyển thanh toán mô phỏng sang DEMO và đặt cờ chữ ký bằng false trong bộ nhớ. Có 2.000 phiên và 415 đơn, gồm Facebook 132, Google 129, email 79 và trực tiếp 75, khớp utm.csv. Chưa triển khai lên Azure.

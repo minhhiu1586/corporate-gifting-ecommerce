@@ -41,6 +41,12 @@ public class BehaviorAnalyticsService {
 
     @Transactional(readOnly = true)
     public BehaviorSummary summarize(LocalDateTime from, LocalDateTime to, String source) {
+        return summarize(from, to, source, List.of());
+    }
+
+    @Transactional(readOnly = true)
+    public BehaviorSummary summarize(LocalDateTime from, LocalDateTime to, String source,
+                                     List<VerifiedPurchase> demoPurchases) {
         if (from == null || to == null || !from.isBefore(to)) {
             throw new AppException(ErrorCode.INVALID_DATE_RANGE);
         }
@@ -55,6 +61,9 @@ public class BehaviorAnalyticsService {
         List<Long> orderIds = rows.stream().filter(e -> "purchase".equals(e.eventType()))
                 .map(AnalyticsEventRow::objectId).filter(id -> id != null && id > 0).distinct().toList();
         Map<Long, VerifiedPurchase> paid = new HashMap<>();
+        for (VerifiedPurchase demo : demoPurchases) {
+            paid.put(demo.orderId(), demo);
+        }
         if (!orderIds.isEmpty()) {
             for (VerifiedPurchase purchase : events.findVerifiedPurchases(orderIds)) {
                 paid.merge(purchase.orderId(), purchase,

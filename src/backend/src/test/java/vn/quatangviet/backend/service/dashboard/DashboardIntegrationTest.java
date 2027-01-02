@@ -6,6 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -13,6 +15,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.model.dto.dashboard.DashboardFilter;
+import vn.quatangviet.backend.repository.analytics.NhatKyHanhViRepository;
+import vn.quatangviet.backend.repository.dashboard.DashboardRepository;
+import vn.quatangviet.backend.service.analytics.BehaviorAnalyticsService;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -32,6 +37,45 @@ class DashboardIntegrationTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired DashboardService service;
     @Autowired MockMvc mvc;
+    @Autowired BehaviorAnalyticsService behavior;
+    @Autowired NhatKyHanhViRepository events;
+
+    private DashboardService demoDashboard() {
+        DashboardRepository repository = new DashboardRepository(new NamedParameterJdbcTemplate(jdbc));
+        ReflectionTestUtils.setField(repository, "demoReports", true);
+        return new DashboardService(repository, behavior);
+    }
+
+    private void prepareDemoOrder() {
+        jdbc.update("UPDATE don_hang SET so_don_hang='QTV-M13-2026-0001' WHERE ma_don_hang=9001");
+        jdbc.update("UPDATE thanh_toan SET cong_thanh_toan='DEMO', ma_giao_dich='SIM-M13-2026-000001', chu_ky_hmac_hop_le=FALSE WHERE ma_don_hang=9001");
+    }
+
+    @Test void demoOrderCountsOnceInTheFunnelAndSourceButNeverAuthorizesPayment() {
+        prepareDemoOrder();
+        jdbc.update("INSERT INTO nhat_ky_hanh_vi(ma_nguoi_dung,ma_phien,loai_su_kien,ma_doi_tuong,utm_source,loai_thiet_bi,ip_bam,thoi_diem) VALUES(9001,'repeat','purchase',9001,'email','desktop','synthetic','2026-01-10 10:06:00')");
+        DashboardService demo = demoDashboard();
+        var google = filter("google",null,null);
+        var report = demo.charts(google,1,10);
+        assertEquals(1, demo.overview(google).convertingSessions());
+        assertEquals(1, report.attribution().getFirst().orders());
+        assertEquals(0, report.attribution().getFirst().paymentValue().compareTo(new BigDecimal("1200000")));
+        assertEquals(0, demo.charts(filter("email",null,null),1,10).attribution().getFirst().orders());
+        assertEquals(0, service.overview(google).convertingSessions());
+        assertTrue(events.findVerifiedPurchases(java.util.List.of(9001L)).isEmpty());
+    }
+
+    @Test void demoReportsExcludeInvalidPaymentsAndUnsignedPayOs() {
+        prepareDemoOrder();
+        DashboardService demo = demoDashboard();
+        var google = filter("google",null,null);
+        jdbc.update("UPDATE thanh_toan SET cong_thanh_toan='PAYOS' WHERE ma_don_hang=9001");
+        assertEquals(0, demo.overview(google).convertingSessions());
+        jdbc.update("UPDATE thanh_toan SET cong_thanh_toan='DEMO', so_tien=1 WHERE ma_don_hang=9001");
+        assertEquals(0, demo.overview(google).convertingSessions());
+        jdbc.update("UPDATE thanh_toan SET so_tien=1200000, ma_giao_dich='OTHER' WHERE ma_don_hang=9001");
+        assertEquals(0, demo.overview(google).convertingSessions());
+    }
 
     DashboardFilter filter(String source,Long category,String province) {
         return new DashboardFilter(LocalDate.of(2026,1,1),LocalDate.of(2026,12,31),null,source,category,province);
