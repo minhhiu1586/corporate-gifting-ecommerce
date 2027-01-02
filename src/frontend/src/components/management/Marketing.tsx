@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { apiRequest } from "@/lib/api-client";
+import { formatVnd } from "@/lib/catalog-utils";
 import { useResource } from "@/lib/use-resource";
 import { RequestState } from "@/components/store/RequestState";
 import { Pager, useSave, values } from "./Controls";
@@ -112,42 +113,197 @@ export function Campaigns() {
   </>;
 }
 
+type AdminVoucher = {
+  maVoucher: number;
+  maCode: string;
+  moTa: string | null;
+  loaiGiam: string;
+  giaTriGiam: number;
+  giamToiDa: number | null;
+  donToiThieu: number;
+  soLuotDaDung: number;
+  soLuotToiDa: number;
+  ngayBatDau: string;
+  ngayHetHan: string;
+  trangThai: boolean;
+  tenChienDich: string | null;
+};
+
+function voucherStatusInfo(v: AdminVoucher): { label: string; tone: string } {
+  const now = Date.now();
+  const start = new Date(v.ngayBatDau).getTime();
+  const end = new Date(v.ngayHetHan).getTime();
+  if (!v.trangThai) return { label: "Đã tắt", tone: "cancelled" };
+  if (v.soLuotDaDung >= v.soLuotToiDa) return { label: "Hết lượt", tone: "cancelled" };
+  if (Number.isFinite(end) && now >= end) return { label: "Hết hạn", tone: "cancelled" };
+  if (Number.isFinite(start) && now < start) return { label: "Chưa bắt đầu", tone: "pending" };
+  return { label: "Đang chạy", tone: "delivered" };
+}
+
 export function VoucherForm() {
   const state = useResource<Campaign[]>("/admin/campaigns");
+  const vouchers = useResource<AdminVoucher[]>("/admin/vouchers");
   const {busy,notice,save} = useSave();
   const [percent,setPercent] = useState(false);
-  return <form className="panel" onSubmit={e=>{
-    e.preventDefault();
-    const form = e.currentTarget;
-    const input = values(form);
-    void save(async()=>{
-      const {data} = await apiRequest<{maCode:string}>("/admin/vouchers",{method:"POST",body:{...input,maChienDich:Number(input.maChienDich)||undefined}});
-      form.reset();
-      setPercent(false);
-      return "Đã tạo mã "+data.maCode;
-    });
-  }}>
-    <h2>Tạo mã giảm giá</h2>
-    <RequestState {...state}/>
-    <div className="fields">
-      <label>Mã giảm giá<input name="maCode" required maxLength={30}/></label>
-      <label>Chiến dịch<select name="maChienDich"><option value="">Không giới hạn</option>
-        {state.data?.map(c=><option key={c.maChienDich} value={c.maChienDich}>{campaignName(c.tenChienDich)}</option>)}
-      </select></label>
-      <label>Hình thức<select name="loaiGiam" value={percent?"PERCENT":"FIXED"} onChange={e=>setPercent(e.target.value==="PERCENT")}>
-        <option value="FIXED">Giảm tiền</option><option value="PERCENT">Giảm theo phần trăm</option>
-      </select></label>
-      <label>{percent?"Tỷ lệ giảm (%)":"Số tiền giảm (đ)"}<input type="number" min={1} max={percent?100:undefined} required name="giaTriGiam"/></label>
-      {percent && <label>Giảm tối đa (đ)<input type="number" min={1} name="giamToiDa"/></label>}
-      <label>Đơn tối thiểu (đ)<input type="number" min={0} required name="donToiThieu" defaultValue={0}/></label>
-      <label>Số lượt tối đa<input type="number" min={1} required name="soLuotToiDa"/></label>
-      <label>Bắt đầu<input type="datetime-local" name="ngayBatDau"/></label>
-      <label>Hết hạn<input type="datetime-local" name="ngayHetHan" required/></label>
+  const [creating,setCreating] = useState(false);
+  const [filterStatus,setFilterStatus] = useState<"all" | "active" | "inactive">("all");
+  const [search,setSearch] = useState("");
+  const [page,setPage] = useState(1);
+
+  const allRows = vouchers.data ?? [];
+  const filteredRows = allRows.filter((v) => {
+    const info = voucherStatusInfo(v);
+    if (filterStatus === "active" && info.label !== "Đang chạy") return false;
+    if (filterStatus === "inactive" && info.label === "Đang chạy") return false;
+    if (search.trim()) {
+      const needle = search.trim().toLowerCase();
+      return (
+        v.maCode.toLowerCase().includes(needle) ||
+        (v.moTa ?? "").toLowerCase().includes(needle)
+      );
+    }
+    return true;
+  });
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / 8));
+  const safePage = Math.min(page, totalPages);
+  const pageRows = filteredRows.slice((safePage - 1) * 8, safePage * 8);
+
+  return <div className="space-y-4">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+          placeholder="Tìm theo mã hoặc mô tả..."
+          className="h-9 rounded-lg border border-border bg-white px-3 text-sm"
+        />
+        <select
+          value={filterStatus}
+          onChange={(e) => { setFilterStatus(e.target.value as "all" | "active" | "inactive"); setPage(1); }}
+          className="h-9 rounded-lg border border-border bg-white px-3 text-sm"
+        >
+          <option value="all">Tất cả ({allRows.length})</option>
+          <option value="active">Đang chạy</option>
+          <option value="inactive">Đã tắt / Hết hạn</option>
+        </select>
+      </div>
+      <button type="button" onClick={() => setCreating(!creating)}>
+        {creating ? "Đóng biểu mẫu" : "Tạo mã giảm giá"}
+      </button>
     </div>
-    <label>Mô tả<input maxLength={255} name="moTa"/></label>
-    <button disabled={busy}>Tạo mã giảm giá</button>
+
+    {creating && <form className="panel" onSubmit={e=>{
+      e.preventDefault();
+      const form = e.currentTarget;
+      const input = values(form);
+      void save(async()=>{
+        const {data} = await apiRequest<{maCode:string}>("/admin/vouchers",{method:"POST",body:{...input,maChienDich:Number(input.maChienDich)||undefined}});
+        form.reset();
+        setPercent(false);
+        setCreating(false);
+        vouchers.reload();
+        return "Đã tạo mã "+data.maCode;
+      });
+    }}>
+      <h2>Tạo mã giảm giá</h2>
+      <RequestState {...state}/>
+      <div className="fields">
+        <label>Mã giảm giá<input name="maCode" required maxLength={30}/></label>
+        <label>Chiến dịch<select name="maChienDich"><option value="">Không giới hạn</option>
+          {state.data?.map(c=><option key={c.maChienDich} value={c.maChienDich}>{campaignName(c.tenChienDich)}</option>)}
+        </select></label>
+        <label>Hình thức<select name="loaiGiam" value={percent?"PERCENT":"FIXED"} onChange={e=>setPercent(e.target.value==="PERCENT")}>
+          <option value="FIXED">Giảm tiền</option><option value="PERCENT">Giảm theo phần trăm</option>
+        </select></label>
+        <label>{percent?"Tỷ lệ giảm (%)":"Số tiền giảm (đ)"}<input type="number" min={1} max={percent?100:undefined} required name="giaTriGiam"/></label>
+        {percent && <label>Giảm tối đa (đ)<input type="number" min={1} name="giamToiDa"/></label>}
+        <label>Đơn tối thiểu (đ)<input type="number" min={0} required name="donToiThieu" defaultValue={0}/></label>
+        <label>Số lượt tối đa<input type="number" min={1} required name="soLuotToiDa"/></label>
+        <label>Bắt đầu<input type="datetime-local" name="ngayBatDau"/></label>
+        <label>Hết hạn<input type="datetime-local" name="ngayHetHan" required/></label>
+      </div>
+      <label>Mô tả<input maxLength={255} name="moTa"/></label>
+      <button disabled={busy}>Tạo mã giảm giá</button>
+    </form>}
+
     <p role="status">{notice}</p>
-  </form>;
+    <RequestState {...vouchers}/>
+
+    {!vouchers.loading && pageRows.length === 0 ? (
+      <p className="text-sm text-muted-foreground">Chưa có mã giảm giá nào phù hợp.</p>
+    ) : null}
+
+    {pageRows.length > 0 ? (
+      <section className="order-list" aria-label="Danh sách mã giảm giá">
+        <div className="order-caption">{filteredRows.length} mã giảm giá</div>
+        <div className="order-line order-heading" aria-hidden="true">
+          <span>Mã / Mô tả</span>
+          <span>Mức giảm & Điều kiện</span>
+          <span>Lượt dùng</span>
+          <span>Trạng thái</span>
+          <span>Thao tác</span>
+        </div>
+        {pageRows.map((v) => {
+          const info = voucherStatusInfo(v);
+          const discountText =
+            v.loaiGiam.toUpperCase() === "PERCENT"
+              ? `Giảm ${v.giaTriGiam}%${v.giamToiDa ? ` (tối đa ${formatVnd(v.giamToiDa)})` : ""}`
+              : `Giảm ${formatVnd(v.giaTriGiam)}`;
+          return (
+            <article key={v.maVoucher} className="order-line">
+              <div>
+                <h3 className="font-mono">{v.maCode}</h3>
+                <small>{v.moTa || v.tenChienDich || "Áp dụng toàn cửa hàng"}</small>
+              </div>
+              <div>
+                <b>{discountText}</b>
+                <small>
+                  Đơn từ {formatVnd(v.donToiThieu)} · Hạn{" "}
+                  {new Date(v.ngayHetHan).toLocaleDateString("vi-VN")}
+                </small>
+              </div>
+              <b className="font-mono">
+                {v.soLuotDaDung} / {v.soLuotToiDa}
+              </b>
+              <div>
+                <span className={"order-status " + info.tone}>{info.label}</span>
+              </div>
+              <div>
+                <button
+                  type="button"
+                  className={v.trangThai ? "minor" : ""}
+                  disabled={busy}
+                  onClick={() => {
+                    const nextState = !v.trangThai;
+                    const msg = nextState
+                      ? `Mở lại mã giảm giá ${v.maCode}?`
+                      : `Tắt mã giảm giá ${v.maCode}? Khách sẽ không thể áp dụng mã này nữa.`;
+                    if (confirm(msg)) {
+                      void save(async () => {
+                        await apiRequest(`/admin/vouchers/${v.maVoucher}/status`, {
+                          method: "PATCH",
+                          body: { trangThai: nextState },
+                        });
+                        vouchers.reload();
+                        return nextState
+                          ? `Đã mở lại mã ${v.maCode}.`
+                          : `Đã tắt mã ${v.maCode}.`;
+                      });
+                    }
+                  }}
+                >
+                  {v.trangThai ? "Tắt mã" : "Mở lại"}
+                </button>
+              </div>
+            </article>
+          );
+        })}
+      </section>
+    ) : null}
+
+    <Pager page={safePage} pages={totalPages} setPage={setPage}/>
+  </div>;
 }
 
 export function Reminders() {

@@ -1,10 +1,12 @@
 package vn.quatangviet.backend.service.marketing;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.quatangviet.backend.exception.AppException;
 import vn.quatangviet.backend.exception.ErrorCode;
 import vn.quatangviet.backend.model.dto.marketing.AdminVoucherCreateRequest;
+import vn.quatangviet.backend.model.dto.marketing.AdminVoucherItemResponse;
 import vn.quatangviet.backend.model.dto.marketing.AdminVoucherResponse;
 import vn.quatangviet.backend.model.dto.marketing.AvailableVoucherResponse;
 import vn.quatangviet.backend.model.dto.marketing.VoucherValidateResponse;
@@ -135,6 +137,54 @@ public class VoucherService {
             }
         }
         return Vnd.round(discount).min(merchandise);
+    }
+
+    @Transactional(readOnly = true)
+    public List<AdminVoucherItemResponse> listAdminVouchers() {
+        return vouchers.findAll(Sort.by(Sort.Order.desc("maVoucher"))).stream()
+                .map(this::toAdminItem)
+                .toList();
+    }
+
+    @Transactional
+    public AdminVoucherItemResponse updateVoucherStatus(
+            Long voucherId,
+            boolean active,
+            Long adminId,
+            String clientIp) {
+        MaGiamGia entity = vouchers.findById(voucherId)
+                .orElseThrow(() -> new AppException(ErrorCode.INVALID_VOUCHER, "Không tìm thấy mã giảm giá"));
+        entity.setTrangThai(active);
+        MaGiamGia saved = vouchers.save(entity);
+
+        NguoiDung admin = adminId != null ? users.findById(adminId).orElse(null) : null;
+        auditService.recordEvent(
+                admin,
+                "ADMIN_ACTION",
+                "LOW",
+                "/api/v1/admin/vouchers/" + saved.getMaVoucher() + "/status",
+                clientIp,
+                (active ? "Mở lại" : "Tắt") + " mã giảm giá " + saved.getMaCode()
+        );
+        return toAdminItem(saved);
+    }
+
+    private AdminVoucherItemResponse toAdminItem(MaGiamGia v) {
+        return new AdminVoucherItemResponse(
+                v.getMaVoucher(),
+                v.getMaCode(),
+                v.getMoTa(),
+                v.getLoaiGiam(),
+                v.getGiaTriGiam(),
+                v.getGiamToiDa(),
+                v.getDonToiThieu(),
+                v.getSoLuotDaDung(),
+                v.getSoLuotToiDa(),
+                v.getNgayBatDau(),
+                v.getNgayHetHan(),
+                Boolean.TRUE.equals(v.getTrangThai()),
+                v.getChienDichMua() != null ? v.getChienDichMua().getTenChienDich() : null
+        );
     }
 
     @Transactional
