@@ -192,38 +192,37 @@ export function CatalogAdmin() {
     };
   }, [searchDraft, showSuggest]);
 
+  const [showQuickStatus,setShowQuickStatus] = useState(false);
+
   function done(message:string) {setMode(null);setMsg(message);state.reload();}
   if(mode!==null) return <>
     <button className="minor" onClick={()=>setMode(null)}>Về danh sách</button>
     {mode?<EditProduct slug={mode} done={done}/>:<ProductForm done={done}/>}
   </>;
   return <>
-    <div className="actions">
-      <button onClick={()=>setMode("")}>Thêm hộp quà</button>
-      <form className="actions" onSubmit={e=>{
+    <div className="admin-toolbar-card">
+      <form className="admin-filter-row catalog-grid" onSubmit={e=>{
         e.preventDefault();
         setShowSuggest(false);
         setQuery(searchDraft.trim());
         setPage(1);
       }}>
         <div className="relative">
-          <label>
-            Tìm theo tên
-            <input
-              type="search"
-              name="q"
-              value={searchDraft}
-              autoComplete="off"
-              placeholder="Nhập tên hộp quà..."
-              onFocus={() => setShowSuggest(true)}
-              onBlur={() => window.setTimeout(() => setShowSuggest(false), 180)}
-              onChange={(e) => {
-                setSuggestions([]);
-                setSearchDraft(e.target.value);
-                setShowSuggest(true);
-              }}
-            />
-          </label>
+          <input
+            type="search"
+            name="q"
+            aria-label="Tìm hộp quà theo tên"
+            value={searchDraft}
+            autoComplete="off"
+            placeholder="Tìm hộp quà theo tên hoặc mã..."
+            onFocus={() => setShowSuggest(true)}
+            onBlur={() => window.setTimeout(() => setShowSuggest(false), 180)}
+            onChange={(e) => {
+              setSuggestions([]);
+              setSearchDraft(e.target.value);
+              setShowSuggest(true);
+            }}
+          />
           {showSuggest && suggestions.length > 0 ? (
             <div className="admin-suggest-menu">
               {suggestions.map((item) => (
@@ -247,34 +246,83 @@ export function CatalogAdmin() {
             </div>
           ) : null}
         </div>
-        <button className="minor">Tìm</button>
+        <button type="submit" className="minor">Tìm kiếm</button>
+        <button type="button" className="minor" onClick={() => setShowQuickStatus(v => !v)}>
+          {showQuickStatus ? "Đóng đổi trạng thái" : "Ẩn / mở theo mã"}
+        </button>
+        <button type="button" onClick={()=>setMode("")}>+ Thêm hộp quà</button>
       </form>
+
+      {showQuickStatus ? (
+        <form className="admin-quick-toggle-bar" onSubmit={e=>{
+          e.preventDefault();
+          const input = values(e.currentTarget);
+          if(confirm("Đổi trạng thái bán của hộp #"+input.id+"?")) void status.save(async()=>{
+            await apiRequest("/admin/products/"+input.id,{method:"PATCH",body:{trangThai:input.trangThai}});
+            state.reload();
+            return "Đã cập nhật trạng thái bán.";
+          });
+        }}>
+          <label>Mã hộp<input name="id" type="number" required min={1} placeholder="VD: 10019"/></label>
+          <label>Trạng thái<select name="trangThai"><option value="ACTIVE">Mở bán</option><option value="INACTIVE">Ẩn</option></select></label>
+          <button disabled={status.busy}>Xác nhận</button>
+          <p role="status">{status.notice}</p>
+        </form>
+      ) : null}
     </div>
-    <details><summary>Ẩn hoặc mở bán theo mã hộp</summary>
-      <form className="actions" onSubmit={e=>{
-        e.preventDefault();
-        const input = values(e.currentTarget);
-        if(confirm("Đổi trạng thái bán của hộp #"+input.id+"?")) void status.save(async()=>{
-          await apiRequest("/admin/products/"+input.id,{method:"PATCH",body:{trangThai:input.trangThai}});
-          state.reload();
-          return "Đã cập nhật trạng thái bán.";
-        });
-      }}>
-        <label>Mã hộp<input name="id" type="number" required min={1}/></label>
-        <label>Trạng thái<select name="trangThai"><option value="ACTIVE">Mở bán</option><option value="INACTIVE">Ẩn</option></select></label>
-        <button disabled={status.busy}>Xác nhận</button>
-      </form>
-      <p role="status">{status.notice}</p>
-    </details>
     <p role="status">{msg}</p>
     <RequestState {...state}/>
     {state.data?.items.length===0 && <p>Không tìm thấy hộp quà đang bán.</p>}
-    {state.data?.items.map(p=><div className="admin-product" key={p.maHopQua}>
-      <div className="admin-picture"><ProductImage productId={p.maHopQua} src={p.anhDaiDienUrl} alt={p.tenHopQua} sizes="52px"/></div>
-      <div><b>{p.tenHopQua}</b><small>#{p.maHopQua} · Còn {p.tonKho} hộp</small></div>
-      <strong>{formatVnd(p.giaCoBan)}</strong>
-      <button className="minor" onClick={()=>setMode(p.duongDanSlug)}>Chỉnh sửa</button>
-    </div>)}
+    {!!state.data?.items.length && (
+      <section className="order-list" aria-label="Danh sách hộp quà">
+        <div className="order-caption">
+          <span>{state.total ?? state.data.items.length} hộp quà</span>
+          <small>Trang {page}{state.pages ? ` / ${state.pages}` : ""}</small>
+        </div>
+        <div className="order-line catalog-row order-heading" aria-hidden="true">
+          <span>Hộp quà</span>
+          <span>Tồn kho</span>
+          <span>Giá bán</span>
+          <span>Cá nhân hóa</span>
+          <span>Thao tác</span>
+        </div>
+        {state.data.items.map(p => {
+          const stockClass = p.tonKho <= 0 ? "stock-out" : p.tonKho < 20 ? "stock-low" : "";
+          return (
+            <article className="order-line catalog-row" key={p.maHopQua}>
+              <div className="admin-product-cell">
+                <div className="admin-picture">
+                  <ProductImage productId={p.maHopQua} src={p.anhDaiDienUrl} alt={p.tenHopQua} sizes="52px"/>
+                </div>
+                <div className="min-w-0">
+                  <b>{p.tenHopQua}</b>
+                  <small>Mã #{p.maHopQua}{p.maSku ? ` · ${p.maSku}` : ""}</small>
+                </div>
+              </div>
+              <div>
+                <span className={`admin-stock-badge ${stockClass}`}>
+                  {p.tonKho > 0 ? `Còn ${p.tonKho} hộp` : "Hết hàng"}
+                </span>
+              </div>
+              <div>
+                <strong className="font-mono font-bold text-primary">{formatVnd(p.giaCoBan)}</strong>
+                {p.giaNiemYet && p.giaNiemYet > p.giaCoBan ? (
+                  <small className="line-through">{formatVnd(p.giaNiemYet)}</small>
+                ) : null}
+              </div>
+              <div>
+                <span className={"order-status " + (p.choPhepCaNhanHoa ? "paid" : "cancelled")}>
+                  {p.choPhepCaNhanHoa ? "Có thiệp" : "Cơ bản"}
+                </span>
+              </div>
+              <div>
+                <button type="button" onClick={()=>setMode(p.duongDanSlug)}>Chỉnh sửa</button>
+              </div>
+            </article>
+          );
+        })}
+      </section>
+    )}
     <Pager page={page} setPage={setPage} pages={state.pages}/>
   </>;
 }

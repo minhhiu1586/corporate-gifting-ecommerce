@@ -85,18 +85,57 @@
 .qtv-admin .admin-pages button[aria-current] {color:white;background:var(--primary);border-color:var(--primary)}
 .qtv-admin .admin-pages span {font-size:13px;color:#586479}
 .qtv-admin .commerce .order-search .fields {grid-template-columns:1.6fr 1.1fr 1fr 1fr}
-.order-caption {padding:16px 18px;font-weight:700;font-size:15px;color:#141824;background:#fafbfd;border-radius:14px 14px 0 0}
-.order-line {display:grid;grid-template-columns:1.15fr 1.5fr .9fr 1fr 1fr;gap:12px;padding:14px 18px;align-items:center;border-top:1px solid #eef0f5;font-variant-numeric:tabular-nums;transition:background-color .14s}
+.admin-toolbar-card {background:white;border:1px solid var(--border);border-radius:14px;padding:14px 16px;box-shadow:0 2px 10px rgba(24,28,44,.03);display:grid;gap:12px}
+.admin-filter-row {display:grid;gap:10px;align-items:end}
+.admin-filter-row.orders-grid {grid-template-columns:minmax(220px,1.7fr) minmax(150px,1fr) minmax(145px,.95fr) minmax(145px,.95fr) auto}
+.admin-filter-row.users-grid {grid-template-columns:minmax(240px,1.8fr) minmax(175px,.9fr) minmax(165px,.85fr)}
+.admin-filter-row.catalog-grid {grid-template-columns:minmax(240px,1fr) auto auto auto;align-items:center}
+.admin-filter-row label {display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:#4e5970;min-width:0}
+.admin-filter-btns {display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.admin-status-pills {display:flex;flex-wrap:wrap;gap:6px;padding-top:2px}
+.qtv-admin .commerce .admin-status-pills button {min-height:32px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:#f8f9fc;color:#4e5970;font-size:12.5px;font-weight:600}
+.qtv-admin .commerce .admin-status-pills button:hover {border-color:rgba(163,33,64,.4);color:var(--primary);background:var(--wash)}
+.qtv-admin .commerce .admin-status-pills button[aria-pressed=true] {background:var(--primary);border-color:var(--primary);color:white}
+.admin-mini-stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.admin-mini-stat {background:white;border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 2px 8px rgba(24,28,44,.025)}
+.admin-mini-stat span {display:block;font-size:12px;font-weight:600;color:#626d82}
+.admin-mini-stat strong {display:block;margin-top:2px;font-size:22px;font-weight:700;color:#141824;font-variant-numeric:tabular-nums}
+.admin-mini-stat i {display:grid;place-items:center;width:36px;height:36px;border-radius:10px;font-style:normal;flex-shrink:0}
+.admin-mini-stat.tone-rose i {background:#fceef1;color:#a32140}
+.admin-mini-stat.tone-blue i {background:#e6f2ff;color:#1d63b8}
+.admin-mini-stat.tone-green i {background:#e2f6ef;color:#0f7658}
+.admin-mini-stat.tone-slate i {background:#f1f3f7;color:#4e5970}
+.admin-quick-toggle-bar {display:flex;flex-wrap:wrap;align-items:end;gap:10px;padding-top:12px;border-top:1px solid #eef0f5}
+.admin-quick-toggle-bar label {display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:#4e5970}
+.order-caption {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;font-weight:700;font-size:14.5px;color:#141824;background:#fafbfd;border-radius:14px 14px 0 0}
+.order-caption small {font-size:12px;font-weight:500;color:#626d82}
+.order-line {display:grid;grid-template-columns:1.25fr 1.45fr .85fr 1.15fr .95fr;gap:14px;padding:14px 18px;align-items:center;border-top:1px solid #eef0f5;font-variant-numeric:tabular-nums;transition:background-color .14s}
+.order-line.catalog-row {grid-template-columns:minmax(240px,2.2fr) .9fr .95fr .8fr auto}
+.order-line.user-row {grid-template-columns:1.5fr 1.35fr .85fr .75fr auto}
 .order-line:hover {background:#fafbfd}
-.order-heading,.order-heading:hover {background:#f4f6fa;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#626d82;padding:11px 18px}
-.order-line small {display:block;font-size:12.5px;color:#626d82;margin-top:3px}
+.order-heading,.order-heading:hover {background:#f4f6fa;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#626d82;padding:11px 18px}
+.order-line small {display:block;font-size:12px;color:#626d82;margin-top:2px}
+.qtv-admin .commerce .order-line .admin-code-link {all:unset;cursor:pointer;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;font-weight:700;color:#141824;letter-spacing:-.01em}
+.qtv-admin .commerce .order-line .admin-code-link:hover {color:var(--primary);text-decoration:underline;text-underline-offset:3px}
+.admin-product-cell {display:flex;align-items:center;gap:12px;min-width:0}
+.admin-product-cell b {display:block;font-size:13.5px;font-weight:650;color:#141824;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-user-cell {display:flex;align-items:center;gap:11px;min-width:0}
+.admin-avatar-dot {display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#f3e8ec;color:#9b1c36;font-size:12.5px;font-weight:700;flex-shrink:0}
+.admin-role-badge {display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:600;background:#f1f3f7;color:#475569}
+.admin-role-badge.role-enterprise {background:#e6f2ff;color:#1d63b8}
+.admin-role-badge.role-admin {background:#fceef1;color:#a32140}
+.admin-stock-badge {display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:600;background:#e2f6ef;color:#0f7658}
+.admin-stock-badge.stock-low {background:#fef3db;color:#b4630d}
+.admin-stock-badge.stock-out {background:#fee2e2;color:#b91c1c}
 .order-status {display:inline-flex;align-items:center;gap:5px;justify-self:start;font-size:11.5px;font-weight:600;border-radius:999px;padding:4px 10px;background:#fef3db;color:#925516}
 .order-status.paid,.order-status.delivered {background:#e2f6ef;color:#0f7658}
 .order-status.shipping {background:#e6f2ff;color:#1d63b8}
 .order-status.preparing {background:#f0eaff;color:#634394}
-.order-status.cancelled {background:#f1f3f7;color:#5c6578}
-.qtv-admin .commerce .order-line button {height:34px;min-height:34px;padding:0 12px;font-size:12.5px;border:1px solid rgba(163,33,64,.35);background:white;color:var(--primary)}
-.qtv-admin .commerce .order-line button:hover {background:var(--primary);color:white;border-color:var(--primary)}
+.order-status.cancelled {background:#fee2e2;color:#b91c1c}
+.qtv-admin .commerce .order-line button:not(.admin-code-link) {height:34px;min-height:34px;padding:0 12px;font-size:12.5px;border:1px solid #d4d8e2;background:white;color:#1e2433;font-weight:600}
+.qtv-admin .commerce .order-line button:not(.admin-code-link):hover {border-color:var(--primary);color:var(--primary);background:var(--wash)}
+.qtv-admin .commerce .order-line button.btn-primary-sm {background:var(--primary);border-color:var(--primary);color:white}
+.qtv-admin .commerce .order-line button.btn-primary-sm:hover {background:#881834;color:white;border-color:#881834}
 .admin-review-badge {display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:#e2f6ef;color:#0f7658}
 .admin-review-badge.hidden-review {background:#f1f3f7;color:#5c6578}
 .admin-suggest-menu {position:absolute;top:calc(100% + 4px);left:0;z-index:40;min-width:100%;width:max-content;max-width:340px;overflow:hidden;border-radius:10px;border:1px solid var(--border);background:white;box-shadow:0 10px 26px rgba(24,28,44,.12)}
@@ -104,9 +143,9 @@
 .qtv-admin .commerce .admin-suggest-menu button:last-child {border-bottom:0}
 .qtv-admin .commerce .admin-suggest-menu button:hover {background:#f5f6fa;color:var(--primary);opacity:1}
 @media(max-width:1180px){
-  .admin-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .qtv-admin .commerce .order-search .fields {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .order-line {grid-template-columns:1fr 1fr 1fr}
+  .admin-metrics,.admin-mini-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .qtv-admin .commerce .order-search .fields,.admin-filter-row.orders-grid,.admin-filter-row.users-grid,.admin-filter-row.catalog-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .order-line,.order-line.catalog-row,.order-line.user-row {grid-template-columns:1fr 1fr 1fr}
   .order-heading,.order-line .no-action {display:none}
 }
 @media(max-width:900px){
@@ -122,7 +161,7 @@
   .admin-columns,.admin-reviews {grid-template-columns:1fr}
 }
 @media(max-width:640px){
-  .qtv-admin .commerce .fields,.qtv-admin .commerce .order-search .fields {grid-template-columns:1fr}
+  .qtv-admin .commerce .fields,.qtv-admin .commerce .order-search .fields,.admin-filter-row.orders-grid,.admin-filter-row.users-grid,.admin-filter-row.catalog-grid,.admin-mini-stats {grid-template-columns:1fr}
   .admin-suggest-menu {max-width:calc(100vw - 32px)}
   .admin-metrics {gap:10px}
   .admin-metrics a {padding:14px}

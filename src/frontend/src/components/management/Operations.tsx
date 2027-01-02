@@ -82,8 +82,18 @@ export function OrderQueue() {
     };
   }, [searchDraft, showOrderHints]);
 
+  const activeStatus = new URLSearchParams(filter).get("status") ?? "";
+
+  const applyQuickStatus = (nextStatus: string) => {
+    const params = new URLSearchParams(filter);
+    if (nextStatus) params.set("status", nextStatus);
+    else params.delete("status");
+    setPage(1);
+    setFilter(params.toString());
+  };
+
   return <>
-    <form className="panel order-search" onReset={()=>{setReset(true);setSearchDraft("");setOrderHints([]);setFilter("");setPage(1);}} onSubmit={e=>{
+    <form className="admin-toolbar-card" onReset={()=>{setReset(true);setSearchDraft("");setOrderHints([]);setFilter("");setPage(1);}} onSubmit={e=>{
       e.preventDefault();
       setShowOrderHints(false);
       const params = new URLSearchParams();
@@ -91,7 +101,7 @@ export function OrderQueue() {
       setPage(1);
       setFilter(params.toString());
     }}>
-      <div className="fields">
+      <div className="admin-filter-row orders-grid">
         <div className="relative">
           <label>
             Tìm đơn hàng
@@ -107,7 +117,7 @@ export function OrderQueue() {
                 setSearchDraft(e.target.value);
                 setShowOrderHints(true);
               }}
-              placeholder="Mã đơn hoặc khách hàng"
+              placeholder="Mã đơn hoặc tên khách..."
             />
           </label>
           {showOrderHints && orderHints.length > 0 ? (
@@ -136,19 +146,38 @@ export function OrderQueue() {
             </div>
           ) : null}
         </div>
-        <label>Trạng thái<select name="status" defaultValue={reset?"":initial.get("status")??""}><option value="">Tất cả</option>
+        <label>Trạng thái<select name="status" value={activeStatus} onChange={(e)=>applyQuickStatus(e.target.value)}><option value="">Tất cả</option>
           {Object.entries(labels).map(([value,label])=><option key={value} value={value}>{label}</option>)}
         </select></label>
         <label>Từ ngày<input type="date" name="from"/></label>
         <label>Đến ngày<input type="date" name="to"/></label>
+        <div className="admin-filter-btns">
+          <button type="submit">Lọc</button>
+          <button type="reset" className="minor">Đặt lại</button>
+        </div>
       </div>
-      <div className="actions"><button>Lọc đơn</button><button type="reset" className="minor">Xóa bộ lọc</button></div>
+      <div className="admin-status-pills" role="group" aria-label="Lọc nhanh theo trạng thái">
+        <button type="button" aria-pressed={activeStatus === ""} onClick={() => applyQuickStatus("")}>Tất cả</button>
+        {Object.entries(labels).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={activeStatus === value}
+            onClick={() => applyQuickStatus(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
     </form>
     <p role="status">{notice}</p>
     <RequestState {...state}/>
     {state.data?.items.length===0 && <p>Chưa có đơn hàng phù hợp.</p>}
     {!!state.data?.items.length && <section className="order-list">
-    <div className="order-caption">{state.total ?? state.data.items.length} đơn hàng</div>
+    <div className="order-caption">
+      <span>{state.total ?? state.data.items.length} đơn hàng</span>
+      <small>Trang {page}{state.pages ? ` / ${state.pages}` : ""}</small>
+    </div>
     <div className="order-line order-heading" aria-hidden="true"><span>Mã đơn / Ngày đặt</span><span>Khách hàng</span><span>Tổng tiền</span><span>Trạng thái</span><span>Thao tác</span></div>
     {state.data.items.map(order=>{
       const status = order.trangThai.toLowerCase();
@@ -159,15 +188,15 @@ export function OrderQueue() {
             <button
               type="button"
               onClick={() => void openOrderDetail(order)}
-              className="text-left font-mono font-bold text-ink underline-offset-2 hover:text-primary hover:underline"
+              className="admin-code-link"
             >
               {order.soDonHang}
             </button>
           </h3>
           <small>{new Date(order.ngayTao).toLocaleDateString("vi-VN")}</small>
         </div>
-        <div>{order.khachHang}<small>{order.emailKhachHang}</small></div>
-        <b>{formatVnd(order.tongThanhToan)}</b>
+        <div><strong className="font-semibold text-ink">{order.khachHang}</strong><small>{order.emailKhachHang}</small></div>
+        <b className="text-ink">{formatVnd(order.tongThanhToan)}</b>
         <div>
           <span className={"order-status "+status}>{labels[status] ?? status}</span>
           {status === "cancelled" && (order.lyDoHuy || order.huyTuDong) ? (
@@ -179,12 +208,11 @@ export function OrderQueue() {
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
-            className="minor"
             onClick={() => void openOrderDetail(order)}
           >
             Chi tiết
           </button>
-          {next ? <button aria-label={"Chuyển "+order.soDonHang+" sang "+labels[next]} disabled={busy} onClick={()=>{
+          {next ? <button className="btn-primary-sm" aria-label={"Chuyển "+order.soDonHang+" sang "+labels[next]} disabled={busy} onClick={()=>{
             if (confirm("Chuyển đơn "+order.soDonHang+" sang "+labels[next].toLowerCase()+"?")) void save(async()=>{
               await apiRequest("/admin/orders/"+encodeURIComponent(order.soDonHang)+"/status",{method:"PATCH",body:{trangThai:next}});
               if (page>1 && state.data?.items.length===1 && filter.includes("status=")) setPage(page-1);

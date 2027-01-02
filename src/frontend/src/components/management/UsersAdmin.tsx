@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Building2, Lock, UserCheck, Users } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiRequest } from "@/lib/api-client";
 import { useResource } from "@/lib/use-resource";
@@ -23,6 +24,12 @@ const ROLE_LABELS: Record<string, string> = {
   ADMIN: "Quản trị viên",
 };
 
+function roleBadgeClass(role: string): string {
+  if (role === "DOANH_NGHIEP") return "admin-role-badge role-enterprise";
+  if (role === "ADMIN") return "admin-role-badge role-admin";
+  return "admin-role-badge";
+}
+
 export function UsersAdmin() {
   const { user: currentUser } = useAuth();
   const state = useResource<AdminUser[]>("/admin/users");
@@ -33,6 +40,12 @@ export function UsersAdmin() {
   const [page, setPage] = useState(1);
 
   const allUsers = state.data ?? [];
+  const personalCount = allUsers.filter((u) => u.vaiTro === "KHACH_HANG").length;
+  const businessCount = allUsers.filter((u) => u.vaiTro === "DOANH_NGHIEP").length;
+  const lockedCount = allUsers.filter(
+    (u) => u.trangThai.toUpperCase() !== "ACTIVE"
+  ).length;
+
   const filtered = allUsers.filter((u) => {
     if (roleFilter !== "ALL" && u.vaiTro !== roleFilter) return false;
     if (statusFilter !== "ALL" && u.trangThai.toUpperCase() !== statusFilter) {
@@ -58,42 +71,89 @@ export function UsersAdmin() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(1);
-          }}
-          placeholder="Tìm tên, email, SĐT, công ty hoặc MST..."
-          className="h-9 min-w-[240px] flex-1 rounded-lg border border-border bg-white px-3 text-sm"
-        />
-        <select
-          value={roleFilter}
-          onChange={(e) => {
-            setRoleFilter(e.target.value);
-            setPage(1);
-          }}
-          className="h-9 rounded-lg border border-border bg-white px-3 text-sm"
-        >
-          <option value="ALL">Tất cả vai trò ({allUsers.length})</option>
-          <option value="KHACH_HANG">Cá nhân</option>
-          <option value="DOANH_NGHIEP">Doanh nghiệp</option>
-          <option value="ADMIN">Quản trị viên</option>
-        </select>
-        <select
-          value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value);
-            setPage(1);
-          }}
-          className="h-9 rounded-lg border border-border bg-white px-3 text-sm"
-        >
-          <option value="ALL">Mọi trạng thái</option>
-          <option value="ACTIVE">Đang hoạt động</option>
-          <option value="LOCKED">Đã khóa</option>
-        </select>
+      <div className="admin-mini-stats">
+        <div className="admin-mini-stat tone-rose">
+          <div>
+            <span>Tổng tài khoản</span>
+            <strong>{allUsers.length}</strong>
+          </div>
+          <i aria-hidden="true">
+            <Users size={18} />
+          </i>
+        </div>
+        <div className="admin-mini-stat tone-green">
+          <div>
+            <span>Khách cá nhân</span>
+            <strong>{personalCount}</strong>
+          </div>
+          <i aria-hidden="true">
+            <UserCheck size={18} />
+          </i>
+        </div>
+        <div className="admin-mini-stat tone-blue">
+          <div>
+            <span>Doanh nghiệp</span>
+            <strong>{businessCount}</strong>
+          </div>
+          <i aria-hidden="true">
+            <Building2 size={18} />
+          </i>
+        </div>
+        <div className="admin-mini-stat tone-slate">
+          <div>
+            <span>Đang bị khóa</span>
+            <strong>{lockedCount}</strong>
+          </div>
+          <i aria-hidden="true">
+            <Lock size={18} />
+          </i>
+        </div>
+      </div>
+
+      <div className="admin-toolbar-card">
+        <div className="admin-filter-row users-grid">
+          <label>
+            Tìm kiếm
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Tên, email, SĐT, công ty hoặc MST..."
+            />
+          </label>
+          <label>
+            Vai trò
+            <select
+              value={roleFilter}
+              onChange={(e) => {
+                setRoleFilter(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="ALL">Tất cả ({allUsers.length})</option>
+              <option value="KHACH_HANG">Cá nhân ({personalCount})</option>
+              <option value="DOANH_NGHIEP">Doanh nghiệp ({businessCount})</option>
+              <option value="ADMIN">Quản trị viên</option>
+            </select>
+          </label>
+          <label>
+            Trạng thái
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="ALL">Mọi trạng thái</option>
+              <option value="ACTIVE">Đang hoạt động</option>
+              <option value="LOCKED">Đã khóa</option>
+            </select>
+          </label>
+        </div>
       </div>
 
       <p role="status">{notice}</p>
@@ -107,8 +167,13 @@ export function UsersAdmin() {
 
       {rows.length > 0 ? (
         <section className="order-list" aria-label="Danh sách tài khoản">
-          <div className="order-caption">{filtered.length} tài khoản</div>
-          <div className="order-line order-heading" aria-hidden="true">
+          <div className="order-caption">
+            <span>{filtered.length} tài khoản</span>
+            <small>
+              Trang {safePage} / {totalPages}
+            </small>
+          </div>
+          <div className="order-line user-row order-heading" aria-hidden="true">
             <span>Tài khoản</span>
             <span>Liên hệ & Doanh nghiệp</span>
             <span>Vai trò</span>
@@ -118,11 +183,19 @@ export function UsersAdmin() {
           {rows.map((u) => {
             const active = u.trangThai.toUpperCase() === "ACTIVE";
             const isSelf = currentUser?.maNguoiDung === u.maNguoiDung;
+            const initial = (u.hoTen.trim()?.[0] ?? "U").toUpperCase();
             return (
-              <article key={u.maNguoiDung} className="order-line">
-                <div>
-                  <h3>{u.hoTen}</h3>
-                  <small>{u.email}</small>
+              <article key={u.maNguoiDung} className="order-line user-row">
+                <div className="admin-user-cell">
+                  <span className="admin-avatar-dot" aria-hidden="true">
+                    {initial}
+                  </span>
+                  <div className="min-w-0">
+                    <strong className="block truncate font-semibold text-ink">
+                      {u.hoTen}
+                    </strong>
+                    <small className="truncate">{u.email}</small>
+                  </div>
                 </div>
                 <div>
                   <span>{u.soDienThoai || "Chưa có SĐT"}</span>
@@ -132,7 +205,11 @@ export function UsersAdmin() {
                       : `Tạo ${new Date(u.ngayTao).toLocaleDateString("vi-VN")}`}
                   </small>
                 </div>
-                <b>{ROLE_LABELS[u.vaiTro] ?? u.vaiTro}</b>
+                <div>
+                  <span className={roleBadgeClass(u.vaiTro)}>
+                    {ROLE_LABELS[u.vaiTro] ?? u.vaiTro}
+                  </span>
+                </div>
                 <div>
                   <span
                     className={
@@ -148,7 +225,7 @@ export function UsersAdmin() {
                   ) : (
                     <button
                       type="button"
-                      className={active ? "minor" : ""}
+                      className={active ? "" : "btn-primary-sm"}
                       disabled={busy}
                       onClick={() => {
                         const nextStatus = active ? "LOCKED" : "ACTIVE";
