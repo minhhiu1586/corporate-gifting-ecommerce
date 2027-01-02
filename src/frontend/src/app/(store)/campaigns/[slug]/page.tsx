@@ -38,7 +38,7 @@ export async function generateMetadata({
   const { chiTietChienDich } = detail;
   const preset = SEASONAL_PRESETS[chiTietChienDich.khoaGiaoDien];
   const occasionLabel = formatOccasionLabel(chiTietChienDich.dipLe);
-  const description = `${chiTietChienDich.tenChienDich} (${occasionLabel}) — ${preset.moTaNgan}`;
+  const description = `${chiTietChienDich.tenChienDich} (${occasionLabel}): ${preset.moTaNgan}`;
   const ogImage = resolveOgImageUrl(
     chiTietChienDich.bannerDesktopUrl || chiTietChienDich.bannerUrl
   );

@@ -7,7 +7,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   AlertTriangle,
+  ArrowRight,
   Check,
+  CheckCircle2,
   Clock,
   Copy,
   ExternalLink,
@@ -52,7 +54,8 @@ export function PayOsPaymentPanel({
   const [payOsData, setPayOsData] = useState<PayOsCreateResponse | null>(null);
   const [isCreatingQr, setIsCreatingQr] = useState<boolean>(false);
   const [checkMessage, setCheckMessage] = useState("");
-  const [isCheckingStatus, setIsCheckingStatus] = useState<boolean>(false);
+  const [paymentConfirmed, setPaymentConfirmed] = useState<boolean>(false);
+  const [redirectSeconds, setRedirectSeconds] = useState<number>(3);
   const [qrImgFailed, setQrImgFailed] = useState<boolean>(false);
   const [errorState, setErrorState] = useState<{
     message: string;
@@ -158,7 +161,7 @@ export function PayOsPaymentPanel({
   }, [isPending, order.ngayTao]);
 
   useEffect(() => {
-    if (!isPending || !payOsData || isExpired) {
+    if (!isPending || !payOsData || isExpired || paymentConfirmed) {
       return;
     }
 
@@ -170,11 +173,12 @@ export function PayOsPaymentPanel({
         try {
           const paid = await checkPayOsPayment(order.soDonHang);
           if (active && paid) {
-            await onOrderUpdatedRef.current();
+            setPaymentConfirmed(true);
+            setRedirectSeconds(3);
           }
         } catch {
           if (active) {
-            await onOrderUpdatedRef.current();
+            setCheckMessage("Chưa thể xác minh. Đừng chuyển tiền lại.");
           }
         } finally {
           pollingInFlightRef.current = false;
@@ -186,22 +190,19 @@ export function PayOsPaymentPanel({
       active = false;
       clearInterval(pollId);
     };
-  }, [isPending, payOsData, isExpired, order.soDonHang]);
+  }, [isPending, payOsData, isExpired, paymentConfirmed, order.soDonHang]);
 
-  const handleManualCheck = async () => {
-    if (isCheckingStatus) return;
-    setIsCheckingStatus(true);
-    setCheckMessage("");
-    try {
-      const resolved = await checkPayOsPayment(order.soDonHang);
-      if (!resolved) setCheckMessage("PayOS chưa xác nhận. Nếu đã chuyển tiền, đừng chuyển lại.");
-    } catch {
-      setCheckMessage("Chưa thể xác minh. Nếu đã chuyển tiền, đừng chuyển lại.");
-    } finally {
-      setIsCheckingStatus(false);
+  useEffect(() => {
+    if (!paymentConfirmed) return;
+    if (redirectSeconds <= 0) {
+      void onOrderUpdatedRef.current();
+      return;
     }
-    await onOrderUpdated();
-  };
+    const timer = window.setTimeout(() => {
+      setRedirectSeconds((s) => s - 1);
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [paymentConfirmed, redirectSeconds]);
 
   const handleCopy = async (key: string, value: string) => {
     try {
@@ -217,6 +218,52 @@ export function PayOsPaymentPanel({
 
   if (!isPending) {
     return null;
+  }
+
+  if (paymentConfirmed) {
+    return (
+      <Card className="overflow-hidden rounded-2xl border-emerald-300 bg-white shadow-md">
+        <CardContent className="flex flex-col items-center px-6 py-10 text-center">
+          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 ring-8 ring-emerald-50">
+            <CheckCircle2 className="h-9 w-9" aria-hidden="true" />
+          </div>
+          <h3 className="text-xl font-bold text-ink">
+            Thanh toán thành công!
+          </h3>
+          <p className="mt-2 max-w-md text-sm text-muted-foreground">
+            Cảm ơn bạn đã đặt hàng tại Quà Tặng Việt. Đơn hàng đã được ghi nhận và chuyển sang bước chuẩn bị quà.
+          </p>
+
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-6 rounded-xl border border-emerald-200 bg-emerald-50/60 px-6 py-3.5 text-sm">
+            <div>
+              <span className="block text-xs text-muted-foreground">Mã đơn hàng</span>
+              <strong className="font-mono text-ink">{order.soDonHang}</strong>
+            </div>
+            <div className="h-8 w-px bg-emerald-200" aria-hidden="true" />
+            <div>
+              <span className="block text-xs text-muted-foreground">Số tiền đã thanh toán</span>
+              <strong className="font-mono text-emerald-700">
+                {formatVnd(payOsData?.soTien ?? order.tongThanhToan)}
+              </strong>
+            </div>
+          </div>
+
+          <p className="mt-5 text-xs text-muted-foreground">
+            Tự động chuyển sang chi tiết đơn hàng sau{" "}
+            <strong className="font-mono text-ink">{Math.max(0, redirectSeconds)}</strong> giây...
+          </p>
+
+          <Button
+            type="button"
+            onClick={() => void onOrderUpdatedRef.current()}
+            className="mt-4 bg-emerald-600 font-semibold text-white hover:bg-emerald-700"
+          >
+            <span>Xem chi tiết đơn hàng ngay</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Button>
+        </CardContent>
+      </Card>
+    );
   }
 
   const qrValue = payOsData?.qrCode?.trim() ?? "";
@@ -280,14 +327,11 @@ export function PayOsPaymentPanel({
               type="button"
               variant="outline"
               size="sm"
-              disabled={isCheckingStatus}
-              onClick={() => void handleManualCheck()}
+              onClick={() => void onOrderUpdated()}
               className="border-red-300 bg-white text-red-900 hover:bg-red-100"
             >
-              <RefreshCw
-                className={cn("h-4 w-4", isCheckingStatus && "animate-spin")}
-              />
-              <span>Kiểm tra thanh toán</span>
+              <RefreshCw className="h-4 w-4" />
+              <span>Cập nhật trạng thái</span>
             </Button>
           </div>
         ) : (
@@ -541,23 +585,6 @@ export function PayOsPaymentPanel({
                       <ExternalLink className="h-4 w-4" aria-hidden="true" />
                       <span>Mở cổng thanh toán PayOS</span>
                     </a>
-
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={isCheckingStatus}
-                      onClick={() => void handleManualCheck()}
-                      className="font-semibold"
-                    >
-                      <RefreshCw
-                        className={cn(
-                          "h-4 w-4",
-                          isCheckingStatus && "animate-spin"
-                        )}
-                        aria-hidden="true"
-                      />
-                      <span>Kiểm tra thanh toán</span>
-                    </Button>
                   </div>
                 </div>
               </div>
