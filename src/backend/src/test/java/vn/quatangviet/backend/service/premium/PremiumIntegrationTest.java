@@ -233,7 +233,7 @@ class PremiumIntegrationTest {
         reminder.remind();
         reminder.remind();
         verify(mail, times(2)).sendHtmlEmail(eq(user.getEmail()), any(), any(),
-                contains("/account/premium?utm_source=email&utm_medium=reminder&utm_campaign=premium_renewal"));
+                contains("https://quatangviet.tech/account/premium?utm_source=email&amp;utm_medium=reminder&amp;utm_campaign=premium_renewal"));
         sql.update("update giao_dich_premium set da_nhac=false where ma_nguoi_dung=?", owner);
         purchases.confirm(checkout(), PremiumPlan.PRICE, true);
         reminder.remind();

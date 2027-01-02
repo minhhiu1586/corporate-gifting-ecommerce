@@ -2,6 +2,8 @@
 
 ## Bản tích hợp ngày 02/01/2027
 
+API-77 là danh sách đánh giá toàn cửa hàng. API-78 kiểm tra trạng thái PayOS. Sau khi gọi API-78, tải lại đơn bằng API-24 để phân biệt đã trả tiền với đã hủy.
+
 - Đơn hàng dùng `emailHoaDon` cho hóa đơn và `shipments[].emailNhanThiep` cho từng điểm giao. Kiểm tra cả khi tải lại bản nháp.
 - Nút kiểm tra thanh toán gọi `/api/v1/payments/payos/check`. Mở trang PayOS thành công chưa chứng minh đã nhận tiền.
 - `GET /api/v1/reviews` hỗ trợ `page`, `limit` và `stars`. Đối chiếu tổng số nhận xét với thống kê theo sao trước khi lọc.
@@ -192,7 +194,7 @@ Khi kiểm tra giao diện, thử lọc theo trạng thái chưa có đơn. Nế
 
 ## Việc còn lại cần Phúc và Kim Cương tích hợp
 
-Đối chiếu trên nhánh M6.3 ngày 02/01/2027, đã đồng bộ develop `5a0643c`. [Excel](specs/danh-sach-api.xlsx) có 76 mã gồm 4 DONE và 72 BE_DONE. API-34/35/36 đã kiểm chứng backend, chờ nghiệm thu UI; thay đổi chưa đồng nghĩa đã merge. API-39 gồm hai thao tác. Trước khi chạy Backend trên dữ liệu cũ, cả nhóm xem [hướng dẫn kiểm tra database](../data/README.md#kiểm-tra-trước-khi-chạy-backend). Hiếu hỗ trợ khi cấu trúc chỉ được nâng cấp một phần.
+Đối chiếu Swagger ngày 02/01/2027. [Excel](specs/danh-sach-api.xlsx) có 78 mã gồm 4 DONE và 74 BE_DONE. API-34/35/36 đã kiểm chứng backend, chờ nghiệm thu UI; thay đổi chưa đồng nghĩa đã merge. API-39 gồm hai thao tác. Trước khi chạy Backend trên dữ liệu cũ, cả nhóm xem [hướng dẫn kiểm tra database](../data/README.md#kiểm-tra-trước-khi-chạy-backend). Hiếu hỗ trợ khi cấu trúc chỉ được nâng cấp một phần.
 
 ### Đặng Nhật Phúc (SV2 - Frontend và Digital Marketing)
 

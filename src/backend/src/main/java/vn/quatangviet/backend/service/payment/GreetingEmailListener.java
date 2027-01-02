@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionalEventListener;
-import org.springframework.web.util.HtmlUtils;
+import vn.quatangviet.backend.service.marketing.ShopEmail;
 import vn.quatangviet.backend.model.entity.TrangThaiDon;
 import vn.quatangviet.backend.repository.design.MaQrLoiChucRepository;
 import vn.quatangviet.backend.repository.order.PhanBoGiaoHangRepository;
@@ -53,11 +53,7 @@ public class GreetingEmailListener {
     }
 
     private void deliver(Long orderId, String address, Set<String> urls) {
-        var body = new StringBuilder("<p>Bạn có lời chúc từ người gửi quà.</p>");
-        for (String url : urls) {
-            body.append("<p><a href='").append(HtmlUtils.htmlEscape(url)).append("'>Mở thiệp</a></p>");
-        }
-        if (!mail.sendHtmlEmail(address, "Người nhận quà", "Bạn có thiệp từ Quà Tặng Việt", body.toString())) {
+        if (!mail.sendHtmlEmail(address, "Người nhận quà", "Bạn có thiệp từ Quà Tặng Việt", ShopEmail.greeting(urls))) {
             LoggerFactory.getLogger(getClass()).warn("Chưa gửi được thiệp của đơn {}", orderId);
         }
     }

@@ -75,8 +75,8 @@ class ReminderSchedulerServiceTest {
         assertThat(events.findById(id).orElseThrow().getNamNhacGanNhat()).isEqualTo(2027);
         assertThat(sender.sendEvent(id, LocalDate.of(2027, 1, 1))).isFalse();
         verify(mail).sendHtmlEmail(eq(user.getEmail()), anyString(), contains("Kỷ niệm"),
-                argThat(html -> html.contains("2027-01-04") && html.contains("An &amp; Bình")
-                        && html.contains("utm_source=email&utm_medium=reminder&utm_campaign=event_reminder")));
+                argThat(html -> html.contains("04/01/2027") && html.contains("An &amp; Bình")
+                        && html.contains("https://quatangviet.tech/products?utm_source=email&amp;utm_medium=reminder&amp;utm_campaign=event_reminder")));
         assertThat(sender.sendEvent(id, LocalDate.of(2028, 1, 4))).isTrue();
     }
 
@@ -88,8 +88,8 @@ class ReminderSchedulerServiceTest {
         assertThat(events.findById(id).orElseThrow().getNamNhacGanNhat()).isNull();
         assertThat(sender.sendEvent(id, LocalDate.of(2025, 2, 28))).isTrue();
         assertThat(sender.sendEvent(id, LocalDate.of(2028, 2, 29))).isTrue();
-        verify(mail, times(2)).sendHtmlEmail(anyString(), anyString(), anyString(), contains("2025-02-28"));
-        verify(mail).sendHtmlEmail(anyString(), anyString(), anyString(), contains("2028-02-29"));
+        verify(mail, times(2)).sendHtmlEmail(anyString(), anyString(), anyString(), contains("28/02/2025"));
+        verify(mail).sendHtmlEmail(anyString(), anyString(), anyString(), contains("29/02/2028"));
     }
 
     @Test
@@ -133,7 +133,7 @@ class ReminderSchedulerServiceTest {
         assertThat(sender.sendCart(owner, cutoff)).isTrue();
         assertThat(sender.sendCart(owner, cutoff.plusDays(1))).isFalse();
         verify(mail).sendHtmlEmail(eq(user.getEmail()), anyString(), anyString(),
-                contains("/cart?utm_source=email&utm_medium=reminder&utm_campaign=abandoned_cart"));
+                contains("https://quatangviet.tech/cart?utm_source=email&amp;utm_medium=reminder&amp;utm_campaign=abandoned_cart"));
     }
 
     @Test
