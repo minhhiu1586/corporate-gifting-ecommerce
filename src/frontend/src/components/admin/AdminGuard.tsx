@@ -1,5 +1,7 @@
 "use client";
 
+import { scheduleLoad } from "@/lib/schedule-load";
+
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { StoreLink as Link } from "@/components/layout/StoreLink";
 import {
@@ -29,9 +31,14 @@ type GuardState =
   | { kind: "forbidden"; message: string }
   | { kind: "error"; message: string };
 
-export function AdminGuard({ children, onVerified }: AdminGuardProps) {
+export function AdminGuard(props: AdminGuardProps) {
+  const { user } = useAuth();
+  return <VerifiedAdmin key={user?.maNguoiDung ?? "guest"} {...props} />;
+}
+
+function VerifiedAdmin({ children, onVerified }: AdminGuardProps) {
   const { user, isAuthenticated, isLoading: isAuthLoading } = useAuth();
-  const [guardState, setGuardState] = useState<GuardState>({
+  const [verification, setGuardState] = useState<GuardState>({
     kind: "checking",
   });
 
@@ -83,13 +90,13 @@ export function AdminGuard({ children, onVerified }: AdminGuardProps) {
     }
 
     if (!isAuthenticated || !user) {
-      setGuardState({ kind: "unauthenticated" });
       return;
     }
 
-    void verifyAdminAccess();
+    return scheduleLoad(() => verifyAdminAccess());
   }, [isAuthLoading, isAuthenticated, user, verifyAdminAccess]);
 
+  const guardState: GuardState = isAuthenticated && user ? verification : { kind: "unauthenticated" };
   if (isAuthLoading || guardState.kind === "checking") {
     return (
       <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">

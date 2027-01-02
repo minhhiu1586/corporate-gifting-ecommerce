@@ -159,7 +159,12 @@ function mapProductFieldErrors(
   return mapped;
 }
 
-export function AdminProductFormModal({
+export function AdminProductFormModal(props: AdminProductFormModalProps) {
+  if (!props.open) return null;
+  return <AdminProductFormModalBody key={props.mode + ":" + (props.product?.maHopQua ?? "")} {...props} />;
+}
+
+function AdminProductFormModalBody({
   open,
   mode,
   product,
@@ -167,31 +172,34 @@ export function AdminProductFormModal({
   onClose,
   onSaved,
 }: AdminProductFormModalProps) {
-  const [isLoadingDetail, setIsLoadingDetail] = useState<boolean>(false);
+  const summary = mode === "edit" ? product : null;
+  const [isLoadingDetail, setIsLoadingDetail] = useState<boolean>(mode !== "create" && !!product);
   const [detailError, setDetailError] = useState<string | null>(null);
 
-  const [maDanhMuc, setMaDanhMuc] = useState<string>("");
-  const [maSku, setMaSku] = useState<string>("");
-  const [tenHopQua, setTenHopQua] = useState<string>("");
-  const [duongDanSlug, setDuongDanSlug] = useState<string>("");
-  const [giaCoBan, setGiaCoBan] = useState<string>("");
-  const [giaNiemYet, setGiaNiemYet] = useState<string>("");
-  const [tonKho, setTonKho] = useState<string>("0");
-  const [trongLuongGram, setTrongLuongGram] = useState<string>("");
-  const [trangThai, setTrangThai] = useState<"ACTIVE" | "INACTIVE">("ACTIVE");
-  const [choPhepCaNhanHoa, setChoPhepCaNhanHoa] = useState<boolean>(true);
-  const [anhDaiDienUrl, setAnhDaiDienUrl] = useState<string>("");
-  const [moTaNgan, setMoTaNgan] = useState<string>("");
+  const [maDanhMuc, setMaDanhMuc] = useState<string>(String(summary?.maDanhMuc ?? categories[0]?.maDanhMuc ?? ""));
+  const [maSku, setMaSku] = useState<string>(String(summary?.maSku ?? ""));
+  const [tenHopQua, setTenHopQua] = useState<string>(String(summary?.tenHopQua ?? ""));
+  const [duongDanSlug, setDuongDanSlug] = useState<string>(String(summary?.duongDanSlug ?? ""));
+  const [giaCoBan, setGiaCoBan] = useState<string>(String(summary?.giaCoBan ?? ""));
+  const [giaNiemYet, setGiaNiemYet] = useState<string>(String(summary?.giaNiemYet ?? ""));
+  const [tonKho, setTonKho] = useState<string>(String(summary?.tonKho ?? "0"));
+  const [trongLuongGram, setTrongLuongGram] = useState<string>(String(summary?.trongLuongGram ?? ""));
+  const [trangThai, setTrangThai] = useState<"ACTIVE" | "INACTIVE">(summary?.trangThai.trim().toUpperCase() === "INACTIVE" ? "INACTIVE" : "ACTIVE");
+  const [choPhepCaNhanHoa, setChoPhepCaNhanHoa] = useState<boolean>(summary?.choPhepCaNhanHoa ?? true);
+  const [anhDaiDienUrl, setAnhDaiDienUrl] = useState<string>(String(summary?.anhDaiDienUrl ?? ""));
+  const [moTaNgan, setMoTaNgan] = useState<string>(String(summary?.moTaNgan ?? ""));
   const [moTaChiTiet, setMoTaChiTiet] = useState<string>("");
   const [thanhPhanComboText, setThanhPhanComboText] = useState<string>("");
 
   const [discountMode, setDiscountMode] = useState<DiscountMode>("default");
   const [discountRows, setDiscountRows] = useState<DiscountRowDraft[]>([
     { id: 1, minQty: "10", percent: "5" },
+    { id: 2, minQty: "30", percent: "10" },
+    { id: 3, minQty: "100", percent: "15" },
   ]);
-  const [nextRowId, setNextRowId] = useState<number>(2);
+  const [nextRowId, setNextRowId] = useState<number>(4);
 
-  const [audienceMode, setAudienceMode] = useState<AudienceMode>("custom");
+  const [audienceMode, setAudienceMode] = useState<AudienceMode>(mode === "create" ? "custom" : "keep");
   const [audienceTags, setAudienceTags] = useState<string[]>([]);
   const [audienceInput, setAudienceInput] = useState<string>("");
 
@@ -202,70 +210,10 @@ export function AdminProductFormModal({
   useEffect(() => {
     if (!open) return;
 
-    setFieldErrors({});
-    setSubmitError(null);
-    setDetailError(null);
-    setAudienceInput("");
-
-    if (mode === "create") {
-      const firstCategoryId = categories[0]?.maDanhMuc;
-      setMaDanhMuc(firstCategoryId ? String(firstCategoryId) : "");
-      setMaSku("");
-      setTenHopQua("");
-      setDuongDanSlug("");
-      setGiaCoBan("");
-      setGiaNiemYet("");
-      setTonKho("0");
-      setTrongLuongGram("");
-      setTrangThai("ACTIVE");
-      setChoPhepCaNhanHoa(true);
-      setAnhDaiDienUrl("");
-      setMoTaNgan("");
-      setMoTaChiTiet("");
-      setThanhPhanComboText("");
-      setDiscountMode("default");
-      setDiscountRows([
-        { id: 1, minQty: "10", percent: "5" },
-        { id: 2, minQty: "30", percent: "10" },
-        { id: 3, minQty: "100", percent: "15" },
-      ]);
-      setNextRowId(4);
-      setAudienceMode("custom");
-      setAudienceTags([]);
-      setIsLoadingDetail(false);
-      return;
-    }
-
-    if (!product) return;
-
-    // Đổ dữ liệu tóm tắt trước, sau đó nạp đầy đủ chi tiết qua getProductBySlug
-    setMaDanhMuc(product.maDanhMuc ? String(product.maDanhMuc) : "");
-    setMaSku(product.maSku);
-    setTenHopQua(product.tenHopQua);
-    setDuongDanSlug(product.duongDanSlug);
-    setGiaCoBan(String(product.giaCoBan));
-    setGiaNiemYet(product.giaNiemYet !== null ? String(product.giaNiemYet) : "");
-    setTonKho(String(product.tonKho));
-    setTrongLuongGram(
-      product.trongLuongGram !== null ? String(product.trongLuongGram) : ""
-    );
-    setTrangThai(
-      product.trangThai.trim().toUpperCase() === "INACTIVE"
-        ? "INACTIVE"
-        : "ACTIVE"
-    );
-    setChoPhepCaNhanHoa(product.choPhepCaNhanHoa);
-    setAnhDaiDienUrl(product.anhDaiDienUrl ?? "");
-    setMoTaNgan(product.moTaNgan ?? "");
-    setMoTaChiTiet("");
-    setThanhPhanComboText("");
-    setDiscountMode("default");
-    setAudienceMode("keep");
-    setAudienceTags([]);
+    if (mode === "create" || !product) return;
 
     let cancelled = false;
     const fetchDetail = async () => {
-      setIsLoadingDetail(true);
       try {
         const detail = await catalogService.getProductBySlug(
           product.duongDanSlug
@@ -329,7 +277,7 @@ export function AdminProductFormModal({
     return () => {
       cancelled = true;
     };
-  }, [open, mode, product, categories]);
+  }, [open, mode, product]);
 
   useEffect(() => {
     if (!open) return;
@@ -410,7 +358,7 @@ export function AdminProductFormModal({
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (isSubmitting || isLoadingDetail) return;
+    if (isSubmitting || isLoadingDetail || detailError) return;
 
     setSubmitError(null);
     const errors: ProductFormErrors = {};
@@ -683,8 +631,7 @@ export function AdminProductFormModal({
                   aria-hidden="true"
                 />
                 <span>
-                  Không thể tải đầy đủ mô tả chi tiết ({detailError}). Bạn vẫn
-                  có thể chỉnh sửa các thông tin cơ bản bên dưới.
+                  Chưa tải được sản phẩm. Vui lòng mở lại.
                 </span>
               </div>
             ) : null}
@@ -1361,7 +1308,7 @@ export function AdminProductFormModal({
             </Button>
             <Button
               type="submit"
-              disabled={isSubmitting || isLoadingDetail}
+              disabled={isSubmitting || isLoadingDetail || !!detailError}
               className="bg-primary font-semibold text-white hover:opacity-95"
             >
               {isSubmitting ? (

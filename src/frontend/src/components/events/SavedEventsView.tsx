@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { scheduleLoad } from "@/lib/schedule-load";
+
+import { useCallback, useEffect, useSyncExternalStore, useState, type FormEvent } from "react";
 import { StoreLink as Link } from "@/components/layout/StoreLink";
 import {
   AlertCircle,
@@ -167,10 +169,15 @@ function mapBackendFieldErrors(
   return mapped;
 }
 
+function subscribeToDayChange(update: () => void) {
+  const timer = window.setInterval(update, 60000);
+  return () => window.clearInterval(timer);
+}
+
 export function SavedEventsView() {
   const { user, isAuthenticated, isLoading: isAuthLoading } = useAuth();
 
-  const [todayYmd, setTodayYmd] = useState<string | null>(null);
+  const todayYmd = useSyncExternalStore(subscribeToDayChange, getTodayYmdLocal, () => null);
 
   const [events, setEvents] = useState<SavedEventResponse[]>([]);
   const [isLoadingList, setIsLoadingList] = useState<boolean>(false);
@@ -192,9 +199,7 @@ export function SavedEventsView() {
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  useEffect(() => {
-    setTodayYmd(getTodayYmdLocal());
-  }, []);
+
 
   const fetchEvents = useCallback(async (options?: { silent?: boolean }) => {
     const silent = options?.silent ?? false;
@@ -223,7 +228,7 @@ export function SavedEventsView() {
   useEffect(() => {
     if (isAuthLoading) return;
     if (!isAuthenticated || !user) return;
-    void fetchEvents({ silent: false });
+    return scheduleLoad(() => fetchEvents({ silent: false }));
   }, [isAuthLoading, isAuthenticated, user, fetchEvents]);
 
   const validateForm = (): {

@@ -1,5 +1,7 @@
 "use client";
 
+import { scheduleLoad } from "@/lib/schedule-load";
+
 import { useCallback, useEffect, useState } from "react";
 import {
   AlertCircle,
@@ -224,7 +226,7 @@ export function AdminOverviewTab({
   );
 
   useEffect(() => {
-    void loadOverviewData({ silent: refreshKey > 0 });
+    return scheduleLoad(() => loadOverviewData({ silent: refreshKey > 0 }));
   }, [loadOverviewData, refreshKey]);
 
   const handleRunReminders = async () => {

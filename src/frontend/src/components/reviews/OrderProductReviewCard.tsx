@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useRef,
   useState,
   type ChangeEvent,
@@ -112,12 +111,13 @@ export function OrderProductReviewCard({
   const reviewStars = review?.danhGia.soSao ?? null;
   const reviewComment = review?.danhGia.nhanXet ?? null;
 
-  useEffect(() => {
-    if (reviewId !== null && reviewStars !== null) {
-      setSoSao(reviewStars);
-      setNhanXet(reviewComment ?? "");
-    }
-  }, [reviewId, reviewStars, reviewComment]);
+  const [previousReview, setPreviousReview] = useState({ reviewId, reviewStars, reviewComment });
+  if (previousReview.reviewId !== reviewId || previousReview.reviewStars !== reviewStars ||
+      previousReview.reviewComment !== reviewComment) {
+    setPreviousReview({ reviewId, reviewStars, reviewComment });
+    setSoSao(reviewStars ?? 5);
+    setNhanXet(reviewComment ?? "");
+  }
 
   const isExistingReview = review !== null;
   const photos = review?.danhGia.anh ?? [];

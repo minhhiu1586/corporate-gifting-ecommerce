@@ -343,3 +343,7 @@ Next.js gọi Backend qua mạng riêng của Docker khi dựng trang. Trình du
 ### Rà soát trước khi hợp nhất UC-08
 
 Sửa cách cập nhật hàm chọn vị trí và xóa gợi ý cũ khi nhập địa chỉ, tên sản phẩm hoặc mã đơn. Đạt 656 JUnit, 24 kiểm thử Frontend, TypeScript và ESLint trên ba tệp đã sửa. Còn 12 lỗi React Hooks có sẵn trên develop ở quản trị, lịch và đánh giá. Đã thử trang sản phẩm trên Azure với ba vai trò trước khi sửa ba tệp này.
+
+### UC-08 | Sửa các lỗi React Hooks còn lại
+
+Đã sửa 12 lỗi trong quản trị, lịch nhắc và đánh giá. Chặn lưu nếu tải chi tiết sản phẩm thất bại. ESLint trên src/frontend/src không còn lỗi, TypeScript đạt, 24 kiểm thử Frontend và 204 kiểm thử Backend liên quan mua hàng đều đạt. Đã mở lịch nhắc cục bộ bằng dữ liệu giả lập và kiểm tra các trang mua hàng trên Azure ở chế độ chỉ đọc. Chưa đặt đơn qua trình duyệt hoặc thanh toán thật.
