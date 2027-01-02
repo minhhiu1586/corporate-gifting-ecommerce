@@ -23,6 +23,7 @@ import {
   Search,
   ShieldCheck,
   ShoppingBag,
+  User,
   UserPlus,
   X,
 } from "lucide-react";
