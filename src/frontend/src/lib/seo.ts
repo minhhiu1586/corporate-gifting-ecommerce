@@ -5,7 +5,7 @@ export const SITE_URL = RAW_SITE_URL.replace(/\/+$/, "");
 export const SITE_NAME = "Quà Tặng Việt";
 export const HOME_TITLE = "Quà Tặng Việt | Hộp quà cho cá nhân và doanh nghiệp";
 export const DEFAULT_SITE_DESCRIPTION =
-  "Chọn hộp quà theo dịp và ngân sách, viết thiệp riêng cho từng người. Quà Tặng Việt giao đến nhiều địa chỉ trong cùng một đơn hàng.";
+  "Dù mỗi người ở một nơi, bạn vẫn có thể đặt quà chỉ một lần. Chúng mình sẽ gửi từng hộp quà kèm lời chúc bạn viết riêng cho người nhận.";
 
 export function absoluteUrl(path: string): string {
   const trimmed = path.trim();

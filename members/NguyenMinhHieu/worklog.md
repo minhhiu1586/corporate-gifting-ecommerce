@@ -351,3 +351,5 @@ Sửa cách cập nhật hàm chọn vị trí và xóa gợi ý cũ khi nhập 
 ### UC-06 | Biểu tượng và lời giới thiệu cửa hàng
 
 Thay biểu tượng Next.js bằng hộp quà đỏ ở sáu kích thước. Dùng chung tiêu đề và mô tả cho trang chủ và bản xem trước liên kết. Đã kiểm tra favicon, Open Graph, TypeScript và ESLint cục bộ.
+
+Viết lại lời giới thiệu trang chủ theo cách trò chuyện với người mua. Đã kiểm tra thẻ og:description trên máy.
