@@ -4,6 +4,7 @@ import { formatVnd } from "@/lib/catalog-utils";
 import { useResource } from "@/lib/use-resource";
 import { RequestState } from "@/components/store/RequestState";
 import { Pager, useSave, values } from "./Controls";
+import { CampaignLinkBuilder } from "./CampaignLinkBuilder";
 import styles from "./CampaignList.module.css";
 
 function campaignName(name: string) {
@@ -58,6 +59,7 @@ export function Campaigns() {
       <div className="actions">
         <button disabled={busy || !state.data || !active.data || active.data.khoaGiaoDien==="default"} onClick={normalTheme}>Dùng giao diện ngày thường</button>
         <button onClick={()=>setCreating(!creating)}>{creating?"Đóng biểu mẫu":"Tạo chiến dịch"}</button>
+        <a href="#tao-lien-ket-tiep-thi">Tạo liên kết tiếp thị</a>
       </div>
     </div>
     <RequestState {...active}/>
@@ -110,6 +112,7 @@ export function Campaigns() {
     </article>)}
     </section>}
     <Pager page={page} pages={Math.ceil(rows.length/5)} setPage={setPage}/>
+    <CampaignLinkBuilder campaigns={rows}/>
   </>;
 }
 
