@@ -103,7 +103,9 @@ public class AdminOrderService {
                         o.getNguoiDung().getEmail(),
                         o.getTongThanhToan(),
                         o.getTrangThai().name().toLowerCase(Locale.ROOT),
-                        o.getNgayTao()))
+                        o.getNgayTao(),
+                        o.getLyDoHuy(),
+                        o.isHuyTuDong()))
                 .toList();
         PaginationMeta meta = new PaginationMeta(safePage, safeLimit, result.getTotalElements(), result.getTotalPages());
         return new AdminOrderPageResult(items, meta);

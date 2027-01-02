@@ -1,8 +1,8 @@
 import { useSearchParams } from "next/navigation";
 import { formatVnd } from "@/lib/catalog-utils";
 import { ProductImage } from "@/components/catalog/ProductImage";
-import { useEffect, useState } from "react";
-import { apiRequest } from "@/lib/api-client";
+import { useEffect, useRef, useState } from "react";
+import { apiRequest, apiUpload, getFriendlyErrorMessage } from "@/lib/api-client";
 import { useResource } from "@/lib/use-resource";
 import { RequestState } from "@/components/store/RequestState";
 import type { CategoryResponse, ProductListResponse, ProductDetailResponse, ProductSummaryResponse } from "@/types/catalog";
@@ -19,7 +19,28 @@ function ProductForm({detail,done}:ProductFormProps) {
   const [discount,setDiscount] = useState("keep");
   const [tiers,setTiers] = useState(detail?.chietKhauSoLuong ?? []);
   const [changed,setChanged] = useState<Set<string>>(new Set());
+  const [imageUrl,setImageUrl] = useState(product?.anhDaiDienUrl ?? "");
+  const [uploadingImage,setUploadingImage] = useState(false);
+  const [uploadNotice,setUploadNotice] = useState("");
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   function mark(key:string) { setChanged(previous=>new Set([...previous,key])); }
+
+  async function handleImageUpload(file: File) {
+    setUploadingImage(true);
+    setUploadNotice("");
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await apiUpload<{ url: string }>("/uploads?type=preview", formData);
+      setImageUrl(res.url);
+      mark("anhDaiDienUrl");
+      setUploadNotice("Đã tải ảnh lên thành công.");
+    } catch (error: unknown) {
+      setUploadNotice(getFriendlyErrorMessage(error));
+    } finally {
+      setUploadingImage(false);
+    }
+  }
 
   return <form className="panel" onChange={e=>{
     const el = e.target;
@@ -63,7 +84,48 @@ function ProductForm({detail,done}:ProductFormProps) {
       <label>Giá niêm yết (đ)<input type="number" name="giaNiemYet" defaultValue={product?.giaNiemYet??""} min={1}/></label>
       <label>Tồn kho<input type="number" name="tonKho" required defaultValue={product?.tonKho} min={0}/></label>
       <label>Khối lượng (g)<input type="number" name="trongLuongGram" defaultValue={product?.trongLuongGram??""} min={0}/></label>
-      <label>Địa chỉ ảnh<input name="anhDaiDienUrl" maxLength={255} defaultValue={product?.anhDaiDienUrl??""}/></label>
+      <div className="space-y-1.5">
+        <label>
+          Ảnh hộp quà
+          <input
+            name="anhDaiDienUrl"
+            maxLength={255}
+            value={imageUrl}
+            placeholder="Tải ảnh lên hoặc dán đường dẫn ảnh"
+            onChange={(e) => {
+              setImageUrl(e.target.value);
+              mark("anhDaiDienUrl");
+            }}
+          />
+        </label>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            className="minor"
+            disabled={uploadingImage}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {uploadingImage ? "Đang tải ảnh..." : "Tải ảnh từ máy"}
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) void handleImageUpload(file);
+            }}
+          />
+          {imageUrl ? (
+            <div className="h-10 w-10 overflow-hidden rounded-lg border border-border bg-page">
+              <ProductImage productId={product?.maHopQua ?? 0} src={imageUrl} alt="Xem trước ảnh hộp quà" sizes="40px"/>
+            </div>
+          ) : null}
+          {uploadNotice ? <small className="text-xs text-muted-foreground">{uploadNotice}</small> : null}
+        </div>
+      </div>
       <label><input type="checkbox" name="choPhepCaNhanHoa" defaultChecked={product?.choPhepCaNhanHoa}/>Cho phép thêm thiệp</label>
     </div>
     <label>Mô tả ngắn<textarea name="moTaNgan" maxLength={300} defaultValue={product?.moTaNgan??""}/></label>

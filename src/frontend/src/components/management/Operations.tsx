@@ -7,7 +7,16 @@ import { RequestState } from "@/components/store/RequestState";
 import { ReviewText, type ManagedReview } from "@/components/store/Reviews";
 import { Pager, useSave } from "./Controls";
 
-type Order = {soDonHang:string; khachHang:string; emailKhachHang:string; tongThanhToan:number; trangThai:string; ngayTao:string};
+type Order = {
+  soDonHang:string;
+  khachHang:string;
+  emailKhachHang:string;
+  tongThanhToan:number;
+  trangThai:string;
+  ngayTao:string;
+  lyDoHuy?:string | null;
+  huyTuDong?:boolean;
+};
 
 const labels:Record<string,string> = {
   pending:"Chờ thanh toán", paid:"Đã thanh toán", preparing:"Đang chuẩn bị quà",
@@ -126,7 +135,14 @@ export function OrderQueue() {
         <div><h3>{order.soDonHang}</h3><small>{new Date(order.ngayTao).toLocaleDateString("vi-VN")}</small></div>
         <div>{order.khachHang}<small>{order.emailKhachHang}</small></div>
         <b>{formatVnd(order.tongThanhToan)}</b>
-        <span className={"order-status "+status}>{labels[status] ?? status}</span>
+        <div>
+          <span className={"order-status "+status}>{labels[status] ?? status}</span>
+          {status === "cancelled" && (order.lyDoHuy || order.huyTuDong) ? (
+            <small className="mt-1 block text-xs text-muted-foreground">
+              {order.lyDoHuy ? `Lý do: ${order.lyDoHuy}` : "Tự động hủy do quá hạn 15 phút"}
+            </small>
+          ) : null}
+        </div>
         {next ? <button aria-label={"Chuyển "+order.soDonHang+" sang "+labels[next]} disabled={busy} onClick={()=>{
           if (confirm("Chuyển đơn "+order.soDonHang+" sang "+labels[next].toLowerCase()+"?")) void save(async()=>{
             await apiRequest("/admin/orders/"+encodeURIComponent(order.soDonHang)+"/status",{method:"PATCH",body:{trangThai:next}});

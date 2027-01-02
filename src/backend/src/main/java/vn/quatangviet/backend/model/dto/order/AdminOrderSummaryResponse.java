@@ -10,5 +10,18 @@ public record AdminOrderSummaryResponse(
         String emailKhachHang,
         BigDecimal tongThanhToan,
         String trangThai,
-        LocalDateTime ngayTao) {
+        LocalDateTime ngayTao,
+        String lyDoHuy,
+        boolean huyTuDong) {
+
+    public AdminOrderSummaryResponse(
+            Long maDonHang,
+            String soDonHang,
+            String khachHang,
+            String emailKhachHang,
+            BigDecimal tongThanhToan,
+            String trangThai,
+            LocalDateTime ngayTao) {
+        this(maDonHang, soDonHang, khachHang, emailKhachHang, tongThanhToan, trangThai, ngayTao, null, false);
+    }
 }

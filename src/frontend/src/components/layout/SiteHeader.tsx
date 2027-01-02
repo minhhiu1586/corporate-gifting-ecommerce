@@ -9,6 +9,7 @@ import {
 import { StoreLink as Link } from "@/components/layout/StoreLink";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  BookUser,
   CalendarDays,
   ChevronDown,
   Crown,
@@ -508,6 +509,15 @@ export function SiteHeader() {
                         >
                           <Package className="h-4 w-4 shrink-0 text-muted-foreground" />
                           <span>Đơn hàng của tôi</span>
+                        </Link>
+                        <Link
+                          role="menuitem"
+                          href="/account/addresses"
+                          onClick={() => setIsAccountMenuOpen(false)}
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-ink transition hover:bg-page"
+                        >
+                          <BookUser className="h-4 w-4 shrink-0 text-muted-foreground" />
+                          <span>Sổ địa chỉ</span>
                         </Link>
                         <Link
                           role="menuitem"

@@ -22,6 +22,7 @@ import {
 interface FieldErrors {
   email?: string;
   password?: string;
+  confirmPassword?: string;
   hoTen?: string;
   soDienThoai?: string;
   tenCongTy?: string;
@@ -39,11 +40,13 @@ export function RegisterForm() {
   const [vaiTro, setVaiTro] = useState<RegisterVaiTro>(VAI_TRO.KHACH_HANG);
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
+  const [confirmPassword, setConfirmPassword] = useState<string>("");
   const [hoTen, setHoTen] = useState<string>("");
   const [soDienThoai, setSoDienThoai] = useState<string>("");
   const [tenCongTy, setTenCongTy] = useState<string>("");
   const [maSoThue, setMaSoThue] = useState<string>("");
   const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
 
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [serverError, setServerError] = useState<{
@@ -80,6 +83,12 @@ export function RegisterForm() {
 
     if (!PASSWORD_REGEX.test(password)) {
       errors.password = "Mật khẩu từ 8 đến 64 ký tự, gồm chữ hoa, chữ thường và số.";
+    }
+
+    if (!confirmPassword) {
+      errors.confirmPassword = "Vui lòng nhập lại mật khẩu.";
+    } else if (confirmPassword !== password) {
+      errors.confirmPassword = "Mật khẩu xác nhận chưa khớp.";
     }
 
     if (!trimmedHoTen) {
@@ -302,6 +311,45 @@ export function RegisterForm() {
           </div>
           {fieldErrors.password ? (
             <p className="mt-1 text-xs text-red-600">{fieldErrors.password}</p>
+          ) : null}
+        </div>
+
+        <div>
+          <label
+            htmlFor="register-confirmPassword"
+            className="mb-1.5 block text-sm font-medium text-[var(--text-primary)]"
+          >
+            Xác nhận mật khẩu <span className="text-red-600">*</span>
+          </label>
+          <div className="relative">
+            <input
+              id="register-confirmPassword"
+              type={showConfirmPassword ? "text" : "password"}
+              autoComplete="new-password"
+              maxLength={64}
+              value={confirmPassword}
+              onChange={(e) => {
+                setConfirmPassword(e.target.value);
+                setFieldErrors((prev) => ({ ...prev, confirmPassword: undefined }));
+              }}
+              placeholder="Nhập lại mật khẩu"
+              className="w-full rounded-xl border border-[var(--border)] bg-white py-2.5 pr-11 pl-3.5 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-slate-900/10"
+            />
+            <button
+              type="button"
+              onClick={() => setShowConfirmPassword((prev) => !prev)}
+              aria-label={showConfirmPassword ? "Ẩn mật khẩu xác nhận" : "Hiện mật khẩu xác nhận"}
+              className="absolute top-1/2 right-3 -translate-y-1/2 text-[var(--text-muted-foreground)] hover:text-[var(--text-primary)]"
+            >
+              {showConfirmPassword ? (
+                <EyeOff className="h-4 w-4" />
+              ) : (
+                <Eye className="h-4 w-4" />
+              )}
+            </button>
+          </div>
+          {fieldErrors.confirmPassword ? (
+            <p className="mt-1 text-xs text-red-600">{fieldErrors.confirmPassword}</p>
           ) : null}
         </div>
 

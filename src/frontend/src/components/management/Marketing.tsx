@@ -154,13 +154,18 @@ export function Reminders() {
   const {busy,save,notice} = useSave();
   return <section className="panel">
     <h2>Nhắc lịch và giỏ hàng</h2>
-    <p>Gửi email cho những khách đã đến hạn nhắc.</p>
+    <p>Hệ thống đã chạy tự động theo lịch mỗi ngày và gửi về email đăng ký tài khoản của khách:</p>
+    <ul className="my-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+      <li>08:00 hằng ngày: gửi nhắc các sự kiện khách đã lưu khi đến số ngày nhắc trước.</li>
+      <li>Mỗi đầu giờ: gửi nhắc các giỏ hàng bỏ quên quá 24 giờ.</li>
+      <li>09:00 hằng ngày: gửi nhắc gia hạn gói Premium trước 3 ngày hết hạn.</li>
+    </ul>
     <button disabled={busy} onClick={()=>{
-      if(confirm("Gửi thư nhắc đến khách đủ điều kiện ngay bây giờ?")) void save(async()=>{
+      if(confirm("Chạy quét và gửi thư nhắc cho các khách đã đến hạn ngay bây giờ?")) void save(async()=>{
         const {data} = await apiRequest<{eventEmailsSent:number;cartEmailsSent:number}>("/admin/reminders/run",{method:"POST"});
         return "Đã gửi "+data.eventEmailsSent+" thư nhắc lịch và "+data.cartEmailsSent+" thư nhắc giỏ hàng.";
       });
-    }}>Gửi thư nhắc</button>
+    }}>Chạy gửi nhắc ngay</button>
     <p role="status">{notice}</p>
   </section>;
 }
