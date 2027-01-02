@@ -357,3 +357,7 @@ Viết lại lời giới thiệu trang chủ theo cách trò chuyện với ng�
 ### UC-01 | Tài khoản thử nghiệm
 
 Bổ sung 5 tài khoản trên local và 6 trên Azure. Mỗi nơi có 12 tài khoản hoạt động và 1 tài khoản bị khóa để thử phân quyền. Đã kiểm tra đăng nhập bằng một tài khoản mới ở mỗi nơi. Giữ nguyên dữ liệu cũ và lưu danh sách ngoài Git.
+
+### UC-06 | Kiểm tra bản Azure ngày 02/01/2027
+
+Đã triển khai Frontend ecb88a3, kiểm tra biểu tượng, mô tả và sửa phân trang sitemap. Azure khớp 74/74 sản phẩm, local khớp 71/71. Đã kiểm tra ba vai trò và tám biểu đồ. Xem kết quả Lighthouse và kịch bản trong results. Còn kiểm tra toàn bộ luồng mua qua trình duyệt và đo lại hiệu năng.
