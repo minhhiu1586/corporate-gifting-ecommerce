@@ -353,3 +353,7 @@ Sửa cách cập nhật hàm chọn vị trí và xóa gợi ý cũ khi nhập 
 Thay biểu tượng Next.js bằng hộp quà đỏ ở sáu kích thước. Dùng chung tiêu đề và mô tả cho trang chủ và bản xem trước liên kết. Đã kiểm tra favicon, Open Graph, TypeScript và ESLint cục bộ.
 
 Viết lại lời giới thiệu trang chủ theo cách trò chuyện với người mua. Đã kiểm tra thẻ og:description trên máy.
+
+### UC-01 | Tài khoản thử nghiệm
+
+Bổ sung 5 tài khoản trên local và 6 trên Azure. Mỗi nơi có 12 tài khoản hoạt động và 1 tài khoản bị khóa để thử phân quyền. Đã kiểm tra đăng nhập bằng một tài khoản mới ở mỗi nơi. Giữ nguyên dữ liệu cũ và lưu danh sách ngoài Git.
