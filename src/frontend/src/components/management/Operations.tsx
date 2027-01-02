@@ -32,7 +32,6 @@ export function OrderQueue() {
   useEffect(() => {
     const trimmed = searchDraft.trim();
     if (!showOrderHints || trimmed.length < 2) {
-      setOrderHints([]);
       return;
     }
     let active = true;
@@ -73,6 +72,7 @@ export function OrderQueue() {
               onFocus={() => setShowOrderHints(true)}
               onBlur={() => window.setTimeout(() => setShowOrderHints(false), 180)}
               onChange={(e) => {
+                setOrderHints([]);
                 setSearchDraft(e.target.value);
                 setShowOrderHints(true);
               }}

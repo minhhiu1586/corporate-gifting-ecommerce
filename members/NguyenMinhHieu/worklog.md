@@ -339,3 +339,7 @@ GET /api/v1/reviews nhận page, limit, stars tùy chọn. Tổng và điểm tr
 ### Chi tiết hộp quà và gợi ý trên Azure
 
 Next.js gọi Backend qua mạng riêng của Docker khi dựng trang. Trình duyệt vẫn dùng HTTPS. Cấp quyền ghi thư mục cache cho tài khoản node. Ẩn hai tab cá nhân với quản trị viên vì API trả 403. Đã kiểm tra 24 ca Frontend, TypeScript và ESLint.
+
+### Rà soát trước khi hợp nhất UC-08
+
+Sửa cách cập nhật hàm chọn vị trí và xóa gợi ý cũ khi nhập địa chỉ, tên sản phẩm hoặc mã đơn. Đạt 656 JUnit, 24 kiểm thử Frontend, TypeScript và ESLint trên ba tệp đã sửa. Còn 12 lỗi React Hooks có sẵn trên develop ở quản trị, lịch và đánh giá. Đã thử trang sản phẩm trên Azure với ba vai trò trước khi sửa ba tệp này.

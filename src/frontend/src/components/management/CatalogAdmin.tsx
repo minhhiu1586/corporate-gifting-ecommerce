@@ -111,7 +111,6 @@ export function CatalogAdmin() {
   useEffect(() => {
     const trimmed = searchDraft.trim();
     if (!showSuggest || trimmed.length === 0) {
-      setSuggestions([]);
       return;
     }
     let active = true;
@@ -157,6 +156,7 @@ export function CatalogAdmin() {
               onFocus={() => setShowSuggest(true)}
               onBlur={() => window.setTimeout(() => setShowSuggest(false), 180)}
               onChange={(e) => {
+                setSuggestions([]);
                 setSearchDraft(e.target.value);
                 setShowSuggest(true);
               }}

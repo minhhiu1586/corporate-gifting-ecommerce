@@ -155,7 +155,9 @@ export function InteractiveMapPicker({
   const mapInstanceRef = useRef<LeafletMapInstance | null>(null);
   const markerRef = useRef<LeafletMarkerInstance | null>(null);
   const onPickRef = useRef(onPickLocation);
-  onPickRef.current = onPickLocation;
+  useEffect(() => {
+    onPickRef.current = onPickLocation;
+  }, [onPickLocation]);
 
   const [mapReady, setMapReady] = useState(false);
   const [mapFailed, setMapFailed] = useState(false);
@@ -270,7 +272,6 @@ export function InteractiveMapPicker({
   useEffect(() => {
     const trimmed = searchQuery.trim();
     if (trimmed.length < 3) {
-      setSearchResults([]);
       return;
     }
 
@@ -366,7 +367,10 @@ export function InteractiveMapPicker({
               if (searchResults.length > 0) setShowDropdown(true);
             }}
             onBlur={() => window.setTimeout(() => setShowDropdown(false), 180)}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchResults([]);
+              setSearchQuery(e.target.value);
+            }}
             placeholder="Tìm địa chỉ, tòa nhà, đường để ghim vị trí..."
             className="h-10 w-full rounded-[8px] border border-border bg-white pl-9 pr-8 text-sm text-ink placeholder:text-muted-foreground/75 focus:border-primary focus:outline-none"
           />
