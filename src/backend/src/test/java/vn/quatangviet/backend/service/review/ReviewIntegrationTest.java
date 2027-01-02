@@ -86,6 +86,22 @@ class ReviewIntegrationTest {
         list = "/products/" + slug + "/reviews";
     }
 
+    @Test
+    void publicStoreReviewsFilterAndHide() throws Exception {
+        String path = "/reviews?stars=5&limit=1";
+        long before = call("GET", path, null, "", 200).at("/meta/total").asLong();
+        call("POST", url, buyer, FIVE, 201);
+        var result = call("GET", path, null, "", 200);
+        assertThat(result.at("/meta/total").asLong()).isEqualTo(before + 1);
+        assertThat(result.at("/data/theoSao/5").asLong()).isEqualTo(before + 1);
+        assertThat(result.at("/data/items/0/soSao").asInt()).isEqualTo(5);
+        assertThat(result.at("/data/items/0/duongDanSlug").asText()).isEqualTo(gift.getDuongDanSlug());
+        db.update("update danh_gia_hop_qua set bi_an=true where ma_hop_qua=?", gift.getMaHopQua());
+        assertThat(call("GET", path, null, "", 200).at("/meta/total").asLong()).isEqualTo(before);
+        call("GET", "/reviews?stars=6", null, "", 400);
+        call("GET", "/reviews?page=0", null, "", 400);
+    }
+
     private HttpResponse<String> upload(String method, String suffix, NguoiDung owner) throws Exception {
         String body = "--qtv\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.png\"\r\n"
                 + "Content-Type: image/png\r\n\r\nmock\r\n--qtv--\r\n";

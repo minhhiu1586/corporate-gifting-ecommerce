@@ -1,3 +1,4 @@
+import { resetTracking } from "@/lib/tracker";
 import {
   apiRequest,
   clearAccessToken,
@@ -54,6 +55,7 @@ export const authService = {
       });
     } finally {
       // Luôn xóa accessToken trong memory sau khi gọi logout
+      resetTracking();
       clearAccessToken();
     }
   },

@@ -9,7 +9,6 @@ import {
   EyeOff,
   Loader2,
   User,
-  UserPlus,
 } from "lucide-react";
 import { AlertBanner } from "@/components/AlertBanner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -146,7 +145,7 @@ export function RegisterForm() {
           });
         } else {
           setServerError({
-            title: `Đăng ký thất bại (${error.status})`,
+            title: `Chưa tạo được tài khoản`,
             message: error.message,
           });
         }
@@ -162,38 +161,26 @@ export function RegisterForm() {
   };
 
   return (
-    <div className="w-full max-w-lg rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm sm:p-8">
-      <div className="mb-6 space-y-1.5 text-center">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
-          Quà Tặng Việt
-        </p>
-        <h1 className="text-2xl font-bold text-[var(--text-primary)]">
-          Tạo tài khoản mới
-        </h1>
-        <p className="text-sm text-[var(--text-muted-foreground)]">
-          Chọn loại tài khoản phù hợp để đặt quà và quản lý hóa đơn VAT.
-        </p>
-      </div>
+    <div className="w-full">
 
-      {/* Toggle chọn KHACH_HANG / DOANH_NGHIEP */}
       <div
         role="tablist"
         aria-label="Chọn loại tài khoản"
-        className="mb-6 grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1"
+        className="mb-6 grid grid-cols-2 gap-1.5 rounded-lg border border-stone-200 bg-stone-100/80 p-1"
       >
         <button
           type="button"
           role="tab"
           aria-selected={!isDoanhNghiep}
           onClick={() => handleRoleSwitch(VAI_TRO.KHACH_HANG)}
-          className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+          className={`flex items-center justify-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium transition ${
             !isDoanhNghiep
-              ? "bg-[var(--primary)] text-white shadow-sm"
+              ? "bg-[var(--primary)] text-white shadow-xs"
               : "text-[var(--text-muted-foreground)] hover:text-[var(--text-primary)]"
           }`}
         >
-          <User className="h-4 w-4" />
-          <span>Khách hàng cá nhân</span>
+          <User className="h-4 w-4" aria-hidden="true" />
+          <span>Cá nhân</span>
         </button>
 
         <button
@@ -201,14 +188,14 @@ export function RegisterForm() {
           role="tab"
           aria-selected={isDoanhNghiep}
           onClick={() => handleRoleSwitch(VAI_TRO.DOANH_NGHIEP)}
-          className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+          className={`flex items-center justify-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium transition ${
             isDoanhNghiep
-              ? "bg-[var(--primary)] text-white shadow-sm"
+              ? "bg-[var(--primary)] text-white shadow-xs"
               : "text-[var(--text-muted-foreground)] hover:text-[var(--text-primary)]"
           }`}
         >
-          <Building2 className="h-4 w-4" />
-          <span>Doanh nghiệp (B2B)</span>
+          <Building2 className="h-4 w-4" aria-hidden="true" />
+          <span>Doanh nghiệp</span>
         </button>
       </div>
 
@@ -240,7 +227,7 @@ export function RegisterForm() {
               setHoTen(e.target.value);
               setFieldErrors((prev) => ({ ...prev, hoTen: undefined }));
             }}
-            placeholder="Nguyễn Văn An"
+            placeholder="Nhập họ và tên"
             className="w-full rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-slate-900/10"
           />
           {fieldErrors.hoTen ? (
@@ -264,7 +251,7 @@ export function RegisterForm() {
               setEmail(e.target.value);
               setFieldErrors((prev) => ({ ...prev, email: undefined }));
             }}
-            placeholder="contact@doanhnghiep.vn"
+            placeholder={isDoanhNghiep ? "Nhập email công ty" : "Nhập địa chỉ email"}
             className="w-full rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-slate-900/10"
           />
           {fieldErrors.email ? (
@@ -290,7 +277,7 @@ export function RegisterForm() {
                 setPassword(e.target.value);
                 setFieldErrors((prev) => ({ ...prev, password: undefined }));
               }}
-              placeholder="Từ 6 đến 64 ký tự"
+              placeholder="Nhập mật khẩu"
               className="w-full rounded-xl border border-[var(--border)] bg-white py-2.5 pr-11 pl-3.5 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-slate-900/10"
             />
             <button
@@ -316,10 +303,7 @@ export function RegisterForm() {
             htmlFor="register-soDienThoai"
             className="mb-1.5 block text-sm font-medium text-[var(--text-primary)]"
           >
-            Số điện thoại{" "}
-            <span className="font-normal text-[var(--text-muted-foreground)]">
-              (không bắt buộc)
-            </span>
+            Số điện thoại
           </label>
           <input
             id="register-soDienThoai"
@@ -331,8 +315,8 @@ export function RegisterForm() {
               setSoDienThoai(e.target.value);
               setFieldErrors((prev) => ({ ...prev, soDienThoai: undefined }));
             }}
-            placeholder="0901234567"
-            className="w-full rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-slate-900/10"
+            placeholder="Nhập số điện thoại"
+            className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-stone-900/10"
           />
           {fieldErrors.soDienThoai ? (
             <p className="mt-1 text-xs text-red-600">
@@ -342,9 +326,9 @@ export function RegisterForm() {
         </div>
 
         {isDoanhNghiep ? (
-          <div className="space-y-4 rounded-xl border border-amber-200 bg-amber-50/50 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-amber-900">
-              Thông tin doanh nghiệp (B2B & Hóa đơn VAT)
+          <div className="space-y-4 border-t border-stone-200 pt-4">
+            <p className="text-xs font-semibold tracking-wider text-stone-500 uppercase">
+              Thông tin xuất hóa đơn
             </p>
 
             <div>
@@ -366,8 +350,8 @@ export function RegisterForm() {
                     tenCongTy: undefined,
                   }));
                 }}
-                placeholder="Công ty TNHH Giải Pháp ABC"
-                className="w-full rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-slate-900/10"
+                placeholder="Nhập tên công ty xuất hóa đơn"
+                className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-stone-900/10"
               />
               {fieldErrors.tenCongTy ? (
                 <p className="mt-1 text-xs text-red-600">
@@ -391,8 +375,8 @@ export function RegisterForm() {
                   setMaSoThue(e.target.value);
                   setFieldErrors((prev) => ({ ...prev, maSoThue: undefined }));
                 }}
-                placeholder="0312345678"
-                className="w-full rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-slate-900/10"
+                placeholder="Nhập mã số thuế"
+                className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-stone-900/10"
               />
               {fieldErrors.maSoThue ? (
                 <p className="mt-1 text-xs text-red-600">
@@ -406,18 +390,15 @@ export function RegisterForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-3 text-sm font-semibold text-white transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--primary)] px-4 py-3 text-sm font-semibold text-white transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               <span>Đang tạo tài khoản...</span>
             </>
           ) : (
-            <>
-              <UserPlus className="h-4 w-4" />
-              <span>Đăng ký tài khoản</span>
-            </>
+            <span>Tạo tài khoản</span>
           )}
         </button>
       </form>

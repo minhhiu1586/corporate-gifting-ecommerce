@@ -4,7 +4,7 @@ const RAW_SITE_URL =
 export const SITE_URL = RAW_SITE_URL.replace(/\/+$/, "");
 export const SITE_NAME = "Quà Tặng Việt";
 export const DEFAULT_SITE_DESCRIPTION =
-  "Hệ thống thương mại điện tử quà tặng doanh nghiệp B2B chiết khấu theo số lượng, cá nhân hóa thiệp in logo & QR video trên Canvas Studio, giao nhiều địa chỉ qua CSV.";
+  "Chọn quà cho nhân viên, khách hàng và đối tác. Thêm thiệp và gửi quà đến nhiều địa chỉ.";
 
 export function absoluteUrl(path: string): string {
   const trimmed = path.trim();

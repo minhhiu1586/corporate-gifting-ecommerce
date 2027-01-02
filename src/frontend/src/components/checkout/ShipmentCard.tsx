@@ -1,24 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BookUser,
-  Crosshair,
-  Loader2,
-  Map as MapIcon,
-  Palette,
+  ChevronDown,
+  ChevronUp,
+  Minus,
   Package,
+  Palette,
+  Plus,
   Trash2,
   Truck,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  InteractiveMapPicker,
+  type PickedMapLocation,
+} from "@/components/checkout/InteractiveMapPicker";
 import { formatVnd } from "@/lib/catalog-utils";
 import {
-  buildOpenStreetMapEmbedUrl,
+  DEFAULT_COORDINATES,
   getEffectiveShipmentBoxes,
   getProvinceCoordinates,
   isValidLatitude,
@@ -46,6 +46,17 @@ interface ShipmentCardProps {
   onRemove?: () => void;
 }
 
+function normalizeVietnamese(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .replace(/^(thanh pho|tp\.?|tinh|phuong|xa|thi tran|quan|huyen|dac khu)\s+/i, "")
+    .trim();
+}
+
 export function ShipmentCard({
   index,
   totalShipments,
@@ -62,9 +73,29 @@ export function ShipmentCard({
   onOpenAddressBook,
   onRemove,
 }: ShipmentCardProps) {
-  const [showMap, setShowMap] = useState<boolean>(false);
-  const [isLocating, setIsLocating] = useState<boolean>(false);
-  const [geoError, setGeoError] = useState<string | null>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const pendingWardHint = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!pendingWardHint.current || wards.length === 0) return;
+    const normalizedHint = normalizeVietnamese(pendingWardHint.current);
+    const matchedWard = wards.find((w) => {
+      const normalizedName = normalizeVietnamese(w.tenPhuongXa);
+      return (
+        normalizedName === normalizedHint ||
+        normalizedHint.includes(normalizedName) ||
+        normalizedName.includes(normalizedHint)
+      );
+    });
+    if (matchedWard) {
+      onChange({
+        ...shipment,
+        maPhuongXa: matchedWard.maPhuongXa,
+        phuongXa: matchedWard.tenPhuongXa,
+      });
+    }
+    pendingWardHint.current = null;
+  }, [wards, shipment, onChange]);
 
   const requiresLineAllocation = cart.items.length > 1 && totalShipments > 1;
   const effectiveBoxes = getEffectiveShipmentBoxes(
@@ -72,6 +103,13 @@ export function ShipmentCard({
     cart,
     totalShipments
   );
+
+  const safeLat = isValidLatitude(shipment.viDo)
+    ? shipment.viDo
+    : DEFAULT_COORDINATES.viDo;
+  const safeLng = isValidLongitude(shipment.kinhDo)
+    ? shipment.kinhDo
+    : DEFAULT_COORDINATES.kinhDo;
 
   const handleProvinceChange = (maTinh: string) => {
     const matched = provinces.find((p) => p.maTinh === maTinh);
@@ -97,29 +135,63 @@ export function ShipmentCard({
     });
   };
 
-  const handleGeolocate = () => {
-    setGeoError(null);
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setGeoError("Trình duyệt không hỗ trợ định vị.");
-      return;
+  const handleMapLocationPicked = (location: PickedMapLocation) => {
+    let nextMaTinh = shipment.maTinh;
+    let nextTinhThanh = shipment.tinhThanh;
+    let nextMaPhuongXa = shipment.maPhuongXa;
+    let nextPhuongXa = shipment.phuongXa;
+
+    if (location.tinhGoiY) {
+      const normalizedHint = normalizeVietnamese(location.tinhGoiY);
+      const matchedProvince = provinces.find((p) => {
+        const normalizedName = normalizeVietnamese(p.tenTinh);
+        return (
+          normalizedName === normalizedHint ||
+          normalizedHint.includes(normalizedName) ||
+          normalizedName.includes(normalizedHint)
+        );
+      });
+      if (matchedProvince && matchedProvince.maTinh !== shipment.maTinh) {
+        nextMaTinh = matchedProvince.maTinh;
+        nextTinhThanh = matchedProvince.tenTinh;
+        nextMaPhuongXa = "";
+        nextPhuongXa = "";
+        onProvinceSelected(matchedProvince.maTinh);
+      }
     }
 
-    setIsLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        onChange({
-          ...shipment,
-          viDo: Number(position.coords.latitude.toFixed(6)),
-          kinhDo: Number(position.coords.longitude.toFixed(6)),
+    if (location.phuongXaGoiY) {
+      if (nextMaTinh === shipment.maTinh && wards.length > 0) {
+        const normalizedWard = normalizeVietnamese(location.phuongXaGoiY);
+        const matchedWard = wards.find((w) => {
+          const normalizedName = normalizeVietnamese(w.tenPhuongXa);
+          return (
+            normalizedName === normalizedWard ||
+            normalizedWard.includes(normalizedName) ||
+            normalizedName.includes(normalizedWard)
+          );
         });
-        setIsLocating(false);
-      },
-      () => {
-        setGeoError("Không lấy được tọa độ hiện tại. Vui lòng nhập thủ công.");
-        setIsLocating(false);
-      },
-      { enableHighAccuracy: true, timeout: 10000 }
-    );
+        if (matchedWard) {
+          nextMaPhuongXa = matchedWard.maPhuongXa;
+          nextPhuongXa = matchedWard.tenPhuongXa;
+        } else {
+          pendingWardHint.current = location.phuongXaGoiY;
+        }
+      } else {
+        pendingWardHint.current = location.phuongXaGoiY;
+      }
+    }
+
+    onChange({
+      ...shipment,
+      maTinh: nextMaTinh,
+      tinhThanh: nextTinhThanh,
+      maPhuongXa: nextMaPhuongXa,
+      phuongXa: nextPhuongXa,
+      diaChiChiTiet: location.diaChiGoiY || shipment.diaChiChiTiet,
+      viDo: location.viDo,
+      kinhDo: location.kinhDo,
+    });
   };
 
   const handleLineAllocationChange = (
@@ -170,354 +242,363 @@ export function ShipmentCard({
     });
   };
 
-  const canPreviewMap =
-    isValidLatitude(shipment.viDo) && isValidLongitude(shipment.kinhDo);
   const idPrefix = `shipment-${shipment.clientId}`;
+  const summarySubtitle = [
+    shipment.tenNguoiNhan.trim(),
+    shipment.diaChiChiTiet.trim(),
+    shipment.tinhThanh.trim(),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
-    <Card className="rounded-2xl border-border bg-surface shadow-xs">
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <CardTitle className="text-base font-bold text-ink">
-            Điểm giao #{index + 1}
-          </CardTitle>
-          <Badge variant="secondary" className="font-mono text-xs">
+    <div className="overflow-hidden rounded-[12px] border border-border bg-white shadow-[0_2px_12px_rgba(50,32,43,0.03)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[#faf6f3] px-4 py-3.5 sm:px-5">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <h2 className="text-sm font-bold text-ink sm:text-base">
+            {totalShipments > 1
+              ? `Địa chỉ giao #${index + 1}`
+              : "Thông tin nhận hàng"}
+          </h2>
+
+          <span className="rounded-[6px] bg-white px-2 py-0.5 font-mono text-xs font-semibold text-ink ring-1 ring-inset ring-border">
             {effectiveBoxes.toLocaleString("vi-VN")} hộp
-          </Badge>
+          </span>
+
           {feeDetail ? (
-            <Badge
-              variant="outline"
-              className="border-emerald-300 bg-emerald-50 font-mono text-xs font-semibold text-emerald-900"
-            >
-              <Truck className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
-              {feeDetail.khoangCachKm.toFixed(1)} km —{" "}
+            <span className="inline-flex items-center gap-1 rounded-[6px] bg-emerald-50 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-200">
+              <Truck className="h-3.5 w-3.5" aria-hidden="true" />
+              {feeDetail.khoangCachKm.toFixed(1)} km ·{" "}
               {formatVnd(feeDetail.phiVanChuyen)}
-              {shippingStale ? " (cần tính lại)" : ""}
-            </Badge>
+              {shippingStale ? " (đang cập nhật)" : ""}
+            </span>
           ) : null}
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button
+        <div className="flex items-center gap-1.5">
+          <button
             type="button"
-            variant="outline"
-            size="sm"
             onClick={onOpenAddressBook}
-            className="h-8 text-xs font-semibold"
+            className="inline-flex h-8 items-center gap-1.5 rounded-[7px] border border-border bg-white px-2.5 text-xs font-semibold text-ink transition hover:border-primary/40 hover:text-primary"
           >
-            <BookUser className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Chọn từ sổ địa chỉ</span>
-          </Button>
+            <BookUser className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            <span>Sổ địa chỉ</span>
+          </button>
+
           {totalShipments >= 2 && onRemove ? (
-            <Button
+            <button
               type="button"
-              variant="ghost"
-              size="sm"
               onClick={onRemove}
-              className="h-8 text-xs text-muted-foreground hover:bg-red-50 hover:text-red-700"
+              aria-label={`Xóa địa chỉ giao ${index + 1}`}
+              className="inline-flex h-8 items-center gap-1 rounded-[7px] px-2 text-xs font-medium text-muted-foreground transition hover:bg-red-50 hover:text-red-700"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Xóa điểm giao</span>
-            </Button>
+              <span className="hidden sm:inline">Xóa</span>
+            </button>
+          ) : null}
+
+          {totalShipments > 1 ? (
+            <button
+              type="button"
+              onClick={() => setCollapsed((prev) => !prev)}
+              aria-label={collapsed ? "Mở rộng" : "Thu gọn"}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-[7px] text-muted-foreground transition hover:bg-white hover:text-ink"
+            >
+              {collapsed ? (
+                <ChevronDown className="h-4 w-4" />
+              ) : (
+                <ChevronUp className="h-4 w-4" />
+              )}
+            </button>
           ) : null}
         </div>
-      </CardHeader>
+      </div>
 
-      <CardContent className="space-y-4 pt-5">
-        {/* Thông tin người nhận & địa chỉ */}
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-          <div className="space-y-1">
-            <Label htmlFor={`${idPrefix}-name`}>Tên người nhận *</Label>
-            <Input
-              id={`${idPrefix}-name`}
-              maxLength={100}
-              value={shipment.tenNguoiNhan}
-              onChange={(e) =>
-                onChange({ ...shipment, tenNguoiNhan: e.target.value })
-              }
-              placeholder="Nguyễn Văn A"
-            />
-          </div>
+      {collapsed ? (
+        <button
+          type="button"
+          onClick={() => setCollapsed(false)}
+          className="flex w-full items-center justify-between px-4 py-3 text-left text-xs text-muted-foreground transition hover:bg-[#fffcfa] sm:px-5"
+        >
+          <span className="truncate">
+            {summarySubtitle || "Chưa nhập địa chỉ nhận hàng — nhấn để điền"}
+          </span>
+          <span className="ml-3 shrink-0 font-semibold text-primary">
+            Chỉnh sửa
+          </span>
+        </button>
+      ) : (
+        <div className="space-y-5 p-4 sm:p-5">
+          <InteractiveMapPicker
+            viDo={safeLat}
+            kinhDo={safeLng}
+            onPickLocation={handleMapLocationPicked}
+          />
 
-          <div className="space-y-1">
-            <Label htmlFor={`${idPrefix}-phone`}>Số điện thoại *</Label>
-            <Input
-              id={`${idPrefix}-phone`}
-              maxLength={20}
-              value={shipment.sdtNguoiNhan}
-              onChange={(e) =>
-                onChange({ ...shipment, sdtNguoiNhan: e.target.value })
-              }
-              placeholder="0901234567"
-            />
-          </div>
-
-          <div className="space-y-1">
-            <Label htmlFor={`${idPrefix}-province`}>Tỉnh/Thành phố *</Label>
-            <select
-              id={`${idPrefix}-province`}
-              value={shipment.maTinh}
-              onChange={(e) => handleProvinceChange(e.target.value)}
-              className="h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm text-ink focus:border-primary focus:outline-none"
-            >
-              <option value="">-- Chọn tỉnh/thành phố --</option>
-              {provinces.map((province) => (
-                <option key={province.maTinh} value={province.maTinh}>
-                  {province.tenTinh}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="space-y-1">
-            <Label htmlFor={`${idPrefix}-ward`}>Phường/Xã/Đặc khu</Label>
-            <select
-              id={`${idPrefix}-ward`}
-              value={shipment.maPhuongXa}
-              disabled={!shipment.maTinh || isLoadingWards}
-              onChange={(e) => handleWardChange(e.target.value)}
-              className="h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm text-ink focus:border-primary focus:outline-none disabled:opacity-60"
-            >
-              <option value="">
-                {isLoadingWards
-                  ? "Đang tải phường/xã..."
-                  : shipment.phuongXa && !shipment.maPhuongXa
-                    ? shipment.phuongXa
-                    : "-- Chọn phường/xã --"}
-              </option>
-              {wards.map((ward) => (
-                <option key={ward.maPhuongXa} value={ward.maPhuongXa}>
-                  {ward.tenPhuongXa}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="space-y-1 sm:col-span-2">
-            <Label htmlFor={`${idPrefix}-detail`}>Địa chỉ chi tiết *</Label>
-            <Input
-              id={`${idPrefix}-detail`}
-              maxLength={255}
-              value={shipment.diaChiChiTiet}
-              onChange={(e) =>
-                onChange({ ...shipment, diaChiChiTiet: e.target.value })
-              }
-              placeholder="Số nhà, đường, tòa nhà, phòng ban nhận hàng..."
-            />
-          </div>
-        </div>
-
-        {/* Vùng tọa độ gọn */}
-        <div className="space-y-2.5 rounded-xl border border-border bg-page/60 p-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-ink">
-              Tọa độ tính phí vận chuyển
-            </span>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={isLocating}
-                onClick={handleGeolocate}
-                className="h-7 px-2.5 text-xs"
-              >
-                {isLocating ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Crosshair className="h-3.5 w-3.5" />
-                )}
-                <span>Định vị</span>
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={!canPreviewMap}
-                onClick={() => setShowMap((prev) => !prev)}
-                className="h-7 px-2.5 text-xs"
-              >
-                <MapIcon className="h-3.5 w-3.5" />
-                <span>{showMap ? "Ẩn bản đồ" : "Xem bản đồ"}</span>
-              </Button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <div className="space-y-1">
-              <Label htmlFor={`${idPrefix}-lat`} className="text-xs">
-                Vĩ độ
-              </Label>
-              <Input
-                id={`${idPrefix}-lat`}
-                type="number"
-                step="0.000001"
-                value={Number.isFinite(shipment.viDo) ? shipment.viDo : ""}
-                onChange={(e) =>
-                  onChange({ ...shipment, viDo: Number(e.target.value) })
-                }
-                className="h-9 font-mono text-xs"
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor={`${idPrefix}-lng`} className="text-xs">
-                Kinh độ
-              </Label>
-              <Input
-                id={`${idPrefix}-lng`}
-                type="number"
-                step="0.000001"
-                value={Number.isFinite(shipment.kinhDo) ? shipment.kinhDo : ""}
-                onChange={(e) =>
-                  onChange({ ...shipment, kinhDo: Number(e.target.value) })
-                }
-                className="h-9 font-mono text-xs"
-              />
-            </div>
-          </div>
-
-          {geoError ? <p className="text-xs text-amber-800">{geoError}</p> : null}
-
-          {showMap && canPreviewMap ? (
-            <div className="overflow-hidden rounded-xl border border-border">
-              <iframe
-                title={`Bản đồ điểm giao #${index + 1}`}
-                src={buildOpenStreetMapEmbedUrl(shipment.viDo, shipment.kinhDo)}
-                className="h-44 w-full border-0"
-                loading="lazy"
-              />
-            </div>
-          ) : null}
-        </div>
-
-        {/* Phân bổ hộp quà */}
-        <div className="space-y-3 rounded-xl border border-border bg-page/40 p-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-ink">
-              <Package className="h-4 w-4 text-primary" aria-hidden="true" />
-              Phân bổ hộp quà cho điểm giao này
-            </span>
-
-            {requiresLineAllocation ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleFillRemaining}
-                className="h-7 px-2.5 text-xs font-semibold"
+              <label
+                htmlFor={`${idPrefix}-name`}
+                className="block text-xs font-semibold text-ink"
               >
-                Điền toàn bộ phần còn lại
-              </Button>
-            ) : null}
+                Người nhận <span className="text-primary">*</span>
+              </label>
+              <input
+                id={`${idPrefix}-name`}
+                type="text"
+                maxLength={100}
+                value={shipment.tenNguoiNhan}
+                onChange={(e) =>
+                  onChange({ ...shipment, tenNguoiNhan: e.target.value })
+                }
+                placeholder="Họ và tên người nhận"
+                className="h-10 w-full rounded-[8px] border border-border bg-white px-3 text-sm text-ink placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label
+                htmlFor={`${idPrefix}-phone`}
+                className="block text-xs font-semibold text-ink"
+              >
+                Số điện thoại <span className="text-primary">*</span>
+              </label>
+              <input
+                id={`${idPrefix}-phone`}
+                type="tel"
+                maxLength={20}
+                value={shipment.sdtNguoiNhan}
+                onChange={(e) =>
+                  onChange({ ...shipment, sdtNguoiNhan: e.target.value })
+                }
+                placeholder="0901 234 567"
+                className="h-10 w-full rounded-[8px] border border-border bg-white px-3 text-sm text-ink placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
+              />
+            </div>
+
+            {cart.items.some(item => item.maThietKe != null) && (
+              <label className="space-y-1 sm:col-span-2">
+                <span className="block text-xs font-semibold text-ink">Email nhận thiệp (không bắt buộc)</span>
+                <input id={idPrefix + "-email"} type="email" maxLength={254} autoComplete="off"
+                  className="h-10 w-full rounded-lg border border-border px-3 text-sm focus:border-primary"
+                  value={shipment.emailNhanThiep ?? ""}
+                  onChange={e => onChange({ ...shipment, emailNhanThiep: e.target.value })} />
+                <span className="block text-xs text-muted-foreground">Sau khi thanh toán, người nhận sẽ nhận liên kết nếu quà có thiệp lời chúc.</span>
+              </label>
+            )}
+
+            <div className="space-y-1">
+              <label
+                htmlFor={`${idPrefix}-province`}
+                className="block text-xs font-semibold text-ink"
+              >
+                Tỉnh / Thành phố <span className="text-primary">*</span>
+              </label>
+              <select
+                id={`${idPrefix}-province`}
+                value={shipment.maTinh}
+                onChange={(e) => handleProvinceChange(e.target.value)}
+                className="h-10 w-full rounded-[8px] border border-border bg-white px-3 text-sm text-ink focus:border-primary focus:outline-none"
+              >
+                <option value="">Chọn tỉnh / thành phố</option>
+                {provinces.map((province) => (
+                  <option key={province.maTinh} value={province.maTinh}>
+                    {province.tenTinh}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1">
+              <label
+                htmlFor={`${idPrefix}-ward`}
+                className="block text-xs font-semibold text-ink"
+              >
+                Phường / Xã <span className="text-primary">*</span>
+              </label>
+              <select
+                id={`${idPrefix}-ward`}
+                value={shipment.maPhuongXa}
+                disabled={!shipment.maTinh || isLoadingWards}
+                onChange={(e) => handleWardChange(e.target.value)}
+                className="h-10 w-full rounded-[8px] border border-border bg-white px-3 text-sm text-ink focus:border-primary focus:outline-none disabled:bg-[#faf6f3] disabled:opacity-60"
+              >
+                <option value="">
+                  {isLoadingWards
+                    ? "Đang tải..."
+                    : shipment.phuongXa && !shipment.maPhuongXa
+                      ? shipment.phuongXa
+                      : "Chọn phường / xã"}
+                </option>
+                {wards.map((ward) => (
+                  <option key={ward.maPhuongXa} value={ward.maPhuongXa}>
+                    {ward.tenPhuongXa}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1 sm:col-span-2">
+              <label
+                htmlFor={`${idPrefix}-detail`}
+                className="block text-xs font-semibold text-ink"
+              >
+                Địa chỉ cụ thể <span className="text-primary">*</span>
+              </label>
+              <input
+                id={`${idPrefix}-detail`}
+                type="text"
+                maxLength={255}
+                value={shipment.diaChiChiTiet}
+                onChange={(e) =>
+                  onChange({ ...shipment, diaChiChiTiet: e.target.value })
+                }
+                placeholder="Số nhà, tên đường, tòa nhà..."
+                className="h-10 w-full rounded-[8px] border border-border bg-white px-3 text-sm text-ink placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
+              />
+            </div>
           </div>
 
-          {requiresLineAllocation ? (
-            <div className="space-y-2">
-              {cart.items.map((item) => {
-                const currentHeld = shipment.phanBo[item.maMucGioHang] ?? 0;
-                const remaining = Math.max(
-                  0,
-                  remainingByCartItem[item.maMucGioHang] ?? 0
-                );
-                const maxAllowed = currentHeld + remaining;
-                const designLabel =
-                  item.maThietKe !== null
-                    ? item.tenThietKe?.trim() || `Thiết kế #${item.maThietKe}`
-                    : null;
+          {totalShipments > 1 ? (
+            <div className="space-y-3 border-t border-border pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
+                  <Package
+                    className="h-3.5 w-3.5 text-primary"
+                    aria-hidden="true"
+                  />
+                  Số hộp giao đến địa chỉ này
+                </span>
 
-                return (
-                  <div
-                    key={item.maMucGioHang}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-3 py-2.5"
+                {requiresLineAllocation ? (
+                  <button
+                    type="button"
+                    onClick={handleFillRemaining}
+                    className="text-xs font-semibold text-primary hover:underline"
                   >
-                    <div className="min-w-0 flex-1 space-y-0.5">
-                      <p className="truncate text-xs font-semibold text-ink">
-                        {item.tenHopQua}
-                      </p>
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-                        {designLabel ? (
-                          <span className="inline-flex items-center gap-1 text-primary">
-                            <Palette className="h-3 w-3" />
-                            {designLabel}
-                          </span>
-                        ) : null}
-                        <span>
-                          Chưa chia:{" "}
-                          <strong className="font-mono text-ink">
-                            {remaining}
-                          </strong>{" "}
-                          / {item.soLuong} hộp
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <Input
-                        type="number"
-                        min={0}
-                        max={maxAllowed}
-                        value={currentHeld}
-                        onChange={(e) =>
-                          handleLineAllocationChange(
-                            item.maMucGioHang,
-                            e.target.value,
-                            maxAllowed
-                          )
-                        }
-                        aria-label={`Số hộp ${item.tenHopQua} cho điểm giao ${index + 1}`}
-                        className="h-9 w-20 text-center font-mono text-sm font-bold"
-                      />
-                      <span className="text-xs text-muted-foreground">hộp</span>
-                    </div>
+                    Điền phần còn lại
+                  </button>
+                ) : (
+                  <div className="inline-flex items-center overflow-hidden rounded-[8px] border border-border bg-white">
+                    <button
+                      type="button"
+                      disabled={shipment.soHopGiao <= 1}
+                      onClick={() =>
+                        onChange({
+                          ...shipment,
+                          soHopGiao: Math.max(1, shipment.soHopGiao - 1),
+                        })
+                      }
+                      aria-label="Giảm số hộp giao"
+                      className="flex h-8 w-8 items-center justify-center text-ink transition hover:bg-[#faf6f3] disabled:opacity-35"
+                    >
+                      <Minus className="h-3.5 w-3.5" />
+                    </button>
+                    <input
+                      id={`${idPrefix}-boxes`}
+                      type="number"
+                      min={1}
+                      max={cart.tongSoLuong}
+                      value={shipment.soHopGiao}
+                      onChange={(e) => {
+                        const nextVal = Math.max(
+                          0,
+                          Math.floor(Number(e.target.value) || 0)
+                        );
+                        onChange({ ...shipment, soHopGiao: nextVal });
+                      }}
+                      className="h-8 w-12 border-x border-border bg-white text-center font-mono text-sm font-semibold text-ink focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      disabled={shipment.soHopGiao >= cart.tongSoLuong}
+                      onClick={() =>
+                        onChange({
+                          ...shipment,
+                          soHopGiao: Math.min(
+                            cart.tongSoLuong,
+                            shipment.soHopGiao + 1
+                          ),
+                        })
+                      }
+                      aria-label="Tăng số hộp giao"
+                      className="flex h-8 w-8 items-center justify-center text-ink transition hover:bg-[#faf6f3] disabled:opacity-35"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                    </button>
                   </div>
-                );
-              })}
+                )}
+              </div>
 
-              <div className="flex items-center justify-between pt-1 text-xs">
-                <span className="text-muted-foreground">
-                  Tổng hộp giao tại điểm #{index + 1}:
-                </span>
-                <span className="font-mono font-bold text-primary">
-                  {effectiveBoxes.toLocaleString("vi-VN")} hộp
-                </span>
-              </div>
-            </div>
-          ) : totalShipments <= 1 ? (
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">
-                Số hộp giao (toàn bộ giỏ hàng):
-              </span>
-              <span className="font-mono font-bold text-ink">
-                {cart.tongSoLuong.toLocaleString("vi-VN")} hộp
-              </span>
-            </div>
-          ) : (
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <Label htmlFor={`${idPrefix}-boxes`} className="text-xs">
-                Số hộp giao tại điểm này (tối thiểu 1 hộp)
-              </Label>
-              <div className="flex items-center gap-2">
-                <Input
-                  id={`${idPrefix}-boxes`}
-                  type="number"
-                  min={1}
-                  max={cart.tongSoLuong}
-                  value={shipment.soHopGiao}
-                  onChange={(e) => {
-                    const nextVal = Math.max(
+              {requiresLineAllocation ? (
+                <div className="space-y-2">
+                  {cart.items.map((item) => {
+                    const currentHeld = shipment.phanBo[item.maMucGioHang] ?? 0;
+                    const remaining = Math.max(
                       0,
-                      Math.floor(Number(e.target.value) || 0)
+                      remainingByCartItem[item.maMucGioHang] ?? 0
                     );
-                    onChange({ ...shipment, soHopGiao: nextVal });
-                  }}
-                  className="h-9 w-24 text-center font-mono text-sm font-bold"
-                />
-                <span className="text-xs text-muted-foreground">hộp</span>
-              </div>
+                    const maxAllowed = currentHeld + remaining;
+                    const designLabel =
+                      item.maThietKe !== null
+                        ? item.tenThietKe?.trim() || `Thiệp #${item.maThietKe}`
+                        : null;
+
+                    return (
+                      <div
+                        key={item.maMucGioHang}
+                        className="flex items-center justify-between gap-3 rounded-[8px] border border-border bg-[#faf6f3]/60 px-3 py-2"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-semibold text-ink">
+                            {item.tenHopQua}
+                          </p>
+                          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                            {designLabel ? (
+                              <span className="inline-flex items-center gap-1 text-primary">
+                                <Palette className="h-3 w-3" />
+                                {designLabel}
+                              </span>
+                            ) : null}
+                            <span>
+                              Còn lại:{" "}
+                              <strong className="font-mono text-ink">
+                                {remaining}
+                              </strong>
+                              /{item.soLuong}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="number"
+                            min={0}
+                            max={maxAllowed}
+                            value={currentHeld}
+                            onChange={(e) =>
+                              handleLineAllocationChange(
+                                item.maMucGioHang,
+                                e.target.value,
+                                maxAllowed
+                              )
+                            }
+                            aria-label={`Số hộp ${item.tenHopQua} cho địa chỉ ${index + 1}`}
+                            className="h-8 w-16 rounded-[6px] border border-border bg-white text-center font-mono text-sm font-semibold text-ink focus:border-primary focus:outline-none"
+                          />
+                          <span className="text-xs text-muted-foreground">
+                            hộp
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : null}
             </div>
-          )}
+          ) : null}
         </div>
-      </CardContent>
-    </Card>
+      )}
+    </div>
   );
 }

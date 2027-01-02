@@ -110,7 +110,7 @@ export function DashboardClient({ refreshKey }: { refreshKey: number }) {
     userId,
   });
   useEffect(() => {
-    if (isLoading || role !== "ADMIN") return;
+    if (isLoading || role !== "ADMIN" && role !== "QUAN_TRI_VIEN") return;
     let alive = true;
     void Promise.all([
       dashboardService.overview(filters),
@@ -127,7 +127,7 @@ export function DashboardClient({ refreshKey }: { refreshKey: number }) {
     };
   }, [filters, page, refresh, userId, role, isLoading, primaryKey]);
   useEffect(() => {
-    if (isLoading || role !== "ADMIN") return;
+    if (isLoading || role !== "ADMIN" && role !== "QUAN_TRI_VIEN") return;
     let alive = true;
     void dashboardService
       .security({ from: filters.from, to: filters.to }, severity)
@@ -184,11 +184,11 @@ export function DashboardClient({ refreshKey }: { refreshKey: number }) {
         Đang kiểm tra phiên đăng nhập…
       </section>
     );
-  if (role !== "ADMIN")
+  if (role !== "ADMIN" && role !== "QUAN_TRI_VIEN")
     return (
       <section className={styles.gate}>
         <ShieldCheck size={40} />
-        <h2>Phân tích BI</h2>
+        <h2>Báo cáo cửa hàng</h2>
         <p>
           {user
             ? "Tài khoản hiện tại không có quyền truy cập dữ liệu quản trị."
@@ -203,19 +203,13 @@ export function DashboardClient({ refreshKey }: { refreshKey: number }) {
   const overview = data?.overview;
   const charts = data?.charts;
   return (
-    <section className={styles.shell} aria-label="Phân tích BI">
+    <section className={styles.shell} aria-label="Báo cáo cửa hàng">
       <div className={styles.main}>
         <div className={styles.intro}>
           <div>
-            <div className={styles.eyebrow}>DỮ LIỆU THÀNH GÓC NHÌN</div>
-            <h2>Phân tích kinh doanh</h2>
-            <p>Theo dõi đơn hàng, nguồn khách và những tín hiệu cần chú ý.</p>
+            <h2>Báo cáo kinh doanh</h2>
+            <p>Chọn khoảng thời gian để xem doanh thu và đơn hàng.</p>
           </div>
-        </div>
-        <div className={styles.notice}>
-          <span>PHẠM VI DỮ LIỆU</span> Khoảng mặc định là năm 2026, tương ứng bộ
-          seed mô phỏng của đồ án. Số liệu được truy vấn từ MySQL; đổi khoảng
-          ngày để xem dữ liệu phát sinh khác.
         </div>
         <form
           className={styles.filters}
@@ -315,9 +309,9 @@ export function DashboardClient({ refreshKey }: { refreshKey: number }) {
           )}
         </form>
         <div className={styles.selection}>
-          <Activity size={14} /> Đang xem: {filters.from} → {filters.to}
+          <Activity size={14} /> Từ {filters.from.split("-").reverse().join("/")} đến {filters.to.split("-").reverse().join("/")}
           {filters.utmSource && <span>Nguồn: {filters.utmSource}</span>}
-          {filters.nhomCombo && <span>Danh mục #{filters.nhomCombo}</span>}
+          {filters.nhomCombo && <span>{charts?.options.categories.find((c) => c.id === filters.nhomCombo)?.name ?? "Danh mục đã chọn"}</span>}
           {filters.tinhThanh && <span>{filters.tinhThanh}</span>}
         </div>
         {error && (

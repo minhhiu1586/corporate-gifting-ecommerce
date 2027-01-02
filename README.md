@@ -210,15 +210,17 @@ Khi triển khai, cấp các biến trong [.env.example](.env.example) qua môi 
 | **Quản lý nhóm** | [phan-cong.md](docs/phan-cong.md), [tien-do.csv](docs/tien-do.csv), [CONTRIBUTING.md](CONTRIBUTING.md) | Phân công theo module, bảng tiến độ và quy ước Git |
 | **Đối chiếu đề bài** | [doi-chieu-yeu-cau.md](docs/doi-chieu-yeu-cau.md) | Bảng rà soát mức độ đáp ứng yêu cầu đồ án môn học |
 
-### Trạng thái triển khai theo Module
+### Tiến độ ngày 02/01/2027
 
-| Module | Nội dung chính | Trạng thái |
-| :--- | :--- | :--- |
-| **Module 0** | Phân tích yêu cầu, 5 sơ đồ thiết kế, hợp đồng 76 mã API, bộ kiểm thử IEEE 829 | Hoàn thành |
-| **Module 1** | Khung Backend Spring Boot 3 theo mô hình MVC, 25 bảng JPA MySQL, xác thực `UC-01` (JWT, RBAC, khóa 5 lần sai, Swagger, JUnit 5), Seed Data 12 tháng | Đang thực hiện (Backend `M1.1` hoàn thành, chờ Seed Data `M1.3`) |
-| **Module 2** | Danh mục hộp quà, chiết khấu theo số lượng, chiến dịch mùa vụ, Storefront Next.js và Technical SEO | Đang thực hiện (Backend `M2.1` hoàn thành, Frontend `M2.2` đang triển khai) |
-| **Module 3** | Trình thiết kế thiệp Canvas/SVG, chữ ký điện tử, Premium theo hộp hoặc 30 ngày và trang lời chúc QR | Đang thực hiện (Backend `M3.1` hoàn thành, chờ Frontend `M3.2`) |
-| **Module 4** | Giỏ hàng, tra cứu tỉnh và xã, sổ địa chỉ, giao nhiều địa chỉ, tính phí theo Haversine, thanh toán PayOS VietQR và hóa đơn PDF | Đã thử tra cứu địa chỉ. Sổ địa chỉ đạt 16/16 ca Swagger trên H2. Backend đã có API-50 đến API-52 để lưu bản nháp 12 giờ. Chờ kiểm thử, triển khai MySQL và nối giao diện. |
-| **Module 5** | Voucher, lịch sự kiện nhắc qua Brevo, chiến dịch UTM và ghi nhận hành vi người dùng | Đang thực hiện (Backend `M5.1` hoàn thành, API-31 đã có, chờ [tích hợp M5.2 và kiểm tra M5.3](docs/ban-giao.md#việc-còn-lại-cần-phúc-và-kim-cương-tích-hợp)) |
-| **Module 6** | Pipeline phân tích MySQL và Admin BI Dashboard tương tác (Apache ECharts, Giám sát an toàn) | Kế hoạch |
-| **Module 7** | Triển khai thực tế, kiểm thử Lighthouse/Bảo mật/Độ trễ, Video Demo và Báo cáo cuối kỳ | Kế hoạch |
+| Module | Đã có | Cần kiểm tra tiếp |
+| --- | --- | --- |
+| 0 | Đặc tả, sơ đồ và kế hoạch kiểm thử | Đối chiếu hợp đồng API |
+| 1 | Đăng nhập, phân quyền và dữ liệu năm 2026 | Nghiệm thu ảnh và nội dung mẫu |
+| 2 | Cửa hàng, chiến dịch, chiết khấu, gợi ý và chatbot | Kiểm tra theo chiến dịch |
+| 3 | Thiết kế thiệp, chữ ký, Premium và QR | Thử nhận thiệp trên thiết bị khác |
+| 4 | Giỏ hàng, bản nháp, nhiều điểm giao, PayOS và hóa đơn | Đối chiếu giao dịch và email thực tế |
+| 5 | Voucher, nhắc lịch và ghi nhận hành vi | Đối chiếu nguồn truy cập với đơn hàng |
+| 6 | Báo cáo quản trị với 8 biểu đồ | Nghiệm thu lọc chéo, xuất ảnh và tốc độ |
+| 7 | [Bản demo Azure](https://quatangviet.tech) | Hoàn thiện minh chứng, video và báo cáo |
+
+Xem [bàn giao](docs/ban-giao.md) và [tiến độ từng đầu việc](docs/tien-do.csv). Từng thành viên vẫn cần nghiệm thu phần mình phụ trách.

@@ -14,7 +14,7 @@
 | `/login` | Đăng nhập | Đăng nhập bằng email và mật khẩu. Dùng API-03 để duy trì phiên. Chức năng quên mật khẩu chưa có trong hợp đồng API. |
 | `/register` | Đăng ký tài khoản | Cả hai loại tài khoản cần họ tên, email, số điện thoại, mật khẩu và xác nhận. Doanh nghiệp nhập thêm tên công ty và mã số thuế. Sau khi tạo tài khoản, gọi API-02 theo [UC-01](02-usecase-srs.md). |
 | `/account/events` | Lịch sự kiện đã lưu | Quản lý ngày kỷ niệm, sinh nhật đối tác để hệ thống gửi email nhắc tự động |
-| `/admin/dashboard` | Admin BI Dashboard | Bộ lọc động và 6 biểu đồ tương tác Apache ECharts (lọc chéo, xem chi tiết) kèm khu vực giám sát an toàn vận hành |
+| `/admin/store?tab=analytics` | Admin BI Dashboard | Bộ lọc động và 8 biểu đồ tương tác Apache ECharts (lọc chéo, xem chi tiết) kèm khu vực giám sát an toàn vận hành |
 | `/admin/campaigns` | Quản lý chiến dịch mùa vụ | Nút bật/tắt chiến dịch để chuyển đổi giao diện mùa lễ trực tiếp khi demo |
 
 ## 2. Hệ thống Seasonal Theme & Design Tokens (CSS Variables)

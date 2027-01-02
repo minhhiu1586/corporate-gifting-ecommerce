@@ -11,6 +11,7 @@ import {
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
+  ChevronDown,
   PackageOpen,
   RotateCcw,
   SlidersHorizontal,
@@ -19,18 +20,9 @@ import {
 import { PaginationBar } from "@/components/catalog/PaginationBar";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { ProductCardSkeleton } from "@/components/catalog/ProductCardSkeleton";
-import { ProductFilterPanel } from "@/components/catalog/ProductFilterPanel";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
 import { getFriendlyErrorMessage } from "@/lib/api-client";
 import { formatOccasionLabel, formatVnd } from "@/lib/catalog-utils";
+import { cn } from "@/lib/utils";
 import { catalogService } from "@/services/catalog-service";
 import type {
   CategoryResponse,
@@ -41,6 +33,12 @@ import type {
 
 const DEFAULT_LIMIT = 12;
 
+const PRICE_PRESETS = [
+  { label: "Dưới 500k", minPrice: "", maxPrice: "500000" },
+  { label: "500k – 1 triệu", minPrice: "500000", maxPrice: "1000000" },
+  { label: "Trên 1 triệu", minPrice: "1000000", maxPrice: "" },
+] as const;
+
 interface ParsedFilters {
   q: string;
   category: string;
@@ -50,6 +48,13 @@ interface ParsedFilters {
   customizable: boolean;
   sort: ProductSortOption;
   page: number;
+}
+
+function formatCategoryLabel(rawName: string): string {
+  return rawName
+    .replace(/\bvà\s+Onboarding\b/gi, "& Nhân viên mới")
+    .replace(/\bOnboarding\b/gi, "Nhân viên mới")
+    .trim();
 }
 
 function parsePositiveInt(raw: string | null): number | undefined {
@@ -93,15 +98,13 @@ export function ProductCatalogView() {
     };
   }, [searchParams]);
 
-  // Local input states đồng bộ với URL
-  const [keywordInput, setKeywordInput] = useState<string>(filters.q);
   const [minPriceInput, setMinPriceInput] = useState<string>(
     filters.minPrice !== undefined ? String(filters.minPrice) : ""
   );
   const [maxPriceInput, setMaxPriceInput] = useState<string>(
     filters.maxPrice !== undefined ? String(filters.maxPrice) : ""
   );
-  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState<boolean>(false);
+  const [showCustomPrice, setShowCustomPrice] = useState<boolean>(false);
 
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
   const [isLoadingCategories, setIsLoadingCategories] = useState<boolean>(true);
@@ -120,9 +123,12 @@ export function ProductCatalogView() {
   const [previousFilters, setPreviousFilters] = useState(filters);
   if (previousFilters !== filters) {
     setPreviousFilters(filters);
-    if (previousFilters.q !== filters.q) setKeywordInput(filters.q);
-    if (previousFilters.minPrice !== filters.minPrice) setMinPriceInput(String(filters.minPrice ?? ""));
-    if (previousFilters.maxPrice !== filters.maxPrice) setMaxPriceInput(String(filters.maxPrice ?? ""));
+    if (previousFilters.minPrice !== filters.minPrice) {
+      setMinPriceInput(String(filters.minPrice ?? ""));
+    }
+    if (previousFilters.maxPrice !== filters.maxPrice) {
+      setMaxPriceInput(String(filters.maxPrice ?? ""));
+    }
   }
 
   const updateUrlParams = useCallback(
@@ -131,7 +137,6 @@ export function ProductCatalogView() {
       options?: { resetPage?: boolean }
     ) => {
       const nextParams = new URLSearchParams(searchParams.toString());
-      // Chuẩn hóa param cũ occasion sang dipLe nếu tồn tại
       nextParams.delete("occasion");
 
       for (const [key, value] of Object.entries(updates)) {
@@ -154,23 +159,6 @@ export function ProductCatalogView() {
     [pathname, router, searchParams]
   );
 
-  // Debounce nhẹ 400ms cho ô tìm kiếm từ khóa q
-  useEffect(() => {
-    const trimmed = keywordInput.trim();
-    if (trimmed === filters.q) {
-      return;
-    }
-
-    const timerId = window.setTimeout(() => {
-      updateUrlParams({ q: trimmed || null }, { resetPage: true });
-    }, 400);
-
-    return () => {
-      window.clearTimeout(timerId);
-    };
-  }, [keywordInput, filters.q, updateUrlParams]);
-
-  // Nạp danh mục & dịp lễ động từ GET /api/v1/categories
   useEffect(() => {
     let isMounted = true;
 
@@ -199,7 +187,6 @@ export function ProductCatalogView() {
     };
   }, []);
 
-  // Nạp sản phẩm theo bộ lọc trên URL
   useEffect(() => {
     let isMounted = true;
 
@@ -242,19 +229,6 @@ export function ProductCatalogView() {
     };
   }, [filters, retryCounter]);
 
-  const occasions = useMemo<string[]>(() => {
-    const result: string[] = [];
-    for (const cat of categories) {
-      if (cat.dipLe && cat.dipLe.trim().length > 0) {
-        const val = cat.dipLe.trim();
-        if (!result.includes(val)) {
-          result.push(val);
-        }
-      }
-    }
-    return result;
-  }, [categories]);
-
   const activeCategoryName = useMemo<string | null>(() => {
     if (!filters.category) {
       return null;
@@ -262,7 +236,7 @@ export function ProductCatalogView() {
     const found = categories.find(
       (cat) => cat.duongDanSlug === filters.category
     );
-    return found ? found.tenDanhMuc : filters.category;
+    return found ? formatCategoryLabel(found.tenDanhMuc) : filters.category;
   }, [categories, filters.category]);
 
   const activeFilterChips = useMemo(() => {
@@ -273,10 +247,7 @@ export function ProductCatalogView() {
       chips.push({
         key: "q",
         label: `Từ khóa: "${filters.q}"`,
-        onRemove: () => {
-          setKeywordInput("");
-          updateUrlParams({ q: null });
-        },
+        onRemove: () => updateUrlParams({ q: null }),
       });
     }
 
@@ -285,14 +256,6 @@ export function ProductCatalogView() {
         key: "dipLe",
         label: `Dịp lễ: ${formatOccasionLabel(filters.dipLe)}`,
         onRemove: () => updateUrlParams({ dipLe: null }),
-      });
-    }
-
-    if (filters.category) {
-      chips.push({
-        key: "category",
-        label: `Danh mục: ${activeCategoryName ?? filters.category}`,
-        onRemove: () => updateUrlParams({ category: null }),
       });
     }
 
@@ -317,33 +280,28 @@ export function ProductCatalogView() {
     if (filters.customizable) {
       chips.push({
         key: "customizable",
-        label: "Hỗ trợ cá nhân hóa",
+        label: "Hỗ trợ in thiệp",
         onRemove: () => updateUrlParams({ customizable: null }),
       });
     }
 
     return chips;
-  }, [filters, activeCategoryName, updateUrlParams]);
+  }, [filters, updateUrlParams]);
 
-  const hasActiveFilters = activeFilterChips.length > 0;
+  const hasActiveFilters =
+    activeFilterChips.length > 0 || filters.category.length > 0;
 
   const handleClearAll = useCallback(() => {
-    setKeywordInput("");
     setMinPriceInput("");
     setMaxPriceInput("");
-    setIsMobileFilterOpen(false);
+    setShowCustomPrice(false);
     router.push(pathname, { scroll: false });
   }, [pathname, router]);
-
-  const handleKeywordSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    updateUrlParams({ q: keywordInput.trim() || null }, { resetPage: true });
-    setIsMobileFilterOpen(false);
-  };
 
   const handleApplyPriceRange = (minRaw: string, maxRaw: string) => {
     setMinPriceInput(minRaw);
     setMaxPriceInput(maxRaw);
+    setShowCustomPrice(false);
     updateUrlParams(
       {
         minPrice: minRaw.trim() || null,
@@ -351,7 +309,11 @@ export function ProductCatalogView() {
       },
       { resetPage: true }
     );
-    setIsMobileFilterOpen(false);
+  };
+
+  const handleCustomPriceSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    handleApplyPriceRange(minPriceInput, maxPriceInput);
   };
 
   const handlePageChange = (nextPage: number) => {
@@ -362,242 +324,316 @@ export function ProductCatalogView() {
     catalogTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const filterPanelNode = (
-    <ProductFilterPanel
-      keywordInput={keywordInput}
-      onKeywordChange={setKeywordInput}
-      onKeywordSubmit={handleKeywordSubmit}
-      occasions={occasions}
-      selectedDipLe={filters.dipLe}
-      onSelectDipLe={(dipLe) => {
-        updateUrlParams({ dipLe: dipLe || null });
-        setIsMobileFilterOpen(false);
-      }}
-      categories={categories}
-      selectedCategory={filters.category}
-      onSelectCategory={(slug) => {
-        updateUrlParams({ category: slug || null });
-        setIsMobileFilterOpen(false);
-      }}
-      isLoadingCategories={isLoadingCategories}
-      minPriceInput={minPriceInput}
-      maxPriceInput={maxPriceInput}
-      onMinPriceChange={setMinPriceInput}
-      onMaxPriceChange={setMaxPriceInput}
-      onApplyPriceRange={handleApplyPriceRange}
-      customizableOnly={filters.customizable}
-      onToggleCustomizable={(checked) => {
-        updateUrlParams({ customizable: checked ? "true" : null });
-      }}
-      hasActiveFilters={hasActiveFilters}
-      onClearAll={handleClearAll}
-    />
-  );
-
   return (
     <div
       ref={catalogTopRef}
-      className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8"
+      className="shop-catalog mx-auto max-w-7xl space-y-5 px-4 py-7 sm:px-6 lg:px-8"
     >
-      {/* Tiêu đề trang */}
-      <div className="mb-6 space-y-1">
-        <p className="text-xs font-bold tracking-wider text-primary uppercase">
-          Danh mục hộp quà doanh nghiệp
-        </p>
-        <h1 className="font-serif text-2xl font-bold text-ink sm:text-3xl">
-          Bộ sưu tập Quà Tặng Việt
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="shop-heading">
+          {filters.q
+            ? `Kết quả cho “${filters.q}”`
+            : activeCategoryName ?? "Tất cả hộp quà"}
         </h1>
         <p className="text-sm text-muted-foreground">
-          Lọc nhanh theo dịp lễ, khoảng giá và tùy chọn cá nhân hóa thiệp Canvas
-          Studio.
+          {isLoadingProducts ? (
+            <span>Đang tải...</span>
+          ) : (
+            <>
+              <strong className="font-bold text-ink">{meta.total}</strong> hộp
+              quà
+            </>
+          )}
         </p>
       </div>
 
-      <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
-        {/* Sidebar Desktop (w-72) */}
-        <aside
-          aria-label="Bộ lọc sản phẩm"
-          className="hidden w-72 shrink-0 rounded-2xl border border-border bg-surface p-5 shadow-xs lg:sticky lg:top-20 lg:block"
+      <div className="space-y-3 rounded-[12px] border border-border bg-white p-3.5 shadow-[0_2px_12px_rgba(50,32,43,0.03)] sm:p-4">
+        <div
+          role="tablist"
+          aria-label="Danh mục hộp quà"
+          className="flex items-center gap-2 overflow-x-auto pb-1"
         >
-          {filterPanelNode}
-        </aside>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filters.category === ""}
+            onClick={() => updateUrlParams({ category: null, dipLe: null })}
+            className={cn(
+              "shrink-0 rounded-[8px] px-3.5 py-2 text-xs font-semibold transition sm:text-sm",
+              filters.category === ""
+                ? "bg-primary text-white"
+                : "bg-[#faf6f3] text-ink hover:bg-[#f2e8e2]"
+            )}
+          >
+            Tất cả
+          </button>
 
-        {/* Cột phải: Toolbar + Chips + Lưới sản phẩm + Phân trang */}
-        <div className="min-w-0 flex-1 space-y-5">
-          {/* Thanh điều khiển phía trên lưới */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3 shadow-xs">
-            <div className="flex items-center gap-3">
-              {/* Nút mở Mobile Sheet (< 1024px) */}
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setIsMobileFilterOpen(true)}
-                className="border-border bg-surface text-ink lg:hidden"
-              >
-                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-                <span>Bộ lọc</span>
-                {activeFilterChips.length > 0 ? (
-                  <Badge className="ml-1 bg-primary px-1.5 py-0 text-[11px] text-white">
-                    {activeFilterChips.length}
-                  </Badge>
-                ) : null}
-              </Button>
+          {isLoadingCategories
+            ? Array.from({ length: 5 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="h-9 w-24 shrink-0 animate-pulse rounded-[8px] bg-[#f5efe9]"
+                />
+              ))
+            : categories.map((cat) => {
+                const isSelected = filters.category === cat.duongDanSlug;
+                return (
+                  <button
+                    key={cat.maDanhMuc}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() =>
+                      updateUrlParams({
+                        category: isSelected ? null : cat.duongDanSlug,
+                        dipLe: null,
+                      })
+                    }
+                    className={cn(
+                      "shrink-0 rounded-[8px] px-3.5 py-2 text-xs font-semibold transition sm:text-sm",
+                      isSelected
+                        ? "bg-primary text-white"
+                        : "bg-[#faf6f3] text-ink hover:bg-[#f2e8e2]"
+                    )}
+                  >
+                    {formatCategoryLabel(cat.tenDanhMuc)}
+                  </button>
+                );
+              })}
+        </div>
 
-              <p className="text-sm text-muted-foreground">
-                {isLoadingProducts ? (
-                  <span>Đang tải kết quả...</span>
-                ) : (
-                  <>
-                    Tìm thấy{" "}
-                    <strong className="font-bold text-ink">{meta.total}</strong>{" "}
-                    hộp quà
-                  </>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/80 pt-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-xs font-semibold text-muted-foreground">
+              Mức giá:
+            </span>
+            {PRICE_PRESETS.map((preset) => {
+              const isActive =
+                minPriceInput === preset.minPrice &&
+                maxPriceInput === preset.maxPrice &&
+                (filters.minPrice !== undefined ||
+                  filters.maxPrice !== undefined);
+              return (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() =>
+                    isActive
+                      ? handleApplyPriceRange("", "")
+                      : handleApplyPriceRange(preset.minPrice, preset.maxPrice)
+                  }
+                  className={cn(
+                    "rounded-[7px] border px-2.5 py-1.5 text-xs font-medium transition",
+                    isActive
+                      ? "border-primary bg-primary text-white"
+                      : "border-border bg-white text-ink hover:border-primary/40 hover:bg-[#faf6f3]"
+                  )}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              onClick={() => setShowCustomPrice((prev) => !prev)}
+              className={cn(
+                "inline-flex items-center gap-1 rounded-[7px] border px-2.5 py-1.5 text-xs font-medium transition",
+                showCustomPrice
+                  ? "border-primary/50 bg-[#faf6f3] text-primary"
+                  : "border-border bg-white text-muted-foreground hover:text-ink"
+              )}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Tự chọn</span>
+              <ChevronDown
+                className={cn(
+                  "h-3.5 w-3.5 transition-transform",
+                  showCustomPrice && "rotate-180"
                 )}
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <label
-                htmlFor="catalog-sort-select"
-                className="text-xs font-medium text-muted-foreground"
-              >
-                Sắp xếp:
-              </label>
-              <select
-                id="catalog-sort-select"
-                value={filters.sort}
-                onChange={(event) =>
-                  updateUrlParams({
-                    sort:
-                      event.target.value === "newest"
-                        ? null
-                        : event.target.value,
-                  })
-                }
-                className="rounded-lg border border-border bg-page px-3 py-1.5 text-sm font-medium text-ink focus:border-primary focus:outline-none"
-              >
-                <option value="newest">Mới nhất</option>
-                <option value="price_asc">Giá tăng dần</option>
-                <option value="price_desc">Giá giảm dần</option>
-              </select>
-            </div>
+              />
+            </button>
           </div>
 
-          {/* Chip các bộ lọc đang áp dụng */}
-          {hasActiveFilters ? (
-            <div className="flex flex-wrap items-center gap-2">
-              {activeFilterChips.map((chip) => (
-                <span
-                  key={chip.key}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-ink shadow-2xs"
-                >
-                  <span>{chip.label}</span>
-                  <button
-                    type="button"
-                    onClick={chip.onRemove}
-                    aria-label={`Bỏ bộ lọc ${chip.label}`}
-                    className="rounded-full p-0.5 text-muted-foreground transition hover:bg-page hover:text-ink"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </span>
-              ))}
-
-              <button
-                type="button"
-                onClick={handleClearAll}
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-primary underline-offset-4 hover:underline"
-              >
-                <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                <span>Xóa bộ lọc</span>
-              </button>
-            </div>
-          ) : null}
-
-          {/* 3 trạng thái: Loading / Error / Empty / Data */}
-          {isLoadingProducts ? (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 6 }).map((_, index) => (
-                <ProductCardSkeleton key={index} />
-              ))}
-            </div>
-          ) : errorMessage ? (
-            <div
-              role="alert"
-              className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-red-200 bg-red-50/70 p-10 text-center"
+          <div className="flex items-center gap-2">
+            <label
+              htmlFor="catalog-sort-select"
+              className="text-xs font-medium text-muted-foreground"
             >
-              <AlertCircle className="h-8 w-8 text-red-600" aria-hidden="true" />
-              <div className="space-y-1">
-                <h2 className="text-base font-bold text-red-900">
-                  Không thể tải danh sách hộp quà
-                </h2>
-                <p className="text-sm text-red-800">{errorMessage}</p>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setRetryCounter((prev) => prev + 1)}
-                className="border-red-300 bg-white text-red-900 hover:bg-red-50"
-              >
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                <span>Thử lại</span>
-              </Button>
-            </div>
-          ) : products.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-surface p-12 text-center">
-              <PackageOpen
-                className="h-10 w-10 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <div className="space-y-1">
-                <h2 className="text-base font-bold text-ink">
-                  Không tìm thấy hộp quà phù hợp
-                </h2>
-                <p className="text-sm text-muted-foreground">
-                  Hãy thử thay đổi từ khóa, mở rộng khoảng giá hoặc xóa bớt tiêu
-                  chí lọc.
-                </p>
-              </div>
-              {hasActiveFilters ? (
-                <Button
-                  type="button"
-                  onClick={handleClearAll}
-                  className="bg-primary text-white hover:opacity-95"
-                >
-                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                  <span>Xóa bộ lọc</span>
-                </Button>
-              ) : null}
-            </div>
-          ) : (
-            <>
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {products.map((product) => (
-                  <ProductCard key={product.maHopQua} product={product} />
-                ))}
-              </div>
-
-              <PaginationBar meta={meta} onPageChange={handlePageChange} />
-            </>
-          )}
+              Sắp xếp:
+            </label>
+            <select
+              id="catalog-sort-select"
+              value={filters.sort}
+              onChange={(event) =>
+                updateUrlParams({
+                  sort:
+                    event.target.value === "newest" ? null : event.target.value,
+                })
+              }
+              className="h-9 rounded-[8px] border border-border bg-[#faf6f3] px-3 text-xs font-semibold text-ink focus:border-primary focus:outline-none sm:text-sm"
+            >
+              <option value="newest">Mới nhất</option>
+              <option value="price_asc">Giá tăng dần</option>
+              <option value="price_desc">Giá giảm dần</option>
+            </select>
+          </div>
         </div>
+
+        {showCustomPrice ? (
+          <form
+            onSubmit={handleCustomPriceSubmit}
+            className="flex flex-wrap items-end gap-2.5 border-t border-border/70 pt-3"
+          >
+            <div className="w-36 space-y-1">
+              <label
+                htmlFor="filter-min-price"
+                className="block text-[11px] font-medium text-muted-foreground"
+              >
+                Từ giá (đ)
+              </label>
+              <input
+                id="filter-min-price"
+                type="number"
+                min={0}
+                step={50000}
+                inputMode="numeric"
+                value={minPriceInput}
+                onChange={(event) => setMinPriceInput(event.target.value)}
+                placeholder="0"
+                className="h-9 w-full rounded-[8px] border border-border bg-white px-2.5 text-sm text-ink focus:border-primary focus:outline-none"
+              />
+            </div>
+
+            <div className="w-36 space-y-1">
+              <label
+                htmlFor="filter-max-price"
+                className="block text-[11px] font-medium text-muted-foreground"
+              >
+                Đến giá (đ)
+              </label>
+              <input
+                id="filter-max-price"
+                type="number"
+                min={0}
+                step={50000}
+                inputMode="numeric"
+                value={maxPriceInput}
+                onChange={(event) => setMaxPriceInput(event.target.value)}
+                placeholder="2000000"
+                className="h-9 w-full rounded-[8px] border border-border bg-white px-2.5 text-sm text-ink focus:border-primary focus:outline-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="h-9 rounded-[8px] bg-primary px-4 text-xs font-semibold text-white transition hover:opacity-95"
+            >
+              Áp dụng
+            </button>
+          </form>
+        ) : null}
       </div>
 
-      {/* Mobile Drawer bằng shadcn Sheet */}
-      <Sheet open={isMobileFilterOpen} onOpenChange={setIsMobileFilterOpen}>
-        <SheetContent side="left" className="w-80 overflow-y-auto bg-surface p-6">
-          <SheetHeader className="mb-4 px-0 text-left">
-            <SheetTitle className="text-lg font-bold text-ink">
-              Bộ lọc sản phẩm
-            </SheetTitle>
-            <SheetDescription className="text-xs text-muted-foreground">
-              Chọn dịp lễ, danh mục và khoảng giá hộp quà phù hợp.
-            </SheetDescription>
-          </SheetHeader>
-          {filterPanelNode}
-        </SheetContent>
-      </Sheet>
+      {activeFilterChips.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-2">
+          {activeFilterChips.map((chip) => (
+            <span
+              key={chip.key}
+              className="inline-flex items-center gap-1.5 rounded-[8px] border border-border bg-white px-3 py-1 text-xs font-medium text-ink"
+            >
+              <span>{chip.label}</span>
+              <button
+                type="button"
+                onClick={chip.onRemove}
+                aria-label={`Bỏ bộ lọc ${chip.label}`}
+                className="rounded-full p-0.5 text-muted-foreground transition hover:bg-[#faf6f3] hover:text-ink"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </span>
+          ))}
+
+          {hasActiveFilters ? (
+            <button
+              type="button"
+              onClick={handleClearAll}
+              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+              <span>Xóa bộ lọc</span>
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
+      {isLoadingProducts ? (
+        <div className="shop-grid">
+          {Array.from({ length: 8 }).map((_, index) => (
+            <ProductCardSkeleton key={index} />
+          ))}
+        </div>
+      ) : errorMessage ? (
+        <div
+          role="alert"
+          className="flex flex-col items-center justify-center gap-3 rounded-[12px] border border-red-200 bg-red-50/70 p-10 text-center"
+        >
+          <AlertCircle className="h-8 w-8 text-red-600" aria-hidden="true" />
+          <div className="space-y-1">
+            <h2 className="text-base font-bold text-red-900">
+              Không thể tải danh sách hộp quà
+            </h2>
+            <p className="text-sm text-red-800">{errorMessage}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setRetryCounter((prev) => prev + 1)}
+            className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-red-300 bg-white px-4 text-xs font-semibold text-red-900 hover:bg-red-50"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Thử lại</span>
+          </button>
+        </div>
+      ) : products.length === 0 ? (
+        <div className="flex flex-col items-center justify-center gap-3 rounded-[12px] border border-border bg-white p-12 text-center">
+          <PackageOpen
+            className="h-10 w-10 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <div className="space-y-1">
+            <h2 className="text-base font-bold text-ink">
+              Không có hộp quà phù hợp
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Thử đổi mức giá hoặc xem tất cả hộp quà.
+            </p>
+          </div>
+          {hasActiveFilters ? (
+            <button
+              type="button"
+              onClick={handleClearAll}
+              className="mt-1 inline-flex h-10 items-center gap-1.5 rounded-[8px] bg-primary px-4 text-sm font-semibold text-white transition hover:opacity-95"
+            >
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <span>Xem tất cả hộp quà</span>
+            </button>
+          ) : null}
+        </div>
+      ) : (
+        <>
+          <div className="shop-grid">
+            {products.map((product, index) => (
+              <ProductCard
+                priority={index < 4}
+                key={product.maHopQua}
+                product={product}
+              />
+            ))}
+          </div>
+
+          <PaginationBar meta={meta} onPageChange={handlePageChange} />
+        </>
+      )}
     </div>
   );
 }

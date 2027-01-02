@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatVnd } from "@/lib/catalog-utils";
 import { formatIsoDateTimeVi } from "@/lib/checkout-utils";
-import { getPaymentStatusMeta } from "@/lib/order-status";
+import { getPaymentStatusMeta, normalizeStatus } from "@/lib/order-status";
 import { cn } from "@/lib/utils";
 import type { OrderDetailResponse } from "@/types/order";
 
@@ -30,20 +30,27 @@ export function OrderFinancialSidebar({ order }: OrderFinancialSidebarProps) {
   };
 
   const payment = order.thanhToan;
-  const paymentMeta = payment ? getPaymentStatusMeta(payment.trangThai) : null;
+  const orderIsCancelled = normalizeStatus(order.trangThai) === "cancelled";
+  const paymentMeta = payment
+    ? orderIsCancelled && normalizeStatus(payment.trangThai) === "pending"
+      ? {
+          label: "Đã hủy",
+          badgeClassName: "border-red-200 bg-red-50 text-red-700",
+        }
+      : getPaymentStatusMeta(payment.trangThai)
+    : null;
 
   return (
     <div className="space-y-5">
-      {/* Tổng kết tài chính */}
-      <Card className="rounded-2xl border-border bg-surface shadow-xs">
-        <CardHeader className="border-b border-border pb-4">
-          <CardTitle className="flex items-center gap-2 text-base font-bold text-ink">
-            <Receipt className="h-5 w-5 text-primary" aria-hidden="true" />
-            <span>Tổng kết tài chính</span>
-          </CardTitle>
-        </CardHeader>
+      <div className="overflow-hidden rounded-[12px] border border-border bg-white shadow-[0_2px_12px_rgba(50,32,43,0.03)]">
+        <div className="border-b border-border bg-[#faf6f3] px-5 py-3.5">
+          <h2 className="flex items-center gap-2 text-sm font-bold text-ink sm:text-base">
+            <Receipt className="h-4 w-4 text-primary" aria-hidden="true" />
+            <span>Chi tiết thanh toán</span>
+          </h2>
+        </div>
 
-        <CardContent className="space-y-2.5 pt-5 text-sm">
+        <div className="space-y-2.5 p-5 text-sm">
           <div className="flex items-center justify-between gap-2">
             <span className="text-muted-foreground">Tạm tính</span>
             <span className="font-mono font-semibold text-ink">
@@ -51,69 +58,55 @@ export function OrderFinancialSidebar({ order }: OrderFinancialSidebarProps) {
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-muted-foreground">Chiết khấu số lượng</span>
-            <span
-              className={cn(
-                "font-mono font-semibold",
-                order.giamTheoSoLuong > 0
-                  ? "text-emerald-700"
-                  : "text-muted-foreground"
-              )}
-            >
-              {order.giamTheoSoLuong > 0
-                ? `-${formatVnd(order.giamTheoSoLuong)}`
-                : formatVnd(0)}
-            </span>
-          </div>
+          {order.giamTheoSoLuong > 0 ? (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground">Chiết khấu số lượng</span>
+              <span className="font-mono font-semibold text-emerald-700">
+                -{formatVnd(order.giamTheoSoLuong)}
+              </span>
+            </div>
+          ) : null}
+
+          {order.giamVoucher > 0 ? (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground">Mã giảm giá</span>
+              <span className="font-mono font-semibold text-emerald-700">
+                -{formatVnd(order.giamVoucher)}
+              </span>
+            </div>
+          ) : null}
+
+          {order.tongPhuPhiPremium > 0 || order.mienPhiPremium ? (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground">Phụ phí thiết kế</span>
+              <span
+                className={cn(
+                  "font-mono font-semibold",
+                  order.mienPhiPremium ? "text-emerald-700" : "text-ink"
+                )}
+              >
+                {order.mienPhiPremium
+                  ? "Miễn phí"
+                  : formatVnd(order.tongPhuPhiPremium)}
+              </span>
+            </div>
+          ) : null}
 
           <div className="flex items-center justify-between gap-2">
-            <span className="text-muted-foreground">Giảm voucher</span>
-            <span
-              className={cn(
-                "font-mono font-semibold",
-                order.giamVoucher > 0
-                  ? "text-emerald-700"
-                  : "text-muted-foreground"
-              )}
-            >
-              {order.giamVoucher > 0
-                ? `-${formatVnd(order.giamVoucher)}`
-                : formatVnd(0)}
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-muted-foreground">Phụ phí Premium</span>
-            <span
-              className={cn(
-                "font-mono font-semibold",
-                order.mienPhiPremium ? "text-emerald-700" : "text-ink"
-              )}
-            >
-              {order.mienPhiPremium
-                ? "Miễn phí"
-                : formatVnd(order.tongPhuPhiPremium)}
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-muted-foreground">Tổng phí vận chuyển</span>
+            <span className="text-muted-foreground">Phí giao hàng</span>
             <span className="font-mono font-semibold text-ink">
               {formatVnd(order.tongPhiShip)}
             </span>
           </div>
 
-          <div className="flex items-baseline justify-between gap-2 border-t border-border pt-3">
-            <span className="text-base font-bold text-ink">
-              Tổng thanh toán
-            </span>
+          <div className="flex items-baseline justify-between gap-2 border-t border-border pt-3.5">
+            <span className="text-sm font-bold text-ink">Tổng thanh toán</span>
             <span className="font-mono text-2xl font-bold text-primary">
               {formatVnd(order.tongThanhToan)}
             </span>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Thông tin hóa đơn VAT */}
       {order.xuatHoaDonVat ? (

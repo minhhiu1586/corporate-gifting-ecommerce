@@ -1,5 +1,7 @@
 "use client";
 
+import { Activity } from "@/components/store/Activity";
+
 import { useCallback, useEffect, useState } from "react";
 import { StoreLink as Link } from "@/components/layout/StoreLink";
 import {
@@ -15,10 +17,10 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { CancelOrderModal } from "@/components/orders/CancelOrderModal";
+import { MyReviews } from "@/components/store/Reviews";
 import { OrderDetailItemsAndShipments } from "@/components/orders/OrderDetailItemsAndShipments";
 import { OrderFinancialSidebar } from "@/components/orders/OrderFinancialSidebar";
 import { PayOsPaymentPanel } from "@/components/orders/PayOsPaymentPanel";
-import { OrderReviewSection } from "@/components/reviews/OrderReviewSection";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -95,7 +97,8 @@ export function OrderDetailView({ orderCode, autoPay }: OrderDetailViewProps) {
   useEffect(() => {
     if (isAuthLoading) return;
     if (!isAuthenticated || !user) return;
-    void fetchOrder({ silent: false });
+    const timer = window.setTimeout(() => void fetchOrder({ silent: false }), 0);
+    return () => window.clearTimeout(timer);
   }, [isAuthLoading, isAuthenticated, user, fetchOrder]);
 
   const handleCopyOrderCode = async (soDonHang: string) => {
@@ -129,7 +132,7 @@ export function OrderDetailView({ orderCode, autoPay }: OrderDetailViewProps) {
     }
   };
 
-  if (isAuthLoading || (isLoading && !order)) {
+  if (isAuthLoading || (isAuthenticated && !order && (isLoading || !loadError))) {
     return (
       <section className="mx-auto max-w-7xl space-y-5 px-4 py-10 sm:px-6 lg:px-8">
         <div className="h-10 w-72 animate-pulse rounded-xl bg-page" />
@@ -155,12 +158,11 @@ export function OrderDetailView({ orderCode, autoPay }: OrderDetailViewProps) {
               Đăng nhập để xem chi tiết đơn hàng
             </h1>
             <p className="max-w-md text-sm text-muted-foreground">
-              Thông tin đơn hàng, mã thanh toán PayOS và hóa đơn PDF chỉ hiển
-              thị cho chủ đơn hàng đã đăng nhập.
+              Vui lòng dùng tài khoản đã đặt đơn.
             </p>
             <div className="mt-2 flex flex-wrap justify-center gap-3">
               <Link
-                href="/login"
+                href={"/login?next=" + encodeURIComponent("/orders/" + orderCode)}
                 className={cn(
                   buttonVariants({ size: "lg" }),
                   "bg-primary font-semibold text-white hover:opacity-95"
@@ -216,7 +218,7 @@ export function OrderDetailView({ orderCode, autoPay }: OrderDetailViewProps) {
                 )}
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                <span>Quay lại danh sách đơn hàng</span>
+                <span>Đơn hàng của tôi</span>
               </Link>
               {!isNotFoundOrForbidden ? (
                 <Button
@@ -242,20 +244,30 @@ export function OrderDetailView({ orderCode, autoPay }: OrderDetailViewProps) {
   const normalizedStatus = normalizeStatus(order.trangThai);
   const statusMeta = getOrderStatusMeta(order.trangThai);
   const showInvoiceButton = canDownloadInvoice(order.trangThai);
+  const statusSteps = [
+    { key: "pending", label: "Đặt hàng" },
+    { key: "paid", label: "Thanh toán" },
+    { key: "preparing", label: "Chuẩn bị quà" },
+    { key: "shipping", label: "Đang giao" },
+    { key: "delivered", label: "Hoàn tất" },
+  ] as const;
+  const activeStepIndex = statusSteps.findIndex(
+    (step) => step.key === normalizedStatus
+  );
 
   return (
     <section className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-      {/* Thanh điều hướng & Tiêu đề */}
       <div className="space-y-4">
         <Link
           href="/orders"
           className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition hover:text-primary"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Quay lại danh sách đơn hàng</span>
+          <span>Quay lại đơn hàng</span>
         </Link>
 
-        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-4 shadow-xs sm:flex-row sm:items-center sm:p-5">
+        <div className="rounded-[12px] border border-border bg-white p-5 shadow-[0_2px_12px_rgba(50,32,43,0.03)]">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="font-mono text-xl font-bold text-ink sm:text-2xl">
@@ -340,6 +352,46 @@ export function OrderDetailView({ orderCode, autoPay }: OrderDetailViewProps) {
               </Button>
             ) : null}
           </div>
+          </div>
+
+          {activeStepIndex >= 0 ? (
+            <ol className="mt-5 grid grid-cols-5 gap-2 border-t border-border pt-4">
+              {statusSteps.map((step, idx) => {
+                const done = idx <= activeStepIndex;
+                const current = idx === activeStepIndex;
+                return (
+                  <li key={step.key} className="flex flex-col items-center text-center">
+                    <span
+                      className={cn(
+                        "flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold",
+                        done
+                          ? "bg-primary text-white"
+                          : "border border-border bg-[#faf6f3] text-muted-foreground"
+                      )}
+                    >
+                      {idx < activeStepIndex ? (
+                        <Check className="h-3.5 w-3.5" />
+                      ) : (
+                        idx + 1
+                      )}
+                    </span>
+                    <span
+                      className={cn(
+                        "mt-1.5 text-[11px] leading-tight sm:text-xs",
+                        current
+                          ? "font-bold text-primary"
+                          : done
+                            ? "font-medium text-ink"
+                            : "text-muted-foreground"
+                      )}
+                    >
+                      {step.label}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : null}
         </div>
 
         {invoiceError ? (
@@ -354,7 +406,7 @@ export function OrderDetailView({ orderCode, autoPay }: OrderDetailViewProps) {
       </div>
 
       {/* Banner trạng thái đặc biệt */}
-      {normalizedStatus === "refund_pending" ? (
+      {normalizeStatus(order.thanhToan?.trangThai) === "refund_pending" ? (
         <div
           role="status"
           className="flex items-start gap-3 rounded-2xl border border-orange-300 bg-orange-50 px-4 py-3.5 text-sm font-medium text-orange-950"
@@ -364,9 +416,7 @@ export function OrderDetailView({ orderCode, autoPay }: OrderDetailViewProps) {
             aria-hidden="true"
           />
           <span>
-            Thanh toán đã được ghi nhận sau khi đơn hủy hoặc đơn đã thanh toán
-            được yêu cầu hủy — hệ thống đã ghi nhận chờ hoàn tiền, nhân viên sẽ
-            liên hệ đối soát.
+            Khoản thanh toán đang chờ hoàn tiền.
           </span>
         </div>
       ) : null}
@@ -402,18 +452,15 @@ export function OrderDetailView({ orderCode, autoPay }: OrderDetailViewProps) {
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         <div className="lg:col-span-8">
           <OrderDetailItemsAndShipments order={order} />
+          {order.thanhToan?.trangThai.toLowerCase() === "paid" && ["paid","preparing","shipping","delivered"].includes(normalizedStatus) &&
+            <Activity action="purchase" id={order.maDonHang}/>}
+          {normalizedStatus === "delivered" && <MyReviews key={order.soDonHang} order={order}/>}
         </div>
         <aside className="lg:col-span-4">
           <OrderFinancialSidebar order={order} />
         </aside>
       </div>
 
-      {/* Khối đánh giá sản phẩm trong đơn hàng */}
-      <OrderReviewSection
-        items={order.items}
-        orderCode={order.soDonHang}
-        orderStatus={order.trangThai}
-      />
 
       {/* Modal hủy đơn */}
       <CancelOrderModal

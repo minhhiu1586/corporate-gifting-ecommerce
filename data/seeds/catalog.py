@@ -27,7 +27,7 @@ GROUPS = [
         "Tôn Sư", "Dấu Ấn", "Bến Đò", "Nhớ Ơn", "Tâm Huyết"],
      ["Trà sen 100g", "Sổ tay A5", "Bút kim loại", "Cốc sứ 300ml",
       "Cà phê rang 250g", "Mật ong 200ml", "Bánh quy 200g"]),
-    ("default", "Tri ân và Onboarding", "#1E293B", "#FEF3C7", "none", [
+    ("default", "Tri ân", "#1E293B", "#FEF3C7", "none", [
         "Chào Thành Viên Mới", "Khởi Đầu", "Đồng Hành", "Lời Cảm Ơn", "Kết Nối",
         "Trân Trọng", "Dấu Mốc", "Hợp Tác", "Thiện Chí", "Bền Lâu"],
      ["Sổ tay A5", "Bình giữ nhiệt 500ml", "Bút kim loại", "Trà Ô Long 100g",

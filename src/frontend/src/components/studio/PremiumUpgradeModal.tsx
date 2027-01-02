@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Check,
   CheckCircle2,
@@ -25,6 +25,7 @@ import {
   resolveMediaUrl,
 } from "@/lib/api-client";
 import { formatVnd } from "@/lib/catalog-utils";
+import { parseVietQrPayload } from "@/lib/vietqr";
 import {
   createPremiumCheckout,
   getPremiumStatus,
@@ -40,7 +41,7 @@ export interface PremiumUpgradeModalProps {
 
 const DEFAULT_PACKAGE_PRICE = 99_000;
 const DEFAULT_PACKAGE_DAYS = 30;
-const DEFAULT_SURCHARGE_PER_BOX = 15_000;
+const DEFAULT_SURCHARGE_PER_BOX = 20_000;
 const DEFAULT_FAVORITE_LIMIT = 50;
 const DEFAULT_COUNTDOWN_SECONDS = 15 * 60;
 const ISO_DATETIME_REGEX =
@@ -91,16 +92,16 @@ function isSafeHttpUrl(rawUrl: string): boolean {
 function mapCheckoutError(error: unknown): string {
   if (error instanceof ApiClientError) {
     if (error.status === 401) {
-      return "Phiên đăng nhập chưa hợp lệ hoặc đã hết hạn (401). Vui lòng đăng nhập để nâng cấp gói Premium.";
+      return "Vui lòng đăng nhập để nâng cấp gói Premium.";
     }
     if (error.status === 400) {
       return (
         error.message ||
-        "Không thể khởi tạo giao dịch nâng cấp Premium (400). Vui lòng kiểm tra trạng thái gói hiện tại."
+        "Không thể khởi tạo giao dịch nâng cấp Premium. Vui lòng thử lại."
       );
     }
     if (error.status === 503) {
-      return "Cổng thanh toán PayOS đang tạm gián đoạn (503). Vui lòng thử lại sau ít phút.";
+      return "Cổng thanh toán PayOS đang tạm gián đoạn. Vui lòng thử lại sau ít phút.";
     }
     return error.message;
   }
@@ -122,6 +123,7 @@ export function PremiumUpgradeModal({
   const [qrImageBroken, setQrImageBroken] = useState<boolean>(false);
   const [copiedTx, setCopiedTx] = useState<boolean>(false);
   const [copiedQrText, setCopiedQrText] = useState<boolean>(false);
+  const [copiedField, setCopiedField] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isAuthError, setIsAuthError] = useState<boolean>(false);
   const [statusNotice, setStatusNotice] = useState<{
@@ -129,7 +131,7 @@ export function PremiumUpgradeModal({
     text: string;
   } | null>(null);
 
-  const hasAutoTriggeredRef = useRef<boolean>(false);
+  const [beforePayment,setBeforePayment] = useState<string|null>(null);
 
   const isBusy = isCreatingCheckout || isCheckingStatus;
   const isPremiumActive = premiumStatus?.conHieuLuc === true;
@@ -138,7 +140,7 @@ export function PremiumUpgradeModal({
   const packageDays = premiumStatus?.soNgay ?? DEFAULT_PACKAGE_DAYS;
   const feePerBox = premiumStatus?.phiMoiHop ?? DEFAULT_SURCHARGE_PER_BOX;
   const favoriteLimit =
-    premiumStatus?.gioiHanYeuThich ?? DEFAULT_FAVORITE_LIMIT;
+    isPremiumActive ? premiumStatus.gioiHanYeuThich : DEFAULT_FAVORITE_LIMIT;
 
   const handleCreateCheckout = useCallback(async () => {
     setErrorMessage(null);
@@ -156,6 +158,7 @@ export function PremiumUpgradeModal({
     setIsCreatingCheckout(true);
     try {
       const data = await createPremiumCheckout();
+      setBeforePayment(premiumStatus?.hetHanLuc ?? null);
       setCheckout(data);
       setQrImageBroken(false);
       setCopiedTx(false);
@@ -168,35 +171,17 @@ export function PremiumUpgradeModal({
     } finally {
       setIsCreatingCheckout(false);
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, premiumStatus]);
 
-  // Tự động tạo phiên thanh toán khi mở modal nếu chưa có phiên đang chờ và chưa kích hoạt Premium
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
     if (!open) {
-      hasAutoTriggeredRef.current = false;
       setStatusNotice(null);
       setErrorMessage(null);
-      return;
     }
+  }
 
-    if (
-      !isPremiumActive &&
-      isAuthenticated &&
-      !checkout &&
-      !isCreatingCheckout &&
-      !hasAutoTriggeredRef.current
-    ) {
-      hasAutoTriggeredRef.current = true;
-      void handleCreateCheckout();
-    }
-  }, [
-    open,
-    isPremiumActive,
-    isAuthenticated,
-    checkout,
-    isCreatingCheckout,
-    handleCreateCheckout,
-  ]);
 
   // Đóng modal bằng phím ESC
   useEffect(() => {
@@ -219,7 +204,6 @@ export function PremiumUpgradeModal({
   // Đồng hồ đếm ngược 15 phút tới hanThanhToan (chỉ chạy phía Client trong useEffect)
   useEffect(() => {
     if (!open || !checkout) {
-      setRemainingSeconds(0);
       return;
     }
 
@@ -235,10 +219,11 @@ export function PremiumUpgradeModal({
       setRemainingSeconds(diffSec);
     };
 
-    updateRemaining();
+    const initial = window.setTimeout(updateRemaining, 0);
     const timerId = window.setInterval(updateRemaining, 1000);
 
     return () => {
+      window.clearTimeout(initial);
       window.clearInterval(timerId);
     };
   }, [open, checkout]);
@@ -255,6 +240,18 @@ export function PremiumUpgradeModal({
       setCopiedTx(false);
     }
   }, [checkout]);
+
+  const handleCopyField = useCallback(async (key: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedField(key);
+      window.setTimeout(() => {
+        setCopiedField((prev) => (prev === key ? null : prev));
+      }, 2000);
+    } catch {
+      return;
+    }
+  }, []);
 
   const handleCopyQrText = useCallback(async () => {
     if (!checkout?.qrCode) {
@@ -283,7 +280,8 @@ export function PremiumUpgradeModal({
     setIsCheckingStatus(true);
     try {
       const latestStatus = await getPremiumStatus();
-      if (latestStatus.conHieuLuc) {
+      if (latestStatus.conHieuLuc && latestStatus.hetHanLuc && (!beforePayment || Date.parse(latestStatus.hetHanLuc)>Date.parse(beforePayment))) {
+        setCheckout(null);
         onStatusRefreshed(latestStatus);
         const expiryFormatted = formatIsoDateTimePure(latestStatus.hetHanLuc);
         setStatusNotice({
@@ -295,7 +293,7 @@ export function PremiumUpgradeModal({
       } else {
         setStatusNotice({
           type: "pending",
-          text: "Hệ thống đang chờ PayOS xác nhận, vui lòng thử lại sau vài giây.",
+          text: "Chưa nhận được xác nhận. Vui lòng thử lại.",
         });
       }
     } catch (error: unknown) {
@@ -306,16 +304,20 @@ export function PremiumUpgradeModal({
     } finally {
       setIsCheckingStatus(false);
     }
-  }, [isAuthenticated, onStatusRefreshed]);
+  }, [isAuthenticated, onStatusRefreshed, beforePayment]);
 
   if (!open) {
     return null;
   }
 
   const rawQr = checkout?.qrCode?.trim() ?? "";
-  const canRenderQrImage =
-    rawQr.length > 0 && isRenderableImageQr(rawQr) && !qrImageBroken;
-  const resolvedQrImg = canRenderQrImage ? resolveMediaUrl(rawQr) : null;
+  const parsedQr = parseVietQrPayload(rawQr);
+  const resolvedQrImg =
+    rawQr.length > 0 && !qrImageBroken
+      ? isRenderableImageQr(rawQr)
+        ? resolveMediaUrl(rawQr)
+        : `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=${encodeURIComponent(rawQr)}`
+      : null;
   const safeCheckoutUrl =
     checkout && isSafeHttpUrl(checkout.checkoutUrl)
       ? checkout.checkoutUrl
@@ -351,7 +353,7 @@ export function PremiumUpgradeModal({
                 id="premium-upgrade-modal-title"
                 className="text-lg font-semibold text-foreground"
               >
-                Nâng cấp gói Premium {packageDays} ngày
+                {isPremiumActive ? "Gia hạn" : "Đăng ký"} Premium {packageDays} ngày
               </h2>
               <p className="text-sm text-muted-foreground">
                 Mở khóa toàn bộ mẫu thiệp cao cấp và lưu trữ thiết kế yêu thích
@@ -435,7 +437,7 @@ export function PremiumUpgradeModal({
               Bạn cần đăng nhập tài khoản Quà Tặng Việt trước khi thanh toán gói
               Premium.
             </p>
-            <Link href="/login" className={buttonVariants({ size: "sm" })}>
+            <Link href="/login?next=/studio" className={buttonVariants({ size: "sm" })}>
               Đăng nhập ngay
             </Link>
           </div>
@@ -449,7 +451,7 @@ export function PremiumUpgradeModal({
           >
             <span>{errorMessage}</span>
             {isAuthError && (
-              <Link href="/login" className={buttonVariants({ size: "sm" })}>
+              <Link href="/login?next=/studio" className={buttonVariants({ size: "sm" })}>
                 Đăng nhập lại
               </Link>
             )}
@@ -476,7 +478,7 @@ export function PremiumUpgradeModal({
         )}
 
         {/* Phiên thanh toán VietQR / PayOS */}
-        {!isPremiumActive && isAuthenticated && (
+        {isAuthenticated && statusNotice?.type !== "success" && (
           <div className="mt-4 space-y-4">
             {isCreatingCheckout && !checkout ? (
               <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-border bg-muted/30 py-10">
@@ -554,10 +556,13 @@ export function PremiumUpgradeModal({
                   </div>
                 </div>
 
-                {/* Khu vực QR phòng thủ */}
-                <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row sm:items-start">
+                <div className="mt-4 flex flex-col items-center gap-5 sm:flex-row sm:items-start">
                   {resolvedQrImg ? (
-                    <div className="shrink-0 rounded-xl border border-border bg-white p-3 shadow-xs">
+                    <div className="flex shrink-0 flex-col items-center rounded-xl border border-border bg-white p-3.5 shadow-xs">
+                      <span className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary">
+                        <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>VietQR · PayOS</span>
+                      </span>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={resolvedQrImg}
@@ -565,6 +570,9 @@ export function PremiumUpgradeModal({
                         className="h-44 w-44 object-contain"
                         onError={() => setQrImageBroken(true)}
                       />
+                      <span className="mt-2 text-[11px] text-muted-foreground">
+                        Mở app ngân hàng để quét
+                      </span>
                     </div>
                   ) : (
                     <div className="w-full rounded-xl border border-dashed border-border bg-muted/30 p-3.5 sm:w-64">
@@ -603,19 +611,97 @@ export function PremiumUpgradeModal({
                           tiếp trên trang thanh toán.
                         </p>
                       )}
-                      <p className="mt-2 text-[11px] text-muted-foreground">
-                        Bạn có thể mở trực tiếp cổng PayOS để quét QR bằng ứng
-                        dụng ngân hàng nhanh chóng và an toàn.
-                      </p>
                     </div>
                   )}
 
-                  <div className="flex-1 space-y-3 text-sm">
-                    <p className="text-muted-foreground">
-                      Quét mã VietQR bằng ứng dụng ngân hàng hoặc mở trang thanh
-                      toán PayOS. Sau khi chuyển khoản thành công, nhấn nút kiểm
-                      tra trạng thái bên dưới để kích hoạt ngay.
-                    </p>
+                  <div className="w-full flex-1 space-y-3 text-sm">
+                    <div className="divide-y divide-border/80 rounded-xl border border-border bg-[#faf6f3]/70 px-3.5 py-1 text-xs">
+                      <div className="flex items-center justify-between gap-2 py-2.5">
+                        <span className="text-muted-foreground">Ngân hàng</span>
+                        <span className="font-semibold text-foreground">
+                          {parsedQr.bankName ?? "Ngân hàng hỗ trợ VietQR"}
+                        </span>
+                      </div>
+                      {parsedQr.accountName ? (
+                        <div className="flex items-center justify-between gap-2 py-2.5">
+                          <span className="text-muted-foreground">Chủ tài khoản</span>
+                          <span className="font-semibold text-foreground">
+                            {parsedQr.accountName}
+                          </span>
+                        </div>
+                      ) : null}
+                      {parsedQr.accountNumber ? (
+                        <div className="flex items-center justify-between gap-2 py-2.5">
+                          <span className="text-muted-foreground">Số tài khoản</span>
+                          <div className="flex items-center gap-1.5">
+                            <code className="font-mono font-bold text-foreground">
+                              {parsedQr.accountNumber}
+                            </code>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void handleCopyField("acc", parsedQr.accountNumber!)
+                              }
+                              aria-label="Sao chép số tài khoản"
+                              className="inline-flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-white hover:text-primary"
+                            >
+                              {copiedField === "acc" ? (
+                                <Check className="h-3.5 w-3.5 text-emerald-600" />
+                              ) : (
+                                <Copy className="h-3.5 w-3.5" />
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                      ) : null}
+                      <div className="flex items-center justify-between gap-2 py-2.5">
+                        <span className="text-muted-foreground">Số tiền</span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-mono font-bold text-primary">
+                            {formatVnd(checkout.soTien)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void handleCopyField("amt", String(checkout.soTien))
+                            }
+                            aria-label="Sao chép số tiền"
+                            className="inline-flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-white hover:text-primary"
+                          >
+                            {copiedField === "amt" ? (
+                              <Check className="h-3.5 w-3.5 text-emerald-600" />
+                            ) : (
+                              <Copy className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 py-2.5">
+                        <span className="text-muted-foreground">Nội dung CK</span>
+                        <div className="flex items-center gap-1.5">
+                          <code className="max-w-44 truncate font-mono font-semibold text-foreground">
+                            {parsedQr.description ?? checkout.maGiaoDich}
+                          </code>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void handleCopyField(
+                                "desc",
+                                parsedQr.description ?? checkout.maGiaoDich
+                              )
+                            }
+                            aria-label="Sao chép nội dung chuyển khoản"
+                            className="inline-flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-white hover:text-primary"
+                          >
+                            {copiedField === "desc" ? (
+                              <Check className="h-3.5 w-3.5 text-emerald-600" />
+                            ) : (
+                              <Copy className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
 
                     <div className="flex flex-wrap gap-2">
                       {safeCheckoutUrl && (
@@ -654,7 +740,7 @@ export function PremiumUpgradeModal({
             ) : (
               <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-muted/20 p-6 text-center">
                 <p className="text-sm text-muted-foreground">
-                  Nhấn nút bên dưới để tạo mã thanh toán VietQR qua cổng PayOS.
+                  Thanh toán qua VietQR của PayOS.
                 </p>
                 <Button
                   type="button"
@@ -688,7 +774,7 @@ export function PremiumUpgradeModal({
             Đóng
           </Button>
 
-          {!isPremiumActive && isAuthenticated && (
+          {checkout && isAuthenticated && (
             <Button
               type="button"
               onClick={() => void handleCheckStatus()}
@@ -700,7 +786,7 @@ export function PremiumUpgradeModal({
                   Đang kiểm tra...
                 </>
               ) : (
-                "Tôi đã thanh toán — Kiểm tra trạng thái"
+                "Kiểm tra thanh toán"
               )}
             </Button>
           )}

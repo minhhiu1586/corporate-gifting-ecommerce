@@ -1,5 +1,7 @@
 "use client";
 
+import { Activity } from "@/components/store/Activity";
+
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -13,11 +15,11 @@ import {
   RotateCcw,
   Scale,
   Sparkles,
-  Stamp,
 } from "lucide-react";
 import { ProductImage } from "@/components/catalog/ProductImage";
 import { ComboItemsList } from "@/components/product-detail/ComboItemsList";
 import { QuantityTierCalculator } from "@/components/product-detail/QuantityTierCalculator";
+import { PublicReviews } from "@/components/store/Reviews";
 import { RelatedProducts } from "@/components/product-detail/RelatedProducts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -138,16 +140,19 @@ export function ProductDetailView({
       </nav>
 
       {/* Bố cục 2 cột Desktop, 1 cột Mobile */}
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+      <Activity action="product_view" id={hopQua.maHopQua}/>
+      <div className="detail-grid">
         {/* Cột trái: Ảnh + Thông số nhanh + Thành phần combo + Mô tả chi tiết */}
-        <div className="space-y-6 lg:col-span-7">
-          <div className="overflow-hidden rounded-3xl border border-border bg-surface shadow-xs">
+        <div className="contents">
+          <div className="detail-photo overflow-hidden rounded-2xl bg-surface">
             <ProductImage
+              productId={hopQua.maHopQua}
               src={hopQua.anhDaiDienUrl}
               alt={hopQua.tenHopQua}
               aspectRatio="4/3"
               priority
-              sizes="(max-width: 1024px) 100vw, 58vw"
+              zoomable
+              sizes="(max-width: 1023px) 100vw, (max-width: 1280px) 53vw, 640px"
               occasionLabel={occasionLabel}
             />
           </div>
@@ -162,7 +167,7 @@ export function ProductDetailView({
                     aria-hidden="true"
                   />
                   <div className="min-w-0">
-                    <p className="text-[11px] text-muted-foreground">Mã SKU</p>
+                    <p className="text-[11px] text-muted-foreground">Mã sản phẩm</p>
                     <p className="truncate font-mono text-xs font-bold text-ink">
                       {hopQua.maSku}
                     </p>
@@ -192,7 +197,7 @@ export function ProductDetailView({
                     aria-hidden="true"
                   />
                   <div className="min-w-0">
-                    <p className="text-[11px] text-muted-foreground">Tồn kho</p>
+                    <p className="text-[11px] text-muted-foreground">Còn lại</p>
                     <p className="text-xs font-bold text-ink">
                       {isOutOfStock
                         ? "Tạm hết hàng"
@@ -210,19 +215,13 @@ export function ProductDetailView({
                   />
                   Xuất hóa đơn VAT
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-page px-3 py-1">
-                  <Stamp
-                    className="h-3.5 w-3.5 text-primary"
-                    aria-hidden="true"
-                  />
-                  In logo doanh nghiệp
-                </span>
+
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-page px-3 py-1">
                   <FileSpreadsheet
                     className="h-3.5 w-3.5 text-primary"
                     aria-hidden="true"
                   />
-                  Giao nhiều địa chỉ CSV
+                  Giao nhiều địa chỉ
                 </span>
               </div>
             </CardContent>
@@ -249,7 +248,7 @@ export function ProductDetailView({
         </div>
 
         {/* Cột phải: Thông tin giá, bảng chiết khấu & bộ tính số lượng */}
-        <div className="space-y-5 rounded-3xl border border-border bg-surface p-6 shadow-xs lg:sticky lg:top-20 lg:col-span-5">
+        <div className="detail-purchase space-y-5 rounded-2xl bg-surface p-5 sm:p-7">
           <div className="space-y-3 border-b border-border pb-5">
             <div className="flex flex-wrap items-center gap-2">
               {hopQua.dipLe ? (
@@ -264,7 +263,7 @@ export function ProductDetailView({
                     className="mr-1 h-3 w-3 text-primary"
                     aria-hidden="true"
                   />
-                  Hỗ trợ cá nhân hóa
+                  Có thể thêm thiệp
                 </Badge>
               ) : null}
               {isOutOfStock ? (
@@ -303,7 +302,8 @@ export function ProductDetailView({
       </div>
 
       {/* Hộp quà tương tự */}
-      <RelatedProducts
+      <PublicReviews key={hopQua.maHopQua} slug={hopQua.duongDanSlug}/>
+      <RelatedProducts slug={hopQua.duongDanSlug}
         currentProductId={hopQua.maHopQua}
         dipLe={hopQua.dipLe}
       />

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductDetailView } from "@/components/product-detail/ProductDetailView";
-import { ProductReviewsSection } from "@/components/reviews/ProductReviewsSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ApiClientError, getFriendlyErrorMessage } from "@/lib/api-client";
 import {
@@ -159,7 +158,6 @@ export default async function ProductDetailPage({
         initialDetail={initialDetail}
         initialError={initialError}
       />
-      <ProductReviewsSection productSlug={slug} />
     </>
   );
 }

@@ -18,6 +18,7 @@ import vn.quatangviet.backend.model.entity.NguoiDung;
 import vn.quatangviet.backend.repository.campaign.ChienDichMuaRepository;
 import vn.quatangviet.backend.repository.auth.NguoiDungRepository;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -105,6 +106,10 @@ public class AdminCampaignService {
                 .filter(campaign -> campaign.getMaChienDich().equals(campaignId))
                 .findFirst()
                 .orElseThrow(() -> new AppException(ErrorCode.CAMPAIGN_NOT_FOUND));
+
+        if (selected.getNgayKetThuc() != null && selected.getNgayKetThuc().isBefore(LocalDate.now())) {
+            throw new AppException(ErrorCode.INVALID_DATE_RANGE, "Chiến dịch này đã kết thúc.");
+        }
 
         for (ChienDichMua campaign : lockedCampaigns) {
             campaign.setDangKichHoat(campaign.getMaChienDich().equals(campaignId));

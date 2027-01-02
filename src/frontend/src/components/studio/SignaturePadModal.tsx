@@ -159,10 +159,17 @@ export function SignaturePadModal({
     };
   }, [open, isUploading, onClose]);
 
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
     if (open) {
       setErrorMessage(null);
       setHasDrawn(false);
+    }
+  }
+
+  useEffect(() => {
+    if (open) {
       const canvas = canvasRef.current;
       const ctx = canvas?.getContext("2d");
       if (canvas && ctx) {
@@ -468,7 +475,7 @@ export function SignaturePadModal({
           <div className="mt-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-foreground">
             Bạn cần{" "}
             <Link
-              href="/login"
+              href="/login?next=/studio"
               className="font-semibold text-primary underline underline-offset-2"
             >
               đăng nhập

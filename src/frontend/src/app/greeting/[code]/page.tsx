@@ -88,7 +88,7 @@ export default async function GreetingPage({ params }: GreetingPageProps) {
           className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <Gift className="h-3.5 w-3.5 text-primary" />
-          <span>Quà Tặng Việt — Trải nghiệm thiệp chúc mừng QR</span>
+          <span>Thiệp từ Quà Tặng Việt</span>
         </Link>
       </footer>
     </div>

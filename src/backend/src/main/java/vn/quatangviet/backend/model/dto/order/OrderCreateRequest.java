@@ -35,5 +35,12 @@ public record OrderCreateRequest(
         @NotNull(message = "Vui lòng xác nhận tổng tiền đơn hàng")
         @DecimalMin(value = "0", message = "Tổng tiền không được âm")
         @Digits(integer = 10, fraction = 2, message = "Vui lòng kiểm tra lại tổng tiền")
-        BigDecimal tongThanhToanDaXem) {
+        BigDecimal tongThanhToanDaXem,
+
+        @jakarta.validation.constraints.Email(message = "Địa chỉ email không hợp lệ")
+        @Size(max = 254, message = "Email tối đa 254 ký tự")
+        String emailHoaDon) {
+    public OrderCreateRequest(List<OrderShipmentRequest> shipments, String maVoucher, Boolean xuatHoaDonVat, String tenCongTyVat, String maSoThueVat, String nguonUtm, BigDecimal tongThanhToanDaXem) {
+        this(shipments, maVoucher, xuatHoaDonVat, tenCongTyVat, maSoThueVat, nguonUtm, tongThanhToanDaXem, null);
+    }
 }

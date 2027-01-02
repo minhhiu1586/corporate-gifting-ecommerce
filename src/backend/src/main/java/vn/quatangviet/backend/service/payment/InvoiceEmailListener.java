@@ -34,7 +34,8 @@ public class InvoiceEmailListener {
         }
 
         byte[] pdf = invoices.generateInvoicePdfForOrder(order);
-        boolean sent = email.sendInvoiceEmail(order.getNguoiDung().getEmail(), order.getNguoiDung().getHoTen(),
+        String recipient = order.getEmailHoaDon() == null ? order.getNguoiDung().getEmail() : order.getEmailHoaDon();
+        boolean sent = email.sendInvoiceEmail(recipient, order.getNguoiDung().getHoTen(),
                 order.getSoDonHang(), pdf);
         if (!sent) {
             log.warn("Chưa gửi được hóa đơn cho đơn {}", order.getSoDonHang());

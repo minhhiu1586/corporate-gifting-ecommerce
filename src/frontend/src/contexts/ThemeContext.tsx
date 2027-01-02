@@ -160,8 +160,10 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     }
 
     void loadActiveCampaign();
-
+    const reload = () => { setPreviewThemeKey(null); void loadActiveCampaign(); };
+    window.addEventListener("qtv:campaign", reload);
     return () => {
+      window.removeEventListener("qtv:campaign",reload);
       isMounted = false;
     };
   }, []);

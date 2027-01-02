@@ -26,7 +26,7 @@ export function SeasonalEffectToggle({
     }
     return (
       <span
-        className={`inline-flex items-center gap-1.5 rounded-full border border-border bg-page px-3 py-1.5 text-xs font-medium text-muted-foreground ${className}`}
+        className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-page px-3 py-1.5 text-xs font-medium text-muted-foreground ${className}`}
       >
         <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
         <span>Hiệu ứng: Không áp dụng</span>
@@ -47,7 +47,7 @@ export function SeasonalEffectToggle({
           ? "Hệ thống đang bật chế độ Giảm chuyển động (prefers-reduced-motion)"
           : "Bật hoặc tắt hiệu ứng mùa vụ trong phiên này"
       }
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
         effectEnabled
           ? "border-primary bg-primary text-white hover:opacity-95"
           : "border-border bg-surface text-ink hover:bg-page"

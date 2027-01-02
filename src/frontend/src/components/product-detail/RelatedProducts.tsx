@@ -9,12 +9,13 @@ import { catalogService } from "@/services/catalog-service";
 import type { ProductSummaryResponse } from "@/types/catalog";
 
 interface RelatedProductsProps {
+  slug: string;
   currentProductId: number;
   dipLe: string | null;
 }
 
 export function RelatedProducts({
-  currentProductId,
+  slug, currentProductId,
   dipLe,
 }: RelatedProductsProps) {
   const [items, setItems] = useState<ProductSummaryResponse[]>([]);
@@ -26,11 +27,7 @@ export function RelatedProducts({
     async function loadRelated(): Promise<void> {
       setIsLoading(true);
       try {
-        const result = await catalogService.getProducts({
-          dipLe: dipLe ?? undefined,
-          limit: 4,
-          page: 1,
-        });
+        const result = await catalogService.discover("/products/" + encodeURIComponent(slug) + "/similar");
 
         if (isMounted) {
           const filtered = result.items.filter(
@@ -54,7 +51,7 @@ export function RelatedProducts({
     return () => {
       isMounted = false;
     };
-  }, [currentProductId, dipLe]);
+  }, [currentProductId, slug]);
 
   if (!isLoading && items.length === 0) {
     return null;

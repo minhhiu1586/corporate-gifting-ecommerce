@@ -1,0 +1,17 @@
+{$SITE} {
+  encode gzip
+  import /etc/qtv/docs/*.caddy
+  @basic header_regexp Authorization (?i)^Basic
+  handle /api/v1/* {
+    request_header @basic -Authorization
+    reverse_proxy backend:8080
+  }
+  handle {
+    request_header @basic -Authorization
+    reverse_proxy frontend:3000
+  }
+}
+
+www.{$SITE}, qtv-20-41-96-63.sslip.io {
+  redir https://{$SITE}{uri} 308
+}

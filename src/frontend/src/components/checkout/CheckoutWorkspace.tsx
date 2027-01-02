@@ -1,5 +1,7 @@
 "use client";
 
+import { Activity } from "@/components/store/Activity";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { StoreLink as Link } from "@/components/layout/StoreLink";
@@ -45,6 +47,7 @@ import {
   type CheckoutShipmentForm,
 } from "@/lib/checkout-utils";
 import { cn } from "@/lib/utils";
+import { formatVnd } from "@/lib/catalog-utils";
 import {
   getAddresses,
   getProvinces,
@@ -104,13 +107,15 @@ export function CheckoutWorkspace() {
   const [isValidatingVoucher, setIsValidatingVoucher] =
     useState<boolean>(false);
 
+  const [invoiceEmail, setInvoiceEmail] = useState<string | null>(null);
+  const emailHoaDon = invoiceEmail ?? user?.email ?? "";
   const [xuatHoaDonVat, setXuatHoaDonVat] = useState<boolean>(false);
   const [tenCongTyVat, setTenCongTyVat] = useState<string>("");
   const [maSoThueVat, setMaSoThueVat] = useState<string>("");
 
   const [shippingQuote, setShippingQuote] =
     useState<ShippingQuoteResponse | null>(null);
-  const [shippingStale, setShippingStale] = useState<boolean>(false);
+  const [quotedSignature, setQuotedSignature] = useState("");
   const [isQuotingShipping, setIsQuotingShipping] = useState<boolean>(false);
   const [shippingError, setShippingError] = useState<string | null>(null);
 
@@ -127,7 +132,7 @@ export function CheckoutWorkspace() {
 
   const shipmentCounterRef = useRef<number>(1);
   const quoteRequestIdRef = useRef<number>(0);
-  const lastQuotedSignatureRef = useRef<string>("");
+
   const fetchedWardProvincesRef = useRef<Set<string>>(new Set());
 
   const nextShipmentId = () => {
@@ -244,7 +249,8 @@ export function CheckoutWorkspace() {
   useEffect(() => {
     if (isAuthLoading) return;
     if (!isAuthenticated || !user) return;
-    void initializeCheckout();
+    const timer = window.setTimeout(() => void initializeCheckout(), 0);
+    return () => window.clearTimeout(timer);
   }, [isAuthLoading, isAuthenticated, user, initializeCheckout]);
 
   const quoteItems = useMemo(
@@ -261,7 +267,7 @@ export function CheckoutWorkspace() {
     async (itemsToQuote = quoteItems, signature = quoteSignature) => {
       if (!itemsToQuote || itemsToQuote.length === 0) {
         setShippingError(
-          "Vui lòng điền đủ Tỉnh/Thành phố, tọa độ và số hộp giao (>= 1) cho mọi điểm giao để tính phí."
+          "Chọn địa chỉ, vị trí và số hộp cần giao."
         );
         return null;
       }
@@ -273,8 +279,7 @@ export function CheckoutWorkspace() {
         const res = await quoteShipping({ shipments: itemsToQuote });
         if (reqId === quoteRequestIdRef.current) {
           setShippingQuote(res);
-          setShippingStale(false);
-          lastQuotedSignatureRef.current = signature;
+          setQuotedSignature(signature);
         }
         return res;
       } catch (error: unknown) {
@@ -291,28 +296,16 @@ export function CheckoutWorkspace() {
     [quoteItems, quoteSignature]
   );
 
+  const shippingStale = !!shippingQuote && (!quoteSignature || quoteSignature !== quotedSignature);
+
   useEffect(() => {
-    if (!quoteItems || quoteSignature.length === 0) {
-      if (shippingQuote) {
-        setShippingStale(true);
-      }
-      return;
-    }
-
-    if (quoteSignature === lastQuotedSignatureRef.current && shippingQuote) {
-      return;
-    }
-
-    if (shippingQuote) {
-      setShippingStale(true);
-    }
-
+    if (!quoteItems || !quoteSignature || (shippingQuote && !shippingStale)) return;
     const timer = setTimeout(() => {
       void executeShippingQuote(quoteItems, quoteSignature);
     }, 600);
 
     return () => clearTimeout(timer);
-  }, [quoteItems, quoteSignature, shippingQuote, executeShippingQuote]);
+  }, [quoteItems, quoteSignature, shippingQuote, shippingStale, executeShippingQuote]);
 
   const allocation = useMemo(
     () =>
@@ -423,12 +416,13 @@ export function CheckoutWorkspace() {
     }
 
     setShipments(restoredShipments);
+    setInvoiceEmail(data.emailHoaDon ?? null);
     setXuatHoaDonVat(Boolean(data.xuatHoaDonVat));
     setTenCongTyVat(data.tenCongTyVat ?? "");
     setMaSoThueVat(data.maSoThueVat ?? "");
     setDraftVersion(draft.phienBan ?? null);
     setShowDraftBanner(false);
-    setDraftSavedText("Đã khôi phục dữ liệu từ bản nháp 12 giờ.");
+    setDraftSavedText("Đã khôi phục bản nháp.");
 
     if (data.maVoucher && data.maVoucher.trim().length > 0) {
       void runValidateVoucher(data.maVoucher, true);
@@ -491,18 +485,18 @@ export function CheckoutWorkspace() {
       });
       const saved = await saveCheckoutDraft({
         phienBan: draftVersion,
-        duLieu,
+        duLieu: { ...duLieu, emailHoaDon: invoiceEmail?.trim() || null },
       });
       setDraft(saved);
       setDraftVersion(saved.phienBan ?? null);
       const timeLabel = formatIsoDateTimeVi(saved.ngayCapNhat);
       setDraftSavedText(
-        timeLabel ? `Đã lưu bản nháp lúc ${timeLabel}` : "Đã lưu bản nháp 12 giờ."
+        timeLabel ? `Đã lưu lúc ${timeLabel}` : "Đã lưu bản nháp."
       );
     } catch (error: unknown) {
       if (error instanceof ApiClientError && error.status === 409) {
         setDraftConflictMessage(
-          "Bản nháp đã thay đổi trên thiết bị/tab khác hoặc đã hết hạn. Vui lòng tải lại bản nháp mới nhất."
+          "Bản nháp đã thay đổi hoặc hết hạn. Vui lòng tải lại."
         );
       } else {
         setDraftConflictMessage(getFriendlyErrorMessage(error));
@@ -512,57 +506,89 @@ export function CheckoutWorkspace() {
     }
   };
 
-  const validateBeforeOrder = (): string | null => {
+  const validateBeforeOrder = (): { message: string; focusId?: string } | null => {
     if (!cart || cart.items.length === 0) {
-      return "Giỏ hàng đang trống.";
+      return { message: "Giỏ hàng đang trống." };
     }
     if (cart.items.some((item) => item.soLuong > item.tonKho)) {
-      return "Có sản phẩm trong giỏ vượt quá tồn kho hiện tại. Vui lòng quay lại giỏ hàng để điều chỉnh.";
+      return { message: "Có sản phẩm vượt quá số lượng còn lại." };
+    }
+    const validEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+    if (!validEmail(emailHoaDon)) {
+      return { message: "Email nhận hóa đơn chưa đúng.", focusId: "invoice-email" };
     }
     if (shipments.length === 0) {
-      return "Cần tối thiểu 1 điểm giao hàng.";
+      return { message: "Vui lòng thêm địa chỉ nhận hàng." };
     }
 
     for (let i = 0; i < shipments.length; i += 1) {
       const s = shipments[i];
-      const idxLabel = `Điểm giao #${i + 1}`;
+      const prefix = shipments.length > 1 ? `Địa chỉ #${i + 1}: ` : "";
+      const idPrefix = `shipment-${s.clientId}`;
+      if (s.emailNhanThiep?.trim() && !validEmail(s.emailNhanThiep)) {
+        return { message: prefix + "Email nhận thiệp chưa đúng.", focusId: idPrefix + "-email" };
+      }
       if (s.tenNguoiNhan.trim().length < 2) {
-        return `${idxLabel}: Vui lòng nhập tên người nhận (tối thiểu 2 ký tự).`;
+        return {
+          message: `${prefix}Vui lòng nhập tên người nhận.`,
+          focusId: `${idPrefix}-name`,
+        };
       }
       if (s.sdtNguoiNhan.trim().length < 8) {
-        return `${idxLabel}: Vui lòng nhập số điện thoại người nhận hợp lệ.`;
+        return {
+          message: `${prefix}Số điện thoại người nhận chưa đúng.`,
+          focusId: `${idPrefix}-phone`,
+        };
       }
       if (s.tinhThanh.trim().length === 0) {
-        return `${idxLabel}: Vui lòng chọn Tỉnh/Thành phố.`;
+        return {
+          message: `${prefix}Vui lòng chọn Tỉnh/Thành phố.`,
+          focusId: `${idPrefix}-province`,
+        };
+      }
+      if (s.phuongXa.trim().length === 0) {
+        return {
+          message: `${prefix}Vui lòng chọn Phường/Xã.`,
+          focusId: `${idPrefix}-ward`,
+        };
       }
       if (s.diaChiChiTiet.trim().length < 2) {
-        return `${idxLabel}: Vui lòng nhập địa chỉ chi tiết.`;
+        return {
+          message: `${prefix}Vui lòng nhập địa chỉ nhận hàng.`,
+          focusId: `${idPrefix}-detail`,
+        };
       }
       if (!isValidLatitude(s.viDo) || !isValidLongitude(s.kinhDo)) {
-        return `${idxLabel}: Tọa độ giao hàng không hợp lệ.`;
+        return { message: `${prefix}Vui lòng chọn vị trí trên bản đồ.` };
       }
       const boxes = getEffectiveShipmentBoxes(s, cart, shipments.length);
       if (boxes < 1) {
-        return `${idxLabel}: Phải có tối thiểu 1 hộp quà được giao.`;
+        return { message: `${prefix}Cần chọn ít nhất 1 hộp quà.` };
       }
     }
 
     if (!allocation.isMatched) {
-      return "Phân bổ hộp quà giữa các điểm giao chưa khớp 100% với số lượng trong giỏ hàng.";
+      return { message: "Số hộp giao chưa khớp với giỏ hàng." };
     }
 
     if (xuatHoaDonVat) {
       const company = tenCongTyVat.trim();
       if (company.length === 0 || company.length > 150) {
-        return "Vui lòng nhập tên công ty xuất hóa đơn VAT (tối đa 150 ký tự).";
+        return {
+          message: "Vui lòng nhập tên công ty nhận hóa đơn.",
+          focusId: "vat-company",
+        };
       }
       if (!isValidVietnameseTaxCode(maSoThueVat)) {
-        return "Mã số thuế doanh nghiệp không đúng định dạng Việt Nam (10 chữ số hoặc 10-3 chữ số).";
+        return {
+          message: "Mã số thuế chưa đúng định dạng.",
+          focusId: "vat-tax-code",
+        };
       }
     }
 
-    if (!shippingQuote || shippingStale) {
-      return "Vui lòng chờ hoặc bấm 'Tính lại phí giao hàng' để cập nhật phí vận chuyển mới nhất.";
+    if (!shippingQuote || shippingStale || isQuotingShipping) {
+      return { message: "Vui lòng chọn địa chỉ để tính phí giao." };
     }
 
     return null;
@@ -573,7 +599,12 @@ export function CheckoutWorkspace() {
     setTotalChangedBanner(null);
     const clientError = validateBeforeOrder();
     if (clientError || !cart || !shippingQuote) {
-      setSubmitError(clientError ?? "Chưa đủ thông tin đặt hàng.");
+      setSubmitError(clientError?.message ?? "Vui lòng điền đủ thông tin đặt hàng.");
+      if (clientError?.focusId) {
+        const targetEl = document.getElementById(clientError.focusId);
+        targetEl?.scrollIntoView({ behavior: "smooth", block: "center" });
+        targetEl?.focus();
+      }
       return;
     }
 
@@ -589,6 +620,7 @@ export function CheckoutWorkspace() {
     setIsSubmittingOrder(true);
     try {
       const res = await createOrder({
+        emailHoaDon: emailHoaDon.trim(),
         shipments: buildOrderShipmentsFromState(shipments, cart),
         maVoucher: appliedVoucherCode,
         xuatHoaDonVat,
@@ -605,8 +637,8 @@ export function CheckoutWorkspace() {
       if (error instanceof ApiClientError && error.status === 409) {
         setTotalChangedBanner(
           error.code === "ORDER_TOTAL_CHANGED"
-            ? "Tổng thanh toán đã thay đổi do cập nhật giá, khuyến mãi hoặc phí vận chuyển. Hệ thống đã tải lại số liệu mới nhất — vui lòng kiểm tra lại và xác nhận đặt hàng."
-            : `${error.message} Hệ thống đã đồng bộ lại giỏ hàng và báo giá mới nhất để bạn kiểm tra.`
+            ? "Tổng tiền đã thay đổi. Vui lòng kiểm tra lại."
+            : `${error.message} Vui lòng kiểm tra lại giỏ hàng.`
         );
         try {
           const freshCart = await getCart();
@@ -630,7 +662,7 @@ export function CheckoutWorkspace() {
     }
   };
 
-  if (isAuthLoading || (isInitializing && !cart)) {
+  if (isAuthLoading || (isAuthenticated && !cart && (isInitializing || !initError))) {
     return (
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="mb-6 h-8 w-64 animate-pulse rounded-xl bg-page" />
@@ -655,15 +687,14 @@ export function CheckoutWorkspace() {
               <ShoppingBag className="h-8 w-8" />
             </span>
             <h1 className="text-2xl font-bold text-ink">
-              Đăng nhập để tiến hành đặt hàng
+              Đăng nhập để đặt hàng
             </h1>
             <p className="max-w-md text-sm text-muted-foreground">
-              Vui lòng đăng nhập để sử dụng sổ địa chỉ, lưu bản nháp đặt hàng 12
-              giờ và theo dõi đơn hàng nhiều địa chỉ.
+              Dùng địa chỉ đã lưu hoặc nhập địa chỉ mới.
             </p>
             <div className="mt-2 flex flex-wrap justify-center gap-3">
               <Link
-                href="/login"
+                href="/login?next=/checkout"
                 className={cn(
                   buttonVariants({ size: "lg" }),
                   "bg-primary font-semibold text-white hover:opacity-95"
@@ -753,41 +784,48 @@ export function CheckoutWorkspace() {
     );
   }
 
+  const mobileVoucherDiscount =
+    appliedVoucherCode && voucherResult?.hopLe
+      ? Math.max(0, voucherResult.soTienGiam)
+      : 0;
+  const mobileShippingFee =
+    shippingQuote && !shippingStale && !isQuotingShipping
+      ? shippingQuote.tongPhiShip
+      : 0;
+  const mobileTotalPayable = Math.max(
+    0,
+    cart.tongTamTinhThanhToan - mobileVoucherDiscount + mobileShippingFee
+  );
+
   return (
-    <section className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-            Đặt hàng nhiều địa chỉ
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Tổng {cart.tongSoLuong.toLocaleString("vi-VN")} hộp quà • Giao tới{" "}
-            {shipments.length} địa chỉ
-          </p>
+    <section className="mx-auto max-w-7xl space-y-6 px-4 py-8 pb-28 sm:px-6 lg:px-8 lg:pb-8">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <div className="flex flex-wrap items-baseline gap-2.5">
+          <Activity action="begin_checkout" />
+          <h1 className="shop-heading">Thanh toán</h1>
+          <span className="text-sm font-medium text-muted-foreground">
+            ({cart.tongSoLuong.toLocaleString("vi-VN")} hộp
+            {shipments.length > 1 ? ` · ${shipments.length} địa chỉ` : ""})
+          </span>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
+        <div className="flex flex-wrap items-center gap-3">
+          <button
             type="button"
-            variant="outline"
-            size="sm"
             onClick={() => {
               setAddressTargetShipmentId(null);
               setAddressModalOpen(true);
             }}
-            className="font-semibold"
+            className="inline-flex items-center gap-1.5 rounded-[8px] border border-border bg-white px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-primary/40 hover:text-primary"
           >
-            <BookUser className="h-4 w-4" />
-            <span>Quản lý sổ địa chỉ</span>
-          </Button>
+            <BookUser className="h-3.5 w-3.5 text-primary" />
+            <span>Sổ địa chỉ</span>
+          </button>
           <Link
             href="/cart"
-            className={cn(
-              buttonVariants({ variant: "outline", size: "sm" }),
-              "font-semibold"
-            )}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-ink transition hover:text-primary"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>Quay lại giỏ hàng</span>
+            <span>Giỏ hàng</span>
           </Link>
         </div>
       </div>
@@ -804,7 +842,7 @@ export function CheckoutWorkspace() {
       {draftConflictMessage ? (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950"
         >
           <div className="flex items-center gap-2 font-medium">
             <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" />
@@ -826,15 +864,26 @@ export function CheckoutWorkspace() {
       {totalChangedBanner ? (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-950"
+          className="flex items-start gap-2.5 rounded-[10px] border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-950"
         >
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
           <span>{totalChangedBanner}</span>
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-8">
+          <section className="space-y-3 rounded-xl border border-border bg-white p-5">
+            <h2 className="font-semibold text-ink">Người đặt hàng</h2>
+            <p className="text-sm">{[user?.hoTen, user?.soDienThoai].filter(Boolean).join(" · ")}</p>
+            <label className="block text-sm font-medium" htmlFor="invoice-email">Email nhận hóa đơn</label>
+            <input id="invoice-email" type="email" autoComplete="billing email" required maxLength={254}
+              className="h-11 w-full rounded-lg border border-border px-3 text-sm focus:border-primary"
+              value={emailHoaDon} onChange={e => setInvoiceEmail(e.target.value)} />
+            {emailHoaDon.trim().toLowerCase().endsWith(".local") && (
+              <p className="text-xs text-amber-800">Đổi sang email thật để nhận hóa đơn.</p>
+            )}
+          </section>
           {shipments.map((shipment, index) => (
             <ShipmentCard
               key={shipment.clientId}
@@ -846,7 +895,7 @@ export function CheckoutWorkspace() {
               wards={wardsCache[shipment.maTinh] ?? []}
               isLoadingWards={Boolean(loadingWardProvinces[shipment.maTinh])}
               remainingByCartItem={remainingByCartItem}
-              feeDetail={shippingQuote?.chiTietPhi[index] ?? null}
+              feeDetail={shippingStale ? null : shippingQuote?.chiTietPhi[index] ?? null}
               shippingStale={shippingStale}
               onChange={(nextShipment) =>
                 setShipments((prev) =>
@@ -864,15 +913,16 @@ export function CheckoutWorkspace() {
             />
           ))}
 
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleAddShipment}
-            className="w-full border-dashed border-primary/50 py-6 font-semibold text-primary hover:bg-page"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Thêm điểm giao hàng mới</span>
-          </Button>
+          {cart.tongSoLuong > 1 ? (
+            <button
+              type="button"
+              onClick={handleAddShipment}
+              className="flex w-full items-center justify-center gap-2 rounded-[10px] border border-dashed border-primary/40 bg-white py-3.5 text-sm font-semibold text-primary transition hover:border-primary hover:bg-[#faf6f3]"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Giao thêm địa chỉ khác</span>
+            </button>
+          ) : null}
         </div>
 
         <aside className="lg:col-span-4">
@@ -914,6 +964,29 @@ export function CheckoutWorkspace() {
             onSubmitOrder={handleSubmitOrder}
           />
         </aside>
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-white/95 px-4 py-3 shadow-[0_-4px_16px_rgba(50,32,43,0.08)] backdrop-blur lg:hidden">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-medium text-muted-foreground">
+              {shippingQuote && !shippingStale && !isQuotingShipping
+                ? "Tổng thanh toán"
+                : "Tổng tạm tính"}
+            </p>
+            <p className="font-mono text-lg font-bold text-primary">
+              {formatVnd(mobileTotalPayable)}
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={isSubmittingOrder || isQuotingShipping}
+            onClick={() => void handleSubmitOrder()}
+            className="h-10 shrink-0 rounded-[8px] bg-primary px-5 text-sm font-semibold text-white transition hover:opacity-95 disabled:opacity-50"
+          >
+            {isSubmittingOrder ? "Đang xử lý..." : "Xác nhận đặt hàng"}
+          </button>
+        </div>
       </div>
 
       <AddressBookModal

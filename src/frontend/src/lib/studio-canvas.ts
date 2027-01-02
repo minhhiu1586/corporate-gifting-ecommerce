@@ -1,3 +1,4 @@
+import { readableInk } from "./card-contrast";
 import { resolveMediaUrl } from "@/lib/api-client";
 import type { CardTemplateResponse } from "@/types/design";
 
@@ -24,43 +25,43 @@ export type StudioFontFamily =
 export const STUDIO_FONTS: ReadonlyArray<StudioFontOption> = [
   {
     family: "Be Vietnam Pro",
-    label: "Be Vietnam Pro (Hiện đại)",
+    label: "Be Vietnam Pro",
     category: "sans",
     googleQuery: "Be+Vietnam+Pro:wght@400;600;700",
   },
   {
     family: "Playfair Display",
-    label: "Playfair Display (Sang trọng)",
+    label: "Playfair Display",
     category: "serif",
     googleQuery: "Playfair+Display:wght@400;600;700",
   },
   {
     family: "Lora",
-    label: "Lora (Thanh lịch)",
+    label: "Lora",
     category: "serif",
     googleQuery: "Lora:wght@400;600;700",
   },
   {
     family: "Merriweather",
-    label: "Merriweather (Cổ điển)",
+    label: "Merriweather",
     category: "serif",
     googleQuery: "Merriweather:wght@400;700",
   },
   {
     family: "Dancing Script",
-    label: "Dancing Script (Viết tay mềm)",
+    label: "Dancing Script",
     category: "script",
     googleQuery: "Dancing+Script:wght@500;700",
   },
   {
     family: "Pacifico",
-    label: "Pacifico (Thư pháp trẻ trung)",
+    label: "Pacifico",
     category: "script",
     googleQuery: "Pacifico",
   },
   {
     family: "Montserrat",
-    label: "Montserrat (Doanh nghiệp)",
+    label: "Montserrat",
     category: "sans",
     googleQuery: "Montserrat:wght@400;600;700",
   },
@@ -115,6 +116,8 @@ export interface StudioTextLayer {
   fontFamily: StudioFontFamily;
   fontSize: number;
   fontWeight: "normal" | "bold";
+  fontStyle?: "normal" | "italic";
+  underline?: boolean;
   lineHeight: number;
   color: string;
   align: StudioTextAlign;
@@ -431,7 +434,7 @@ export function parseTemplateCanvas(
 
   const backgroundGradientTo =
     readString(root, ["backgroundGradientTo", "gradientTo", "bgGradientTo"]) ??
-    palette.grad;
+    (backgroundColor === palette.bg ? palette.grad : null);
 
   const borderColor =
     readString(root, ["borderColor", "frameColor", "mauVien"]) ?? palette.border;
@@ -478,7 +481,7 @@ export function parseTemplateCanvas(
       color:
         readString(titleObj, ["color", "fill"]) ??
         readString(root, ["titleColor", "primaryColor"]) ??
-        palette.titleColor,
+        readableInk(backgroundColor, palette.titleColor),
       align: normalizeTextAlign(
         readString(titleObj, ["align", "textAlign"]),
         base.title.align
@@ -506,7 +509,7 @@ export function parseTemplateCanvas(
       color:
         readString(bodyObj, ["color", "fill"]) ??
         readString(root, ["bodyColor", "textColor"]) ??
-        palette.bodyColor,
+        readableInk(backgroundColor, palette.bodyColor),
       align: normalizeTextAlign(
         readString(bodyObj, ["align", "textAlign"]),
         base.body.align
@@ -557,8 +560,9 @@ export function serializeCanvasState(
 }
 
 function buildFontDeclaration(layer: StudioTextLayer): string {
+  const style = layer.fontStyle === "italic" ? "italic " : "";
   const weight = layer.fontWeight === "bold" ? "700" : "400";
-  return `${weight} ${layer.fontSize}px "${layer.fontFamily}", sans-serif`;
+  return `${style}${weight} ${layer.fontSize}px "${layer.fontFamily}", sans-serif`;
 }
 
 export function wrapTextLines(
@@ -786,7 +790,24 @@ function drawTextLayer(
   const lineStep = layer.fontSize * layer.lineHeight;
 
   lines.forEach((line, index) => {
-    ctx.fillText(line, layer.x, layer.y + index * lineStep);
+    const y = layer.y + index * lineStep;
+    ctx.fillText(line, layer.x, y);
+    if (layer.underline && line.trim().length > 0) {
+      const width = ctx.measureText(line).width;
+      let startX = layer.x;
+      if (layer.align === "center") {
+        startX = layer.x - width / 2;
+      } else if (layer.align === "right") {
+        startX = layer.x - width;
+      }
+      const underlineY = y + layer.fontSize * 1.05;
+      ctx.beginPath();
+      ctx.strokeStyle = layer.color;
+      ctx.lineWidth = Math.max(1.5, layer.fontSize * 0.06);
+      ctx.moveTo(startX, underlineY);
+      ctx.lineTo(startX + width, underlineY);
+      ctx.stroke();
+    }
   });
 
   ctx.restore();

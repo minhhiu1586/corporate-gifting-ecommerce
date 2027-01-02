@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { StoreLink as Link } from "@/components/layout/StoreLink";
 import {
   AlertCircle,
@@ -45,11 +45,13 @@ export function OrderListView() {
   const [page, setPage] = useState<number>(1);
   const [orders, setOrders] = useState<OrderSummaryResponse[]>([]);
   const [meta, setMeta] = useState<OrderListPaginationMeta | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const lastRequest = useRef(0);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const fetchOrders = useCallback(
     async (statusFilter: "all" | OrderStatusKey, targetPage: number) => {
+      const request = ++lastRequest.current;
       setIsLoading(true);
       setLoadError(null);
       try {
@@ -58,12 +60,13 @@ export function OrderListView() {
           page: targetPage,
           limit: PAGE_LIMIT,
         });
+        if (request !== lastRequest.current) return;
         setOrders(result.data.items);
         setMeta(result.meta);
       } catch (error: unknown) {
-        setLoadError(getFriendlyErrorMessage(error));
+        if (request === lastRequest.current) setLoadError(getFriendlyErrorMessage(error));
       } finally {
-        setIsLoading(false);
+        if (request === lastRequest.current) setIsLoading(false);
       }
     },
     []
@@ -72,7 +75,8 @@ export function OrderListView() {
   useEffect(() => {
     if (isAuthLoading) return;
     if (!isAuthenticated || !user) return;
-    void fetchOrders(selectedStatus, page);
+    const timer = window.setTimeout(() => void fetchOrders(selectedStatus, page), 0);
+    return () => window.clearTimeout(timer);
   }, [isAuthLoading, isAuthenticated, user, selectedStatus, page, fetchOrders]);
 
   const handleSelectStatus = (nextStatus: "all" | OrderStatusKey) => {
@@ -107,13 +111,12 @@ export function OrderListView() {
                 Đăng nhập để theo dõi đơn hàng
               </h1>
               <p className="mx-auto max-w-md text-sm text-muted-foreground">
-                Xem lịch sử đặt quà, thanh toán PayOS VietQR, tải hóa đơn PDF và
-                quản lý mã QR lời chúc cho từng hộp quà.
+                Xem tình trạng giao hàng và tải hóa đơn.
               </p>
             </div>
             <div className="mt-2 flex flex-wrap justify-center gap-3">
               <Link
-                href="/login"
+                href="/login?next=/orders"
                 className={cn(
                   buttonVariants({ size: "lg" }),
                   "bg-primary font-semibold text-white hover:opacity-95"
@@ -146,13 +149,13 @@ export function OrderListView() {
     <section className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+          <h1 className="shop-heading">
             Đơn hàng của tôi
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {totalCount > 0
-              ? `Tổng ${totalCount.toLocaleString("vi-VN")} đơn hàng theo bộ lọc hiện tại`
-              : "Quản lý trạng thái thanh toán, giao hàng và hóa đơn PDF"}
+            {!isLoading && totalCount > 0
+              ? `${totalCount.toLocaleString("vi-VN")} đơn hàng`
+              : ""}
           </p>
         </div>
 
@@ -217,7 +220,7 @@ export function OrderListView() {
             </Button>
           </CardContent>
         </Card>
-      ) : isLoading && orders.length === 0 ? (
+      ) : isLoading ? (
         <div className="space-y-3">
           <div className="h-24 animate-pulse rounded-2xl bg-page" />
           <div className="h-24 animate-pulse rounded-2xl bg-page" />
@@ -236,8 +239,7 @@ export function OrderListView() {
                   : "Không có đơn hàng nào ở trạng thái này"}
               </h2>
               <p className="mx-auto max-w-md text-sm text-muted-foreground">
-                Khám phá các bộ hộp quà B2B hoặc tạo mẫu thiệp QR cá nhân hóa
-                ngay trên Canvas Studio.
+                Chọn hộp quà cho đơn đầu tiên.
               </p>
             </div>
             <div className="mt-1 flex flex-wrap justify-center gap-3">
@@ -269,7 +271,7 @@ export function OrderListView() {
                 )}
               >
                 <Palette className="h-4 w-4" aria-hidden="true" />
-                <span>Mở Canvas Studio</span>
+                <span>Thiết kế thiệp</span>
               </Link>
             </div>
           </CardContent>

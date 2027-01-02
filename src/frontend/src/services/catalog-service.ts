@@ -121,6 +121,9 @@ function normalizePaginationMeta(
 }
 
 export const catalogService = {
+  async discover(path: string): Promise<ProductListResponse> {
+    return (await apiRequest<ProductListResponse>(path)).data;
+  },
   async getCategories(dipLe?: string): Promise<CategoryResponse[]> {
     const query =
       dipLe && dipLe.trim().length > 0
@@ -136,7 +139,7 @@ export const catalogService = {
     );
 
     const list = Array.isArray(response.data) ? response.data : [];
-    return list.slice().sort((a, b) => {
+    return list.sort((a, b) => {
       const orderA = a.thuTuHienThi ?? Number.MAX_SAFE_INTEGER;
       const orderB = b.thuTuHienThi ?? Number.MAX_SAFE_INTEGER;
       return orderA - orderB;
@@ -148,21 +151,16 @@ export const catalogService = {
   ): Promise<ProductPageResult> {
     const page = params.page && params.page >= 1 ? params.page : 1;
     const limit = params.limit && params.limit >= 1 ? params.limit : 12;
-    const query = buildProductsQueryString({
-      ...params,
-      page,
-      limit,
-    });
+    async function loadPage(index: number, size: number) {
+      const query = buildProductsQueryString({ ...params, page: index, limit: size });
+      const result = await apiGetWithMeta<ProductListResponse, Partial<PaginationMeta>>(
+        "/products" + query, { includeAuth: false }
+      );
+      const items = extractProductItems(result.data);
+      return { items, meta: normalizePaginationMeta(result.meta, index, size, items.length) };
+    }
 
-    const result = await apiGetWithMeta<
-      ProductListResponse,
-      Partial<PaginationMeta>
-    >(`/products${query}`, { includeAuth: false });
-
-    const items = extractProductItems(result.data);
-    const meta = normalizePaginationMeta(result.meta, page, limit, items.length);
-
-    return { items, meta };
+    return loadPage(page, limit);
   },
 
   async getProductBySlug(slug: string): Promise<ProductDetailResponse> {

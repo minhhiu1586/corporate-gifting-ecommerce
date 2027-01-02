@@ -40,11 +40,18 @@ export function CancelOrderModal({
 
   const isPaidOrder = normalizeStatus(trangThai) === "paid";
 
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
     if (!open) {
       setSelectedChip("");
       setLyDoHuy("");
       setErrorMessage(null);
+    }
+  }
+
+  useEffect(() => {
+    if (!open) {
       return;
     }
 

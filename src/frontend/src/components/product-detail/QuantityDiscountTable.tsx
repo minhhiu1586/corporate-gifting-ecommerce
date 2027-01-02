@@ -28,7 +28,7 @@ export function QuantityDiscountTable({
       <div className="flex items-center gap-2">
         <BadgePercent className="h-4 w-4 text-primary" aria-hidden="true" />
         <h2 className="text-sm font-bold text-ink">
-          Bảng chiết khấu B2B theo số lượng
+          Giá theo số lượng
         </h2>
       </div>
 

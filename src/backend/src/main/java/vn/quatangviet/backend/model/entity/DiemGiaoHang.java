@@ -10,6 +10,12 @@ import java.math.BigDecimal;
 })
 public class DiemGiaoHang {
 
+    @Column(name = "email_nhan_thiep", length = 254)
+    private String emailNhanThiep;
+
+    public String getEmailNhanThiep() { return emailNhanThiep; }
+    public void setEmailNhanThiep(String value) { emailNhanThiep = value; }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "ma_diem_giao")

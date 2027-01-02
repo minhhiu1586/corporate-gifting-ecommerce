@@ -42,6 +42,27 @@ public class ReviewService {
         this.audit = audit;
     }
 
+    public StoreReviews storefront(Integer stars, int page, int limit) {
+        if (stars != null && (stars < 1 || stars > 5)) {
+            throw new AppException(ErrorCode.VALIDATION_ERROR, "Vui lòng chọn từ 1 đến 5 sao");
+        }
+        var paging = pagination(page, limit).withSort(Sort.by("ngayTao", "maDanhGia").descending());
+        var counts = new java.util.TreeMap<Integer, Long>();
+        long total = 0;
+        long sum = 0;
+        for (var row : reviews.countByStars()) {
+            counts.put(row.getStars(), row.getTotal());
+            total += row.getTotal();
+            sum += row.getStars() * row.getTotal();
+        }
+        var average = total == 0 ? null : BigDecimal.valueOf(sum).divide(BigDecimal.valueOf(total), 1, RoundingMode.HALF_UP);
+        var items = reviews.publicReviews(stars, paging).stream().map(review -> {
+            var gift = review.getHopQua();
+            return new StoreReview(item(review), gift.getTenHopQua(), gift.getDuongDanSlug(), gift.getAnhDaiDienUrl());
+        }).toList();
+        return new StoreReviews(items, total, average, counts);
+    }
+
     public ReviewPage product(String slug, int page, int limit) {
         var pagination = pagination(page, limit);
         Long id = products.findByDuongDanSlugAndTrangThai(slug, "ACTIVE")
@@ -136,7 +157,10 @@ public class ReviewService {
     }
 
     private ReviewItem item(DanhGiaHopQua review) {
-        return new ReviewItem(review.getMaDanhGia(), review.getHopQua().getMaHopQua(), review.getSoSao(),
+        String reviewerName = review.getDonHang() != null && review.getDonHang().getNguoiDung() != null
+                ? review.getDonHang().getNguoiDung().getHoTen()
+                : null;
+        return new ReviewItem(review.getMaDanhGia(), review.getHopQua().getMaHopQua(), reviewerName, review.getSoSao(),
                 review.getNhanXet(), review.getNgayTao(), review.getNgayCapNhat(),
                 review.getPhotos().stream().map(photo -> new ReviewPhoto(photo.getMaAnh(), photo.getUrl())).toList());
     }

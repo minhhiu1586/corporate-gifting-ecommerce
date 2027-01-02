@@ -65,7 +65,7 @@ interface KpiMetric {
 interface OverviewSnapshot {
   totalOrders: KpiMetric;
   paidOrders: KpiMetric;
-  refundPendingOrders: KpiMetric;
+  pendingOrders: KpiMetric;
   totalCampaigns: KpiMetric;
   totalReviews: KpiMetric;
   totalProducts: KpiMetric;
@@ -78,7 +78,7 @@ const INITIAL_METRIC: KpiMetric = { value: null, error: null };
 const INITIAL_SNAPSHOT: OverviewSnapshot = {
   totalOrders: INITIAL_METRIC,
   paidOrders: INITIAL_METRIC,
-  refundPendingOrders: INITIAL_METRIC,
+  pendingOrders: INITIAL_METRIC,
   totalCampaigns: INITIAL_METRIC,
   totalReviews: INITIAL_METRIC,
   totalProducts: INITIAL_METRIC,
@@ -121,14 +121,14 @@ export function AdminOverviewTab({
       const [
         allOrdersRes,
         paidOrdersRes,
-        refundPendingRes,
+        pendingRes,
         campaignsRes,
         reviewsRes,
         productsRes,
       ] = await Promise.allSettled([
         getAdminOrders({ page: 1, limit: 5 }),
         getAdminOrders({ status: "paid", page: 1, limit: 1 }),
-        getAdminOrders({ status: "refund_pending", page: 1, limit: 1 }),
+        getAdminOrders({ status: "pending", page: 1, limit: 1 }),
         getAdminCampaigns(),
         getAdminReviews({ page: 1, limit: 1 }),
         catalogService.getProducts({ page: 1, limit: 1 }),
@@ -159,17 +159,17 @@ export function AdminOverviewTab({
                 value: null,
                 error: getFriendlyErrorMessage(paidOrdersRes.reason),
               },
-        refundPendingOrders:
-          refundPendingRes.status === "fulfilled"
+        pendingOrders:
+          pendingRes.status === "fulfilled"
             ? {
                 value:
-                  refundPendingRes.value.meta?.total ??
-                  refundPendingRes.value.data.items.length,
+                  pendingRes.value.meta?.total ??
+                  pendingRes.value.data.items.length,
                 error: null,
               }
             : {
                 value: null,
-                error: getFriendlyErrorMessage(refundPendingRes.reason),
+                error: getFriendlyErrorMessage(pendingRes.reason),
               },
         totalCampaigns:
           campaignsRes.status === "fulfilled"
@@ -247,7 +247,7 @@ export function AdminOverviewTab({
   const failedKpiCount = [
     snapshot.totalOrders,
     snapshot.paidOrders,
-    snapshot.refundPendingOrders,
+    snapshot.pendingOrders,
     snapshot.totalCampaigns,
     snapshot.totalReviews,
     snapshot.totalProducts,
@@ -368,7 +368,7 @@ export function AdminOverviewTab({
                   <span>
                     {snapshot.paidOrders.error
                       ? "Không tải được dữ liệu"
-                      : "Lọc đơn trạng thái paid"}
+                      : "Xem đơn đã thanh toán"}
                   </span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </p>
@@ -379,14 +379,14 @@ export function AdminOverviewTab({
 
         <button
           type="button"
-          onClick={() => onOpenOrdersWithStatus("refund_pending")}
+          onClick={() => onOpenOrdersWithStatus("pending")}
           className="group text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded-2xl"
         >
           <Card className="h-full rounded-2xl border-orange-200/90 bg-surface shadow-xs transition group-hover:border-orange-400 group-hover:shadow-sm">
             <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Đơn chờ hoàn tiền
+                  Đơn chờ thanh toán
                 </span>
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-700">
                   <AlertTriangle className="h-4 w-4" aria-hidden="true" />
@@ -397,14 +397,14 @@ export function AdminOverviewTab({
                   <div className="h-8 w-20 animate-pulse rounded-lg bg-page" />
                 ) : (
                   <p className="text-2xl font-bold text-ink">
-                    {formatMetricValue(snapshot.refundPendingOrders.value)}
+                    {formatMetricValue(snapshot.pendingOrders.value)}
                   </p>
                 )}
                 <p className="inline-flex items-center gap-1 text-xs font-medium text-orange-700">
                   <span>
-                    {snapshot.refundPendingOrders.error
+                    {snapshot.pendingOrders.error
                       ? "Không tải được dữ liệu"
-                      : "Xem đơn cần đối soát hoàn tiền"}
+                      : "Xem đơn chờ thanh toán"}
                   </span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </p>

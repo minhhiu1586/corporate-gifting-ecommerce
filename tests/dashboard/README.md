@@ -26,7 +26,7 @@ Backend thử nghiệm dùng cổng 8090; cần để cổng này trống.
 ## Mở giao diện để nghiệm thu
 
 Chạy MySQL, backend và frontend theo cấu hình local của dự án. Dùng tài khoản ADMIN
-của môi trường đó để mở `http://localhost:3000/admin/dashboard`, chọn tab **Phân tích BI**
+của môi trường đó để mở `http://localhost:3000/admin/store?tab=analytics`, chọn tab **Báo cáo**
 và thực hiện bảng nghiệm thu tại tài liệu kết quả. Các mốc đối chiếu năm 2026 chỉ áp dụng
 khi database chứa đúng bộ seed M1.3, chưa trộn thêm giao dịch demo.
 

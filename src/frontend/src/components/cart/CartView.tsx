@@ -7,14 +7,12 @@ import {
   ArrowLeft,
   Gift,
   LogIn,
-  Palette,
   RefreshCw,
   ShoppingBag,
 } from "lucide-react";
 import { CartItemRow } from "@/components/cart/CartItemRow";
 import { CartSummaryPanel } from "@/components/cart/CartSummaryPanel";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
 import { ApiClientError, getFriendlyErrorMessage } from "@/lib/api-client";
 import {
@@ -32,6 +30,12 @@ import {
 } from "@/services/cart-service";
 import type { CartResponse, VoucherValidateResponse } from "@/types/cart";
 
+const VOLUME_DISCOUNT_TIERS = [
+  { min: 10, max: 29, label: "10 – 29 hộp", rate: "Giảm 5%" },
+  { min: 30, max: 99, label: "30 – 99 hộp", rate: "Giảm 10%" },
+  { min: 100, max: Number.POSITIVE_INFINITY, label: "Từ 100 hộp", rate: "Giảm 15%" },
+] as const;
+
 function extractVoucherErrorMessage(error: unknown): string {
   if (error instanceof ApiClientError) {
     const fieldMessage = error.fields?.maCode;
@@ -47,7 +51,7 @@ export function CartView() {
   const { user, isAuthenticated, isLoading: isAuthLoading } = useAuth();
 
   const [cart, setCart] = useState<CartResponse | null>(null);
-  const [isLoadingCart, setIsLoadingCart] = useState<boolean>(false);
+  const [isLoadingCart, setIsLoadingCart] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [updatingIds, setUpdatingIds] = useState<Record<number, boolean>>({});
@@ -91,8 +95,7 @@ export function CartView() {
           setVoucherResult(null);
           clearPendingVoucher();
           setVoucherError(
-            result.thongBao ||
-              "Mã giảm giá không còn đủ điều kiện áp dụng cho giỏ hàng hiện tại."
+            result.thongBao || "Mã giảm giá chưa đủ điều kiện áp dụng."
           );
         }
       } catch (error: unknown) {
@@ -269,206 +272,191 @@ export function CartView() {
   const isMutatingCart =
     Object.keys(updatingIds).length > 0 || Object.keys(deletingIds).length > 0;
 
-  // 1. Đang kiểm tra phiên đăng nhập
   if (isAuthLoading) {
     return (
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="mb-6 h-8 w-48 animate-pulse rounded-xl bg-page" />
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-8">
-            <div className="h-36 animate-pulse rounded-2xl bg-page" />
-            <div className="h-36 animate-pulse rounded-2xl bg-page" />
-          </div>
-          <div className="lg:col-span-4">
-            <div className="h-80 animate-pulse rounded-2xl bg-page" />
+        <div className="mb-6 h-8 w-44 animate-pulse rounded-[8px] bg-border/40" />
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="h-56 animate-pulse rounded-[12px] bg-border/30 lg:col-span-8" />
+          <div className="h-80 animate-pulse rounded-[12px] bg-border/30 lg:col-span-4" />
+        </div>
+      </section>
+    );
+  }
+
+  if (!isAuthenticated || !user) {
+    return (
+      <section className="mx-auto max-w-2xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="rounded-[12px] border border-border bg-white px-6 py-12 text-center shadow-[0_2px_12px_rgba(50,32,43,0.04)]">
+          <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-[12px] bg-[#faf4f0] text-primary">
+            <ShoppingBag className="h-7 w-7" aria-hidden="true" />
+          </span>
+          <h1 className="text-xl font-bold text-ink">
+            Đăng nhập để xem giỏ hàng
+          </h1>
+          <p className="mx-auto mt-1.5 max-w-md text-sm text-muted-foreground">
+            Đăng nhập để xem lại các hộp quà và mẫu thiệp bạn đã chọn.
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/login?next=/cart"
+              className={cn(
+                buttonVariants({ size: "lg" }),
+                "rounded-[8px] bg-primary font-semibold text-white hover:opacity-95"
+              )}
+            >
+              <LogIn className="h-4 w-4" aria-hidden="true" />
+              <span>Đăng nhập</span>
+            </Link>
+            <Link
+              href="/products"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "lg" }),
+                "rounded-[8px] font-semibold"
+              )}
+            >
+              <Gift className="h-4 w-4" aria-hidden="true" />
+              <span>Xem hộp quà</span>
+            </Link>
           </div>
         </div>
       </section>
     );
   }
 
-  // 2. Chưa đăng nhập
-  if (!isAuthenticated || !user) {
-    return (
-      <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-        <Card className="rounded-2xl border-border bg-surface text-center shadow-xs">
-          <CardContent className="flex flex-col items-center gap-4 px-6 py-12">
-            <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-page text-primary">
-              <ShoppingBag className="h-8 w-8" aria-hidden="true" />
-            </span>
-            <div className="space-y-1.5">
-              <h1 className="text-2xl font-bold text-ink">
-                Đăng nhập để xem giỏ hàng của bạn
-              </h1>
-              <p className="mx-auto max-w-md text-sm text-muted-foreground">
-                Giỏ hàng, thiết kế thiệp cá nhân hóa và chiết khấu B2B được đồng
-                bộ theo tài khoản của bạn trên mọi thiết bị.
-              </p>
-            </div>
-
-            <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                href="/login"
-                className={cn(
-                  buttonVariants({ size: "lg" }),
-                  "bg-primary font-semibold text-white hover:opacity-95"
-                )}
-              >
-                <LogIn className="h-4 w-4" aria-hidden="true" />
-                <span>Đăng nhập ngay</span>
-              </Link>
-              <Link
-                href="/products"
-                className={cn(
-                  buttonVariants({ variant: "outline", size: "lg" }),
-                  "font-semibold"
-                )}
-              >
-                <Gift className="h-4 w-4" aria-hidden="true" />
-                <span>Khám phá hộp quà</span>
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-      </section>
-    );
-  }
-
-  // 3. Đang tải giỏ hàng lần đầu
   if (isLoadingCart && !cart) {
     return (
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="mb-6 h-8 w-56 animate-pulse rounded-xl bg-page" />
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-8">
-            <div className="h-36 animate-pulse rounded-2xl bg-page" />
-            <div className="h-36 animate-pulse rounded-2xl bg-page" />
-          </div>
-          <div className="lg:col-span-4">
-            <div className="h-80 animate-pulse rounded-2xl bg-page" />
+        <div className="mb-6 h-8 w-44 animate-pulse rounded-[8px] bg-border/40" />
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="h-56 animate-pulse rounded-[12px] bg-border/30 lg:col-span-8" />
+          <div className="h-80 animate-pulse rounded-[12px] bg-border/30 lg:col-span-4" />
+        </div>
+      </section>
+    );
+  }
+
+  if (loadError && !cart) {
+    return (
+      <section className="mx-auto max-w-2xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="rounded-[12px] border border-red-200 bg-white px-6 py-12 text-center">
+          <AlertCircle
+            className="mx-auto mb-3 h-10 w-10 text-red-600"
+            aria-hidden="true"
+          />
+          <h1 className="text-lg font-bold text-ink">
+            Không thể tải giỏ hàng
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">{loadError}</p>
+          <Button
+            type="button"
+            onClick={() => void loadCart()}
+            className="mt-5 rounded-[8px] bg-primary font-semibold text-white"
+          >
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            <span>Thử lại</span>
+          </Button>
+        </div>
+      </section>
+    );
+  }
+
+  if (!cart || cart.items.length === 0) {
+    return (
+      <section className="mx-auto max-w-2xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="rounded-[12px] border border-border bg-white px-6 py-12 text-center shadow-[0_2px_12px_rgba(50,32,43,0.04)]">
+          <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-[12px] bg-[#faf4f0] text-primary">
+            <ShoppingBag className="h-7 w-7" aria-hidden="true" />
+          </span>
+          <h1 className="text-xl font-bold text-ink">
+            Giỏ hàng đang trống
+          </h1>
+          <p className="mx-auto mt-1.5 max-w-md text-sm text-muted-foreground">
+            Chọn một hộp quà phù hợp để bắt đầu đặt hàng.
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/products"
+              className={cn(
+                buttonVariants({ size: "lg" }),
+                "rounded-[8px] bg-primary font-semibold text-white hover:opacity-95"
+              )}
+            >
+              <Gift className="h-4 w-4" aria-hidden="true" />
+              <span>Xem hộp quà</span>
+            </Link>
           </div>
         </div>
       </section>
     );
   }
 
-  // 4. Lỗi tải giỏ hàng
-  if (loadError && !cart) {
-    return (
-      <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-        <Card className="rounded-2xl border-red-200 bg-surface text-center">
-          <CardContent className="flex flex-col items-center gap-4 px-6 py-12">
-            <AlertCircle
-              className="h-10 w-10 text-red-600"
-              aria-hidden="true"
-            />
-            <div className="space-y-1">
-              <h1 className="text-xl font-bold text-ink">
-                Không thể tải giỏ hàng
-              </h1>
-              <p className="text-sm text-muted-foreground">{loadError}</p>
-            </div>
-            <Button
-              type="button"
-              onClick={() => void loadCart()}
-              className="bg-primary font-semibold text-white"
-            >
-              <RefreshCw className="h-4 w-4" aria-hidden="true" />
-              <span>Thử lại</span>
-            </Button>
-          </CardContent>
-        </Card>
-      </section>
-    );
-  }
-
-  // 5. Giỏ hàng trống
-  if (!cart || cart.items.length === 0) {
-    return (
-      <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-        <Card className="rounded-2xl border-border bg-surface text-center shadow-xs">
-          <CardContent className="flex flex-col items-center gap-4 px-6 py-12">
-            <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-page text-primary">
-              <ShoppingBag className="h-8 w-8" aria-hidden="true" />
-            </span>
-            <div className="space-y-1.5">
-              <h1 className="text-2xl font-bold text-ink">
-                Giỏ hàng của bạn đang trống
-              </h1>
-              <p className="mx-auto max-w-md text-sm text-muted-foreground">
-                Hãy chọn bộ hộp quà phù hợp hoặc thiết kế mẫu thiệp &amp; hộp
-                quà mang dấu ấn riêng trên Canvas Studio.
-              </p>
-            </div>
-
-            <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                href="/products"
-                className={cn(
-                  buttonVariants({ size: "lg" }),
-                  "bg-primary font-semibold text-white hover:opacity-95"
-                )}
-              >
-                <Gift className="h-4 w-4" aria-hidden="true" />
-                <span>Khám phá hộp quà</span>
-              </Link>
-              <Link
-                href="/studio"
-                className={cn(
-                  buttonVariants({ variant: "outline", size: "lg" }),
-                  "font-semibold"
-                )}
-              >
-                <Palette className="h-4 w-4" aria-hidden="true" />
-                <span>Mở Canvas Studio</span>
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-      </section>
-    );
-  }
-
-  // 6. Giỏ hàng có sản phẩm
   return (
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-            Giỏ hàng của bạn
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {cart.items.length.toLocaleString("vi-VN")} dòng sản phẩm • Tổng{" "}
-            {cart.tongSoLuong.toLocaleString("vi-VN")} hộp quà
-          </p>
+      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
+        <div className="flex items-baseline gap-3">
+          <h1 className="shop-heading">Giỏ hàng</h1>
+          <span className="text-sm font-medium text-muted-foreground">
+            ({cart.tongSoLuong.toLocaleString("vi-VN")} hộp)
+          </span>
         </div>
 
         <Link
           href="/products"
-          className={cn(
-            buttonVariants({ variant: "outline", size: "sm" }),
-            "font-semibold"
-          )}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink transition hover:text-primary"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Tiếp tục chọn hộp quà</span>
+          <span>Tiếp tục mua sắm</span>
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-8">
-          {cart.items.map((item) => (
-            <CartItemRow
-              key={item.maMucGioHang}
-              item={item}
-              mienPhiPremium={cart.mienPhiPremium}
-              isUpdating={Boolean(updatingIds[item.maMucGioHang])}
-              isDeleting={Boolean(deletingIds[item.maMucGioHang])}
-              rowError={rowErrors[item.maMucGioHang] ?? null}
-              onQuantityChange={handleQuantityChange}
-              onDelete={handleDeleteItem}
-            />
-          ))}
+          <div className="overflow-hidden rounded-[12px] border border-border bg-white shadow-[0_2px_12px_rgba(50,32,43,0.03)]">
+            <div className="hidden grid-cols-12 gap-4 border-b border-border bg-[#faf6f3] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:grid">
+              <div className="col-span-6">Sản phẩm</div>
+              <div className="col-span-3 text-center">Số lượng</div>
+              <div className="col-span-3 text-right">Thành tiền</div>
+            </div>
+
+            <div className="divide-y divide-border/80">
+              {cart.items.map((item) => (
+                <CartItemRow
+                  key={item.maMucGioHang}
+                  item={item}
+                  mienPhiPremium={cart.mienPhiPremium}
+                  isUpdating={Boolean(updatingIds[item.maMucGioHang])}
+                  isDeleting={Boolean(deletingIds[item.maMucGioHang])}
+                  rowError={rowErrors[item.maMucGioHang] ?? null}
+                  onQuantityChange={handleQuantityChange}
+                  onDelete={handleDeleteItem}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-[12px] border border-border bg-white px-5 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Chiết khấu theo số lượng mỗi hộp
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                {VOLUME_DISCOUNT_TIERS.map((tier) => (
+                  <span
+                    key={tier.min}
+                    className="inline-flex items-center gap-1.5 rounded-[6px] border border-border/80 bg-[#faf6f3] px-2.5 py-1 text-xs text-ink"
+                  >
+                    <span className="text-muted-foreground">{tier.label}:</span>
+                    <strong className="font-semibold text-primary">
+                      {tier.rate}
+                    </strong>
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
 
         <aside className="lg:col-span-4">

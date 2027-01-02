@@ -155,3 +155,191 @@ Giải thích cách phân loại hộp quà theo nhóm người nhận, cách d�
 ## 31/12/2026. Bước 17.1 đến 17.5
 
 Đã lưu [minh chứng Backend](../../results/README.md) cho M7.1. JUnit đạt 535/535. MySQL riêng đạt 61 ca chạy lại và một ca đo bổ sung. Đã kiểm tra quyền truy cập, đo 150 lượt trên ba API và đối chiếu I.3.3, I.7. Còn kiểm tra trên môi trường triển khai và viết báo cáo.
+## 31/12/2026. Triển khai Azure
+
+Đã kiểm tra bản demo sau khi bật lại VPS. Thêm cấu hình Docker và [hướng dẫn cập nhật](../../deploy/README.md). JUnit đạt 535/535. Đã kiểm tra gói phát hành, Bash, YAML và Compose tại máy cá nhân. Chưa chạy workflow trên GitHub hoặc thay bản đang phục vụ.
+## 31/12/2026. Kiểm tra dữ liệu M1.3 trên Azure
+
+Đã nhập thử seed.sql trên MySQL 8.0.46 cách ly với cấu trúc 25 bảng của VPS. Số dòng của 18 bảng khớp dataset.json. Không thấy chênh lệch tổng tiền hoặc tổng số hộp giao khi đối chiếu các đơn có đủ chi tiết và điểm giao. Bảy bảng mới trống. Danh sách tài nguyên ghi thiếu 70 ảnh hộp quà và 35 ảnh mẫu thiệp. Bộ kiểm thử Python cũ dừng khi đọc BanNhapDatHang. Đã dọn container tạm, chưa nhập vào database demo.
+
+## 01/01/2027. Đổi tên miền Azure
+
+Đã chuyển website sang https://quatangviet.tech. Trang chủ, đăng nhập, Studio và API sản phẩm trả HTTP 200. Đã kiểm tra HTTPS, CORS và chuyển hướng 308 từ www và sslip.io. Giữ nguyên MySQL. Chưa thử tạo và quét QR mới.
+
+## 01/01/2027. Bước 18.2, chuẩn bị kết nối dịch vụ
+
+Đã thử cấu hình Compose với khóa giả trên VPS cho sáu trường hợp và kiểm tra lỗi thiếu khóa Brevo. Xem [hướng dẫn thay khóa](../../deploy/dich-vu.md). Chưa phát hành cấu hình mới hoặc gọi dịch vụ thật.
+
+## 01/01/2027. Bước 18.4, Swagger trên Azure
+
+Đã kiểm tra 62 đường dẫn OpenAPI trên database thử tách biệt. Cả ba tài khoản đọc được tài liệu qua HTTPS. Khách nhận 401 trên giao diện, tài nguyên, JSON và YAML. Giỏ hàng vẫn yêu cầu phiên đăng nhập của ứng dụng. Chưa bàn giao mật khẩu cho thành viên.
+
+## 01/01/2027. Kiểm tra dịch vụ và sao lưu Azure
+
+Bước 18.2. Backend đã nạp cấu hình Brevo, Cloudinary, PayOS và DeepSeek. Brevo đã chuyển thư thử nhưng lệnh PowerShell gửi trực tiếp làm mất dấu. Đã kiểm tra UTF-8 ngoại tuyến. Chưa gửi lại hay đổi webhook PayOS.
+
+Bước 18.5. Maven verify đạt 535 bài kiểm thử. Đã đóng gói thử và khôi phục 25 bảng trong MySQL tách mạng trên VPS. Cần tích hợp Frontend mới và bản sửa /orders trước khi phát hành. Chưa chạy workflow trên GitHub.
+
+## 01/01/2027. Cập nhật Frontend sau PR #26
+
+Đã bỏ hai khoảng trắng trước tên page.tsx để Next.js nhận trang /orders. Build thành công, 7 kiểm thử giá và 535 bài JUnit đạt. Đã cập nhật riêng Frontend trên Azure và giữ bản cũ để khôi phục. Sau khi khởi động, /cart, /checkout, /orders và /orders/TEST trả HTTP 200. API giỏ hàng, bản nháp và đơn hàng trả 401 khi chưa đăng nhập. Chưa kiểm thử đặt đơn bằng tài khoản thật.
+
+## 01/01/2027. Kiểm tra dịch vụ và đặt hàng trên Azure
+
+Đăng ký và đăng nhập bằng tài khoản thử thành công. Đã thêm một hộp, tính phí, tạo đơn, kiểm tra tổng tiền và hủy. Giỏ trống, tồn kho trở về 150, không phát sinh thanh toán. Cloudinary nhận một ảnh và trả ảnh qua HTTPS. Brevo báo delivered cho một thư gửi trực tiếp từ VPS. Chatbot dùng một lượt, nhận ra dịp Tết và đối tác, cần hỏi số lượng vì khách chỉ đưa đơn giá. Webhook từ chối chữ ký sai. Chưa đổi địa chỉ webhook hoặc thanh toán thật. Kiểm tra bằng API, chưa thao tác toàn bộ qua giao diện.
+
+## 01/01/2027. Bước 18.3, kết nối Frontend tới Azure
+
+Đã thêm npm run dev:azure và hướng dẫn tại src/frontend/README.md. Kiểm tra qua HTTP trên localhost cổng 3100 đạt đăng ký, đăng nhập, làm mới phiên, đọc giỏ hàng và đăng xuất. Đã kiểm tra từ chối nguồn khác, TypeScript, ESLint và 7 ca tính giá. Cần nhóm kiểm tra giao diện trên trình duyệt của từng máy.
+
+## 01/01/2027. Tích hợp Frontend và cấu hình Azure
+
+Đã hợp nhất bản sửa /orders và dev:azure với cấu hình Swagger, dịch vụ và sao lưu. Maven verify đạt 535 ca, kiểm thử giá đạt 7 ca. Brevo xác nhận đã chuyển một thư từ BrevoEmailService với tiêu đề tiếng Việt đúng. PayOS chỉ kiểm thử giả lập, giữ nguyên webhook.
+
+## 01/01/2027. Kiểm tra quy trình GitHub Actions
+
+Lần đầu chạy trên GitHub dừng ở bước Maven. Đã đặt thư mục Backend và múi giờ Việt Nam, thêm báo cáo lỗi và kiểm thử giá trên Node 24. Đã lưu bản sao MySQL mã hóa bằng tài khoản Windows ngoài Git.
+
+## 01/01/2027. Phát hành và kiểm tra đơn có thiệp trên Azure
+
+Đã đẩy nhánh tích hợp. CI đạt ở c2fe303. Website dùng gói a92c0af có cùng mã ứng dụng. Kiểm tra HTTP trang chính và quyền Swagger đạt. Đã thêm 35 mẫu vào bảng trống. Đơn thử có QR đúng tên miền, tổng 303.625đ. Hủy thành công, giỏ trống và tồn kho trở lại như cũ. Bản sao sau nghiệm thu đã được mã hóa ngoài VPS và thử khôi phục 25 bảng. Chưa thử thanh toán thật hoặc nghiệm thu giao diện.
+
+## 01/01/2027. Giao diện cửa hàng theo dịp
+
+Đã chỉnh trang chủ, danh mục, chi tiết hộp quà, tài khoản, Studio, giỏ hàng, đặt hàng, đơn hàng và thiệp. Khách có thể mua thẳng hoặc làm thiệp ở trang chi tiết. Giỏ cập nhật sau khi thêm từ Studio. Khi phí giao còn thay đổi, trang đặt hàng chỉ hiện tạm tính.
+
+Build, TypeScript, ESLint, 7 bài tính giá và kiểm tra kết nối Azure đều đạt. Đã kiểm tra HTTP của 9 trang, các khoảng giá trả đúng 250.000đ, 350.000đ và 550.000đ theo dữ liệu hiện tại. Chưa kiểm tra trực quan trên thiết bị, chưa nghiệm thu luồng đăng nhập và đặt hàng qua giao diện mới. Chưa phát hành.
+
+## 01/01/2027
+
+Bổ sung dữ liệu thử cho 450 đơn và kiểm tra 1.746 dòng phân bổ trên MySQL 9.6.
+
+## 01/01/2027
+
+Gỡ liên kết trùng và ẩn 20 hộp quà Tết ngoài chiến dịch. Đã kiểm tra trang thường và đường dẫn cũ.
+
+## 01/01/2027
+
+Thêm mục chọn quà nhanh theo người nhận, số hộp và tổng ngân sách. Thử với 10 hộp cho đối tác, ngân sách 5 triệu đồng.
+
+## 01/01/2027
+
+Đổi bố cục cửa hàng, thêm 12 hình minh họa hộp quà và hướng dẫn đặt quà. Build và ba ca theo mùa đạt, chờ xem trên trình duyệt.
+
+## 01/01/2027
+
+Nối các màn hình khách hàng và quản trị với Backend. Đạt 13 kiểm thử Frontend, đã thử API cục bộ. Chờ kiểm tra giao diện và dịch vụ thật.
+
+## 01/01/2027
+
+Dựng lại 12 mẫu hộp quà ở ba độ phân giải và thêm nút phóng to. Đã kiểm tra 36 tệp ảnh và đăng nhập 10 tài khoản qua API cục bộ. Cả 13 kiểm thử Frontend đều đạt.
+
+## 01/01/2027
+
+Sửa lỗi lọc đơn, trạng thái giỏ khi tải và đường quay lại sau đăng nhập. Đã chạy 16 kiểm thử Frontend và mở 13 trang trên Chrome với bản build cục bộ.
+
+## 01/01/2027
+
+Sửa thao tác chạm để nhập chữ và kéo để di chuyển trên thiệp. Tách ô nhập lời chúc QR, thêm nút dùng lại mẫu gốc. Cập nhật khung tư vấn và gợi ý quà còn hàng khi dịch vụ không nhận diện được yêu cầu tìm quà giá rẻ.
+
+Đã thử trên Chrome ở hai kích thước màn hình. Cả 20 kiểm thử Frontend, TypeScript, ESLint và bản build đều đạt. Đã kiểm tra dữ liệu gửi đi bằng phản hồi lưu giả lập, chưa tải ảnh lên dịch vụ thật.
+
+## 01/01/2027
+
+Sửa câu hỏi mua sản phẩm theo mức tiền ở giao diện tư vấn. Khi chưa nêu số lượng, giao diện gợi ý một hộp và ghi rõ giá chưa gồm phí giao. Đã thử câu 500k, đổi sang hai hộp và kiểm tra từ chối yêu cầu viết code trên Chrome. Cả 22 kiểm thử Frontend đều đạt.
+
+## 01/01/2027
+
+Mở danh mục và chi tiết quà Tết quanh năm. Trang chủ ưu tiên quà theo chiến dịch hoặc quà doanh nghiệp vào ngày thường. Đã thử trên Chrome.
+
+## 02/01/2027
+
+Xử lý lời chào, cảm ơn và tạm biệt ngay trên giao diện, giữ ngân sách đang tư vấn. Đạt 24 kiểm thử Frontend.
+
+### UC-23 (02/01/2027)
+
+Frontend gửi nguyên câu hỏi. Backend phân biệt giá mỗi hộp và tổng ngân sách, giữ tiêu chí qua các lượt. Đạt 165 kiểm thử Backend và 10 kiểm thử Frontend. Chưa thử DeepSeek thật.
+
+### UC-19 (02/01/2027)
+
+Giữ giao diện xem thử khi tải lại tab quản trị. Không cho chiến dịch hết hạn thay thế chiến dịch đang chạy. Đạt 11 kiểm thử JUnit và TypeScript. Chrome giữ Giáng sinh sau khi tải lại và về Tết khi mất phiên.
+
+### UC-06 (02/01/2027)
+
+Tách khu quản trị khỏi trang mua hàng. Thêm điều hướng theo URL, bảng đơn hàng và nút xóa bộ lọc. Đã kiểm tra TypeScript, ESLint, lọc đơn và sáu mục trên Chrome ở chiều rộng 390 px.
+
+### UC-21 (02/01/2027)
+
+Sửa cách lấy danh sách bán chạy để hiện đánh giá trên trang chủ. Bổ sung 33 nhận xét giả lập cho đơn M13 đã giao trên máy, không dùng làm phản hồi thật. Chrome hiện 6 nhận xét khác nhau. TypeScript và ESLint đạt.
+
+### UC-23 (02/01/2027)
+
+Giữ cuộc trò chuyện khi mở chi tiết sản phẩm từ gợi ý. Chrome đã kiểm tra ở 390 và 1366 px với phản hồi chatbot giả lập và dữ liệu sản phẩm thật trên máy.
+
+### UC-23 (02/01/2027)
+
+Chatbot hỏi lại khi thiếu đơn vị và lọc theo mức giá tối thiểu trước khi lấy ba mẫu. Đạt 145 kiểm thử và thử trực tiếp ba câu trên cổng 8080, không gọi DeepSeek.
+
+### UC-23 (02/01/2027)
+
+DeepSeek viết lời tư vấn dựa trên tối đa ba mẫu quà và sáu lượt tiêu chí. Backend giữ giá, hạn mức và câu trả lời dự phòng. Đạt 171 kiểm thử cục bộ.
+
+### UC-19 (02/01/2027)
+
+Trang tổng quan lấy số liệu từ API. Đã thử phân trang bốn danh sách và kiểm tra giao diện ngày thường sau đăng xuất trên Chrome. Đạt TypeScript, ESLint và 6 kiểm thử Frontend.
+
+### UC-19 (02/01/2027)
+
+Đưa thanh xem thử lên đầu trang cho quản trị viên Dev. Đã kiểm tra về trang chủ, thoát xem thử và mở quản lý chiến dịch ở 390 và 1440 px.
+
+### UC-19 (02/01/2027)
+
+Căn thẳng cột thời gian và trạng thái, đổi tên nhóm quà tri ân. Kiểm tra Chrome ở 390 và 1440 px, TypeScript và ESLint.
+
+### 02/01/2027 | Đánh giá trang chủ
+
+Sửa cách đọc danh sách bán chạy. Điểm trung bình và bộ lọc cùng tính trên các nhận xét đã tải. Chrome hiển thị 6 nhận xét, mở thêm thành 12 và lọc đúng 5 sao ở 390 px. TypeScript và ESLint đạt.
+
+### 02/01/2027 | Chuẩn bị tích hợp cửa hàng
+
+Gom 30 commit thành 8 nhóm và giữ nhánh gốc tại ef38c53. Đã đối chiếu nội dung trước khi ghi nhật ký. Dọn 24 tệp tạm, giữ dữ liệu, thư mục làm việc và log đang mở.
+
+### 02/01/2027 | Tích hợp develop 1805bbf
+
+Giữ một trang quản trị, thêm mục Báo cáo BI, dùng lịch sự kiện của nhóm và bỏ phần đánh giá trùng. Bộ lọc đơn dùng trạng thái chờ thanh toán. Maven verify trên bản sao riêng đạt 652 bài và đóng gói JAR. Frontend đạt 24 bài và build Webpack thành công. Dữ liệu mẫu đạt 20 bài. Chưa kiểm thử trực tiếp trên Azure.
+
+### 02/01/2027 | Email hóa đơn và thiệp
+
+API-22 và dữ liệu bản nháp nhận thêm emailHoaDon và shipments[].emailNhanThiep (tùy chọn). Khi bỏ trống email hóa đơn, Backend dùng email tài khoản. Thiệp gửi theo phân bổ sau thanh toán khi địa chỉ cửa hàng dùng HTTPS. Cần chạy data/migrations/UC-08-email-hoa-don-va-thiep.sql một lần trước khi nâng cấp MySQL cũ. Phúc và Kim Cương cần đồng bộ hợp đồng trong docs/specs/danh-sach-api.xlsx. Đã kiểm tra bằng email giả lập.
+
+### 02/01/2027 | Kiểm tra thanh toán PayOS
+
+Nút kiểm tra gọi POST /api/v1/payments/payos/check với soDonHang trước khi tải lại đơn. Chỉ chủ đơn được đối soát. Kết quả true yêu cầu đọc lại trạng thái đơn, kể cả đơn đã hủy. Đã kiểm tra 59 bài thanh toán, TypeScript và ESLint. Cần bổ sung dòng API trong danh-sach-api.xlsx.
+
+### 02/01/2027 | Danh mục trên Azure
+
+Đã sao lưu MySQL và thêm 71 hộp quà, 7 danh mục, 140 liên kết người nhận, 212 mức chiết khấu, 8 chiến dịch và 2 voucher còn hạn. API trả về tổng cộng 74 hộp quà. Giữ nguyên 3 tài khoản và 2 đơn hàng. Không nhập lịch sử, đánh giá hay tài khoản mẫu.
+
+### 02/01/2027 | Dữ liệu minh họa trên Azure
+
+Đã thử khôi phục và nhập trên MySQL riêng trước khi bổ sung 450 đơn QTV-M13-2026, 470 đánh giá, 6.000 hành vi và 1.000 lượt quét. 144 khách mẫu bị khóa. Bảy tài khoản có mật khẩu riêng ngoài Git. Dữ liệu từ bộ mẫu dùng mã từ 20001, tránh xóa theo khoảng mã vì đơn thật có thể phát sinh sau đó. Báo cáo demo tính 415 thanh toán DEMO, giữ nguyên xác minh PayOS. Chrome hiện 4 hộp quà bán chạy và 6 nhận xét. Kiểm tra lại API báo cáo khi tài khoản quản trị hết khóa.
+
+### 02/01/2027 | Đồng bộ nhận xét trên Azure
+
+Đã thay lịch sử M13 mô phỏng theo bản local, khớp 474 nhận xét và 62 ảnh đính kèm. Mã kiểm tra nội dung hai bên trùng nhau. Giữ tài khoản Azure, không sao chép giao dịch thật. Chrome hiển thị 4 hộp quà bán chạy và 6 đánh giá đầu tiên. Ghi chú minh họa ở chân trang và cảnh báo chuyển tiền tại PayOS.
+
+### 02/01/2027 | Đánh giá toàn cửa hàng
+
+GET /api/v1/reviews nhận page, limit, stars tùy chọn. Tổng và điểm trung bình tính trên mọi đánh giá công khai của sản phẩm đang bán. Meta phân trang theo bộ lọc. Đã đối chiếu 474 bản ghi giữa local và Azure, kiểm tra Chrome và triển khai review03. Cần bổ sung dòng API trạng thái DONE trong danh-sach-api.xlsx.
+
+## 02/01/2027 | Báo cáo quản trị trên Azure
+
+Đã dọn 7 bản dựng và gói tạm, cập nhật tiến độ đơn hàng, PayOS và báo cáo. Phát hành toàn bộ Frontend từ de76dab. Đạt 24 kiểm thử, TypeScript, ESLint và Docker. Chrome hiển thị 8 biểu đồ ở 390 và 1420 px, cả ba API trả 200. Chưa nghiệm thu lọc chéo và xuất ảnh.
+
+### Chi tiết hộp quà và gợi ý trên Azure
+
+Next.js gọi Backend qua mạng riêng của Docker khi dựng trang. Trình duyệt vẫn dùng HTTPS. Cấp quyền ghi thư mục cache cho tài khoản node. Ẩn hai tab cá nhân với quản trị viên vì API trả 403. Đã kiểm tra 24 ca Frontend, TypeScript và ESLint.
+
+### Rà soát trước khi hợp nhất UC-08
+
+Sửa cách cập nhật hàm chọn vị trí và xóa gợi ý cũ khi nhập địa chỉ, tên sản phẩm hoặc mã đơn. Đạt 656 JUnit, 24 kiểm thử Frontend, TypeScript và ESLint trên ba tệp đã sửa. Còn 12 lỗi React Hooks có sẵn trên develop ở quản trị, lịch và đánh giá. Đã thử trang sản phẩm trên Azure với ba vai trò trước khi sửa ba tệp này.

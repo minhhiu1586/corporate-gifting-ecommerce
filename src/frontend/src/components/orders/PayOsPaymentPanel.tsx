@@ -1,4 +1,7 @@
 "use client";
+import { waitForPayment } from "@/lib/tracker";
+
+import Image from "next/image";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -16,13 +19,14 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ApiClientError, getFriendlyErrorMessage } from "@/lib/api-client";
 import { formatVnd } from "@/lib/catalog-utils";
+import { parseVietQrPayload } from "@/lib/vietqr";
 import {
   formatCountdownMmSs,
   normalizeStatus,
   parsePayOsDeadlineMs,
 } from "@/lib/order-status";
 import { cn } from "@/lib/utils";
-import { createPayOsPayment } from "@/services/order-service";
+import { checkPayOsPayment, createPayOsPayment } from "@/services/order-service";
 import type { OrderDetailResponse, PayOsCreateResponse } from "@/types/order";
 
 interface PayOsPaymentPanelProps {
@@ -47,6 +51,7 @@ export function PayOsPaymentPanel({
 
   const [payOsData, setPayOsData] = useState<PayOsCreateResponse | null>(null);
   const [isCreatingQr, setIsCreatingQr] = useState<boolean>(false);
+  const [checkMessage, setCheckMessage] = useState("");
   const [isCheckingStatus, setIsCheckingStatus] = useState<boolean>(false);
   const [qrImgFailed, setQrImgFailed] = useState<boolean>(false);
   const [errorState, setErrorState] = useState<{
@@ -61,7 +66,9 @@ export function PayOsPaymentPanel({
   const autoStartedRef = useRef<boolean>(false);
   const expiredSyncedRef = useRef<boolean>(false);
   const onOrderUpdatedRef = useRef(onOrderUpdated);
-  onOrderUpdatedRef.current = onOrderUpdated;
+  useEffect(() => {
+    onOrderUpdatedRef.current = onOrderUpdated;
+  }, [onOrderUpdated]);
 
   const handleCreatePayOs = useCallback(async () => {
     setIsCreatingQr(true);
@@ -69,6 +76,7 @@ export function PayOsPaymentPanel({
     setQrImgFailed(false);
     try {
       const response = await createPayOsPayment(order.soDonHang);
+      waitForPayment(order.maDonHang);
       setPayOsData(response);
     } catch (error: unknown) {
       if (error instanceof ApiClientError) {
@@ -102,7 +110,7 @@ export function PayOsPaymentPanel({
     } finally {
       setIsCreatingQr(false);
     }
-  }, [order.soDonHang]);
+  }, [order.soDonHang, order.maDonHang]);
 
   // Tự khởi tạo đúng 1 lần khi đi từ /checkout sang ?pay=1
   useEffect(() => {
@@ -121,8 +129,6 @@ export function PayOsPaymentPanel({
 
     const deadlineMs = parsePayOsDeadlineMs(order.ngayTao);
     if (deadlineMs === null) {
-      setRemainingMs(null);
-      setIsExpired(false);
       return;
     }
 
@@ -142,18 +148,12 @@ export function PayOsPaymentPanel({
       return false;
     };
 
-    const alreadyExpired = tick();
-    if (alreadyExpired) {
-      return;
-    }
-
-    const intervalId = setInterval(() => {
-      if (tick()) {
-        clearInterval(intervalId);
-      }
-    }, 1000);
-
-    return () => clearInterval(intervalId);
+    let timer: number;
+    const refresh = () => {
+      if (!tick()) timer = window.setTimeout(refresh, 1000);
+    };
+    timer = window.setTimeout(refresh, 0);
+    return () => window.clearTimeout(timer);
   }, [isPending, order.ngayTao]);
 
   // Auto-polling mỗi 8 giây khi đang mở QR và còn trong hạn 15 phút
@@ -170,12 +170,18 @@ export function PayOsPaymentPanel({
   }, [isPending, payOsData, isExpired]);
 
   const handleManualCheck = async () => {
+    if (isCheckingStatus) return;
     setIsCheckingStatus(true);
+    setCheckMessage("");
     try {
-      await onOrderUpdated();
+      const resolved = await checkPayOsPayment(order.soDonHang);
+      if (!resolved) setCheckMessage("PayOS chưa xác nhận. Nếu đã chuyển tiền, đừng chuyển lại.");
+    } catch {
+      setCheckMessage("Chưa thể xác minh. Nếu đã chuyển tiền, đừng chuyển lại.");
     } finally {
       setIsCheckingStatus(false);
     }
+    await onOrderUpdated();
   };
 
   const handleCopy = async (key: string, value: string) => {
@@ -195,8 +201,14 @@ export function PayOsPaymentPanel({
   }
 
   const qrValue = payOsData?.qrCode?.trim() ?? "";
-  const showQrAsImage =
-    qrValue.length > 0 && isRenderableImageUrl(qrValue) && !qrImgFailed;
+  const parsedQr = parseVietQrPayload(qrValue);
+  const resolvedQrImageUrl =
+    qrValue.length > 0 && !qrImgFailed
+      ? isRenderableImageUrl(qrValue)
+        ? qrValue
+        : `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=${encodeURIComponent(qrValue)}`
+      : null;
+  const showQrAsImage = Boolean(resolvedQrImageUrl);
 
   return (
     <Card className="rounded-2xl border-amber-300 bg-surface shadow-xs">
@@ -210,7 +222,7 @@ export function PayOsPaymentPanel({
               Thanh toán chuyển khoản PayOS VietQR
             </CardTitle>
             <p className="text-xs text-muted-foreground">
-              Hệ thống tự động xác nhận ngay sau khi giao dịch thành công
+              Chuyển khoản qua PayOS sẽ trừ tiền thật.
             </p>
           </div>
         </div>
@@ -233,6 +245,7 @@ export function PayOsPaymentPanel({
       </CardHeader>
 
       <CardContent className="space-y-4 pt-5">
+        {checkMessage && <p role="status" className="text-sm text-amber-900">{checkMessage}</p>}
         {isExpired ? (
           <div
             role="alert"
@@ -241,8 +254,7 @@ export function PayOsPaymentPanel({
             <div className="flex items-start gap-2.5 font-medium">
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
               <span>
-                Đơn hàng đã quá hạn thanh toán 15 phút. Hệ thống đang đồng bộ
-                trạng thái mới nhất từ máy chủ.
+                Đã hết thời gian thanh toán.
               </span>
             </div>
             <Button
@@ -256,7 +268,7 @@ export function PayOsPaymentPanel({
               <RefreshCw
                 className={cn("h-4 w-4", isCheckingStatus && "animate-spin")}
               />
-              <span>Đồng bộ trạng thái</span>
+              <span>Kiểm tra thanh toán</span>
             </Button>
           </div>
         ) : (
@@ -296,8 +308,7 @@ export function PayOsPaymentPanel({
                     </span>
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    Mở mã VietQR PayOS còn hiệu lực để thanh toán nhanh qua ứng
-                    dụng ngân hàng.
+                    Quét mã bằng ứng dụng ngân hàng.
                   </p>
                 </div>
                 <Button
@@ -322,17 +333,26 @@ export function PayOsPaymentPanel({
               <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
                 {/* Cột QR / chuỗi VietQR */}
                 <div className="flex flex-col items-center justify-center rounded-xl border border-border bg-page/60 p-4 md:col-span-5">
-                  {showQrAsImage ? (
-                    <img
-                      src={qrValue}
-                      alt={`Mã VietQR thanh toán đơn ${order.soDonHang}`}
-                      onError={() => setQrImgFailed(true)}
-                      className="h-52 w-52 rounded-xl border border-border bg-white object-contain p-2"
-                    />
+                  {showQrAsImage && resolvedQrImageUrl ? (
+                    <div className="flex flex-col items-center rounded-xl border border-border bg-white p-4 shadow-xs">
+                      <span className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary">
+                        <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>VietQR · PayOS</span>
+                      </span>
+                      <Image unoptimized width={224} height={224}
+                        src={resolvedQrImageUrl}
+                        alt={`Mã VietQR thanh toán đơn ${order.soDonHang}`}
+                        onError={() => setQrImgFailed(true)}
+                        className="h-48 w-48 object-contain"
+                      />
+                      <span className="mt-2 text-[11px] font-medium text-muted-foreground">
+                        Mở app ngân hàng để quét mã
+                      </span>
+                    </div>
                   ) : qrValue.length > 0 ? (
                     <div className="w-full space-y-2.5 text-center">
                       <p className="text-xs font-semibold text-ink">
-                        Dữ liệu mã VietQR (EMVCo)
+                        Mã thanh toán
                       </p>
                       <div className="max-h-28 overflow-y-auto break-all rounded-lg border border-border bg-surface p-2.5 text-left font-mono text-[11px] text-muted-foreground">
                         {qrValue}
@@ -368,10 +388,70 @@ export function PayOsPaymentPanel({
                   )}
                 </div>
 
-                {/* Cột thông tin giao dịch & hành động */}
                 <div className="flex flex-col justify-between space-y-4 md:col-span-7">
-                  <div className="space-y-2.5 rounded-xl border border-border bg-page/40 p-4 text-sm">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="divide-y divide-border/80 rounded-xl border border-border bg-[#faf6f3]/70 px-4 py-1 text-sm">
+                    <div className="flex items-center justify-between gap-2 py-2.5">
+                      <span className="text-muted-foreground">Ngân hàng</span>
+                      <span className="font-semibold text-ink">
+                        {parsedQr.bankName ?? "Ngân hàng hỗ trợ VietQR"}
+                      </span>
+                    </div>
+                    {payOsData.tenChuTaiKhoan || parsedQr.accountName ? (
+                      <div className="flex items-center justify-between gap-2 py-2.5">
+                        <span className="text-muted-foreground">Chủ tài khoản</span>
+                        <span className="font-semibold text-ink">
+                          {payOsData.tenChuTaiKhoan || parsedQr.accountName}
+                        </span>
+                      </div>
+                    ) : null}
+                    {parsedQr.accountNumber ? (
+                      <div className="flex items-center justify-between gap-2 py-2.5">
+                        <span className="text-muted-foreground">Số tài khoản</span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-mono font-bold text-ink">
+                            {parsedQr.accountNumber}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => void handleCopy("acc", parsedQr.accountNumber!)}
+                            aria-label="Sao chép số tài khoản"
+                            className="inline-flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-white hover:text-primary"
+                          >
+                            {copiedKey === "acc" ? (
+                              <Check className="h-3.5 w-3.5 text-emerald-600" />
+                            ) : (
+                              <Copy className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    ) : null}
+                    <div className="flex items-center justify-between gap-2 py-2.5">
+                      <span className="text-muted-foreground">Nội dung CK</span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono font-semibold text-ink">
+                          {parsedQr.description ?? order.soDonHang}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void handleCopy(
+                              "desc",
+                              parsedQr.description ?? order.soDonHang
+                            )
+                          }
+                          aria-label="Sao chép nội dung chuyển khoản"
+                          className="inline-flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-white hover:text-primary"
+                        >
+                          {copiedKey === "desc" ? (
+                            <Check className="h-3.5 w-3.5 text-emerald-600" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                       <span className="text-muted-foreground">
                         Mã giao dịch
                       </span>
@@ -396,20 +476,35 @@ export function PayOsPaymentPanel({
                       </div>
                     </div>
 
-                    <div className="flex items-baseline justify-between gap-2">
+                    <div className="flex items-center justify-between gap-2 py-3">
                       <span className="text-muted-foreground">
                         Số tiền thanh toán
                       </span>
-                      <span className="font-mono text-xl font-bold text-primary">
-                        {formatVnd(payOsData.soTien)}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono text-xl font-bold text-primary">
+                          {formatVnd(payOsData.soTien)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void handleCopy("amt", String(payOsData.soTien))
+                          }
+                          aria-label="Sao chép số tiền"
+                          className="inline-flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-white hover:text-primary"
+                        >
+                          {copiedKey === "amt" ? (
+                            <Check className="h-3.5 w-3.5 text-emerald-600" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                      </div>
                     </div>
-
-                    <p className="text-xs text-muted-foreground">
-                      Trang tự động kiểm tra trạng thái mỗi 8 giây trong thời
-                      hạn 15 phút.
-                    </p>
                   </div>
+
+                  <p className="rounded-[8px] border border-emerald-200/80 bg-emerald-50/70 px-3.5 py-2 text-xs text-emerald-900">
+                    Đã chuyển khoản? Bấm kiểm tra để cập nhật đơn hàng.
+                  </p>
 
                   <div className="flex flex-wrap items-center gap-2.5">
                     <a
@@ -439,7 +534,7 @@ export function PayOsPaymentPanel({
                         )}
                         aria-hidden="true"
                       />
-                      <span>Tôi đã thanh toán — Kiểm tra ngay</span>
+                      <span>Kiểm tra thanh toán</span>
                     </Button>
                   </div>
                 </div>

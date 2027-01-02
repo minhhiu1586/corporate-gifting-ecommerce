@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { ArrowRight, ChevronRight, PackageOpen } from "lucide-react";
 import { CampaignHeroSection } from "@/components/campaign/CampaignHeroSection";
 import { CampaignVoucherGrid } from "@/components/campaign/CampaignVoucherGrid";
-import { UtmTracker } from "@/components/campaign/UtmTracker";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buttonVariants } from "@/components/ui/button";
@@ -142,9 +140,7 @@ export default async function CampaignDetailPage({
       <JsonLd data={collectionPageJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
 
-      <Suspense fallback={null}>
-        <UtmTracker campaignSlug={effectiveSlug} />
-      </Suspense>
+
 
       <div className="mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
         {/* Breadcrumb */}

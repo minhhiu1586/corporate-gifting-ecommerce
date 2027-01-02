@@ -1,6 +1,13 @@
+import { Discovery } from "@/components/home/Discovery";
+import { GiftFinder } from "@/components/home/GiftFinder";
+import { HotDealsShelf } from "@/components/home/HotDealsShelf";
 import type { Metadata } from "next";
 import { CampaignHeroBanner } from "@/components/home/CampaignHeroBanner";
+import { CorporateOrderProcess } from "@/components/home/CorporateOrderProcess";
+import { CustomerReviewsSection } from "@/components/home/CustomerReviewsSection";
 import { HomeCatalogSection } from "@/components/home/HomeCatalogSection";
+import { ShoppingHelp } from "@/components/home/ShoppingHelp";
+import { StoreTrustAndBudgetBar } from "@/components/home/StoreTrustAndBudgetBar";
 import { StudioShowcaseSection } from "@/components/home/StudioShowcaseSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
@@ -11,7 +18,7 @@ import {
 } from "@/lib/seo";
 
 const HOME_TITLE =
-  "Quà Tặng Việt — Quà Tặng Doanh Nghiệp B2B & Cá Nhân Hóa Thiệp";
+  "Quà Tặng Việt - Quà tặng doanh nghiệp";
 
 export const metadata: Metadata = {
   title: {
@@ -37,14 +44,6 @@ export default function StoreHomePage() {
     "@type": "Organization",
     name: SITE_NAME,
     url: SITE_URL,
-    email: "b2b@quatangviet.vn",
-    telephone: "+84-1900-6868",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "Số 01 Võ Văn Ngân, TP. Thủ Đức",
-      addressLocality: "TP. Hồ Chí Minh",
-      addressCountry: "VN",
-    },
   };
 
   const websiteJsonLd: Record<string, unknown> = {
@@ -60,12 +59,19 @@ export default function StoreHomePage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl shop-home px-4 py-5 sm:px-6 lg:px-8">
       <JsonLd data={organizationJsonLd} />
       <JsonLd data={websiteJsonLd} />
       <CampaignHeroBanner />
+      <Discovery />
+      <HotDealsShelf />
+      <GiftFinder />
+      <StoreTrustAndBudgetBar />
       <HomeCatalogSection />
       <StudioShowcaseSection />
+      <CustomerReviewsSection />
+      <CorporateOrderProcess />
+      <ShoppingHelp />
     </div>
   );
 }

@@ -1,0 +1,12 @@
+@docs path /swagger-ui /swagger-ui/* /swagger-ui.html /v3/api-docs /v3/api-docs/* /v3/api-docs.yaml
+handle @docs {
+  header Cache-Control "private, no-store"
+  header X-Robots-Tag "noindex, nofollow"
+  basic_auth bcrypt "Quatangviet Swagger" {
+    import /etc/qtv/swagger.users
+  }
+  reverse_proxy backend:8080 {
+    header_up -Authorization
+    header_up -Cookie
+  }
+}

@@ -31,6 +31,7 @@ export interface ShipmentLineRequest {
 }
 
 export interface DraftShipment {
+  emailNhanThiep?: string | null;
   tenNguoiNhan?: string | null;
   sdtNguoiNhan?: string | null;
   diaChiChiTiet?: string | null;
@@ -46,6 +47,7 @@ export interface DraftShipment {
 }
 
 export interface CheckoutDraftData {
+  emailHoaDon?: string | null;
   shipments: DraftShipment[];
   maVoucher?: string | null;
   xuatHoaDonVat?: boolean | null;
@@ -84,6 +86,7 @@ export interface GreetingQrDto {
 }
 
 export interface OrderShipmentRequest {
+  emailNhanThiep?: string | null;
   tenNguoiNhan: string;
   sdtNguoiNhan: string;
   diaChiChiTiet: string;
@@ -97,6 +100,7 @@ export interface OrderShipmentRequest {
 }
 
 export interface OrderCreateRequest {
+  emailHoaDon?: string | null;
   shipments: OrderShipmentRequest[];
   maVoucher?: string | null;
   xuatHoaDonVat?: boolean;
@@ -221,4 +225,5 @@ export interface PayOsCreateResponse {
   qrCode: string | null;
   maGiaoDich: string;
   soTien: number;
+  tenChuTaiKhoan?: string | null;
 }

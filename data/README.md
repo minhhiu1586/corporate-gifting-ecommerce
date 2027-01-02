@@ -1,5 +1,8 @@
 # Quản lý dữ liệu nghiệp vụ và dữ liệu hành vi (`data/`)
 
+Trước khi nâng cấp đơn hàng, đối chiếu các cột email với [SQL hóa đơn và thiệp](migrations/UC-08-email-hoa-don-va-thiep.sql). Sao lưu trước khi bổ sung cột còn thiếu. Xem [bản tích hợp ngày 02/01/2027](../docs/ban-giao.md).
+
+
 ## Kết quả M1.3 — dữ liệu giả lập năm 2026
 
 **Đang thực hiện, chưa nghiệm thu toàn bộ.** Xem [bảng rà soát](seeds/REVIEW.md).

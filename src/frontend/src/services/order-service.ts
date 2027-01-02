@@ -1,3 +1,4 @@
+import { waitForPayment } from "@/lib/tracker";
 import {
   apiDownloadBlob,
   apiGetWithMeta,
@@ -72,6 +73,7 @@ export async function createOrder(
     body: payload,
     includeAuth: true,
   });
+  waitForPayment(response.data.maDonHang);
 
   return response.data;
 }
@@ -133,6 +135,15 @@ export async function cancelOrder(
 
 export async function downloadOrderInvoicePdf(code: string): Promise<Blob> {
   return apiDownloadBlob(`/orders/${encodeURIComponent(code)}/invoice`);
+}
+
+export async function checkPayOsPayment(soDonHang: string): Promise<boolean> {
+  const response = await apiRequest<boolean>("/payments/payos/check", {
+    method: "POST",
+    body: { soDonHang },
+    includeAuth: true,
+  });
+  return response.data;
 }
 
 export async function createPayOsPayment(

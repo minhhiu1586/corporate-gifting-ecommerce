@@ -22,6 +22,7 @@ import vn.quatangviet.backend.model.dto.payment.PayOsCreateResponse;
 import vn.quatangviet.backend.model.dto.payment.PayOsWebhookResponse;
 import vn.quatangviet.backend.security.ClientIpResolver;
 import vn.quatangviet.backend.service.payment.PaymentService;
+import vn.quatangviet.backend.service.payment.PaymentCheckService;
 
 import static vn.quatangviet.backend.model.dto.common.ApiResponse.ok;
 
@@ -31,12 +32,14 @@ import static vn.quatangviet.backend.model.dto.common.ApiResponse.ok;
 public class PaymentController {
 
     private final PaymentService paymentService;
+    private final PaymentCheckService checks;
     private final ClientIpResolver clientIpResolver;
     private final boolean requirePayOsV2;
 
-    public PaymentController(PaymentService paymentService, ClientIpResolver clientIpResolver, Environment env) {
+    public PaymentController(PaymentService paymentService, PaymentCheckService checks, ClientIpResolver clientIpResolver, Environment env) {
         this.requirePayOsV2 = env.matchesProfiles("prod");
         this.paymentService = paymentService;
+        this.checks = checks;
         this.clientIpResolver = clientIpResolver;
     }
 
@@ -56,6 +59,15 @@ public class PaymentController {
             Authentication authentication) {
         Long userId = (Long) authentication.getPrincipal();
         return ok(paymentService.createPayOsPayment(userId, request.soDonHang()), "Đã tạo mã thanh toán VietQR");
+    }
+
+    @Operation(tags = "Đơn hàng và Thanh toán", summary = "Đối soát thanh toán với PayOS")
+    @SecurityRequirement(name = "BearerAuth")
+    @PostMapping("/check")
+    public vn.quatangviet.backend.model.dto.common.ApiResponse<Boolean> checkPayment(
+            @Valid @RequestBody PayOsCreateRequest request, Authentication authentication) {
+        boolean resolved = checks.check((Long) authentication.getPrincipal(), request.soDonHang());
+        return ok(resolved, resolved ? "Đã kiểm tra trạng thái đơn hàng" : "Chưa ghi nhận thanh toán từ PayOS");
     }
 
     @Operation(tags = "Đơn hàng và Thanh toán", summary = "Webhook xác nhận thanh toán PayOS",

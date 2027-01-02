@@ -20,7 +20,13 @@ public record CheckoutDraftData(
         String tenCongTyVat,
 
         @Size(max = 20, message = "Mã số thuế tối đa 20 ký tự")
-        String maSoThueVat) {
+        String maSoThueVat,
+
+        @Size(max = 254, message = "Email tối đa 254 ký tự")
+        String emailHoaDon) {
+    public CheckoutDraftData(List<DraftShipment> shipments, String maVoucher, Boolean xuatHoaDonVat, String tenCongTyVat, String maSoThueVat) {
+        this(shipments, maVoucher, xuatHoaDonVat, tenCongTyVat, maSoThueVat, null);
+    }
 
     public CheckoutDraftData {
         shipments = shipments == null ? List.of() : shipments;

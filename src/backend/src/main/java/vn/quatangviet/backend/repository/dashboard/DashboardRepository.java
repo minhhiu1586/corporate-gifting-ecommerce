@@ -16,6 +16,8 @@ import java.util.List;
 @Repository
 public class DashboardRepository {
     private final NamedParameterJdbcTemplate jdbc;
+    @org.springframework.beans.factory.annotation.Value("#{environment.acceptsProfiles('demo') && !environment.acceptsProfiles('prod')}")
+    private boolean demoReports;
     public DashboardRepository(NamedParameterJdbcTemplate jdbc) { this.jdbc = jdbc; }
 
     public record OrderRow(long id, String code, LocalDateTime created, String status, String source,
@@ -35,7 +37,10 @@ public class DashboardRepository {
     private static final String VALID_PAYMENT = """
         d.trang_thai IN ('PAID','PREPARING','SHIPPING','DELIVERED')
         AND EXISTS (SELECT 1 FROM thanh_toan t WHERE t.ma_don_hang=d.ma_don_hang
-            AND t.trang_thai='PAID' AND t.chu_ky_hmac_hop_le=TRUE AND t.don_vi_tien_te='VND'
+            AND t.trang_thai='PAID' AND (t.chu_ky_hmac_hop_le=TRUE OR
+                (:demoReports=TRUE AND t.cong_thanh_toan='DEMO'
+                 AND t.ma_giao_dich LIKE 'SIM-M13-2026-%' AND d.so_don_hang LIKE 'QTV-M13-2026-%'))
+            AND t.don_vi_tien_te='VND'
             AND t.so_tien=d.tong_thanh_toan AND t.thoi_diem_thanh_toan IS NOT NULL
             AND t.thoi_diem_thanh_toan >= d.ngay_tao
             AND t.thoi_diem_thanh_toan < :end)
@@ -55,7 +60,7 @@ public class DashboardRepository {
     }
 
     private MapSqlParameterSource params(DashboardFilter f) {
-        return new MapSqlParameterSource().addValue("start", f.start()).addValue("end", f.end())
+        return new MapSqlParameterSource().addValue("demoReports", demoReports).addValue("start", f.start()).addValue("end", f.end())
             .addValue("source", f.utmSource()).addValue("province", f.tinhThanh())
             .addValue("occasion", f.dipLe()).addValue("category", f.nhomCombo());
     }

@@ -62,5 +62,11 @@ public record DraftShipment(
         BigDecimal soHopGiao,
 
         @Valid
-        List<@NotNull(message = "Vui lòng kiểm tra dòng quà") ShipmentLineRequest> phanBo) {
+        List<@NotNull(message = "Vui lòng kiểm tra dòng quà") ShipmentLineRequest> phanBo,
+
+        @Size(max = 254, message = "Email tối đa 254 ký tự")
+        String emailNhanThiep) {
+    public DraftShipment(String tenNguoiNhan, String sdtNguoiNhan, String diaChiChiTiet, String maTinh, String maPhuongXa, String tinhThanh, String phuongXa, String quanHuyen, BigDecimal viDo, BigDecimal kinhDo, BigDecimal soHopGiao, List<ShipmentLineRequest> phanBo) {
+        this(tenNguoiNhan, sdtNguoiNhan, diaChiChiTiet, maTinh, maPhuongXa, tinhThanh, phuongXa, quanHuyen, viDo, kinhDo, soHopGiao, phanBo, null);
+    }
 }
