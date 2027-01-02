@@ -7,19 +7,22 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import vn.quatangviet.backend.documentation.AuthApi;
-import vn.quatangviet.backend.model.dto.common.ApiResponse;
 import vn.quatangviet.backend.model.dto.auth.AuthTokens;
+import vn.quatangviet.backend.model.dto.auth.ChangePasswordRequest;
 import vn.quatangviet.backend.model.dto.auth.LoginRequest;
 import vn.quatangviet.backend.model.dto.auth.LoginResponse;
 import vn.quatangviet.backend.model.dto.auth.RegisterRequest;
 import vn.quatangviet.backend.model.dto.auth.TokenResponse;
+import vn.quatangviet.backend.model.dto.auth.UpdateProfileRequest;
 import vn.quatangviet.backend.model.dto.auth.UserInfoResponse;
+import vn.quatangviet.backend.model.dto.common.ApiResponse;
 import vn.quatangviet.backend.service.auth.AuthCookieService;
 import vn.quatangviet.backend.service.auth.AuthService;
 
@@ -77,6 +80,23 @@ public class AuthController implements AuthApi {
     public ApiResponse<UserInfoResponse> me(Authentication authentication) {
         Long userId = (Long) authentication.getPrincipal();
         return ApiResponse.ok(authService.getCurrentUser(userId), "Đã tải thông tin tài khoản");
+    }
+
+    @PatchMapping("/me")
+    public ApiResponse<UserInfoResponse> updateProfile(
+            @Valid @RequestBody UpdateProfileRequest request,
+            Authentication authentication) {
+        Long userId = (Long) authentication.getPrincipal();
+        return ApiResponse.ok(authService.updateProfile(userId, request), "Đã cập nhật hồ sơ");
+    }
+
+    @PostMapping("/change-password")
+    public ApiResponse<Map<String, Boolean>> changePassword(
+            @Valid @RequestBody ChangePasswordRequest request,
+            Authentication authentication) {
+        Long userId = (Long) authentication.getPrincipal();
+        authService.changePassword(userId, request);
+        return ApiResponse.ok(Map.of("changed", true), "Đã đổi mật khẩu thành công");
     }
 
     private String resolveClientIp(HttpServletRequest request) {

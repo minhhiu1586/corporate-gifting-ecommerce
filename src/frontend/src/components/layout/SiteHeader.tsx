@@ -503,6 +503,15 @@ export function SiteHeader() {
                       <>
                         <Link
                           role="menuitem"
+                          href="/account/profile"
+                          onClick={() => setIsAccountMenuOpen(false)}
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-ink transition hover:bg-page"
+                        >
+                          <User className="h-4 w-4 shrink-0 text-muted-foreground" />
+                          <span>Hồ sơ tài khoản</span>
+                        </Link>
+                        <Link
+                          role="menuitem"
                           href="/orders"
                           onClick={() => setIsAccountMenuOpen(false)}
                           className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-ink transition hover:bg-page"

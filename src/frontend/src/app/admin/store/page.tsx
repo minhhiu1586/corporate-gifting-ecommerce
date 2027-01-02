@@ -14,6 +14,7 @@ import {
   Megaphone,
   Star,
   TicketPercent,
+  Users,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import "./admin.css";
@@ -24,6 +25,7 @@ import { CatalogAdmin } from "@/components/management/CatalogAdmin";
 import { Campaigns, Reminders, VoucherForm } from "@/components/management/Marketing";
 import { Moderation, OrderQueue } from "@/components/management/Operations";
 import { Overview } from "@/components/management/Overview";
+import { UsersAdmin } from "@/components/management/UsersAdmin";
 
 import { DashboardClient } from "@/components/dashboard/DashboardClient";
 
@@ -36,6 +38,7 @@ const operationsTabs = [
   ["analytics", "Báo cáo", ChartColumn, Analytics],
   ["orders", "Đơn hàng", ClipboardList, OrderQueue],
   ["products", "Hộp quà", Gift, CatalogAdmin],
+  ["users", "Tài khoản", Users, UsersAdmin],
   ["reviews", "Đánh giá", Star, Moderation],
 ] as const;
 
