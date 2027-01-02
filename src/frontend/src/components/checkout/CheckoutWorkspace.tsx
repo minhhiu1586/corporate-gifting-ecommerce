@@ -10,11 +10,14 @@ import {
   AlertTriangle,
   ArrowLeft,
   BookUser,
+  Download,
+  FileSpreadsheet,
   Gift,
   LogIn,
   Plus,
   RefreshCw,
   ShoppingBag,
+  Upload,
 } from "lucide-react";
 import { AddressBookModal } from "@/components/checkout/AddressBookModal";
 import { CheckoutDraftBanner } from "@/components/checkout/CheckoutDraftBanner";
@@ -30,6 +33,11 @@ import {
   getPendingVoucher,
   savePendingVoucher,
 } from "@/lib/cart-events";
+import {
+  buildCheckoutCsvTemplate,
+  matchWardByName,
+  parseCheckoutCsv,
+} from "@/lib/checkout-csv";
 import {
   buildDraftDataFromState,
   buildOrderShipmentsFromState,
@@ -129,9 +137,15 @@ export function CheckoutWorkspace() {
   const [addressTargetShipmentId, setAddressTargetShipmentId] = useState<
     string | null
   >(null);
+  const [isImportingCsv, setIsImportingCsv] = useState<boolean>(false);
+  const [csvFeedback, setCsvFeedback] = useState<{
+    variant: "success" | "error";
+    message: string;
+  } | null>(null);
 
   const shipmentCounterRef = useRef<number>(1);
   const quoteRequestIdRef = useRef<number>(0);
+  const csvInputRef = useRef<HTMLInputElement | null>(null);
 
   const fetchedWardProvincesRef = useRef<Set<string>>(new Set());
 
@@ -333,6 +347,101 @@ export function CheckoutWorkspace() {
     }
     return map;
   }, [cart, shipments]);
+
+  const handleDownloadCsvTemplate = () => {
+    const blob = new Blob([buildCheckoutCsvTemplate()], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "mau-danh-sach-giao-hang.csv";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportCsvFile = async (file: File) => {
+    if (!cart) return;
+    setIsImportingCsv(true);
+    setCsvFeedback(null);
+    try {
+      const text = await file.text();
+      const { rows, errors } = parseCheckoutCsv(text, provinces);
+      if (rows.length === 0) {
+        setCsvFeedback({
+          variant: "error",
+          message: errors[0] ?? "Không đọc được địa chỉ hợp lệ từ tệp CSV.",
+        });
+        return;
+      }
+
+      const uniqueProvinceCodes = Array.from(
+        new Set(rows.map((r) => r.maTinh).filter((code) => code.length > 0))
+      );
+      const loadedWardsMap: Record<string, WardResponse[]> = { ...wardsCache };
+
+      await Promise.all(
+        uniqueProvinceCodes.map(async (maTinh) => {
+          if (loadedWardsMap[maTinh]) return;
+          try {
+            const list = await getWardsByProvince(maTinh);
+            loadedWardsMap[maTinh] = list;
+            fetchedWardProvincesRef.current.add(maTinh);
+          } catch {
+            loadedWardsMap[maTinh] = [];
+          }
+        })
+      );
+      setWardsCache(loadedWardsMap);
+
+      const singleItemId =
+        cart.items.length === 1 ? cart.items[0].maMucGioHang : null;
+
+      const importedShipments: CheckoutShipmentForm[] = rows.map((row) => {
+        const wards = row.maTinh ? loadedWardsMap[row.maTinh] ?? [] : [];
+        const matchedWard = matchWardByName(row.phuongXaRaw, wards);
+        return {
+          clientId: nextShipmentId(),
+          tenNguoiNhan: row.tenNguoiNhan,
+          emailNhanThiep: row.emailNhanThiep || undefined,
+          sdtNguoiNhan: row.sdtNguoiNhan,
+          diaChiChiTiet: row.diaChiChiTiet,
+          maTinh: row.maTinh,
+          tinhThanh: row.tinhThanh,
+          maPhuongXa: matchedWard?.maPhuongXa ?? "",
+          phuongXa: matchedWard?.tenPhuongXa ?? "",
+          quanHuyen: "",
+          viDo: row.viDo,
+          kinhDo: row.kinhDo,
+          soHopGiao: row.soHopGiao,
+          phanBo: singleItemId ? { [singleItemId]: row.soHopGiao } : {},
+        };
+      });
+
+      setShipments(importedShipments);
+      const totalImportedBoxes = importedShipments.reduce(
+        (sum, item) => sum + item.soHopGiao,
+        0
+      );
+      const summary = `Đã nhập ${importedShipments.length} địa chỉ (${totalImportedBoxes} hộp) từ CSV.`;
+      setCsvFeedback({
+        variant: errors.length > 0 ? "error" : "success",
+        message:
+          errors.length > 0
+            ? `${summary} Bỏ qua ${errors.length} dòng lỗi (${errors[0]})`
+            : summary,
+      });
+    } catch {
+      setCsvFeedback({
+        variant: "error",
+        message: "Không thể đọc tệp CSV. Vui lòng thử lại.",
+      });
+    } finally {
+      setIsImportingCsv(false);
+    }
+  };
 
   const handleAddShipment = () => {
     if (!cart) return;
@@ -884,6 +993,68 @@ export function CheckoutWorkspace() {
               <p className="text-xs text-amber-800">Đổi sang email thật để nhận hóa đơn.</p>
             )}
           </section>
+          {cart.tongSoLuong > 1 ? (
+            <section className="rounded-xl border border-border bg-white p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <FileSpreadsheet className="h-4 w-4 shrink-0 text-primary" />
+                  <div>
+                    <p className="text-sm font-semibold text-ink">
+                      Nhập nhanh nhiều địa chỉ bằng tệp CSV
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Tải mẫu, điền danh sách người nhận và tải lên để chia hộp tự động.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleDownloadCsvTemplate}
+                    className="inline-flex items-center gap-1.5 rounded-[8px] border border-border bg-white px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-primary/40 hover:text-primary"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Tải mẫu CSV</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isImportingCsv}
+                    onClick={() => csvInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 rounded-[8px] bg-primary px-3 py-1.5 text-xs font-semibold text-white transition hover:brightness-95 disabled:opacity-60"
+                  >
+                    <Upload className="h-3.5 w-3.5" />
+                    <span>{isImportingCsv ? "Đang đọc..." : "Tải lên CSV"}</span>
+                  </button>
+                  <input
+                    ref={csvInputRef}
+                    type="file"
+                    accept=".csv,text/csv"
+                    className="hidden"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      event.target.value = "";
+                      if (file) {
+                        void handleImportCsvFile(file);
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+              {csvFeedback ? (
+                <p
+                  role="status"
+                  className={cn(
+                    "mt-3 rounded-lg px-3 py-2 text-xs font-medium",
+                    csvFeedback.variant === "success"
+                      ? "bg-emerald-50 text-emerald-800"
+                      : "bg-amber-50 text-amber-900"
+                  )}
+                >
+                  {csvFeedback.message}
+                </p>
+              ) : null}
+            </section>
+          ) : null}
           {shipments.map((shipment, index) => (
             <ShipmentCard
               key={shipment.clientId}
@@ -922,7 +1093,14 @@ export function CheckoutWorkspace() {
               <Plus className="h-4 w-4" />
               <span>Giao thêm địa chỉ khác</span>
             </button>
-          ) : null}
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-dashed border-border bg-white/70 px-4 py-3 text-xs text-muted-foreground">
+              <span>Cần từ 2 hộp quà trở lên để chia giao nhiều địa chỉ.</span>
+              <Link href="/cart" className="font-semibold text-primary hover:underline">
+                Tăng số lượng trong giỏ
+              </Link>
+            </div>
+          )}
         </div>
 
         <aside className="lg:col-span-4">

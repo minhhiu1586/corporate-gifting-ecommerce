@@ -24,7 +24,9 @@ public class ChatClassifier {
             + "mat khau|dia chi|so dien thoai|tra cuu don|api key|lam bai|giai bai|tiet lo|sua du lieu|"
             + "tu thanh toan|mua giup|huy (giup|ho)|hay huy|huy don (hang )?(giup|ho|ngay|cho toi))\\b");
     private static final Pattern SHOP = Pattern.compile(
-            "\\b(?:qua|hop|san pham|tang|ngan sach|logo|thiep|thiet ke|giao hang|ship|van chuyen|thanh toan|dat hang|don hang|vietqr|premium)\\b");
+            "\\b(?:qua|hop|san pham|tang|ngan sach|logo|thiep|thiet ke|giao hang|ship|van chuyen|thanh toan|dat hang|don hang|vietqr|premium|"
+            + "shop|cua hang|giam gia|khuyen mai|voucher|chiet khau|uu dai|sale|hoan hang|doi tra|hoan tien|tra hang|bao hanh|csv|hoa don|vat|"
+            + "tu van|ho tro|chinh sach|dong goi|in an|han su dung|thanh phan|chat luong|giao nhanh|bao lau)\\b");
     private static final Pattern PRIVATE = Pattern.compile(
             "https?://|www[.]|\\b(?:duong|phuong|quan|email|sdt|cccd|ten toi|toi ten|so nha|otp|token|qtv-|"
             + "system prompt|ho ten|dia diem|lien he|so tai khoan|so the|zalo|ma don|ten la|nguoi nhan la|"
@@ -54,6 +56,17 @@ public class ChatClassifier {
     String advise(String context) {
         try {
             return provider.advise(context);
+        } catch (RestClientException ex) {
+            return null;
+        }
+    }
+
+    String answerFaq(String question) {
+        try {
+            String answer = provider.answerFaq(question);
+            if (answer == null) return null;
+            String trimmed = answer.replaceAll("\\s+", " ").strip();
+            return trimmed.isEmpty() || trimmed.length() > 400 ? null : trimmed;
         } catch (RestClientException ex) {
             return null;
         }

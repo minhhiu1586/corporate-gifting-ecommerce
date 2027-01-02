@@ -30,16 +30,30 @@ public class ChatService {
         String question = input.cauHoi();
         ChatRequest request = classifier.classify(question, previous, true, () -> guard.reserveAi(ip, user, Instant.now()));
         ShopFaq faq = ShopFaq.find(ChatClassifier.normalize(question));
-        if (faq != null && faq.intent() == request.intent())
+        if (faq != null && faq.intent() == request.intent()) {
             return reply(input.maPhien(), request, faq.answer());
+        }
+        if (request.intent() == ChatIntent.GIFT) {
+            return suggest(merge(previous, request), user, ip, ChatClassifier.normalize(question), guard.history(input.maPhien()));
+        }
+        if (request.intent() == ChatIntent.OUT_OF_SCOPE) {
+            return reply(input.maPhien(), request, "Mình chỉ tư vấn quà và cách mua hàng.");
+        }
+        if (request.intent() == ChatIntent.UNAVAILABLE) {
+            return reply(input.maPhien(), request, "Bạn thử dùng bộ lọc quà nhé.");
+        }
+        if (guard.reserveAi(ip, user, Instant.now())) {
+            String aiAnswer = classifier.answerFaq(question);
+            if (aiAnswer != null) {
+                return reply(input.maPhien(), request, aiAnswer);
+            }
+        }
         return switch (request.intent()) {
-            case GIFT -> suggest(merge(previous, request), user, ip, ChatClassifier.normalize(question), guard.history(input.maPhien()));
             case DESIGN -> reply(input.maPhien(), request, "Chọn hộp cho phép cá nhân hóa để thiết kế.");
             case SHIPPING -> reply(input.maPhien(), request, "Phí giao tùy khoảng cách và số hộp.");
             case PAYMENT -> reply(input.maPhien(), request, "Quét VietQR của đơn để thanh toán.");
             case ORDER_GUIDE -> reply(input.maPhien(), request, orderHelp(question));
-            case OUT_OF_SCOPE -> reply(input.maPhien(), request, "Mình chỉ tư vấn quà và cách mua hàng.");
-            case UNAVAILABLE -> reply(input.maPhien(), request, "Bạn thử dùng bộ lọc quà nhé.");
+            default -> reply(input.maPhien(), request, "Bạn thử dùng bộ lọc quà nhé.");
         };
     }
 

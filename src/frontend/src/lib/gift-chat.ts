@@ -29,11 +29,14 @@ export function affordableGifts(items: ProductSummaryResponse[]): Suggestion[] {
 export function chatMessage(answer: ChatAnswer, visible: number) {
   switch (answer.tieuChi.intent) {
     case "OUT_OF_SCOPE":
-      return "Mình chỉ hỗ trợ chuyện mua quà ở shop thôi. Bạn cần mình gợi ý quà hay hướng dẫn làm thiệp không?";
+      return "Mình chưa hiểu rõ ý bạn lắm. Bạn có thể hỏi về gợi ý hộp quà, chiết khấu, giao nhiều địa chỉ hoặc cách làm thiệp QR nhé!";
     case "UNAVAILABLE":
       return "Mình chưa tìm được đúng ý bạn. Bạn thử chọn người nhận và mức giá trong mục Chọn quà nhé.";
     case "DESIGN":
-      return "Bạn mở mục Thiết kế thiệp, chọn mẫu rồi chạm vào chữ để viết lời chúc nhé.";
+      if (answer.traLoi === "Chọn hộp cho phép cá nhân hóa để thiết kế.") {
+        return "Bạn mở mục Thiết kế thiệp, chọn mẫu rồi chạm vào chữ để viết lời chúc nhé.";
+      }
+      return answer.traLoi;
     case "GIFT":
       if (visible) return answer.traLoi;
       if (answer.goiY.length) return "Những mẫu mình tìm được hiện chưa mở bán. Bạn xem thêm các mẫu khác nhé.";
@@ -53,9 +56,14 @@ export function chatMessage(answer: ChatAnswer, visible: number) {
 }
 
 export function socialReply(question: string) {
-  const text = question.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+  const text = question
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[đĐ]/g, "d")
+    .toLowerCase()
     .replace(/[\p{P}\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F]/gu, " ")
-    .trim().replace(/\s+/g, " ");
+    .trim()
+    .replace(/\s+/g, " ");
   if (/^(?:(?:xin chao|chao|hello|hi|helo|alo|hey)(?: (?:shop|ban|ad|anh|chi|em|ca nha))?|shop oi)(?: (?:oi|a|nha|nhe))?$/.test(text)) {
     return "Chào bạn! Mình giúp bạn chọn quà nhé. Bạn định tặng ai dịp này?";
   }
@@ -64,6 +72,12 @@ export function socialReply(question: string) {
   }
   if (/^(?:tam biet|bye|hen gap lai)(?: (?:shop|ban))?$/.test(text)) {
     return "Hẹn gặp lại bạn ở Quà Tặng Việt nhé!";
+  }
+  if (/(?:khong mua|ko mua|k mua|thoi khong|thoi ko|khong can nua|chua can|de sau|thoi nhe|thoi nha)/.test(text)) {
+    return "Không sao đâu bạn nhé! Khi nào cần chọn quà hay làm thiệp, bạn cứ nhắn mình bất cứ lúc nào.";
+  }
+  if (/^(?:chi di|chi voi|huong dan di|noi di|tiep di|co|co chu|duoc|ok|oke|okay|uk|u|vang|da)(?: (?:ban|shop|nhe|nha|di|a))?$/.test(text)) {
+    return "Dạ vâng! Bạn muốn mình gợi ý hộp quà theo ngân sách, hướng dẫn đặt nhiều địa chỉ hay cách thiết kế thiệp QR ạ?";
   }
   return null;
 }

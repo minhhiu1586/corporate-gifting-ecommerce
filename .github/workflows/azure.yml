@@ -70,16 +70,18 @@ jobs:
           docker compose config -q
           docker compose build frontend
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'workflow_dispatch'
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/develop') || github.event_name == 'workflow_dispatch'
         with:
           name: qtv-release
           path: qtv-release.tar.gz
           retention-days: 3
   deploy:
-    if: github.event_name == 'workflow_dispatch' && inputs.deploy && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/develop') || (github.event_name == 'workflow_dispatch' && inputs.deploy && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main'))
     needs: build
     environment: azure-demo
-    concurrency: qtv-azure-demo
+    concurrency:
+      group: qtv-azure-demo
+      cancel-in-progress: false
     runs-on: [self-hosted, linux, qtv-deploy]
     timeout-minutes: 25
     steps:
@@ -87,8 +89,36 @@ jobs:
         with:
           name: qtv-release
           path: ${{ runner.temp }}/qtv-${{ github.run_id }}
-      - name: Cập nhật VPS và kiểm tra HTTPS
+      - name: Cập nhật VPS, kiểm tra HTTPS và tự khôi phục nếu lỗi
         env:
           RELEASE: ${{ runner.temp }}/qtv-${{ github.run_id }}/qtv-release.tar.gz
         run: |
-          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes qtv-server 'set -eu; cd ~/qtv-demo; test -s .env; mkdir -p releases; cd "$(mktemp -d releases/build.XXXXXXXX)"; tar xzf -; ln -s ../../.env .env; bash release.sh' < "$RELEASE"
+          set -euo pipefail
+          cd "$HOME/qtv-demo"
+          test -s .env
+          mkdir -p releases
+          prev=""
+          if [ -L current ] && [ -d "$(readlink -f current)" ]; then
+            prev="$(readlink -f current)"
+          elif [ -f compose.sh ]; then
+            prev="$HOME/qtv-demo"
+          fi
+          if sudo -n docker image inspect qtv-demo-frontend:latest >/dev/null 2>&1; then
+            sudo -n docker tag qtv-demo-frontend:latest qtv-demo-frontend:rollback
+          fi
+          rel="$(mktemp -d "$HOME/qtv-demo/releases/build.XXXXXXXX")"
+          tar xzf "$RELEASE" -C "$rel"
+          ln -sfn "$HOME/qtv-demo/.env" "$rel/.env"
+          if (cd "$rel" && bash release.sh); then
+            ln -sfn "$rel" "$HOME/qtv-demo/current"
+            ls -1dt "$HOME/qtv-demo/releases"/build.* | tail -n +6 | xargs -r rm -rf
+            exit 0
+          fi
+          echo "::error::Triển khai bản mới thất bại, đang tự khôi phục phiên bản cũ"
+          if sudo -n docker image inspect qtv-demo-frontend:rollback >/dev/null 2>&1; then
+            sudo -n docker tag qtv-demo-frontend:rollback qtv-demo-frontend:latest
+          fi
+          if [ -n "$prev" ] && [ -f "$prev/compose.sh" ]; then
+            (cd "$prev" && bash compose.sh up -d --force-recreate --no-deps backend frontend web)
+          fi
+          exit 1

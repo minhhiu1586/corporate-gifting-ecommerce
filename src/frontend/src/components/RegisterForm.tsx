@@ -29,6 +29,8 @@ interface FieldErrors {
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,64}$/;
+const PHONE_REGEX = /^(0[35789]\d{8}|\+[1-9]\d{7,14})$/;
 
 export function RegisterForm() {
   const router = useRouter();
@@ -76,18 +78,20 @@ export function RegisterForm() {
       errors.email = "Email chưa đúng định dạng hợp lệ.";
     }
 
-    if (password.length < 6 || password.length > 64) {
-      errors.password = "Mật khẩu phải có độ dài từ 6 đến 64 ký tự.";
+    if (!PASSWORD_REGEX.test(password)) {
+      errors.password = "Mật khẩu từ 8 đến 64 ký tự, gồm chữ hoa, chữ thường và số.";
     }
 
     if (!trimmedHoTen) {
       errors.hoTen = "Vui lòng nhập họ và tên.";
-    } else if (trimmedHoTen.length > 100) {
-      errors.hoTen = "Họ và tên không được vượt quá 100 ký tự.";
+    } else if (trimmedHoTen.length < 2 || trimmedHoTen.length > 100) {
+      errors.hoTen = "Họ và tên từ 2 đến 100 ký tự.";
     }
 
-    if (trimmedPhone.length > 15) {
-      errors.soDienThoai = "Số điện thoại không được vượt quá 15 ký tự.";
+    if (!trimmedPhone) {
+      errors.soDienThoai = "Vui lòng nhập số điện thoại.";
+    } else if (trimmedPhone.length > 15 || !PHONE_REGEX.test(trimmedPhone)) {
+      errors.soDienThoai = "Số điện thoại chưa đúng định dạng (ví dụ 0901234567).";
     }
 
     if (isDoanhNghiep) {
@@ -117,14 +121,10 @@ export function RegisterForm() {
       email: email.trim(),
       password,
       hoTen: hoTen.trim(),
+      soDienThoai: trimmedPhone,
       vaiTro,
     };
 
-    if (trimmedPhone.length > 0) {
-      payload.soDienThoai = trimmedPhone;
-    }
-
-    // Chỉ gửi tenCongTy và maSoThue khi đăng ký tài khoản DOANH_NGHIEP
     if (isDoanhNghiep) {
       payload.tenCongTy = tenCongTy.trim();
       payload.maSoThue = maSoThue.trim();
@@ -136,7 +136,14 @@ export function RegisterForm() {
       router.push("/login?registered=true");
     } catch (error: unknown) {
       if (error instanceof ApiClientError) {
-        if (error.code === "DUPLICATE_EMAIL") {
+        if (error.fields) {
+          setFieldErrors((prev) => ({ ...prev, ...error.fields }));
+          const firstFieldMessage = Object.values(error.fields)[0];
+          setServerError({
+            title: "Vui lòng kiểm tra thông tin đăng ký",
+            message: firstFieldMessage ?? error.message,
+          });
+        } else if (error.code === "DUPLICATE_EMAIL") {
           setFieldErrors((prev) => ({ ...prev, email: error.message }));
         } else if (error.status === 400 || error.status === 409) {
           setServerError({
@@ -145,7 +152,7 @@ export function RegisterForm() {
           });
         } else {
           setServerError({
-            title: `Chưa tạo được tài khoản`,
+            title: "Chưa tạo được tài khoản",
             message: error.message,
           });
         }
@@ -303,7 +310,7 @@ export function RegisterForm() {
             htmlFor="register-soDienThoai"
             className="mb-1.5 block text-sm font-medium text-[var(--text-primary)]"
           >
-            Số điện thoại
+            Số điện thoại <span className="text-red-600">*</span>
           </label>
           <input
             id="register-soDienThoai"
