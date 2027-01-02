@@ -23,6 +23,17 @@ public interface DanhGiaHopQuaRepository extends JpaRepository<DanhGiaHopQua, Lo
     @Query("select r" + PUBLIC_REVIEWS + "and (:stars is null or r.soSao = :stars)")
     List<DanhGiaHopQua> publicReviews(Integer stars, Pageable page);
 
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"hopQua", "donHang.nguoiDung"})
+    @Query("select r" + PUBLIC_REVIEWS
+            + "and (:stars is null or r.soSao = :stars) "
+            + "and (:withPhotos = false or size(r.photos) > 0)")
+    List<DanhGiaHopQua> publicReviewsFiltered(Integer stars, boolean withPhotos, Pageable page);
+
+    @Query("select count(r)" + PUBLIC_REVIEWS
+            + "and (:stars is null or r.soSao = :stars) "
+            + "and (:withPhotos = false or size(r.photos) > 0)")
+    long countPublicReviewsFiltered(Integer stars, boolean withPhotos);
+
     boolean existsByDonHang_MaDonHangAndHopQua_MaHopQua(Long orderId, Long productId);
 
     List<DanhGiaHopQua> findByDonHang_MaDonHangOrderByMaDanhGiaAsc(Long orderId);
@@ -34,6 +45,16 @@ public interface DanhGiaHopQuaRepository extends JpaRepository<DanhGiaHopQua, Lo
     Optional<DanhGiaHopQua> findLockedByMaDanhGia(Long id);
 
     List<DanhGiaHopQua> findByHopQua_MaHopQuaAndBiAnFalse(Long productId, Pageable page);
+
+    @Query("select r from DanhGiaHopQua r where r.hopQua.maHopQua = :productId and r.biAn = false "
+            + "and (:stars is null or r.soSao = :stars) "
+            + "and (:withPhotos = false or size(r.photos) > 0)")
+    List<DanhGiaHopQua> findProductReviewsFiltered(Long productId, Integer stars, boolean withPhotos, Pageable page);
+
+    @Query("select count(r) from DanhGiaHopQua r where r.hopQua.maHopQua = :productId and r.biAn = false "
+            + "and (:stars is null or r.soSao = :stars) "
+            + "and (:withPhotos = false or size(r.photos) > 0)")
+    long countProductReviewsFiltered(Long productId, Integer stars, boolean withPhotos);
 
     Page<DanhGiaHopQua> findByBiAn(boolean hidden, Pageable page);
 

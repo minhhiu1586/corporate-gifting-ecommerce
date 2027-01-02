@@ -31,18 +31,25 @@ public class ReviewController {
 
     @GetMapping("/reviews")
     @Operation(summary = "Xem đánh giá công khai của cửa hàng")
-    public ApiResponse<StoreReviews> storefront(@RequestParam(required = false) Integer stars,
-            @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "6") int limit) {
-        var data = reviews.storefront(stars, page, limit);
-        long total = stars == null ? data.soDanhGia() : data.theoSao().getOrDefault(stars, 0L);
+    public ApiResponse<StoreReviews> storefront(
+            @RequestParam(required = false) Integer stars,
+            @RequestParam(required = false) Boolean hasPhotos,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "6") int limit) {
+        var data = reviews.storefront(stars, hasPhotos, page, limit);
+        long total = reviews.countStorefront(stars, hasPhotos, data);
         return ApiResponse.ok(data, new PaginationMeta(page, limit, total, (int) Math.ceil((double) total / limit)));
     }
 
     @GetMapping("/products/{slug}/reviews")
     @Operation(summary = "Xem đánh giá và điểm trung bình")
-    public ApiResponse<ProductReviews> product(@PathVariable String slug,
-            @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "12") int limit) {
-        var result = reviews.product(slug, page, limit);
+    public ApiResponse<ProductReviews> product(
+            @PathVariable String slug,
+            @RequestParam(required = false) Integer stars,
+            @RequestParam(required = false) Boolean hasPhotos,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "12") int limit) {
+        var result = reviews.product(slug, stars, hasPhotos, page, limit);
         return ApiResponse.ok(result.data(), result.meta());
     }
 

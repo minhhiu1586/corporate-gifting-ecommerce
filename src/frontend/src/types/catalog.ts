@@ -60,6 +60,7 @@ export interface ProductQueryParams {
   minPrice?: number;
   maxPrice?: number;
   customizable?: boolean;
+  onSale?: boolean;
   sort?: ProductSortOption;
   page?: number;
   limit?: number;

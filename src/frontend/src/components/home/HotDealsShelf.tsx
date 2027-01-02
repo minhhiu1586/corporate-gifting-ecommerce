@@ -73,7 +73,7 @@ export function HotDealsShelf() {
         </div>
 
         <Link
-          href="/products"
+          href="/products?onSale=true"
           className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 transition hover:underline"
         >
           <span>Xem tất cả</span>

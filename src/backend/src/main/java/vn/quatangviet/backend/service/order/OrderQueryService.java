@@ -92,7 +92,7 @@ public class OrderQueryService {
     }
 
     public OrderDetailResponse getAdminOrderDetail(String orderCode) {
-        DonHang order = orders.findBySoDonHang(orderCode.trim().toUpperCase(Locale.ROOT))
+        DonHang order = orders.findBySoDonHangIgnoreCase(orderCode.trim())
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
         return toOrderDetailResponse(order);
     }

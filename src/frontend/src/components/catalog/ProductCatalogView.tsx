@@ -39,6 +39,13 @@ const PRICE_PRESETS = [
   { label: "Trên 1 triệu", minPrice: "1000000", maxPrice: "" },
 ] as const;
 
+type CatalogCollection =
+  | ""
+  | "best-sellers"
+  | "for-you"
+  | "recently-viewed"
+  | "newest";
+
 interface ParsedFilters {
   q: string;
   category: string;
@@ -46,6 +53,8 @@ interface ParsedFilters {
   minPrice?: number;
   maxPrice?: number;
   customizable: boolean;
+  onSale: boolean;
+  collection: CatalogCollection;
   sort: ProductSortOption;
   page: number;
 }
@@ -75,6 +84,34 @@ function parseSortOption(raw: string | null): ProductSortOption {
   return "newest";
 }
 
+function parseCollection(raw: string | null): CatalogCollection {
+  if (
+    raw === "best-sellers" ||
+    raw === "for-you" ||
+    raw === "recently-viewed" ||
+    raw === "newest"
+  ) {
+    return raw;
+  }
+  return "";
+}
+
+const COLLECTION_ENDPOINTS: Record<
+  Exclude<CatalogCollection, "" | "newest">,
+  string
+> = {
+  "best-sellers": "/products/recommendations/best-sellers",
+  "for-you": "/me/recommendations",
+  "recently-viewed": "/me/recently-viewed",
+};
+
+const COLLECTION_LABELS: Record<Exclude<CatalogCollection, "">, string> = {
+  "best-sellers": "Hộp quà bán chạy",
+  "for-you": "Hộp quà dành cho bạn",
+  "recently-viewed": "Hộp quà vừa xem",
+  newest: "Hộp quà mới về",
+};
+
 export function ProductCatalogView() {
   const router = useRouter();
   const pathname = usePathname();
@@ -93,6 +130,8 @@ export function ProductCatalogView() {
       minPrice: parsePositiveInt(searchParams.get("minPrice")),
       maxPrice: parsePositiveInt(searchParams.get("maxPrice")),
       customizable: searchParams.get("customizable") === "true",
+      onSale: searchParams.get("onSale") === "true",
+      collection: parseCollection(searchParams.get("collection")),
       sort: parseSortOption(searchParams.get("sort")),
       page: rawPage && rawPage >= 1 ? rawPage : 1,
     };
@@ -194,21 +233,85 @@ export function ProductCatalogView() {
       setIsLoadingProducts(true);
       setErrorMessage(null);
       try {
-        const result = await catalogService.getProducts({
-          q: filters.q || undefined,
-          category: filters.category || undefined,
-          dipLe: filters.dipLe || undefined,
-          minPrice: filters.minPrice,
-          maxPrice: filters.maxPrice,
-          customizable: filters.customizable ? true : undefined,
-          sort: filters.sort,
-          page: filters.page,
-          limit: DEFAULT_LIMIT,
-        });
+        const discoveryEndpoint =
+          filters.collection && filters.collection !== "newest"
+            ? COLLECTION_ENDPOINTS[filters.collection]
+            : null;
 
-        if (isMounted) {
-          setProducts(result.items);
-          setMeta(result.meta);
+        if (discoveryEndpoint) {
+          const discovered = await catalogService.discover(discoveryEndpoint);
+          let list = discovered.items ?? [];
+          if (filters.q) {
+            const needle = filters.q.toLowerCase();
+            list = list.filter(
+              (item) =>
+                item.tenHopQua.toLowerCase().includes(needle) ||
+                (item.moTaNgan ?? "").toLowerCase().includes(needle) ||
+                item.maSku.toLowerCase().includes(needle)
+            );
+          }
+          if (filters.category) {
+            list = list.filter((item) => item.danhMucSlug === filters.category);
+          }
+          if (filters.dipLe) {
+            list = list.filter(
+              (item) =>
+                (item.dipLe ?? "").toLowerCase() === filters.dipLe.toLowerCase()
+            );
+          }
+          if (filters.minPrice !== undefined) {
+            list = list.filter((item) => item.giaCoBan >= filters.minPrice!);
+          }
+          if (filters.maxPrice !== undefined) {
+            list = list.filter((item) => item.giaCoBan <= filters.maxPrice!);
+          }
+          if (filters.customizable) {
+            list = list.filter((item) => item.choPhepCaNhanHoa);
+          }
+          if (filters.onSale) {
+            list = list.filter(
+              (item) =>
+                typeof item.giaNiemYet === "number" &&
+                item.giaNiemYet > item.giaCoBan
+            );
+          }
+          if (filters.sort === "price_asc") {
+            list = [...list].sort((a, b) => a.giaCoBan - b.giaCoBan);
+          } else if (filters.sort === "price_desc") {
+            list = [...list].sort((a, b) => b.giaCoBan - a.giaCoBan);
+          }
+
+          const total = list.length;
+          const totalPages = Math.max(1, Math.ceil(total / DEFAULT_LIMIT));
+          const safePage = Math.min(filters.page, totalPages);
+          const start = (safePage - 1) * DEFAULT_LIMIT;
+          if (isMounted) {
+            setProducts(list.slice(start, start + DEFAULT_LIMIT));
+            setMeta({
+              page: safePage,
+              limit: DEFAULT_LIMIT,
+              total,
+              totalPages,
+            });
+          }
+        } else {
+          const result = await catalogService.getProducts({
+            q: filters.q || undefined,
+            category: filters.category || undefined,
+            dipLe: filters.dipLe || undefined,
+            minPrice: filters.minPrice,
+            maxPrice: filters.maxPrice,
+            customizable: filters.customizable ? true : undefined,
+            onSale: filters.onSale ? true : undefined,
+            sort: filters.sort,
+            page: filters.page,
+            limit: DEFAULT_LIMIT,
+          });
+
+          if (isMounted) {
+            setProducts(result.items);
+            setMeta(result.meta);
+          }
         }
       } catch (error: unknown) {
         if (isMounted) {
@@ -285,6 +388,22 @@ export function ProductCatalogView() {
       });
     }
 
+    if (filters.onSale) {
+      chips.push({
+        key: "onSale",
+        label: "Đang giảm giá",
+        onRemove: () => updateUrlParams({ onSale: null }),
+      });
+    }
+
+    if (filters.collection) {
+      chips.push({
+        key: "collection",
+        label: COLLECTION_LABELS[filters.collection],
+        onRemove: () => updateUrlParams({ collection: null }),
+      });
+    }
+
     return chips;
   }, [filters, updateUrlParams]);
 
@@ -333,7 +452,11 @@ export function ProductCatalogView() {
         <h1 className="shop-heading">
           {filters.q
             ? `Kết quả cho “${filters.q}”`
-            : activeCategoryName ?? "Tất cả hộp quà"}
+            : filters.onSale
+              ? "Hộp quà đang giảm giá"
+              : filters.collection
+                ? COLLECTION_LABELS[filters.collection]
+                : activeCategoryName ?? "Tất cả hộp quà"}
         </h1>
         <p className="text-sm text-muted-foreground">
           {isLoadingProducts ? (
@@ -433,6 +556,21 @@ export function ProductCatalogView() {
                 </button>
               );
             })}
+
+            <button
+              type="button"
+              onClick={() =>
+                updateUrlParams({ onSale: filters.onSale ? null : "true" })
+              }
+              className={cn(
+                "rounded-[7px] border px-2.5 py-1.5 text-xs font-medium transition",
+                filters.onSale
+                  ? "border-primary bg-primary text-white"
+                  : "border-border bg-white text-ink hover:bg-[#faf6f3]"
+              )}
+            >
+              Đang giảm giá
+            </button>
 
             <button
               type="button"

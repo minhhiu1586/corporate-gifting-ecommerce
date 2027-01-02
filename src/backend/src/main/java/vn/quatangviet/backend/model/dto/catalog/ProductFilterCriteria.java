@@ -11,5 +11,19 @@ public record ProductFilterCriteria(
         Boolean customizable,
         String sort,
         Integer page,
-        Integer limit) {
+        Integer limit,
+        Boolean onSale) {
+
+    public ProductFilterCriteria(
+            String q,
+            String category,
+            String dipLe,
+            BigDecimal minPrice,
+            BigDecimal maxPrice,
+            Boolean customizable,
+            String sort,
+            Integer page,
+            Integer limit) {
+        this(q, category, dipLe, minPrice, maxPrice, customizable, sort, page, limit, null);
+    }
 }

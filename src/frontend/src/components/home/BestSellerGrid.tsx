@@ -26,8 +26,8 @@ export function BestSellerGrid({
   onResetOccasion,
 }: BestSellerGridProps) {
   const viewAllHref = selectedOccasion
-    ? `/products?dipLe=${encodeURIComponent(selectedOccasion)}`
-    : "/products";
+    ? `/products?dipLe=${encodeURIComponent(selectedOccasion)}&sort=newest`
+    : "/products?collection=newest&sort=newest";
 
   return (
     <section aria-label="Hộp quà mới về" className="space-y-5">

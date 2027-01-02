@@ -56,6 +56,10 @@ public final class HopQuaSpecification {
             if (criteria.customizable() != null) {
                 predicates.add(cb.equal(root.get("choPhepCaNhanHoa"), criteria.customizable()));
             }
+            if (Boolean.TRUE.equals(criteria.onSale())) {
+                predicates.add(cb.isNotNull(root.get("giaNiemYet")));
+                predicates.add(cb.greaterThan(root.get("giaNiemYet"), root.get("giaCoBan")));
+            }
 
             return cb.and(predicates.toArray(new Predicate[0]));
         };

@@ -43,6 +43,10 @@ function buildProductsQueryString(params: ProductQueryParams): string {
     searchParams.set("customizable", "true");
   }
 
+  if (params.onSale === true) {
+    searchParams.set("onSale", "true");
+  }
+
   if (params.sort) {
     searchParams.set("sort", params.sort);
   }

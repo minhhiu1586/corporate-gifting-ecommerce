@@ -43,9 +43,14 @@ public class ReviewService {
     }
 
     public StoreReviews storefront(Integer stars, int page, int limit) {
+        return storefront(stars, null, page, limit);
+    }
+
+    public StoreReviews storefront(Integer stars, Boolean hasPhotos, int page, int limit) {
         if (stars != null && (stars < 1 || stars > 5)) {
             throw new AppException(ErrorCode.VALIDATION_ERROR, "Vui lòng chọn từ 1 đến 5 sao");
         }
+        boolean withPhotos = Boolean.TRUE.equals(hasPhotos);
         var paging = pagination(page, limit).withSort(Sort.by("ngayTao", "maDanhGia").descending());
         var counts = new java.util.TreeMap<Integer, Long>();
         long total = 0;
@@ -56,24 +61,49 @@ public class ReviewService {
             sum += row.getStars() * row.getTotal();
         }
         var average = total == 0 ? null : BigDecimal.valueOf(sum).divide(BigDecimal.valueOf(total), 1, RoundingMode.HALF_UP);
-        var items = reviews.publicReviews(stars, paging).stream().map(review -> {
+        var matched = withPhotos
+                ? reviews.publicReviewsFiltered(stars, true, paging)
+                : reviews.publicReviews(stars, paging);
+        var items = matched.stream().map(review -> {
             var gift = review.getHopQua();
             return new StoreReview(item(review), gift.getTenHopQua(), gift.getDuongDanSlug(), gift.getAnhDaiDienUrl());
         }).toList();
         return new StoreReviews(items, total, average, counts);
     }
 
+    public long countStorefront(Integer stars, Boolean hasPhotos, StoreReviews data) {
+        if (Boolean.TRUE.equals(hasPhotos)) {
+            return reviews.countPublicReviewsFiltered(stars, true);
+        }
+        return stars == null ? data.soDanhGia() : data.theoSao().getOrDefault(stars, 0L);
+    }
+
     public ReviewPage product(String slug, int page, int limit) {
+        return product(slug, null, null, page, limit);
+    }
+
+    public ReviewPage product(String slug, Integer stars, Boolean hasPhotos, int page, int limit) {
+        if (stars != null && (stars < 1 || stars > 5)) {
+            throw new AppException(ErrorCode.VALIDATION_ERROR, "Vui lòng chọn từ 1 đến 5 sao");
+        }
         var pagination = pagination(page, limit);
         Long id = products.findByDuongDanSlugAndTrangThai(slug, "ACTIVE")
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND)).getMaHopQua();
         var summary = reviews.summarize(id);
         long total = summary.getTotal();
-        var items = reviews.findByHopQua_MaHopQuaAndBiAnFalse(id, pagination).stream().map(this::item).toList();
+        boolean withPhotos = Boolean.TRUE.equals(hasPhotos);
+        boolean filtered = stars != null || withPhotos;
+        var items = (filtered
+                ? reviews.findProductReviewsFiltered(id, stars, withPhotos, pagination)
+                : reviews.findByHopQua_MaHopQuaAndBiAnFalse(id, pagination))
+                .stream().map(this::item).toList();
+        long filteredTotal = filtered
+                ? reviews.countProductReviewsFiltered(id, stars, withPhotos)
+                : total;
         BigDecimal average = total == 0 ? null
                 : BigDecimal.valueOf(summary.getAverageStars()).setScale(1, RoundingMode.HALF_UP);
         return new ReviewPage(new ProductReviews(items, average, total, summary.getLowRatings()),
-                new PaginationMeta(page, limit, total, (int) Math.ceil((double) total / limit)));
+                new PaginationMeta(page, limit, filteredTotal, (int) Math.ceil((double) filteredTotal / limit)));
     }
 
     public List<ManagedReview> mine(Long userId, String code) {

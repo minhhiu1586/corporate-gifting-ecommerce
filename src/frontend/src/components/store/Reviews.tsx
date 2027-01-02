@@ -136,14 +136,22 @@ export function ReviewText({ review }: { review: Review }) {
 
 export function PublicReviews({ slug }: { slug: string }) {
   const [page, setPage] = useState(1);
+  const [selectedStar, setSelectedStar] = useState<number | null>(null);
+  const [onlyPhotos, setOnlyPhotos] = useState(false);
+
+  const params = new URLSearchParams({ page: String(page), limit: "6" });
+  if (selectedStar !== null) params.set("stars", String(selectedStar));
+  if (onlyPhotos) params.set("hasPhotos", "true");
+
   const state = useResource<Summary>(
-    "/products/" + encodeURIComponent(slug) + "/reviews?page=" + page + "&limit=6"
+    "/products/" + encodeURIComponent(slug) + "/reviews?" + params.toString()
   );
   const reviews = state.data;
+  const totalPages = Math.max(1, state.pages || 1);
 
   return (
     <section className="rounded-[14px] border border-border bg-white p-5 shadow-[0_2px_12px_rgba(50,32,43,0.03)] sm:p-6">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
         <h2 className="font-serif text-xl font-bold text-ink">
           Đánh giá sản phẩm
         </h2>
@@ -163,41 +171,114 @@ export function PublicReviews({ slug }: { slug: string }) {
         ) : null}
       </div>
 
+      {reviews && reviews.soDanhGia > 0 ? (
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedStar(null);
+              setOnlyPhotos(false);
+              setPage(1);
+            }}
+            className={cn(
+              "rounded-[8px] border px-3 py-1.5 text-xs font-semibold transition",
+              selectedStar === null && !onlyPhotos
+                ? "border-primary bg-primary text-white"
+                : "border-border bg-white text-ink hover:bg-[#faf6f3]"
+            )}
+          >
+            Tất cả
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setOnlyPhotos((prev) => !prev);
+              setPage(1);
+            }}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-[8px] border px-3 py-1.5 text-xs font-semibold transition",
+              onlyPhotos
+                ? "border-primary bg-primary text-white"
+                : "border-border bg-white text-ink hover:bg-[#faf6f3]"
+            )}
+          >
+            <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Có hình ảnh</span>
+          </button>
+          {[5, 4, 3, 2, 1].map((star) => {
+            const active = selectedStar === star;
+            return (
+              <button
+                key={star}
+                type="button"
+                onClick={() => {
+                  setSelectedStar(active ? null : star);
+                  setPage(1);
+                }}
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-[8px] border px-2.5 py-1.5 text-xs font-semibold transition",
+                  active
+                    ? "border-primary bg-primary text-white"
+                    : "border-border bg-white text-ink hover:bg-[#faf6f3]"
+                )}
+              >
+                <span>{star}</span>
+                <Star
+                  className={cn(
+                    "h-3 w-3",
+                    active
+                      ? "fill-amber-300 text-amber-300"
+                      : "fill-amber-400 text-amber-400"
+                  )}
+                  aria-hidden="true"
+                />
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+
       <RequestState {...state} />
 
       {reviews ? (
         reviews.soDanhGia > 0 ? (
-          <div>
+          reviews.items.length > 0 ? (
             <div>
-              {reviews.items.map((review) => (
-                <ReviewText key={review.maDanhGia} review={review} />
-              ))}
-            </div>
-
-            {reviews.soDanhGia > 6 ? (
-              <div className="mt-4 flex items-center justify-center gap-3 border-t border-border pt-4">
-                <button
-                  type="button"
-                  disabled={page === 1}
-                  onClick={() => setPage(page - 1)}
-                  className="h-9 rounded-[8px] border border-border bg-white px-3.5 text-xs font-semibold text-ink transition hover:bg-[#faf6f3] disabled:opacity-40"
-                >
-                  Trang trước
-                </button>
-                <span className="text-xs font-medium text-muted-foreground">
-                  Trang {page}
-                </span>
-                <button
-                  type="button"
-                  disabled={page * 6 >= reviews.soDanhGia}
-                  onClick={() => setPage(page + 1)}
-                  className="h-9 rounded-[8px] border border-border bg-white px-3.5 text-xs font-semibold text-ink transition hover:bg-[#faf6f3] disabled:opacity-40"
-                >
-                  Trang sau
-                </button>
+              <div>
+                {reviews.items.map((review) => (
+                  <ReviewText key={review.maDanhGia} review={review} />
+                ))}
               </div>
-            ) : null}
-          </div>
+
+              {totalPages > 1 ? (
+                <div className="mt-4 flex items-center justify-center gap-3 border-t border-border pt-4">
+                  <button
+                    type="button"
+                    disabled={page <= 1}
+                    onClick={() => setPage(page - 1)}
+                    className="h-9 rounded-[8px] border border-border bg-white px-3.5 text-xs font-semibold text-ink transition hover:bg-[#faf6f3] disabled:opacity-40"
+                  >
+                    Trang trước
+                  </button>
+                  <span className="text-xs font-medium text-muted-foreground">
+                    Trang {page} / {totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={page >= totalPages}
+                    onClick={() => setPage(page + 1)}
+                    className="h-9 rounded-[8px] border border-border bg-white px-3.5 text-xs font-semibold text-ink transition hover:bg-[#faf6f3] disabled:opacity-40"
+                  >
+                    Trang sau
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <p className="py-4 text-sm text-muted-foreground">
+              Không có đánh giá nào khớp bộ lọc đang chọn.
+            </p>
+          )
         ) : (
           <p className="py-4 text-sm text-muted-foreground">
             Hộp quà này chưa có đánh giá.

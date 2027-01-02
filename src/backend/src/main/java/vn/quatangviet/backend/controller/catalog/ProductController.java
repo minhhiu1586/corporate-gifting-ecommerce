@@ -30,7 +30,7 @@ public class ProductController {
     }
 
     @Operation(tags = "Danh mục và Sản phẩm", summary = "Tìm kiếm và lọc hộp quà",
-        description = "Hỗ trợ lọc theo từ khóa, danh mục, dịp lễ, khoảng giá, cá nhân hóa, sắp xếp và phân trang.")
+        description = "Hỗ trợ lọc theo từ khóa, danh mục, dịp lễ, khoảng giá, cá nhân hóa, đang giảm giá, sắp xếp và phân trang.")
     @ApiResponse(responseCode = "200", description = "Tải danh sách hộp quà thành công", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "400", description = "Kiểm tra lại bộ lọc sản phẩm")
     @GetMapping
@@ -41,11 +41,12 @@ public class ProductController {
             @RequestParam(required = false) BigDecimal minPrice,
             @RequestParam(required = false) BigDecimal maxPrice,
             @RequestParam(required = false) Boolean customizable,
+            @RequestParam(required = false) Boolean onSale,
             @RequestParam(required = false, defaultValue = "newest") String sort,
             @RequestParam(required = false, defaultValue = "1") Integer page,
             @RequestParam(required = false, defaultValue = "12") Integer limit) {
         ProductFilterCriteria criteria = new ProductFilterCriteria(
-                q, category, dipLe, minPrice, maxPrice, customizable, sort, page, limit);
+                q, category, dipLe, minPrice, maxPrice, customizable, sort, page, limit, onSale);
         ProductSearchResult result = productService.searchProducts(criteria);
         return ok(result.data(), result.meta());
     }

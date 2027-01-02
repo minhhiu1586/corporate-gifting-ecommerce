@@ -109,7 +109,16 @@ function DiscoveryTabs({ member }: { member: boolean }) {
           )}
         </div>
 
-        <Link href="/products" className="bestseller-more">
+        <Link
+          href={
+            index === 0
+              ? "/products?collection=best-sellers"
+              : index === 1
+                ? "/products?collection=for-you"
+                : "/products?collection=recently-viewed"
+          }
+          className="bestseller-more"
+        >
           <span>Xem tất cả</span>
           <ArrowRight size={16} aria-hidden="true" />
         </Link>
