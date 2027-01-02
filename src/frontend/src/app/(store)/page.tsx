@@ -12,13 +12,11 @@ import { StudioShowcaseSection } from "@/components/home/StudioShowcaseSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   DEFAULT_SITE_DESCRIPTION,
+  HOME_TITLE,
   SITE_NAME,
   SITE_URL,
   absoluteUrl,
 } from "@/lib/seo";
-
-const HOME_TITLE =
-  "Quà Tặng Việt - Quà tặng doanh nghiệp";
 
 export const metadata: Metadata = {
   title: {

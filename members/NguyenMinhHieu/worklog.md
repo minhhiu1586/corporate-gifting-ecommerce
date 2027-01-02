@@ -347,3 +347,17 @@ Sửa cách cập nhật hàm chọn vị trí và xóa gợi ý cũ khi nhập 
 ### UC-08 | Sửa các lỗi React Hooks còn lại
 
 Đã sửa 12 lỗi trong quản trị, lịch nhắc và đánh giá. Chặn lưu nếu tải chi tiết sản phẩm thất bại. ESLint trên src/frontend/src không còn lỗi, TypeScript đạt, 24 kiểm thử Frontend và 204 kiểm thử Backend liên quan mua hàng đều đạt. Đã mở lịch nhắc cục bộ bằng dữ liệu giả lập và kiểm tra các trang mua hàng trên Azure ở chế độ chỉ đọc. Chưa đặt đơn qua trình duyệt hoặc thanh toán thật.
+
+### UC-06 | Biểu tượng và lời giới thiệu cửa hàng
+
+Thay biểu tượng Next.js bằng hộp quà đỏ ở sáu kích thước. Dùng chung tiêu đề và mô tả cho trang chủ và bản xem trước liên kết. Đã kiểm tra favicon, Open Graph, TypeScript và ESLint cục bộ.
+
+Viết lại lời giới thiệu trang chủ theo cách trò chuyện với người mua. Đã kiểm tra thẻ og:description trên máy.
+
+### UC-01 | Tài khoản thử nghiệm
+
+Bổ sung 5 tài khoản trên local và 6 trên Azure. Mỗi nơi có 12 tài khoản hoạt động và 1 tài khoản bị khóa để thử phân quyền. Đã kiểm tra đăng nhập bằng một tài khoản mới ở mỗi nơi. Giữ nguyên dữ liệu cũ và lưu danh sách ngoài Git.
+
+### UC-06 | Kiểm tra bản Azure ngày 02/01/2027
+
+Đã triển khai Frontend ecb88a3, kiểm tra biểu tượng, mô tả và sửa phân trang sitemap. Azure khớp 74/74 sản phẩm, local khớp 71/71. Đã kiểm tra ba vai trò và tám biểu đồ. Xem kết quả Lighthouse và kịch bản trong results. Còn kiểm tra toàn bộ luồng mua qua trình duyệt và đo lại hiệu năng.

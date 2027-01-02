@@ -7,6 +7,24 @@ import {
 } from "@/services/campaign-service";
 import type { ProductListResponse } from "@/types/catalog";
 
+async function listProducts() {
+  const products = new Map<string, ProductListResponse["items"][number]>();
+  const limit = 50;
+  for (let page = 1; ; page++) {
+    const result = await fetchApiServerSafe<ProductListResponse>(
+      `/products?limit=${limit}&page=${page}`, 300
+    );
+    if (!Array.isArray(result?.items)) break;
+    const previousSize = products.size;
+    for (const item of result.items) {
+      const slug = item.duongDanSlug?.trim();
+      if (slug) products.set(slug, item);
+    }
+    if (result.items.length < limit || products.size === previousSize) break;
+  }
+  return [...products.keys()];
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticEntries: MetadataRoute.Sitemap = [
     {
@@ -25,7 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const [productList, activeCampaign] = await Promise.all([
-      fetchApiServerSafe<ProductListResponse>("/products?limit=100&page=1", 300),
+      listProducts(),
       getActiveCampaignServer(),
     ]);
 
@@ -41,18 +59,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       });
     }
 
-    if (productList && Array.isArray(productList.items)) {
-      for (const product of productList.items) {
-        if (product.duongDanSlug && product.duongDanSlug.trim().length > 0) {
-          dynamicEntries.push({
-            url: absoluteUrl(
-              `/products/${encodeURIComponent(product.duongDanSlug.trim())}`
-            ),
-            changeFrequency: "weekly",
-            priority: 0.8,
-          });
-        }
-      }
+    for (const slug of productList) {
+      dynamicEntries.push({
+        url: absoluteUrl(`/products/${encodeURIComponent(slug)}`),
+        changeFrequency: "weekly",
+        priority: 0.8,
+      });
     }
   } catch {
     // Fallback an toàn: luôn trả về tối thiểu các route tĩnh kể cả khi Backend tắt
